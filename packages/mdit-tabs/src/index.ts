@@ -31,7 +31,7 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
   md.renderer.rules["tab_input"] = (tokens, idx, opts, _env, self): string =>
     self
       .renderToken(tokens, idx, opts)
-      .replaceAll(/ (hidden|checked)=""/g, " $1");
+      .replaceAll(/ (?<attribute>hidden|checked)=""/g, " $<attribute>");
 
   // A label's plain text, as the remark and Sätteri plugins compute it: the rendered label without its tags and with markdown-it's escapes undone, so the aria-label is escaped once when rendered, and without a trailing attrs block. It's rendered from the label's own tokens with the document's env, so it reads what the label shows: a link through a reference definition counts as its text.
   const plainLabel = (label: Token | undefined, env: unknown): string =>

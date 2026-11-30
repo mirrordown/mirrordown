@@ -2,8 +2,8 @@ import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
 import type Token from "markdown-it/lib/token.mjs";
 
 // Matches: %{1,6}+? label text
-// Groups: 1=% string (depth), 2=+ (open marker, optional), 3=label text
-export const TAB_HEADER_RE = /^(%{1,6})(\+)? (.*)/;
+// Groups: the % string (depth), the + (open marker, optional), the label text
+export const TAB_HEADER_RE = /^(?<percents>%{1,6})(?<plus>\+)? (?<label>.*)/;
 
 // Matches: > or ><space> continuation line
 export const CONTINUATION_RE = /^> ?/;
@@ -18,7 +18,9 @@ export const parseTabHeader = (line: string): ParsedTabHeader | null => {
   // Spaces at the end of the line are not part of the header (two or more would be a hard break in a paragraph; a header is one line), so a marker followed only by spaces isn't one, as in the other engines, which never see them.
   const m = TAB_HEADER_RE.exec(line.trimEnd());
   if (!m) return null;
-  return { depth: m[1].length, open: m[2] === "+", label: m[3] };
+  // A match of the named groups above always has `groups`.
+  const { percents, plus, label } = m.groups!;
+  return { depth: percents.length, open: plus === "+", label };
 };
 
 // The marker takes one column of a tab after it, as it takes a space; the tab's other two columns stay as indentation, so the line isn't read as indented code.

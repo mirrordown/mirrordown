@@ -47,7 +47,7 @@ const listLoose = (list: List | undefined): boolean =>
 type RuleSet = Set<string>;
 
 // A code fence's opening line from its marker on, capturing the info string as written.
-const FENCE_OPENING = /(?:`{3,}|~{3,})[ \t]*([^\r\n]*)/y;
+const FENCE_OPENING = /(?:`{3,}|~{3,})[ \t]*(?<info>[^\r\n]*)/y;
 // Stands in for a delimiter character that was escaped or written as a reference, which no block opens or closes with.
 const LITERAL = String.fromCharCode(0xff_ff);
 
@@ -188,8 +188,10 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         const start = node.position?.start.offset;
         FENCE_OPENING.lastIndex = start ?? 0;
         const infoString =
-          start === undefined ? null : FENCE_OPENING.exec(source)?.[1];
-        const gap = (infoString && /^\S+([ \t]+)/.exec(infoString)?.[1]) ?? " ";
+          start === undefined ? null : FENCE_OPENING.exec(source)?.groups?.info;
+        const gap =
+          (infoString && /^\S+(?<gap>[ \t]+)/.exec(infoString)?.groups?.gap) ??
+          " ";
         const value = node.meta ? node.lang + gap + node.meta : node.lang;
         // remark has resolved the info string's escapes and references. A delimiter written as one isn't a delimiter, as in a paragraph, though inside a quoted value it is an ordinary brace: the source tells which characters were, and those stand aside while the block is looked for.
         const literal = infoString

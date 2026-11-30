@@ -33,8 +33,8 @@ import {
 } from "./lazy.js";
 import { isAlertMarkerLine } from "./github-alerts/index.js";
 
-// Groups: 1=@ string (depth), 2=number, 3=rest of line (may be empty or title text)
-const STEP_HEADER_RE = /^(@{1,6})(\d+)\. ?(.*)/s;
+// Groups: the @ string (depth), the number, the rest of the line (may be empty or title text)
+const STEP_HEADER_RE = /^(?<hashes>@{1,6})(?<digits>\d+)\. ?(?<rest>.*)/s;
 
 // ── MDAST node types ──────────────────────────────────────────────────────────
 

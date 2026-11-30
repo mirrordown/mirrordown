@@ -9,8 +9,8 @@ import type { StepsOptions } from "./types.js";
 export type { StepsOptions };
 
 // Matches: @{1-6 @s}{digits}. {optional title}
-// Groups: 1=raw @ string (depth indicator), 2=number, 3=title text
-const STEP_HEADER_RE = /^(@{1,6})(\d+)\. ?(.*)/;
+// Groups: the raw @ string (depth indicator), the number, the title text
+const STEP_HEADER_RE = /^(?<hashes>@{1,6})(?<digits>\d+)\. ?(?<title>.*)/;
 
 // Matches: > or ><space> continuation line
 const CONTINUATION_RE = /^> ?/;
@@ -38,11 +38,13 @@ const parseStepHeader = (
 ): { depth: number; number: number; title: string } | null => {
   const m = STEP_HEADER_RE.exec(line);
   if (!m) return null;
+  // A match of the named groups above always has `groups`.
+  const { hashes, digits, title } = m.groups!;
   // Spaces after the title are not part of it (two or more would be a hard break in a paragraph; a header is one line).
   return {
-    depth: m[1].length,
-    number: parseInt(m[2], 10),
-    title: m[3].trimEnd()
+    depth: hashes.length,
+    number: parseInt(digits, 10),
+    title: title.trimEnd()
   };
 };
 

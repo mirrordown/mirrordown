@@ -18,7 +18,7 @@ export default defineConfig({
       // https://tsdown.dev/options/dependencies#deps-resolvedepsubpath
       resolveDepSubpath: true,
       // Pele too: the extension ships without node_modules.
-      alwaysBundle: [/^@mirrordown\//, /^pele(\/|$)/]
+      alwaysBundle: [/^@mirrordown\//, /^pele(?:\/|$)/]
     },
     dts: false,
     format: "cjs"

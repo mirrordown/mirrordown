@@ -73,8 +73,8 @@ export interface TabsItemNode {
 // ── Header and ids ────────────────────────────────────────────────────────────
 
 // Matches: %{1,6}+? label text  (prefix-plus form: %+ Label)
-// Groups: 1=% string (depth), 2=+ (open marker, optional), 3=label text
-const TAB_HEADER_RE = /^(%{1,6})(\+)? (.*)/;
+// Groups: the % string (depth), the + (open marker, optional), the label text
+const TAB_HEADER_RE = /^(?<percents>%{1,6})(?<plus>\+)? (?<label>.*)/;
 
 interface ParsedTabHeader {
   depth: number;

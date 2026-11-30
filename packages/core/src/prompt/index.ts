@@ -127,7 +127,8 @@ export interface PromptMarkup {
 }
 
 // `name="value"`, `name='value'`, `name=value` or a word.
-const META = /([\w-]+)=(?:"([^"]*)"|'([^']*)'|(\S+))|(\S+)/g;
+const META =
+  /(?<name>[\w-]+)=(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>\S+))|(?<word>\S+)/g;
 
 /** What a fence's meta asks for: the services it names (in order), whether it starts open, and its title. */
 export const parsePromptMeta = (
@@ -525,11 +526,11 @@ export const promptBlock = (pre: HastLike): PromptBlock | undefined => {
  */
 export const promptHighlight = (html: string): PromptHighlight => {
   const pre =
-    /^\s*<pre\b([^>]*)>\s*<code\b[^>]*>([\s\S]*)<\/code>\s*<\/pre>\s*$/.exec(
+    /^\s*<pre\b(?<attributes>[^>]*)>\s*<code\b[^>]*>(?<code>[\s\S]*)<\/code>\s*<\/pre>\s*$/.exec(
       html
     );
   if (!pre) return { html };
-  const attributes = pre[1] ?? ``;
+  const attributes = pre.groups?.attributes ?? ``;
   // The attribute's value as written, with its character references decoded, so the style's checks see the quotes and brackets it holds.
   const attribute = (name: string): string | undefined =>
     new RegExp(`\\s${name}="([^"]*)"`)
@@ -541,7 +542,7 @@ export const promptHighlight = (html: string): PromptHighlight => {
   const className = attribute(`class`);
   const style = attribute(`style`);
   return {
-    html: pre[2] ?? ``,
+    html: pre.groups?.code ?? ``,
     ...(className === undefined ? {} : { className }),
     ...(style === undefined ? {} : { style })
   };

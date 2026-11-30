@@ -148,8 +148,8 @@ export const unwrapImageParagraph = <C extends HastLike>(
 /** The rank of an `h1`–`h6` element, or `undefined`. */
 export const headingRank = (node: HastLike): number | undefined => {
   if (node.type !== `element`) return undefined;
-  const match = /^h([1-6])$/i.exec(node.tagName ?? ``);
-  return match ? Number(match[1]) : undefined;
+  const match = /^h(?<rank>[1-6])$/i.exec(node.tagName ?? ``);
+  return match ? Number(match.groups?.rank) : undefined;
 };
 
 /**
