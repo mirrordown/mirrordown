@@ -35,8 +35,9 @@ export const trailingMarker = (
 ): BlockMarker | undefined => {
   let i = value.length;
   while (i > 0 && isIdChar(value.charCodeAt(i - 1))) i--;
-  if (i === value.length || i === 0 || value.charAt(i - 1) !== `^`)
+  if (i === value.length || i === 0 || value.charAt(i - 1) !== `^`) {
     return undefined;
+  }
   const start = i - 1;
   const before = value.charAt(start - 1);
   const apart =
@@ -99,8 +100,9 @@ export const resolveBlockIds = <E>(
   namings: ReadonlyArray<{ element: E; id: string }>
 ): Map<E, string> => {
   const last = new Map<E, { id: string; order: number }>();
-  for (const [order, { element, id }] of namings.entries())
+  for (const [order, { element, id }] of namings.entries()) {
     last.set(element, { id, order });
+  }
   const holders = new Map<string, { element: E; order: number }>();
   for (const [element, { id, order }] of last) {
     const holder = holders.get(id);
@@ -172,8 +174,9 @@ const lineEndings = (value: string, end: number): number => {
   let count = 0;
   for (let i = 0; i < end; i++) {
     const char = value.charAt(i);
-    if (char === `\n` || (char === `\r` && value.charAt(i + 1) !== `\n`))
+    if (char === `\n` || (char === `\r` && value.charAt(i + 1) !== `\n`)) {
       count++;
+    }
   }
   return count;
 };
@@ -247,8 +250,9 @@ export const processBlockIds = (
       let parent = parents.get(node);
       parent && !BOUNDARIES.has(parent.type);
       parent = parents.get(parent)
-    )
+    ) {
       if (QUOTES.has(parent.type)) quote = parent;
+    }
     return quote;
   };
 
@@ -267,7 +271,7 @@ export const processBlockIds = (
       (title && children.slice(0, index).every((c) => c.type === `html`)) ||
       (previous.type === `text` &&
         typeof previous.value === `string` &&
-        isBlank(previous.value.charAt(previous.value.length - 1)));
+        isBlank(previous.value.at(-1) ?? ``));
     const marker = trailingMarker(value, separated);
     if (!marker) continue;
     const { id, start } = marker;
@@ -275,8 +279,9 @@ export const processBlockIds = (
     // Written as plain text: no character of the marker is escaped or a character reference.
     const escaped = textEscapes(last, source);
     let literal = true;
-    for (let i = start; i < value.length && literal; i++)
+    for (let i = start; i < value.length && literal; i++) {
       literal = !escaped.has(i);
+    }
     if (!literal) continue;
 
     const parent = parents.get(block);
@@ -296,8 +301,9 @@ export const processBlockIds = (
         if (continued) continue;
       }
       // Without the alert's line (Sätteri, after github-alerts), what came before the title's text is unknown.
-      if (line !== undefined && !titleMarkerWritten(lines[line - 1], id))
+      if (line !== undefined && !titleMarkerWritten(lines[line - 1], id)) {
         continue;
+      }
     } else {
       // The marker's line, from where its text starts and from where the block ends: each is right where the other can be off (the text may be a plugin's, without a position; an attribute block on its own line may have been taken off the block's end).
       const written = [
@@ -310,8 +316,9 @@ export const processBlockIds = (
         written.some(
           (line) => line !== undefined && blankAfterMarker(lines[line - 1], id)
         )
-      )
+      ) {
         continue;
+      }
     }
 
     // Cut the marker, and a hard break it stood after alone on its line, with the spaces left before them.
@@ -340,13 +347,14 @@ export const processBlockIds = (
         // remark's alert leaves the title its options give the type; without one it is the type's default.
         const configured = block.data?.defaultTitle;
         const type = alertTypeOf(parent);
-        if (typeof configured === `string`)
+        if (typeof configured === `string`) {
           content.push({ type: `text`, value: configured });
-        else if (type !== undefined)
+        } else if (type !== undefined) {
           content.push({
             type: `text`,
             value: createAlertResolver().titleFor(type)
           });
+        }
       }
       // Sätteri names the label `ariaLabel`, remark `aria-label`.
       const properties = ownProperties(block);
@@ -357,11 +365,12 @@ export const processBlockIds = (
           : properties && `aria-label` in properties
             ? `aria-label`
             : undefined;
-      if (key)
+      if (key) {
         setData(block, {
           ...block.data,
           hProperties: { ...properties, [key]: label }
         });
+      }
     }
 
     const alone = block.type === `paragraph` && content.length === 0;
@@ -369,30 +378,36 @@ export const processBlockIds = (
     const quote = outerQuote(block);
     let target: Node | undefined;
     if (quote) target = quote;
-    else if (block.type === `paragraph` && parent && ITEMS.has(parent.type))
+    else if (block.type === `paragraph` && parent && ITEMS.has(parent.type)) {
       target = parent;
-    else if (!alone) target = block;
-    else target = previousBlock(block);
+    } else if (alone) {
+      target = previousBlock(block);
+    } else {
+      target = block;
+    }
     if (alone) removed.set(block, target);
     // The id holds the `^`: it is the fragment Obsidian writes, and no heading's slug has one.
-    if (target && !authorId(target))
+    if (target && !authorId(target)) {
       namings.push({ element: target, id: `^${id}` });
+    }
   }
 
-  for (const [element, id] of resolveBlockIds(namings))
+  for (const [element, id] of resolveBlockIds(namings)) {
     setData(element, {
       ...element.data,
       hProperties: { ...ownProperties(element), id }
     });
+  }
   // Each parent's children are filtered once, however many of its paragraphs went.
   const emptied = new Set<Node>();
   for (const paragraph of removed.keys()) {
     const parent = parents.get(paragraph);
     if (parent) emptied.add(parent);
   }
-  for (const parent of emptied)
+  for (const parent of emptied) {
     setChildren(
       parent,
       (parent.children ?? []).filter((child) => !removed.has(child))
     );
+  }
 };

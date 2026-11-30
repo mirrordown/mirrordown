@@ -22,8 +22,9 @@ export const containersKept = (
       container.kind === `quote`
         ? markers < container.markers
         : prefix.length < container.column
-    )
+    ) {
       break;
+    }
     kept++;
   }
   return kept;

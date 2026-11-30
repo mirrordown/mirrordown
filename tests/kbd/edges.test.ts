@@ -201,6 +201,11 @@ const content: Case[] = [
   ]
 ];
 
+const nested = (depth: number): string =>
+  `${"[[".repeat(depth)}x${"]]".repeat(depth)}`;
+
+const keys = (html: string): number => html.split("<kbd>").length - 1;
+
 describe.each(engines)("kbd edges (%s)", (_engine, render) => {
   it.each(escapes)("escapes: %s", (_name, input, expected) => {
     expect(render(input)).toBe(expected);
@@ -226,9 +231,6 @@ describe.each(engines)("kbd edges (%s)", (_engine, render) => {
       timeout: 30_000
     },
     () => {
-      const nested = (depth: number): string =>
-        "[[".repeat(depth) + "x" + "]]".repeat(depth);
-      const keys = (html: string): number => html.split("<kbd>").length - 1;
       expect(keys(render(nested(100)))).toBe(100);
       expect(keys(render(nested(150)))).toBe(100);
       expect(keys(render(nested(3000)))).toBe(100);
@@ -237,9 +239,9 @@ describe.each(engines)("kbd edges (%s)", (_engine, render) => {
 
   // Untrusted input must not make the scan quadratic: before the fix each of these took well over ten seconds (the time grew with the square of the length). They now run in under half a second, and the bound leaves a slow runner ten times that.
   it.each([
-    ["only openers", "[[".repeat(40000)],
-    ["openers between words", "a [[ ".repeat(30000)],
-    ["many openers and one closer", "[[".repeat(40000) + "]]"]
+    ["only openers", "[[".repeat(40_000)],
+    ["openers between words", "a [[ ".repeat(30_000)],
+    ["many openers and one closer", `${"[[".repeat(40_000)}]]`]
   ])("scans a line of %s in linear time", (_name, input) => {
     const started = performance.now();
     render(input);

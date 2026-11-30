@@ -25,9 +25,15 @@ const spelled = (html: string): string => html.replaceAll(`&#x60;`, "`");
 /** Each engine's HTML for `input`, once the time it took with the plugin has been checked against the time without it. */
 const rendered = (input: string): string[] => {
   const html: string[] = [];
-  const without = timed(() => bare.forEach((render) => render(input)));
+  const without = timed(() => {
+    bare.forEach((render) => {
+      render(input);
+    });
+  });
   const withSet = timed(() =>
-    renderers.forEach((render) => html.push(spelled(comparable(render(input)))))
+    renderers.forEach((render) => {
+      html.push(spelled(comparable(render(input))));
+    })
   );
   expect(withSet - without).toBeLessThan(HOSTILE_TIME_LIMIT);
   return html;

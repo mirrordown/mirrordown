@@ -47,14 +47,16 @@ const visible = (html: string, index: number, step: -1 | 1): string => {
         return String.fromCodePoint(codePointBefore(html, i)!);
       }
       const start = html.lastIndexOf(`<`, i - 1);
-      const annotation = /^<\/(rt|rp)>$/.exec(html.slice(start, i))?.[1];
+      const annotation = /^<\/(?<tag>rt|rp)>$/.exec(html.slice(start, i))
+        ?.groups?.tag;
       i = annotation ? html.lastIndexOf(`<${annotation}`, start) : start;
     } else {
       if (i >= html.length) return ``;
       if (html.charAt(i) !== `<`) {
         return String.fromCodePoint(html.codePointAt(i)!);
       }
-      const annotation = /^<(rt|rp)[\s>]/.exec(html.slice(i, i + 4))?.[1];
+      const annotation = /^<(?<tag>rt|rp)[\s>]/.exec(html.slice(i, i + 4))
+        ?.groups?.tag;
       const close = annotation ? `</${annotation}>` : `>`;
       const end = html.indexOf(close, i);
       if (end < 0) return ``;
@@ -81,8 +83,9 @@ const unexplained = (off: string, on: string): string | undefined => {
     if (inTag) return `removed a line ending inside a tag at ${String(i)}`;
     const before = visible(off, i, -1);
     const after = visible(off, i + ending.length, 1);
-    if (!cjkBreakRemoved(before, after))
+    if (!cjkBreakRemoved(before, after)) {
       return `removed a line ending between ${JSON.stringify(before)} and ${JSON.stringify(after)}`;
+    }
     i += ending.length;
   }
   return undefined;

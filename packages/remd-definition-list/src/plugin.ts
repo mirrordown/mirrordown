@@ -16,6 +16,7 @@ import type {
 export type { DefinitionList, DefinitionTerm, DefinitionDescription };
 
 /** remark plugin for definition lists, producing `<dl>`/`<dt>`/`<dd>` via {@link defListHastHandlers}. */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkDefinitionList: Plugin<[], Root> = function () {
   const data = this.data() as {
     micromarkExtensions?: unknown[];

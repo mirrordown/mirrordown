@@ -36,9 +36,9 @@ describe("core: isCjkCharacter", () => {
 
   it("counts Hangul jamo that are not wide, because the definition takes all of the Hangul script", () => {
     // U+1161 HANGUL JUNGSEONG A has East Asian Width N: a vowel that joins a syllable, never shown alone.
-    expect(isEastAsianWide(0x1161)).toBe(false);
-    expect(isHangul(0x1161)).toBe(true);
-    expect(isCjkCharacter(0x1161)).toBe(true);
+    expect(isEastAsianWide(0x11_61)).toBe(false);
+    expect(isHangul(0x11_61)).toBe(true);
+    expect(isCjkCharacter(0x11_61)).toBe(true);
   });
 
   it("does not count an emoji, though it is wide", () => {
@@ -83,7 +83,7 @@ describe("core: isCjkCharacter", () => {
 
   it("counts the ideographic space, so a caller must test for whitespace first", () => {
     // U+3000 is fullwidth, and the definition has no exception for it. The flanking rule asks about whitespace before it asks about CJK characters, so the order is the caller's.
-    expect(isCjkCharacter(0x3000)).toBe(true);
+    expect(isCjkCharacter(0x30_00)).toBe(true);
   });
 
   it("does not count either half of a surrogate pair, so the pair must be read as one code point", () => {
@@ -94,7 +94,7 @@ describe("core: isCjkCharacter", () => {
 
   it("counts an unassigned code point in an ideograph block, which Unicode reserves for ideographs", () => {
     // U+2A6E0 is reserved in CJK Unified Ideographs Extension B; EastAsianWidth.txt gives such code points W, so an ideograph added there later is already a CJK character.
-    expect(isCjkCharacter(0x2a6e0)).toBe(true);
+    expect(isCjkCharacter(0x2_a6_e0)).toBe(true);
   });
 });
 
@@ -144,21 +144,21 @@ describe("core: variation selectors", () => {
     expect(isIdeographicVariationSelector(`葛\u{e0100}`.codePointAt(1)!)).toBe(
       true
     );
-    expect(isIdeographicVariationSelector(0xe0100)).toBe(true);
-    expect(isIdeographicVariationSelector(0xe01ef)).toBe(true);
-    expect(isIdeographicVariationSelector(0xe00ff)).toBe(false);
-    expect(isIdeographicVariationSelector(0xe01f0)).toBe(false);
+    expect(isIdeographicVariationSelector(0xe_01_00)).toBe(true);
+    expect(isIdeographicVariationSelector(0xe_01_ef)).toBe(true);
+    expect(isIdeographicVariationSelector(0xe_00_ff)).toBe(false);
+    expect(isIdeographicVariationSelector(0xe_01_f0)).toBe(false);
   });
 
   it("knows the non-emoji general-use variation selectors, U+FE00 to U+FE0E", () => {
-    expect(isNonEmojiVariationSelector(0xfe00)).toBe(true);
-    expect(isNonEmojiVariationSelector(0xfe0e)).toBe(true);
-    expect(isNonEmojiVariationSelector(0xfdff)).toBe(false);
+    expect(isNonEmojiVariationSelector(0xfe_00)).toBe(true);
+    expect(isNonEmojiVariationSelector(0xfe_0e)).toBe(true);
+    expect(isNonEmojiVariationSelector(0xfd_ff)).toBe(false);
   });
 
   it("does not count U+FE0F, which asks for emoji presentation", () => {
     // A character followed by U+FE0F shows as an emoji, so the specification does not look past U+FE0F to the character before it.
-    expect(isNonEmojiVariationSelector(0xfe0f)).toBe(false);
+    expect(isNonEmojiVariationSelector(0xfe_0f)).toBe(false);
   });
 });
 
@@ -172,23 +172,23 @@ describe("core: isCjkAmbiguousPunctuationSequence", () => {
     "is true for %s with U+FE01, which asks for its fullwidth form",
     (_, character) => {
       // `他说**“你好”**然后走了`: in Chinese text these quotation marks are fullwidth, and U+FE01 is how a document says so.
-      expect(isCjkAmbiguousPunctuationSequence(at(character), 0xfe01)).toBe(
+      expect(isCjkAmbiguousPunctuationSequence(at(character), 0xfe_01)).toBe(
         true
       );
     }
   );
 
   it("is false for the same mark with U+FE00, which asks for the non-fullwidth form", () => {
-    expect(isCjkAmbiguousPunctuationSequence(at(`“`), 0xfe00)).toBe(false);
+    expect(isCjkAmbiguousPunctuationSequence(at(`“`), 0xfe_00)).toBe(false);
   });
 
   it("is false for punctuation that is a CJK character already", () => {
     // `「` is wide on its own; the sequence only matters for ambiguous punctuation.
-    expect(isCjkAmbiguousPunctuationSequence(at(`「`), 0xfe01)).toBe(false);
+    expect(isCjkAmbiguousPunctuationSequence(at(`「`), 0xfe_01)).toBe(false);
   });
 
   it("is false for an ambiguous character that is not punctuation", () => {
-    expect(isCjkAmbiguousPunctuationSequence(at(`±`), 0xfe01)).toBe(false);
+    expect(isCjkAmbiguousPunctuationSequence(at(`±`), 0xfe_01)).toBe(false);
   });
 });
 
@@ -199,8 +199,8 @@ describe("core: codePointBefore", () => {
 
   it("reads a surrogate pair as one code point, as codePointAt does after an index", () => {
     // `𠮷` takes two code units: index 2 is after it, and reading only the code unit before would give half a character.
-    expect(codePointBefore(`𠮷*`, 2)).toBe(0x20bb7);
-    expect(`*𠮷`.codePointAt(1)).toBe(0x20bb7);
+    expect(codePointBefore(`𠮷*`, 2)).toBe(0x2_0b_b7);
+    expect(`*𠮷`.codePointAt(1)).toBe(0x2_0b_b7);
   });
 
   it("reads the first half of a pair alone when the index splits the pair", () => {
@@ -208,8 +208,8 @@ describe("core: codePointBefore", () => {
   });
 
   it("reads a lone surrogate as itself", () => {
-    expect(codePointBefore(`a\udfb7`, 2)).toBe(0xdfb7);
-    expect(codePointBefore(`\ud842a`, 1)).toBe(0xd842);
+    expect(codePointBefore(`a\udfb7`, 2)).toBe(0xdf_b7);
+    expect(codePointBefore(`\ud842a`, 1)).toBe(0xd8_42);
   });
 
   it("gives undefined at the start of the text and past its end", () => {

@@ -59,9 +59,9 @@ describe("lightbox ids: one id on two different images does not show the first i
     expect(html).toBe(first);
     // The first image keeps the name; the second falls back to its generated id and gets its own dialog.
     expect(html).toContain(dialog(`same`, `<img src="x.jpg" alt="a">`));
-    const generated = /commandfor="(markdown-lightbox-[a-z0-9]+)"/.exec(
+    const generated = /commandfor="(?<id>markdown-lightbox-[a-z0-9]+)"/.exec(
       html
-    )?.[1];
+    )?.groups?.id;
     expect(generated).toBeDefined();
     expect(html).toContain(
       trigger(String(generated), `<img src="y.jpg" alt="b">`)
@@ -109,7 +109,7 @@ describe("lightbox ids: an id another element already has is not reused, so the 
     expect(count(html, /id="fig1"/g)).toBe(1);
     expect(html).not.toContain(`commandfor="fig1"`);
     expect(html).toMatch(
-      /commandfor="(markdown-lightbox-[a-z0-9]+)"><img src="x\.jpg" alt="a"><\/button><\/p><dialog id="\1"/
+      /commandfor="(?<id>markdown-lightbox-[a-z0-9]+)"><img src="x\.jpg" alt="a"><\/button><\/p><dialog id="\k<id>"/
     );
   });
 });

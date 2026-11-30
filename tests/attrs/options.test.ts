@@ -122,7 +122,7 @@ describe("attrs/options", () => {
   });
 
   it("allowed regex: class and id via regex", () => {
-    const options = { allowed: [/^(class|id)$/] };
+    const options = { allowed: [/^(?:class|id)$/] };
     expect(mdit(options, "# Hello {.foo #bar data-x=baz}")).toContain(
       'class="foo"'
     );

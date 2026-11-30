@@ -75,8 +75,9 @@ export const taskLists: PluginWithOptions<TaskListsOptions> = (
         paragraph?.type !== `paragraph_open` ||
         inline?.type !== `inline` ||
         !children
-      )
+      ) {
         continue;
+      }
       // Sätteri reads a box only on the line the item starts on, so every engine does.
       const line = paragraph.map?.[0];
       if (line === undefined || line !== token.map?.[0]) continue;
@@ -144,8 +145,9 @@ export const taskLists: PluginWithOptions<TaskListsOptions> = (
 
   // attrs adds its classes after this plugin has run (it runs right before `linkify`, wherever it is added): put the task's class back after them.
   md.core.ruler.after(`linkify`, `task_lists_classes`, (state) => {
-    for (const [token, name] of classed.get(state) ?? [])
+    for (const [token, name] of classed.get(state) ?? []) {
       classLast(token, name);
+    }
   });
 
   md.renderer.rules[`task_list_item_checkbox`] = (tokens, idx): string =>

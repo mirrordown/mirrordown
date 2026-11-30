@@ -33,8 +33,8 @@ import {
 } from "./lazy.js";
 import { isAlertMarkerLine } from "./github-alerts/index.js";
 
-// Groups: 1=@ string (depth), 2=number, 3=rest of line (may be empty or title text)
-const STEP_HEADER_RE = /^(@{1,6})(\d+)\. ?(.*)/s;
+// Groups: the @ string (depth), the number, the rest of the line (may be empty or title text)
+const STEP_HEADER_RE = /^(?<hashes>@{1,6})(?<digits>\d+)\. ?(?<rest>.*)/s;
 
 // ── MDAST node types ──────────────────────────────────────────────────────────
 
@@ -282,9 +282,11 @@ interface SplitQuote {
 const splitBlockquote = (
   bq: Blockquote,
   counters: Map<number, number>,
-  currentDepth: number,
+  startDepth: number,
   sourceLines?: readonly string[]
 ): SplitQuote => {
+  // The depth of the step being read, which each header changes.
+  let currentDepth = startDepth;
   const segments: BQSegment[] = [];
   let currentSegment: BQSegment = { header: null, body: [] };
   // The `>` markers of the step body's own lines.
@@ -358,6 +360,7 @@ const splitBlockquote = (
     if (child.type !== "paragraph") {
       currentSegment.body.push(child);
       if (!sourceLines || base === undefined) continue;
+      // oxlint-disable-next-line no-loop-func -- `takeLazyLines` calls it synchronously, before the iteration ends
       const lazy = takeLazyLines(child, sourceLines, base, (lines, index) => {
         const leaves =
           stepHeader(lines[index]?.segs ?? []) !== null ||
@@ -376,6 +379,7 @@ const splitBlockquote = (
       const lazyProperties = lazyAttributes?.hProperties;
       // The header and the lines after it: the steps they start, and those steps' bodies. The cut paragraph's data goes with its last line: on the step, when that line is a header, else on the paragraph the line ends up in.
       let pending: SourceLine[] = [];
+      // oxlint-disable-next-line no-loop-func -- only called in this iteration
       const flush = (data?: Paragraph["data"]): void => {
         const relative = pending.map((line) => ({
           ...line,
@@ -454,8 +458,9 @@ const splitBlockquote = (
   }
 
   segments.push(currentSegment);
-  if (!ending || !sourceLines || base === undefined)
+  if (!ending || !sourceLines || base === undefined) {
     return { segments, after: null, ended };
+  }
 
   // The lines that ended the group, rebuilt from their markers over those of the content around the group (one fewer than the body's), with the quote's later blocks still quoted.
   const over = base - 1;
@@ -472,9 +477,9 @@ const splitBlockquote = (
   const firstQuoted = quoted[0];
   if (firstQuoted) {
     const lastRebuilt = after.at(-1);
-    if (lastRebuilt?.type === "blockquote")
+    if (lastRebuilt?.type === "blockquote") {
       lastRebuilt.children.push(...quoted);
-    else {
+    } else {
       const quote: Blockquote = { type: "blockquote", children: quoted };
       const from = firstQuoted.position?.start.line;
       const to = quoted.at(-1)?.position?.end.line;
@@ -501,8 +506,9 @@ const isOwnAlert = (
   if (
     !isAlertMarkerLine(source) ||
     markerCount(source) !== blockquoteMarkers(bq, sourceLines)
-  )
+  ) {
     return false;
+  }
   if (before && line > before.end.line + 1) return true;
   const text =
     bq.children[0]?.type === "paragraph" && bq.children[0].children[0];
@@ -528,8 +534,9 @@ const buildTree = (
     }
 
     let childEnd = i + 1;
-    while (childEnd < end && (steps[childEnd]?.depth ?? 0) > targetDepth)
+    while (childEnd < end && (steps[childEnd]?.depth ?? 0) > targetDepth) {
       childEnd++;
+    }
 
     // The title node shares `titleNodes` with `attrsTitle`, so attrs trimming one trims the other.
     const bodyChildren: StepsItemNode["children"] = [
@@ -625,10 +632,11 @@ export const processStepsInChildren = (
         let listProperties = headerPara.listProperties;
         let j = i + 1;
         // A group always starts with at least one step.
-        const lastStep = (): RawStep => rawSteps[rawSteps.length - 1]!;
+        const lastStep = (): RawStep => rawSteps.at(-1)!;
         let currentStepIdx = rawSteps.length - 1;
         let currentDepth = lastStep().depth;
 
+        // oxlint-disable-next-line oxc/no-accumulating-spread -- the one spread into `listProperties`, from a quote's attributes, is followed by `break`, so it runs once
         while (rest.length === 0 && j < children.length) {
           const sibling = children[j];
           if (!sibling) break;
@@ -637,8 +645,9 @@ export const processStepsInChildren = (
             if (
               sourceLines &&
               isOwnAlert(sibling, children[j - 1]?.position, sourceLines)
-            )
+            ) {
               break;
+            }
             const { segments, after, ended } = splitBlockquote(
               sibling,
               counters,
@@ -669,18 +678,20 @@ export const processStepsInChildren = (
             if (after) {
               // The quote's attributes were written after its last line, which is now in the last of these blocks.
               const lastBlock = after.at(-1);
-              if (quoteProperties && lastBlock)
+              if (quoteProperties && lastBlock) {
                 lastBlock.data = {
                   ...lastBlock.data,
                   hProperties: { ...quoteProperties }
                 } as typeof lastBlock.data;
+              }
               children.splice(j, 0, ...after);
               break;
             }
             // A line in the quote ended the group and was left for the pass that ends groups at their markers: the quote's attributes were written after that line, so they go where that pass puts its blocks.
             if (ended) {
-              if (quoteProperties)
+              if (quoteProperties) {
                 keepQuoteAttributes(lastStep().body, quoteProperties);
+              }
               break;
             }
             if (quoteProperties) {
@@ -715,8 +726,9 @@ export const processStepsInChildren = (
         const list = buildTree(rawSteps, 1, 0, rawSteps.length);
         list.containerClass = containerClass;
         if (parentType === "stepsItem") list.inBody = true;
-        if (listProperties)
+        if (listProperties) {
           list.data = { ...list.data, hProperties: { ...listProperties } };
+        }
         newChildren.push(list as unknown as Root["children"][number]);
         children.splice(
           j,

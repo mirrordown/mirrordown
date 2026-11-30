@@ -1,13 +1,12 @@
-import { fileURLToPath } from "node:url";
 import {
   configDefaults,
   defineConfig,
   type TestProjectInlineConfiguration
 } from "vite-plus";
-import { lint, fmt, mergeLint } from "@saeris/configs";
+import { lint, fmt, mergeLint, TEST_FILES } from "@saeris/configs";
 import { playwright } from "vite-plus/test/browser/providers/playwright";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = import.meta.dirname;
 
 // The node "unit" project runs everywhere. The browser-mode "visual regression
 // tests" project is OPT-IN via VITEST_VRT: it needs Playwright's Chromium and
@@ -97,6 +96,15 @@ export default defineConfig({
       // Astro's own build.
       "docs/src/content.config.ts",
       "docs/src/utils/getLastEditTime.ts"
+    ],
+    overrides: [
+      {
+        files: TEST_FILES,
+        rules: {
+          // Tests build expected HTML with capitalised helpers named after the element they write (`OL`, `LI(1)`), which read as markup; they are functions, not constructors.
+          "new-cap": "off"
+        }
+      }
     ],
     options: { typeAware: true, typeCheck: true }
   }),

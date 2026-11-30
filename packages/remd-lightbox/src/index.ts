@@ -22,8 +22,8 @@ export interface LightboxOptions {
 // The `<figcaption>` of the figure an image is the content of. The dialog's caption is a copy of its children, taken once every trigger is in place, so a lightbox image inside the caption is a trigger in the copy too.
 const figureCaption = (parent: Root | Element): Element | undefined =>
   isCaptionFigure(parent)
-    ? [...parent.children]
-        .reverse()
+    ? parent.children
+        .toReversed()
         .find(
           (child): child is Element =>
             child.type === "element" && child.tagName === "figcaption"
@@ -129,8 +129,11 @@ export const rehypeLightbox: Plugin<[LightboxOptions?], Root> =
       parent.children[index] = lightboxTrigger(id, img);
       // Repeated images share one dialog, which shows the first caption any of them has.
       const shown = dialogImages.get(id);
-      if (!shown) dialogImages.set(id, { img: structuredClone(img), caption });
-      else shown.caption ??= caption;
+      if (shown) {
+        shown.caption ??= caption;
+      } else {
+        dialogImages.set(id, { img: structuredClone(img), caption });
+      }
     }
 
     // Drop any text node the marker emptied, so an image left alone in its

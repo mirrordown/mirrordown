@@ -28,7 +28,7 @@ describe("task-lists stylesheet", () => {
       expect(css).toContain(`${item} > p > input[type="checkbox"]`);
       expect(css).toMatch(
         new RegExp(
-          `${item.replace(/[[\]"?/!<>-]/g, "\\$&")} \\{[^}]*--_task-lists-icon: url\\("data:image/svg\\+xml,`
+          `${item.replaceAll(/[[\]"?/!<>-]/g, "\\$&")} \\{[^}]*--_task-lists-icon: url\\("data:image/svg\\+xml,`
         )
       );
     }
@@ -37,12 +37,12 @@ describe("task-lists stylesheet", () => {
   // To-do and done keep the browser's checkbox: only an item with a marker of its own is restyled.
   it("leaves the to-do and done boxes alone", () => {
     expect(css).not.toMatch(/\.task-list-item\b/);
-    expect(css).not.toMatch(/(^|[\s,])li\s*>\s*input/m);
+    expect(css).not.toMatch(/(?:^|[\s,])li\s*>\s*input/m);
   });
 
   it("keeps its visual rules in its layer", () => {
     const outside = css
-      .replace(/\/\*[\s\S]*?\*\//g, ``)
+      .replaceAll(/\/\*[\s\S]*?\*\//g, ``)
       .replace(/@layer markdown-task-lists \{[\s\S]*\}\s*$/, ``);
     // Only the registration of the private colour property, which a layer cannot hold, sits outside.
     expect(outside.trim()).toMatch(/^@property --_task-lists-color \{[^}]*\}$/);

@@ -162,7 +162,7 @@ describe("ins and character references: a reference is never a delimiter", () =>
 
     it("an escape after a NUL the parser replaced is honoured", () => {
       // Each engine writes the replaced NUL its own way, so only the pairing is compared.
-      const html = render("a\u0000 " + String.raw`\++b++`);
+      const html = render(`a\u0000 ${String.raw`\++b++`}`);
       expect(html).toContain("++b++");
       expect(html).not.toContain("<ins>");
     });

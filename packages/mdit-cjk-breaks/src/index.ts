@@ -73,8 +73,9 @@ export const cjkBreaks: PluginSimple = (md) => {
             beside(children, index, -1),
             beside(children, index, 1)
           )
-        )
+        ) {
           kept.push(token);
+        }
       }
       if (kept.length < children.length) block.children = kept;
     }

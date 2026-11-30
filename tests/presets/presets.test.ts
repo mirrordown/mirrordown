@@ -8,15 +8,7 @@ import { mirrordown as satteriPreset } from "../../packages/preset-satteri/src";
 import { mirrordown as remarkPreset } from "../../packages/preset-remark/src";
 import { parseFixture } from "../utils/index.js";
 import { options as mermaidPele } from "../mermaid-pele/options.js";
-import {
-  engines,
-  markdownIt,
-  remark,
-  satteri,
-  type MarkdownItOptions,
-  type RemarkOptions,
-  type SatteriOptions
-} from "./engines.js";
+import { engines, markdownIt, remark, satteri } from "./engines.js";
 import { features } from "./features.js";
 
 // Every feature's shared fixtures, minus inline-svg (not in the presets), engine-specific files, and the GFM and raw-HTML variants whose baselines differ between the engines themselves.
@@ -32,7 +24,7 @@ const fixtureCases = readdirSync(testsDir)
       .filter(
         (file) =>
           file.endsWith(".md") &&
-          !/-(mdit|remd|gfm|html|no-icons)\.md$/.test(file) &&
+          !/-(?:mdit|remd|gfm|html|no-icons)\.md$/.test(file) &&
           existsSync(
             join(testsDir, feature, "expected", file.replace(/\.md$/, ".html"))
           )
@@ -106,10 +98,10 @@ describe("presets", () => {
         const shared = render({ mermaidPele });
         const inputs = fixtureCases.map(({ input }) => input);
         const forwards = inputs.map((input) => shared(input));
-        const backwards = [...inputs]
-          .reverse()
+        const backwards = inputs
+          .toReversed()
           .map((input) => shared(input))
-          .reverse();
+          .toReversed();
         expect(backwards).toEqual(forwards);
       });
 

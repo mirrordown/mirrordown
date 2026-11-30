@@ -38,7 +38,7 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
     transform(tokens, index) {
       const inline = tokens[index];
       const children = inline.children!;
-      const lastChild = children[children.length - 1];
+      const lastChild = children.at(-1)!;
       const content = lastChild.content.trimEnd();
       const range = check(content, "end")!;
 
@@ -82,7 +82,7 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
     transform(tokens, index) {
       const inline = tokens[index];
       const children = inline.children!;
-      const lastChild = children[children.length - 1];
+      const lastChild = children.at(-1)!;
       const content = lastChild.content.trimEnd();
       const range = check(content, "end")!;
 
@@ -122,7 +122,7 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
     transform(tokens, index) {
       const inline = tokens[index];
       const children = inline.children!;
-      const lastChild = children[children.length - 1];
+      const lastChild = children.at(-1)!;
       const content = lastChild.content.trimEnd();
       const range = check(content, "end")!;
 

@@ -53,13 +53,13 @@ export const isCjkCharacter = (codePoint: number): boolean =>
  * Whether the code point is an Ideographic Variation Selector: the Variation Selectors Supplement block, U+E0100 to U+E01EF, which picks a glyph variant of the ideograph before it.
  */
 export const isIdeographicVariationSelector = (codePoint: number): boolean =>
-  codePoint >= 0xe0100 && codePoint <= 0xe01ef;
+  codePoint >= 0xe_01_00 && codePoint <= 0xe_01_ef;
 
 /**
  * Whether the code point is a Non-emoji General-use Variation Selector: the Variation Selectors block, U+FE00 to U+FE0E, without U+FE0F, the selector that asks for emoji presentation.
  */
 export const isNonEmojiVariationSelector = (codePoint: number): boolean =>
-  codePoint >= 0xfe00 && codePoint <= 0xfe0e;
+  codePoint >= 0xfe_00 && codePoint <= 0xfe_0e;
 
 /**
  * Whether the two code points form a CJK ambiguous punctuation sequence: a standardized variation sequence that asks for the fullwidth form of punctuation whose East Asian Width is A, such as `“` followed by U+FE01. Alone, `“` is not a CJK character.
@@ -89,7 +89,7 @@ export const codePointBefore = (
   }
   if (index > 1) {
     const pair = text.codePointAt(index - 2)!;
-    if (pair > 0xffff) {
+    if (pair > 0xff_ff) {
       return pair;
     }
   }

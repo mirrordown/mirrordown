@@ -43,8 +43,8 @@ describe("tabs + definition-list", () => {
     it("remark: Demo and Code are sibling tabs", () => {
       const html = remd(src);
       const labels = [
-        ...html.matchAll(/class="markdown-tabs-label"[^>]*>([^<]+)</g)
-      ].map((m) => m[1]);
+        ...html.matchAll(/class="markdown-tabs-label"[^>]*>(?<label>[^<]+)</g)
+      ].map((m) => m.groups?.label);
       expect(labels).toEqual(["Demo", "Code"]);
     });
 
@@ -81,8 +81,8 @@ describe("tabs + definition-list", () => {
     it("remark: Demo and Code are sibling tabs", () => {
       const html = remd(src);
       const labels = [
-        ...html.matchAll(/class="markdown-tabs-label"[^>]*>([^<]+)</g)
-      ].map((m) => m[1]);
+        ...html.matchAll(/class="markdown-tabs-label"[^>]*>(?<label>[^<]+)</g)
+      ].map((m) => m.groups?.label);
       expect(labels).toEqual(["Demo", "Code"]);
     });
 

@@ -79,28 +79,30 @@ describe("mermaid-pele/remd", () => {
   });
 });
 
+const pre = (
+  properties: Element["properties"],
+  children: Element["children"]
+): Root => ({
+  type: `root`,
+  children: [{ type: `element`, tagName: `pre`, properties, children }]
+});
+
+const code = (className: string | string[], value: string): Element => ({
+  type: `element`,
+  tagName: `code`,
+  // Trees from other tools can hold a class name as one string, which hast's types don't allow but the plugin still reads.
+  properties: { className } as Element["properties"],
+  children: [{ type: `text`, value }]
+});
+
 // rehype-mermaid also reads diagrams written as HTML, which markdown-it and Sätteri keep as raw HTML, so these trees are built by hand.
 describe("mermaid-pele/remd: diagrams in HTML", () => {
-  const pre = (
-    properties: Element["properties"],
-    children: Element["children"]
-  ): Root => ({
-    type: `root`,
-    children: [{ type: `element`, tagName: `pre`, properties, children }]
-  });
-  const code = (className: string | string[], value: string): Element => ({
-    type: `element`,
-    tagName: `code`,
-    // Trees from other tools can hold a class name as one string, which hast's types don't allow but the plugin still reads.
-    properties: { className } as Element["properties"],
-    children: [{ type: `text`, value }]
-  });
   const html = unified()
     .use(rehypeMermaidPele, options)
     .use(rehypeStringify, { allowDangerousHtml: true });
   const run = (tree: Root) => normalizeHtml(html.stringify(html.runSync(tree)));
   const diagram = `flowchart LR\n  A --> B\n`;
-  const rendered = render("```mermaid\n" + diagram + "```");
+  const rendered = render(`\`\`\`mermaid\n${diagram}\`\`\``);
 
   it('renders a <pre class="mermaid">', () => {
     expect(

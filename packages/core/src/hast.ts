@@ -148,8 +148,8 @@ export const unwrapImageParagraph = <C extends HastLike>(
 /** The rank of an `h1`–`h6` element, or `undefined`. */
 export const headingRank = (node: HastLike): number | undefined => {
   if (node.type !== `element`) return undefined;
-  const match = /^h([1-6])$/i.exec(node.tagName ?? ``);
-  return match ? Number(match[1]) : undefined;
+  const match = /^h(?<rank>[1-6])$/i.exec(node.tagName ?? ``);
+  return match ? Number(match.groups?.rank) : undefined;
 };
 
 /**
@@ -199,10 +199,10 @@ export const LIGHTBOX_MARKER = /(?:^|\s)!$/;
  * A short, stable lightbox id from an image src (FNV-1a, base36): the same image always gets the same id, so repeated references share one dialog.
  */
 export const lightboxId = (src: string): string => {
-  let hash = 2166136261;
+  let hash = 2_166_136_261;
   for (let i = 0; i < src.length; i += 1) {
     hash ^= src.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+    hash = Math.imul(hash, 16_777_619);
   }
   return `markdown-lightbox-${(hash >>> 0).toString(36)}`;
 };

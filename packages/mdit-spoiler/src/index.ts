@@ -52,6 +52,77 @@ const textWithPipeTerminator = (
   return true;
 };
 
+const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
+  const loneMarkers: number[] = [];
+  // The closers of the pairs around the current delimiter, innermost last.
+  const around: number[] = [];
+
+  for (const [i, startDelim] of delimiters.entries()) {
+    if (startDelim.marker !== 0x7c /* | */) {
+      continue;
+    }
+
+    if (startDelim.end === -1) {
+      continue;
+    }
+
+    const endDelim = delimiters[startDelim.end];
+    const openToken = state.tokens[startDelim.token];
+    const closeToken = endDelim && state.tokens[endDelim.token];
+    if (!endDelim || !openToken || !closeToken) {
+      continue;
+    }
+
+    while ((around.at(-1) ?? Infinity) < i) {
+      around.pop();
+    }
+
+    if (around.length >= MAX_DEPTH) {
+      continue;
+    }
+
+    around.push(startDelim.end);
+
+    openToken.type = `spoiler_open`;
+    openToken.tag = `span`;
+    openToken.nesting = 1;
+    openToken.markup = `||`;
+    openToken.content = ``;
+
+    closeToken.type = `spoiler_close`;
+    closeToken.tag = `span`;
+    closeToken.nesting = -1;
+    closeToken.markup = `||`;
+    closeToken.content = ``;
+
+    const beforeClose = state.tokens[endDelim.token - 1];
+    if (beforeClose?.type === `text` && beforeClose.content === `|`) {
+      loneMarkers.push(endDelim.token - 1);
+    }
+  }
+
+  // odd-length delimiter sequences leave a lone marker that must move after
+  // spoiler_close tags
+  for (let k = loneMarkers.length - 1; k >= 0; k--) {
+    const i = loneMarkers[k];
+    if (i === undefined) continue;
+    let j = i + 1;
+
+    while (state.tokens[j]?.type === `spoiler_close`) {
+      j++;
+    }
+
+    j--;
+
+    const from = state.tokens[i];
+    const to = state.tokens[j];
+    if (i !== j && from && to) {
+      state.tokens[j] = from;
+      state.tokens[i] = to;
+    }
+  }
+};
+
 /**
  * markdown-it plugin for Discord-style spoiler syntax (`||text||`), rendering a
  * fully declarative, JavaScript-free click-to-reveal spoiler.
@@ -115,77 +186,6 @@ export function spoiler(md: MDit): void {
 
     return true;
   });
-
-  const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
-    const loneMarkers: number[] = [];
-    // The closers of the pairs around the current delimiter, innermost last.
-    const around: number[] = [];
-
-    for (const [i, startDelim] of delimiters.entries()) {
-      if (startDelim.marker !== 0x7c /* | */) {
-        continue;
-      }
-
-      if (startDelim.end === -1) {
-        continue;
-      }
-
-      const endDelim = delimiters[startDelim.end];
-      const openToken = state.tokens[startDelim.token];
-      const closeToken = endDelim && state.tokens[endDelim.token];
-      if (!endDelim || !openToken || !closeToken) {
-        continue;
-      }
-
-      while ((around.at(-1) ?? Infinity) < i) {
-        around.pop();
-      }
-
-      if (around.length >= MAX_DEPTH) {
-        continue;
-      }
-
-      around.push(startDelim.end);
-
-      openToken.type = `spoiler_open`;
-      openToken.tag = `span`;
-      openToken.nesting = 1;
-      openToken.markup = `||`;
-      openToken.content = ``;
-
-      closeToken.type = `spoiler_close`;
-      closeToken.tag = `span`;
-      closeToken.nesting = -1;
-      closeToken.markup = `||`;
-      closeToken.content = ``;
-
-      const beforeClose = state.tokens[endDelim.token - 1];
-      if (beforeClose?.type === `text` && beforeClose.content === `|`) {
-        loneMarkers.push(endDelim.token - 1);
-      }
-    }
-
-    // odd-length delimiter sequences leave a lone marker that must move after
-    // spoiler_close tags
-    for (let k = loneMarkers.length - 1; k >= 0; k--) {
-      const i = loneMarkers[k];
-      if (i === undefined) continue;
-      let j = i + 1;
-
-      while (state.tokens[j]?.type === `spoiler_close`) {
-        j++;
-      }
-
-      j--;
-
-      const from = state.tokens[i];
-      const to = state.tokens[j];
-      if (i !== j && from && to) {
-        state.tokens[j] = from;
-        state.tokens[i] = to;
-      }
-    }
-  };
 
   md.inline.ruler2.before(`emphasis`, `spoiler`, (state) => {
     const tokens_meta = state.tokens_meta;

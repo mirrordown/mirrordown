@@ -17,7 +17,8 @@ export const remarkImageSize: Plugin<[], Root> = () => (tree) => {
     const size = parseImageSize(node.alt ?? ``);
     if (!size) return;
     node.alt = size.description;
-    const data: ImageData = (node.data ??= {});
+    node.data ??= {};
+    const data: ImageData = node.data;
     // The size goes before the attributes another plugin wrote (an attribute block's), whose values win: the order markdown-it and Sätteri write too, whichever plugin ran first.
     data.hProperties = {
       width: size.width,

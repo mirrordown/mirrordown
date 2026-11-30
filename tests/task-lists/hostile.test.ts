@@ -99,9 +99,9 @@ describe("hostile input through task-lists: long runs", () => {
       `50,000 tabs after the box, then a line ending`,
       `- [?]${`\t`.repeat(50_000)}\nx`
     ],
-    [`4,000 boxes in a row`, `- ${`[?]`.repeat(4_000)}`],
+    [`4,000 boxes in a row`, `- ${`[?]`.repeat(4000)}`],
     [`20,000 characters after the box`, `- [?] ${`x`.repeat(20_000)}`],
-    [`2,000 nested items`, `- [?] a\n  `.repeat(2_000)]
+    [`2,000 nested items`, `- [?] a\n  `.repeat(2000)]
   ])("%s", { timeout: 60_000 }, (_name, input) => {
     const { html, slowest } = measure({}, input);
     expect(html).toStrictEqual(html.map(() => html[0]));
@@ -114,11 +114,7 @@ describe("hostile input through task-lists: long runs", () => {
     [`3,000 items with a box alone on its line`, `- [?]\n  a\n`],
     [`3,000 such items with CRLF`, `- [?] \r\n  a\r\n`]
   ])("%s", { timeout: 120_000 }, (_name, item) => {
-    const { html, slowest } = measure(
-      {},
-      item.repeat(3_000),
-      item.repeat(1_000)
-    );
+    const { html, slowest } = measure({}, item.repeat(3000), item.repeat(1000));
     expect(html).toStrictEqual(html.map(() => html[0]));
     expect(slowest).toBeLessThan(HOSTILE_TIME_LIMIT);
   });

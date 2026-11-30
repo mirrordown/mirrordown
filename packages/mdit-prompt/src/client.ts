@@ -39,8 +39,9 @@ const copy = async (prompt: Element): Promise<boolean> => {
 
 const copied = (button: HTMLElement): void => {
   const message = button.dataset.labelCopied ?? `Copied`;
-  if (!labels.has(button))
+  if (!labels.has(button)) {
     labels.set(button, button.getAttribute(`aria-label`) ?? ``);
+  }
   announce(message);
   button.dataset.state = `copied`;
   button.setAttribute(`aria-label`, message);

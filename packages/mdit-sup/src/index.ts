@@ -6,6 +6,29 @@ import type {
 
 const MARKER = 0x5e; /* ^ */
 
+const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
+  for (const start of delimiters) {
+    if (start.marker !== MARKER || start.end === -1) continue;
+    const end = delimiters[start.end];
+    const open = state.tokens[start.token];
+    const close = state.tokens[end.token];
+    Object.assign(open, {
+      type: `sup_open`,
+      tag: `sup`,
+      nesting: 1,
+      markup: `^`,
+      content: ``
+    });
+    Object.assign(close, {
+      type: `sup_close`,
+      tag: `sup`,
+      nesting: -1,
+      markup: `^`,
+      content: ``
+    });
+  }
+};
+
 /**
  * markdown-it plugin for `^superscript^` syntax, rendering `<sup>` elements. A single `^` is a delimiter run like emphasis: it opens when left-flanking, closes when right-flanking, pairs with the nearest opener, and its content is parsed as inline markup, so superscript nests with subscript and emphasis.
  */
@@ -31,29 +54,6 @@ export function sup(md: MDit): void {
     state.pos += scanned.length;
     return true;
   });
-
-  const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
-    for (const start of delimiters) {
-      if (start.marker !== MARKER || start.end === -1) continue;
-      const end = delimiters[start.end];
-      const open = state.tokens[start.token];
-      const close = state.tokens[end.token];
-      Object.assign(open, {
-        type: `sup_open`,
-        tag: `sup`,
-        nesting: 1,
-        markup: `^`,
-        content: ``
-      });
-      Object.assign(close, {
-        type: `sup_close`,
-        tag: `sup`,
-        nesting: -1,
-        markup: `^`,
-        content: ``
-      });
-    }
-  };
 
   md.inline.ruler2.after(`emphasis`, `sup`, (state) => {
     postProcess(state, state.delimiters);

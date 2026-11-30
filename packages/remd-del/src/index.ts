@@ -20,6 +20,7 @@ interface Delete extends Parent {
 /**
  * remark plugin for deletion syntax (`--text--`), wrapping each match in a `delete` mdast node that renders as a `<del>` element. The scan is shared with markdown-it's pairing rules and the Sätteri plugin through `@mirrordown/core`.
  */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkDel: Plugin<[], Root> = function () {
   // remd-cjk-friendly says in the processor's data whether runs flank by its rule. It is read when the tree is transformed, so the two plugins may be listed in either order.
   const data = this.data();

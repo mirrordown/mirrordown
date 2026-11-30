@@ -68,8 +68,10 @@ const promptOpen = (tokens: readonly Token[], close: number): number => {
     typeof meta !== `object` ||
     meta === null ||
     !(`fence` in meta)
-  )
+  ) {
     return -1;
+  }
+  // oxlint-disable-next-line unicorn/prefer-array-index-of -- `meta.fence` is `unknown`: `indexOf` would need a cast to `Token`, a comparison does not
   return tokens.findIndex((t) => t === meta.fence);
 };
 
@@ -174,10 +176,17 @@ const onlyImages = (children: readonly Token[]): boolean => {
             children[index + 1]?.type === `image`))
       ) &&
       !BREAKS.has(child.type)
-    )
+    ) {
       return false;
+    }
   }
   return images > 0;
+};
+
+const takeAttrs = (token: Token | undefined): Array<[string, string]> => {
+  const attrs = token?.attrs ?? [];
+  if (token) token.attrs = null;
+  return attrs;
 };
 
 /**
@@ -219,11 +228,6 @@ export const caption: PluginSimple = (md) => {
         make(`figcaption_close`, `figcaption`, -1),
         make(`figure_close`, `figure`, -1)
       ]);
-    };
-    const takeAttrs = (token: Token | undefined): Array<[string, string]> => {
-      const attrs = token?.attrs ?? [];
-      if (token) token.attrs = null;
-      return attrs;
     };
     const captioned = new Set<Token>();
 
@@ -295,8 +299,9 @@ export const caption: PluginSimple = (md) => {
       for (let i = index + 1; i < close; i++) {
         const t = tokens[i]!;
         if (t.type === `tbody_open`) inBody = true;
-        if (inBody && t.type === `tr_open`)
+        if (inBody && t.type === `tr_open`) {
           rows.push({ open: i, close: closeOf(tokens, i) });
+        }
       }
       const first = rows.findIndex(({ open }) => {
         const tr = tokens[open]!;
@@ -322,12 +327,15 @@ export const caption: PluginSimple = (md) => {
       const author = takeAttrs(tokens[captionRows.at(-1)!.open + 1]).filter(
         ([name, value]) => !(name === `style` && value === align)
       );
-      for (const { open, close: rowClose } of captionRows)
+      for (const { open, close: rowClose } of captionRows) {
         for (let i = open; i <= rowClose; i++) dropped.add(tokens[i]!);
+      }
       // A body left without rows goes too, as remark leaves it out.
-      if (first === 0)
-        for (let i = index; i < close; i++)
+      if (first === 0) {
+        for (let i = index; i < close; i++) {
           if (tokens[i]!.type.startsWith(`tbody_`)) dropped.add(tokens[i]!);
+        }
+      }
       wrap(token, tokens[close]!, captionChildren(captionLines), author);
       captioned.add(token);
     }
@@ -354,10 +362,14 @@ export const caption: PluginSimple = (md) => {
       // The source line a caption line is written on, `undefined` for a line that isn't one. A line's place is counted in breaks from the paragraph's start, then from its end: a code span that spans lines hides a line ending (it has no break token), and attributes on a line of their own are taken off the paragraph's end, so each count is right where the other can be wrong.
       const captionLineAt = (i: number): string | undefined => {
         const text = paraLines[i]?.[0];
-        if (text?.type !== `text` || !startsCaption(text.content))
+        if (text?.type !== `text` || !startsCaption(text.content)) {
           return undefined;
-        const before = numbered[i]!.breaks;
-        return [start + before, open.map![1] - 1 - (breaks - before)]
+        }
+        const breaksBefore = numbered[i]!.breaks;
+        return [
+          start + breaksBefore,
+          open.map![1] - 1 - (breaks - breaksBefore)
+        ]
           .map((line) => context.lines[line] ?? ``)
           .find(isCaptionLine);
       };
@@ -379,8 +391,9 @@ export const caption: PluginSimple = (md) => {
             tokens.some((_, i) => promptOpen(tokens, i) === index - 1)) ||
           definitionAbove(target, previous, open.map[0], above) ||
           captioned.has(target)
-        )
+        ) {
           continue;
+        }
         const author = takeAttrs(open);
         dropped.add(open).add(inline).add(close);
         wrap(target, previous, captionChildren(paraLines), author);
@@ -418,7 +431,9 @@ export const caption: PluginSimple = (md) => {
         const { target } = segment;
         if (target === open) {
           // An image alone is the figure's content; otherwise the paragraph shows, even in a tight list.
-          open.hidden = close.hidden = onlyImages(head);
+          const hidden = onlyImages(head);
+          open.hidden = hidden;
+          close.hidden = hidden;
           wrap(open, close, children, properties);
         } else {
           wrap(

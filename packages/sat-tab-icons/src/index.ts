@@ -50,13 +50,6 @@ export const satteriTabIcons = (
     defineHastPlugin({
       name: `tab-icons`,
       after(root, ctx) {
-        const walk = (children: readonly HastNode[]): void => {
-          for (const node of children) {
-            if (node.type !== `element`) continue;
-            if (hasClass(node, containerClass)) decorate(node);
-            walk(node.children);
-          }
-        };
         const decorate = (group: Element): void => {
           const [labelsRow] = childrenWithClass(
             group,
@@ -124,11 +117,20 @@ export const satteriTabIcons = (
               else ctx.replaceNode(first, { type: `text`, value: rest });
               if (panel) ctx.setProperty(panel, `ariaLabel`, text);
             }
-            if (icon)
+            if (icon) {
               ctx.prependChild(label, {
                 type: `raw`,
                 value: tabIconMarkup(icon)
               });
+            }
+          }
+        };
+
+        const walk = (children: readonly HastNode[]): void => {
+          for (const node of children) {
+            if (node.type !== `element`) continue;
+            if (hasClass(node, containerClass)) decorate(node);
+            walk(node.children);
           }
         };
         walk(root.children);

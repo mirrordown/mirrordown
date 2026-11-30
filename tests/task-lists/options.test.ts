@@ -71,8 +71,11 @@ const cases: readonly (readonly [string, TaskListsOptions, string, string])[] =
       { fallback: true },
       "- [?] a\n- [x] b",
       list(
-        item("?", "Question", "a") +
-          '<li class="task-list-item"><input type="checkbox" checked disabled> b</li>'
+        `${item(
+          "?",
+          "Question",
+          "a"
+        )}<li class="task-list-item"><input type="checkbox" checked disabled> b</li>`
       )
     ],
     [

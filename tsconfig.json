@@ -1,6 +1,12 @@
 {
   "extends": "@saeris/configs/tsconfig",
-  "include": ["./**/*.{j,t}s?(x)", "./**/*.spec.ts"],
+  "include": [
+    "./**/*.js",
+    "./**/*.jsx",
+    "./**/*.ts",
+    "./**/*.tsx",
+    "./**/*.spec.ts"
+  ],
   "exclude": [
     "node_modules",
     ".yarn",

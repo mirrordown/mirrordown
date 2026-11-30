@@ -2,8 +2,8 @@ import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
 import type Token from "markdown-it/lib/token.mjs";
 
 // Matches: %{1,6}+? label text
-// Groups: 1=% string (depth), 2=+ (open marker, optional), 3=label text
-export const TAB_HEADER_RE = /^(%{1,6})(\+)? (.*)/;
+// Groups: the % string (depth), the + (open marker, optional), the label text
+export const TAB_HEADER_RE = /^(?<percents>%{1,6})(?<plus>\+)? (?<label>.*)/;
 
 // Matches: > or ><space> continuation line
 export const CONTINUATION_RE = /^> ?/;
@@ -18,7 +18,9 @@ export const parseTabHeader = (line: string): ParsedTabHeader | null => {
   // Spaces at the end of the line are not part of the header (two or more would be a hard break in a paragraph; a header is one line), so a marker followed only by spaces isn't one, as in the other engines, which never see them.
   const m = TAB_HEADER_RE.exec(line.trimEnd());
   if (!m) return null;
-  return { depth: m[1].length, open: m[2] === "+", label: m[3] };
+  // A match of the named groups above always has `groups`.
+  const { percents, plus, label } = m.groups!;
+  return { depth: percents.length, open: plus === "+", label };
 };
 
 // The marker takes one column of a tab after it, as it takes a space; the tab's other two columns stay as indentation, so the line isn't read as indented code.
@@ -73,8 +75,9 @@ export const paragraphOpen = (
     last >= 0 &&
     tokens[last].nesting === -1 &&
     tokens[last].type !== "paragraph_close"
-  )
+  ) {
     last--;
+  }
   return tokens[last]?.type === "paragraph_close";
 };
 
@@ -110,18 +113,18 @@ export const slugify = (text: string): string =>
   text
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/[^\w\s-]/g, "")
+    .replaceAll(/[\s_]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
 
 // content-based: same label set → same id regardless of page position
 export const groupId = (labels: string[]): string => {
-  const key = [...labels].map(slugify).sort().join("-");
+  const key = [...labels].map(slugify).toSorted().join("-");
   return djb2(key).toString(16);
 };
 
 // A group's block id: its group id with the group's index among the document's tab groups, counted in the order they open, as the remark and Sätteri plugins count them.
 export const blockId = (index: number, gId: string): string => {
   const key = `${index}:${gId}`;
-  return "tabs-" + djb2(key).toString(16);
+  return `tabs-${djb2(key).toString(16)}`;
 };

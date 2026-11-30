@@ -10,10 +10,9 @@
 // which now packs lazily.) Runs in the package dir; the working src/ that JSR
 // publishes is untouched.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 
 // Parse the flat `catalog:` block (key: value) from .yarnrc.yml.
 const catalog = {};
@@ -25,8 +24,10 @@ for (const line of readFileSync(join(root, ".yarnrc.yml"), "utf8").split(
     inCatalog = true;
   } else if (inCatalog) {
     if (/^\S/.test(line)) break; // next top-level key ends the block
-    const m = line.match(/^\s+"?([^":\s]+)"?:\s*"?([^"\s]+)"?\s*$/);
-    if (m) catalog[m[1]] = m[2];
+    const m = line.match(
+      /^\s+"?(?<name>[^":\s]+)"?:\s*"?(?<range>[^"\s]+)"?\s*$/
+    );
+    if (m) catalog[m.groups.name] = m.groups.range;
   }
 }
 

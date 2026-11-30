@@ -72,9 +72,10 @@ export const remarkTags: Plugin<[TagsOptions?], Root> = (options) => {
       for (const child of node.children) {
         if (child.type === `tag`) {
           const [text] = child.children;
-          if (text?.type === `text`)
+          if (text?.type === `text`) {
             // The walk meets the tags in document order.
             collector.add(text.value.slice(1));
+          }
           continue;
         }
         // A link's text is the link's: a tag is never read in it.
@@ -82,8 +83,9 @@ export const remarkTags: Plugin<[TagsOptions?], Root> = (options) => {
           `children` in child &&
           child.type !== `link` &&
           child.type !== `linkReference`
-        )
+        ) {
           walk(child, inCell);
+        }
       }
     };
     walk(tree, false);

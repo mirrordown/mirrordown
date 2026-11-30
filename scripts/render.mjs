@@ -3,8 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const HELP = `Render Markdown through the three Mirrordown presets and compare the engines.
 
@@ -99,7 +98,7 @@ const readInput = () => {
 };
 const input = readInput();
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const work = mkdtempSync(join(tmpdir(), `mirrordown-render-`));
 const requestPath = join(work, `request.json`);
 const outputPath = join(work, `result.json`);

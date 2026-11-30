@@ -49,8 +49,9 @@ export const satteriFileTree = (
             block.source,
             hastAttributes(block.element.properties)
           );
-          if (html !== undefined)
+          if (html !== undefined) {
             ctx.replaceNode(node, { type: `raw`, value: html });
+          }
         }
       }
     });

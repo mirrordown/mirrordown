@@ -3,8 +3,7 @@
 //
 //   node scripts/generate-obsidian-corpus.mjs <path to remark-obsidian>/test/parity/goldens/obsidian.json <commit>
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const [input, commit] = process.argv.slice(2);
 if (!input || !commit) {
@@ -14,14 +13,14 @@ if (!input || !commit) {
   process.exit(1);
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const recorded = JSON.parse(readFileSync(input, `utf8`));
 
 // A callout in Obsidian's HTML, by its fold marker: "" (not foldable), "+" or "-".
 const callouts = (html) =>
-  [...html.matchAll(/<div\b[^>]*\bdata-callout-fold="([^"]*)"[^>]*>/g)].map(
-    ([, fold]) => fold
-  );
+  [
+    ...html.matchAll(/<div\b[^>]*\bdata-callout-fold="(?<fold>[^"]*)"[^>]*>/g)
+  ].map(([, fold]) => fold);
 
 const cases = Object.values(recorded.cases).map(
   ({ id, markdown, obsidian }) => ({

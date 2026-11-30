@@ -73,6 +73,20 @@ export interface TagNodes<N> {
   tag: (name: string, href: string) => N;
 }
 
+// The escaped characters of a run of text nodes, as indices into their joined values.
+const runEscapes = <N extends TextLikeNode>(
+  run: readonly N[],
+  escapes: (node: N) => ReadonlySet<number>
+): Set<number> => {
+  const escaped = new Set<number>();
+  let offset = 0;
+  for (const node of run) {
+    for (const index of escapes(node)) escaped.add(offset + index);
+    offset += typeof node.value === `string` ? node.value.length : 0;
+  }
+  return escaped;
+};
+
 /**
  * The children of an mdast parent with the tags in their text made nodes, or `undefined` when they hold none. Adjacent text nodes are read as one run, as markdown-it reads its text tokens. A run's first character can open a tag when the run is the parent's first child or follows a hard line break (`break`); after any other node (code, a link, an image, raw HTML, emphasis) it can't. `escapes` gives the indices of a text node's escaped characters (see `textEscapes`). The pieces of a split run keep a record of theirs (see `carryEscapes`), so a plugin that scans after this one still tells an escaped delimiter from a real one. `first` says whether a tag may open the parent's content: not a key's (`[[#heading]]`), which in Obsidian is a link to a heading.
  */
@@ -136,20 +150,6 @@ export const tagChildren = <N extends TextLikeNode>(
   return changed ? out : undefined;
 };
 
-// The escaped characters of a run of text nodes, as indices into their joined values.
-const runEscapes = <N extends TextLikeNode>(
-  run: readonly N[],
-  escapes: (node: N) => ReadonlySet<number>
-): Set<number> => {
-  const escaped = new Set<number>();
-  let offset = 0;
-  for (const node of run) {
-    for (const index of escapes(node)) escaped.add(offset + index);
-    offset += typeof node.value === `string` ? node.value.length : 0;
-  }
-  return escaped;
-};
-
 /** What makes two tags the same tag: Obsidian compares them ignoring case. */
 export const tagKey = (name: string): string => name.toLowerCase();
 
@@ -167,10 +167,11 @@ export const tagAncestors = (name: string): string[] => {
   return names;
 };
 
+const withoutHash = (name: string): string =>
+  name.startsWith(`#`) ? name.slice(1) : name;
+
 // The tags a frontmatter's `tags` property lists, read as Obsidian reads it: a list of strings or a single string, each without a leading `#`. A frontmatter without the property, or with it empty (`tags:` in YAML, which is `null`), lists none. `undefined` when it holds anything else.
 const listedTags = (value: unknown): string[] | undefined => {
-  const withoutHash = (name: string): string =>
-    name.startsWith(`#`) ? name.slice(1) : name;
   if (value === undefined || value === null) return [];
   if (typeof value === `string`) return [withoutHash(value)];
   if (!Array.isArray(value)) return undefined;

@@ -98,8 +98,8 @@ const PREFIX = /^(?:[├└┣┗╰`+|][─━-]+ ?|[│┃|]|[-*+] |\s)*/u;
 const SUMMARY = /^\d+ (?:director(?:y|ies)|files?)(?:, \d+ files?)?$/;
 // A comment: `#` or `//` after a space, followed by a space or nothing. Both patterns look at one space before their marker, not at the run of them: a `\s+` is tried again from every space of a long run, which takes the square of its length.
 const COMMENT = /(?<=\s)(?:#|\/\/)(?=\s|$)/;
-const STATUS = /\s\[([AMDRUI])\]$/;
-const HIGHLIGHT = /^\*\*(.+)\*\*$/;
+const STATUS = /\s\[(?<status>[AMDRUI])\]$/;
+const HIGHLIGHT = /^\*\*(?<name>.+)\*\*$/;
 const PLACEHOLDER = /^(?:\.{3}|…)$/;
 const COLLAPSED = /\/(?:\.{3}|…)$/;
 
@@ -135,12 +135,12 @@ const parseRow = (line: string): Row | undefined => {
   let status: FileTreeStatus | undefined;
   const statusAt = STATUS.exec(rest);
   if (statusAt) {
-    status = STATUSES.get(statusAt[1] ?? ``);
+    status = STATUSES.get(statusAt.groups?.status ?? ``);
     rest = rest.slice(0, statusAt.index).trimEnd();
   }
   const highlighted = HIGHLIGHT.exec(rest);
-  let name = (highlighted?.[1] ?? rest).trim();
-  if (PLACEHOLDER.test(name))
+  let name = (highlighted?.groups?.name ?? rest).trim();
+  if (PLACEHOLDER.test(name)) {
     return {
       name: `…`,
       kind: `more`,
@@ -152,6 +152,7 @@ const parseRow = (line: string): Row | undefined => {
       column: prefix.length,
       slash: false
     };
+  }
   const collapsed = COLLAPSED.test(name);
   if (collapsed) name = name.replace(COLLAPSED, ``);
   const slash = collapsed || (name.length > 1 && name.endsWith(`/`));
@@ -185,7 +186,7 @@ const toEntry = ({ column: _, slash, ...row }: Row): FileTreeEntry => ({
  */
 export const parseFileTree = (source: string): FileTreeEntry[] => {
   const lines = source
-    .replace(/\r\n?/g, `\n`)
+    .replaceAll(/\r\n?/g, `\n`)
     .split(`\n`)
     .map(expandTabs)
     .filter((line) => line.trim() !== ``);
@@ -195,8 +196,9 @@ export const parseFileTree = (source: string): FileTreeEntry[] => {
   for (const line of lines) {
     const row = parseRow(line);
     if (!row) continue;
-    while (open.length > 0 && (open.at(-1)?.column ?? 0) >= row.column)
+    while (open.length > 0 && (open.at(-1)?.column ?? 0) >= row.column) {
       open.pop();
+    }
     (open.at(-1)?.children ?? roots).push(row);
     // A placeholder holds nothing: rows below it go under the row above it.
     if (row.kind !== `more`) open.push(row);
@@ -210,16 +212,26 @@ export const parseFileTree = (source: string): FileTreeEntry[] => {
 };
 
 const escapeText = (value: string): string =>
-  value.replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`);
+  value
+    .replaceAll("&", `&amp;`)
+    .replaceAll("<", `&lt;`)
+    .replaceAll(">", `&gt;`);
 
 const escapeAttribute = (value: string): string =>
-  value.replace(/&/g, `&amp;`).replace(/"/g, `&quot;`);
+  value.replaceAll("&", `&amp;`).replaceAll('"', `&quot;`);
 
 /** A row's icon: SVG markup, and the Seti color it takes, if any. */
 export interface FileTreeIcon {
   svg: string;
   color: FileTreeColor | undefined;
 }
+
+// The tables are plain objects, and a file can be named after what every object inherits (`constructor`, `toString`): only a table's own keys are icons.
+const own = <T>(
+  table: Record<string, T> | undefined,
+  key: string
+): T | undefined =>
+  table && Object.hasOwn(table, key) ? table[key] : undefined;
 
 /** The icon a file or folder named `name` gets. */
 export const fileTreeIcon = (
@@ -228,23 +240,18 @@ export const fileTreeIcon = (
   icons: FileTreeIconOptions = {}
 ): FileTreeIcon => {
   const fallback = SETI_ICONS[`default`] ?? ``;
-  if (folder)
+  if (folder) {
     return {
       svg: icons.folder ?? SETI_ICONS[`folder`] ?? fallback,
       color: undefined
     };
+  }
   const seti = ([icon, color]: FileTreeIconEntry): FileTreeIcon => ({
     svg: SETI_ICONS[icon] ?? fallback,
     color
   });
   // A row may be a path, such as `components/Button.tsx`: its last part names it.
   const base = name.slice(name.lastIndexOf(`/`) + 1);
-  // The tables are plain objects, and a file can be named after what every object inherits (`constructor`, `toString`): only a table's own keys are icons.
-  const own = <T>(
-    table: Record<string, T> | undefined,
-    key: string
-  ): T | undefined =>
-    table && Object.hasOwn(table, key) ? table[key] : undefined;
   const custom = own(icons.names, base);
   if (custom) return { svg: custom, color: undefined };
   const named = own(SETI_NAMES, base);
@@ -257,8 +264,9 @@ export const fileTreeIcon = (
     const byExtension = own(SETI_EXTENSIONS, extension);
     if (byExtension) return seti(byExtension);
   }
-  for (const [part, entry] of Object.entries(SETI_PARTIALS))
+  for (const [part, entry] of Object.entries(SETI_PARTIALS)) {
     if (base.includes(part)) return seti(entry);
+  }
   return icons.file
     ? { svg: icons.file, color: undefined }
     : seti([`default`, `white`]);
@@ -311,8 +319,9 @@ const commentColor = (theme: FileTreeTheme): string | undefined => {
       typeof rule.scope === `string`
         ? rule.scope.split(`,`).map((scope) => scope.trim())
         : (rule.scope ?? []);
-    if (scopes.includes(`comment`) && isColor(rule.settings?.foreground))
+    if (scopes.includes(`comment`) && isColor(rule.settings?.foreground)) {
       return rule.settings.foreground;
+    }
   }
   return undefined;
 };
@@ -346,8 +355,9 @@ export const fileTreeThemeStyle = (
     }
   } else {
     entries.push(...themeColors(theme));
-    if (theme.type === `light` || theme.type === `dark`)
+    if (theme.type === `light` || theme.type === `dark`) {
       scheme = `color-scheme:${theme.type};`;
+    }
   }
   return (
     scheme +
@@ -363,8 +373,9 @@ const renderRow = (
   entry: FileTreeEntry,
   icons: FileTreeIconOptions
 ): string => {
-  if (entry.kind === `more`)
+  if (entry.kind === `more`) {
     return `<span class="${FILE_TREE_CLASS}-name">…</span>`;
+  }
   const { svg, color } = fileTreeIcon(
     entry.name,
     entry.kind === `folder`,
@@ -407,8 +418,9 @@ const renderEntries = (
           : entry.collapsed
             ? [MORE]
             : [];
-      if (entry.kind !== `folder` || children.length === 0)
+      if (entry.kind !== `folder` || children.length === 0) {
         return `${open}<span class="${FILE_TREE_CLASS}-row">${row}</span></li>`;
+      }
       return `${open}<details${entry.collapsed ? `` : ` open`}><summary class="${FILE_TREE_CLASS}-row">${row}</summary><ul>${renderEntries(children, depth + 1, icons)}</ul></details></li>`;
     })
     .join(``);

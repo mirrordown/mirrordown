@@ -146,11 +146,12 @@ describe("block-ids with github-alerts' titles option", () => {
   });
 });
 
+const tab = (panel: string, group = ``): string =>
+  `<div class="markdown-tabs" data-tabs-group="2b606"${group}><div class="markdown-tabs-labels"><input type="radio" name="tabs-fdb5a87f" id="tabs-fdb5a87f-0" hidden checked><label class="markdown-tabs-label" for="tabs-fdb5a87f-0">A</label></div><div class="markdown-tabs-panels"><section class="markdown-tabs-panel" aria-label="A">${panel}</section></div></div>`;
+
 // A tab panel or a step is written with `>` but is not a quote: a marker in one names its own paragraph or item, and a real quote inside is named as a quote. A marker alone after the container names the container.
 describe("block-ids with tabs and steps", () => {
   const render = renderAll([`blockIds`, `tabs`, `steps`]);
-  const tab = (panel: string, group = ``): string =>
-    `<div class="markdown-tabs" data-tabs-group="2b606"${group}><div class="markdown-tabs-labels"><input type="radio" name="tabs-fdb5a87f" id="tabs-fdb5a87f-0" hidden checked><label class="markdown-tabs-label" for="tabs-fdb5a87f-0">A</label></div><div class="markdown-tabs-panels"><section class="markdown-tabs-panel" aria-label="A">${panel}</section></div></div>`;
 
   it.each([
     {

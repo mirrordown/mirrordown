@@ -35,12 +35,13 @@ export const satteriCjkBreaks =
           text: (node, value, data) => {
             const text = node as unknown as Text;
             ctx.setField(text, `value`, value);
-            if (data !== node.data)
+            if (data !== node.data) {
               ctx.setField(
                 text,
                 `data`,
                 (data ?? null) as Record<string, unknown> | null
               );
+            }
           },
           children: (parent, children) => {
             ctx.setField(

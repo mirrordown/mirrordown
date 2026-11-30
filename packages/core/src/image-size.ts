@@ -11,7 +11,7 @@ export interface ImageSize {
 }
 
 // A width, and optionally a lower-case `x` and a height: each one to five ASCII digits, not starting with `0`. Anchored at both ends, so nothing else may follow: `100px`, `100 `, `100x`.
-const SIZE = /^([1-9][0-9]{0,4})(?:x([1-9][0-9]{0,4}))?$/;
+const SIZE = /^(?<width>[1-9][0-9]{0,4})(?:x(?<height>[1-9][0-9]{0,4}))?$/;
 
 const WHITESPACE = ` \t\n\f\r`;
 

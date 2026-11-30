@@ -49,7 +49,7 @@ const classify = (char: string): Neighbour =>
 // The whole character that ends before `index`, or starts at it: markdown-it joins a surrogate pair before it classifies the character.
 const charBefore = (value: string, index: number): string => {
   const pair = value.slice(Math.max(index - 2, 0), index);
-  return pair.codePointAt(0)! > 0xffff ? pair : pair.slice(-1);
+  return pair.codePointAt(0)! > 0xff_ff ? pair : pair.slice(-1);
 };
 const charAt = (value: string, index: number): string =>
   String.fromCodePoint(value.codePointAt(index)!);
@@ -245,7 +245,7 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
         lone.push(closer.item - 1);
       }
     }
-    for (const i of lone.reverse()) {
+    for (const i of lone.toReversed()) {
       let j = i + 1;
       while (items[j]?.kind === `closing`) j++;
       j--;

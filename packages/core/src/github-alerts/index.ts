@@ -10,9 +10,9 @@ import { carryEscapes, textEscapes, type TextLikeNode } from "../escapes.js";
 export { ALERT_ALIASES, DEFAULT_TITLE, ICONS };
 export type { AlertOptions, AlertType };
 
-// Groups: 1=identifier, 2=metadata (after `|`), 3=foldable marker (+/-). Neither the identifier nor the metadata crosses a line ending: markdown-it ends its text token there, so a marker that did would be one in remark and Sätteri only. After the marker comes whitespace or the end of the text: `[!NOTE]x` and `[!NOTE]-x` are no markers, and the quote stays a quote, as it does in Obsidian and on GitHub.
+// Groups: the identifier, the metadata (after `|`) and the foldable marker (+/-). Neither the identifier nor the metadata crosses a line ending: markdown-it ends its text token there, so a marker that did would be one in remark and Sätteri only. After the marker comes whitespace or the end of the text: `[!NOTE]x` and `[!NOTE]-x` are no markers, and the quote stays a quote, as it does in Obsidian and on GitHub.
 const MARKER_RE =
-  /^\[!([^\]|\r\n]+)(?:\|([^\]\r\n]*))?\]([+-])?(?=[ \t\r\n]|$)/;
+  /^\[!(?<keyword>[^\]|\r\n]+)(?:\|(?<metadata>[^\]\r\n]*))?\](?<fold>[+-])?(?=[ \t\r\n]|$)/;
 
 /** An alert marker (`[!TYPE|metadata]+`) at the start of a text, split into its parts. */
 export interface AlertMarker {
@@ -41,7 +41,7 @@ export const matchAlertMarker = (text: string): AlertMarker | null => {
 
 /** Whether a source line opens an alert (`> [!NOTE]`), after its `>` markers and indentation, whether or not the alerts plugin reads it: a block that takes the quote after it as more of its content (a step body) leaves an alert be. */
 export const isAlertMarkerLine = (line: string): boolean =>
-  MARKER_RE.test(line.replace(/^[ 	>]*/, ``));
+  MARKER_RE.test(line.replace(/^[ \t>]*/, ``));
 
 const capitalize = (s: string): string =>
   s.charAt(0).toUpperCase() + s.slice(1);
@@ -61,6 +61,13 @@ export interface AlertResolver {
   containerClass: string;
 }
 
+// Own properties only, wherever a keyword or type from the document is the key: `constructor` and `toString` are members of every object, and are not types anyone registered.
+const own = <V>(map: Partial<Record<string, V>>, key: string): V | undefined =>
+  Object.hasOwn(map, key) ? map[key] : undefined;
+
+const isAlertType = (type: string): type is AlertType =>
+  Object.hasOwn(DEFAULT_TITLE, type);
+
 /** Resolve alert keywords, titles and icons the same way in every engine. */
 export const createAlertResolver = (
   options: AlertOptions = {}
@@ -73,14 +80,9 @@ export const createAlertResolver = (
     containerClass = `markdown-alert`,
     fallback = true
   } = options;
-  // Own properties only, wherever a keyword or type from the document is the key: `constructor` and `toString` are members of every object, and are not types anyone registered.
-  const own = <V>(
-    map: Partial<Record<string, V>>,
-    key: string
-  ): V | undefined => (Object.hasOwn(map, key) ? map[key] : undefined);
   // As Obsidian reads a type: `[! My type ]` is `my-type`.
   const normalise = (keyword: string): string => {
-    const id = keyword.trim().replace(/\s+/g, `-`);
+    const id = keyword.trim().replaceAll(/\s+/g, `-`);
     return matchCaseInsensitive ? id.toLowerCase() : id;
   };
   // A keyword is normalised before the lookup, so the keys of `options.types` are too.
@@ -94,8 +96,6 @@ export const createAlertResolver = (
   const registered = new Set(Object.values(extraTypes));
   // Titles may name user-defined types from `options.types` too.
   const customTitles: Partial<Record<string, string>> = titles;
-  const isAlertType = (type: string): type is AlertType =>
-    Object.hasOwn(DEFAULT_TITLE, type);
   return {
     resolve: (keyword) => {
       const id = normalise(keyword);
@@ -112,13 +112,13 @@ export const createAlertResolver = (
       capitalize(registered.has(type) ? type : type.replaceAll(`-`, ` `)),
     // A fallback type looks like a note until a stylesheet says otherwise.
     iconFor: (type) =>
-      !icons
-        ? ``
-        : isAlertType(type)
+      icons
+        ? isAlertType(type)
           ? ICONS[type]
           : registered.has(type)
             ? ``
-            : ICONS.note,
+            : ICONS.note
+        : ``,
     containerClass
   };
 };

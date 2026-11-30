@@ -17,7 +17,7 @@ interface AbbrStateCore extends StateCore {
   env: { abbreviations?: Record<string, string> };
 }
 
-const ESCAPE_RE = /\\(.)/g;
+const ESCAPE_RE = /\\(?<escaped>.)/g;
 
 const isText = (token: Token): boolean =>
   token.type === "text" || token.type === "text_special";
@@ -36,8 +36,9 @@ const abbrDefinition: RuleBlock = (
     pos + 2 >= max ||
     state.src.charCodeAt(pos++) !== 42 /* * */ ||
     state.src.charCodeAt(pos++) !== 91 /* [ */
-  )
+  ) {
     return false;
+  }
 
   const labelStart = pos;
 
@@ -52,12 +53,13 @@ const abbrDefinition: RuleBlock = (
     pos++;
   }
 
-  if (labelEnd < 0 || state.src.charCodeAt(labelEnd + 1) !== 58 /* : */)
+  if (labelEnd < 0 || state.src.charCodeAt(labelEnd + 1) !== 58 /* : */) {
     return false;
+  }
 
   const label = state.src
     .slice(labelStart, labelEnd)
-    .replaceAll(ESCAPE_RE, "$1")
+    .replaceAll(ESCAPE_RE, "$<escaped>")
     .trim();
   const title = state.src.slice(labelEnd + 2, max).trim();
 
@@ -93,7 +95,7 @@ export const abbr: PluginSimple = (md) => {
 
     const abbreviationsRegExpText = Object.keys(abbreviations)
       .map((item) => item.slice(1))
-      .sort((a, b) => b.length - a.length)
+      .toSorted((a, b) => b.length - a.length)
       .map(escapeRE)
       .join("|");
 
@@ -140,10 +142,9 @@ export const abbr: PluginSimple = (md) => {
             nodes.push(textToken);
           }
         };
-        let match: RegExpExecArray | null;
         let pos = 0;
 
-        while ((match = regExp.exec(text))) {
+        for (let match = regExp.exec(text); match; match = regExp.exec(text)) {
           const [, before, word, after] = match;
           const wordStart = match.index + before.length;
 
@@ -166,11 +167,12 @@ export const abbr: PluginSimple = (md) => {
 
         pushText(pos, text.length);
 
-        token.children = children = [
+        children = [
           ...children.slice(0, index),
           ...nodes,
           ...children.slice(end)
         ];
+        token.children = children;
       }
     }
   };

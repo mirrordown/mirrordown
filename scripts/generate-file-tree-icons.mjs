@@ -3,14 +3,13 @@
 //
 //   node scripts/generate-file-tree-icons.mjs
 import { writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 
 // opentype.js is CommonJS, and Node finds no named exports in it.
 const { parse } = createRequire(import.meta.url)("opentype.js");
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 const output = join(root, "packages/core/src/file-tree/icons.ts");
 
 const COMMIT = "2d6c5e68b4ded73c92dac291845ee44e1182d511";
@@ -116,7 +115,8 @@ const font = parse(
 );
 
 // .icon-set(".ts", "typescript", @blue);  .icon-partial("mix", "hex", @red);
-const line = /^\.icon-(set|partial)\((['"])(.+)\2, \2(.+)\2, @([\w-]+)\);$/;
+const line =
+  /^\.icon-(?<type>set|partial)\((?<quote>['"])(?<identifier>.+)\k<quote>, \k<quote>(?<lang>.+)\k<quote>, @(?<color>[\w-]+)\);$/;
 
 const names = {};
 const extensions = {};
@@ -127,7 +127,7 @@ const colors = new Set([`white`]);
 const entries = mapping
   .split(/\r?\n/)
   .map((text) => line.exec(text.trim()))
-  .filter((match) => match && !ignores.has(match[4]));
+  .filter((match) => match && !ignores.has(match.groups.lang));
 for (const [, type, , identifier, lang, color] of entries) {
   const icon = overrides[lang] ?? lang;
   icons.add(icon);
@@ -170,14 +170,14 @@ const svg = (viewBox, d) =>
 // An icon added after Seti last built its font, read from its SVG, which must be one path, in its own viewBox.
 const fromSvg = async (icon) => {
   const markup = await (await fetchOk(`icons/${icon}.svg`)).text();
-  const d = [...markup.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)];
-  const viewBox = /viewBox="([^"]+)"/.exec(markup)?.[1];
-  if (d.length !== 1 || !viewBox || /<(?!\/?(svg|path)\b)/.test(markup)) {
+  const d = [...markup.matchAll(/<path\b[^>]*\sd="(?<d>[^"]+)"/g)];
+  const viewBox = /viewBox="(?<viewBox>[^"]+)"/.exec(markup)?.groups.viewBox;
+  if (d.length !== 1 || !viewBox || /<(?!\/?(?:svg|path)\b)/.test(markup)) {
     throw new Error(
       `The icon "${icon}" isn't in Seti's font, and its SVG isn't one path`
     );
   }
-  return svg(viewBox, d[0][1]);
+  return svg(viewBox, d[0].groups.d);
 };
 
 // A name the font lacks gives its empty `.notdef` glyph.
@@ -202,7 +202,7 @@ const paths = Object.fromEntries(
 
 const sorted = (record) =>
   Object.fromEntries(
-    Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    Object.entries(record).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   );
 
 const json = (value) => JSON.stringify(value, null, 2);
@@ -213,7 +213,7 @@ writeFileSync(
 
 /** A Seti color, which the stylesheet turns into a \`--markdown-file-tree-<color>\` token. */
 export type FileTreeColor = ${[...colors]
-    .sort()
+    .toSorted()
     .map((color) => `"${color}"`)
     .join(` | `)};
 

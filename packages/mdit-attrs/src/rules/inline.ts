@@ -3,6 +3,16 @@ import type { DelimiterConfig } from "../types.js";
 import { addAttrs, getDelimiterChecker } from "../helper/index.js";
 import type { AttrRule } from "./types.js";
 
+// Drops the texts the blocks emptied, all in one pass: a pass per text would cost the length of the paragraph for each block in it. The rules walk the children from the end, so a text dropped later is one they have already passed.
+const dropEmptied = (children: Token[], emptied: Set<Token>): void => {
+  if (emptied.size === 0) return;
+  let kept = 0;
+  for (const child of children) {
+    if (!emptied.has(child)) children[kept++] = child;
+  }
+  children.length = kept;
+};
+
 export const createInlineRules = (options: DelimiterConfig): AttrRule[] => {
   const check = getDelimiterChecker(options.left, options.right);
 
@@ -19,15 +29,6 @@ export const createInlineRules = (options: DelimiterConfig): AttrRule[] => {
     }
     child.content = content;
     return content === "";
-  };
-
-  // Drops the texts the blocks emptied, all in one pass: a pass per text would cost the length of the paragraph for each block in it. The rules walk the children from the end, so a text dropped later is one they have already passed.
-  const dropEmptied = (children: Token[], emptied: Set<Token>): void => {
-    if (emptied.size === 0) return;
-    let kept = 0;
-    for (const child of children)
-      if (!emptied.has(child)) children[kept++] = child;
-    children.length = kept;
   };
 
   // Handles self-closing inline elements that render attributes: `code` and

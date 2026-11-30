@@ -4,12 +4,11 @@
 //   node scripts/generate-tab-icons.mjs
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { getIconData, iconToHTML, iconToSVG } from "@iconify/utils";
 
 const require = createRequire(import.meta.url);
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 
 const pair = (dark, light) => ({ dark, light });
 
@@ -156,13 +155,14 @@ const sets = {
 // An icon's ids, and the `url(#…)` and `href="#…"` references to them, renamed to the prefix and a number. (`replaceIDs` from @iconify/utils takes no prefix: it only keeps ids apart within one run, by a counter that depends on the order icons are read in.)
 const prefixIDs = (body, prefix) => {
   const ids = new Map(
-    [...body.matchAll(/\sid="([^"]+)"/g)].map(([, id], index) => [
+    [...body.matchAll(/\sid="(?<id>[^"]+)"/g)].map(([, id], index) => [
       id,
       `${prefix}${index}`
     ])
   );
-  return body.replace(/(\sid="|url\(#|href="#)([^")]+)/g, (whole, lead, id) =>
-    ids.has(id) ? lead + ids.get(id) : whole
+  return body.replaceAll(
+    /(?<lead>\sid="|url\(#|href="#)(?<id>[^")]+)/g,
+    (whole, lead, id) => (ids.has(id) ? lead + ids.get(id) : whole)
   );
 };
 
@@ -176,7 +176,7 @@ const svgOf = (id) => {
   const { attributes, body } = iconToSVG(data);
   const { width: _width, height: _height, ...rest } = attributes;
   const constName = `${collection}_${name}`
-    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replaceAll(/[^A-Za-z0-9]+/g, "_")
     .toUpperCase();
   const svg = iconToHTML(
     prefixIDs(body, `markdown-tab-icon-${collection}-${name}-`),

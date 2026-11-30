@@ -64,8 +64,9 @@ export const mermaidPele: PluginWithOptions<MermaidPeleOptions> = (
           token.attrs ?? []
         );
       } catch (error) {
-        if (!errorFallback)
+        if (!errorFallback) {
           throw mermaidFailure(error, token.map ? token.map[0] + 1 : undefined);
+        }
         html = errorFallback(token, source, error, state.env) ?? ``;
       }
       token.meta = { ...token.meta, mermaidPele: html } satisfies MermaidMeta;

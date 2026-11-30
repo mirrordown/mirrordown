@@ -6,7 +6,7 @@ import type {
 } from "markdown-it/lib/rules_inline/state_inline.mjs";
 
 // balance_pairs pairs delimiters by `marker` alone, and strikethrough pushes `~` delimiters too: a value of our own keeps a `~sub~` delimiter from pairing with a `~~strike~~` one.
-const MARKER = 0x7e + 0x10000;
+const MARKER = 0x7e + 0x1_00_00;
 
 // Ruler has no public way to ask whether a rule is enabled, and rules can be switched after the plugin is added, so this reads its list at parse time. The list is a private field: should a markdown-it release drop it, strikethrough counts as on, its default, so documents keep rendering.
 const strikethroughEnabled = (md: MDit): boolean => {
@@ -19,6 +19,29 @@ const strikethroughEnabled = (md: MDit): boolean => {
       (rule) => rule.name === `strikethrough` && rule.enabled
     ) ?? true
   );
+};
+
+const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
+  for (const start of delimiters) {
+    if (start.marker !== MARKER || start.end === -1) continue;
+    const end = delimiters[start.end];
+    const open = state.tokens[start.token];
+    const close = state.tokens[end.token];
+    Object.assign(open, {
+      type: `sub_open`,
+      tag: `sub`,
+      nesting: 1,
+      markup: `~`,
+      content: ``
+    });
+    Object.assign(close, {
+      type: `sub_close`,
+      tag: `sub`,
+      nesting: -1,
+      markup: `~`,
+      content: ``
+    });
+  }
 };
 
 /**
@@ -62,29 +85,6 @@ export function sub(md: MDit): void {
         scanned.can_close ||= closes;
       }
       return scanned;
-    }
-  };
-
-  const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
-    for (const start of delimiters) {
-      if (start.marker !== MARKER || start.end === -1) continue;
-      const end = delimiters[start.end];
-      const open = state.tokens[start.token];
-      const close = state.tokens[end.token];
-      Object.assign(open, {
-        type: `sub_open`,
-        tag: `sub`,
-        nesting: 1,
-        markup: `~`,
-        content: ``
-      });
-      Object.assign(close, {
-        type: `sub_close`,
-        tag: `sub`,
-        nesting: -1,
-        markup: `~`,
-        content: ``
-      });
     }
   };
 

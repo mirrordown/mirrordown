@@ -84,16 +84,18 @@ describe("task-lists: where remark-gfm and Sätteri read `[x]` differently", () 
       ["- [x]\t\n  text", done(" text")],
       ["- [x]  \n  text", done(" <br>\ntext")]
     ] as const) {
-      for (const render of [...plugin, remarkGfm])
+      for (const render of [...plugin, remarkGfm]) {
         expect(render(input)).toBe(list(expected));
+      }
       expect(satteriGfm(input)).toBe(list(done("   text")));
     }
   });
 
   it("a space and CRLF after the box: remark-gfm keeps the LF, Sätteri's GFM the next line's indent", () => {
     const input = "- [x] \r\n  text";
-    for (const render of plugin)
+    for (const render of plugin) {
       expect(render(input)).toBe(list(done(" text")));
+    }
     expect(remarkGfm(input)).toBe(list(done(" \ntext")));
     expect(satteriGfm(input)).toBe(list(done("   text")));
   });
@@ -102,8 +104,9 @@ describe("task-lists: where remark-gfm and Sätteri read `[x]` differently", () 
   it("a box opening a setext heading is a task only to Sätteri's GFM, outside the heading", () => {
     const input = "- [x] heading\n  ===";
     const heading = "<ul><li><h1>[x] heading</h1></li></ul>";
-    for (const render of [...plugin, remarkGfm])
+    for (const render of [...plugin, remarkGfm]) {
       expect(render(input)).toBe(heading);
+    }
     expect(satteriGfm(input)).toBe(
       list(
         '<li class="task-list-item"><input type="checkbox" checked disabled> <h1>heading</h1></li>'

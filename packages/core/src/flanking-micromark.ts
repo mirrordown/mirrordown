@@ -40,12 +40,12 @@ const slice = (
   });
 
 const isLowSurrogate = (code: number): boolean =>
-  code >= 0xdc00 && code <= 0xdfff;
+  code >= 0xdc_00 && code <= 0xdf_ff;
 const isHighSurrogate = (code: number): boolean =>
-  code >= 0xd800 && code <= 0xdbff;
+  code >= 0xd8_00 && code <= 0xdb_ff;
 
 // Half a surrogate pair is no character. markdown-it reads U+FFFD in its place and Sätteri is handed U+FFFD by the time it parses, and U+FFFD is a symbol (So), so beside a run it is punctuation in all three.
-const REPLACEMENT: Neighbour = { kind: `punctuation`, codePoint: 0xfffd };
+const REPLACEMENT: Neighbour = { kind: `punctuation`, codePoint: 0xff_fd };
 
 // A whole character as a neighbour: `codePoint` is a code point above U+FFFF, or one code unit of the text.
 const neighbour = (codePoint: number): Neighbour =>
@@ -76,9 +76,9 @@ export const micromarkBefore = (
       point._bufferIndex - 2,
       point._bufferIndex
     ).codePointAt(0);
-    if (pair !== undefined && pair > 0xffff) codePoint = pair;
+    if (pair !== undefined && pair > 0xff_ff) codePoint = pair;
   }
-  const astral = codePoint > 0xffff;
+  const astral = codePoint > 0xff_ff;
   const end = point._bufferIndex - (astral ? 2 : 1);
   return {
     before:
@@ -112,7 +112,7 @@ export const micromarkAfter = (
       point._bufferIndex,
       point._bufferIndex + 2
     ).codePointAt(0);
-    if (pair !== undefined && pair > 0xffff) return neighbour(pair);
+    if (pair !== undefined && pair > 0xff_ff) return neighbour(pair);
   }
   if (isLowSurrogate(code) || isHighSurrogate(code)) return REPLACEMENT;
   return { kind, codePoint: code };

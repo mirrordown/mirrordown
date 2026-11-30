@@ -42,8 +42,9 @@ describe(`cjk-breaks where the engines' HTML differs anyway`, () => {
   // markdown-it reads no footnotes without a plugin; in remark and Sätteri (GFM) a footnote reference is not a character.
   it(`a footnote reference is not a character`, () => {
     const input = `日本[^1]\n語\n\n[^1]: 注`;
-    for (const render of [remark(true), satteri(true)])
+    for (const render of [remark(true), satteri(true)]) {
       expect(render(input)).toContain(`</sup>\n語</p>`);
+    }
   });
 
   // Raw HTML reaches the page only where the engine is told to keep it: markdown-it's `html`, remark-rehype's `allowDangerousHtml`, and Sätteri by default.
@@ -62,6 +63,20 @@ describe(`cjk-breaks where the engines' HTML differs anyway`, () => {
     expect(trimmed(satteri())(input)).toBe(`<p>日本<b>\n語</p>`);
   });
 });
+
+const widget = () => (tree: Root) => {
+  const [paragraph] = tree.children;
+  if (paragraph?.type !== `paragraph`) return;
+  const [text] = paragraph.children;
+  if (text?.type !== `text`) return;
+  const [before, after] = text.value.split(`@@`);
+  paragraph.children = [
+    { type: `text`, value: before ?? `` },
+    // A node type mdast does not have, as a plugin's own.
+    { type: `widget`, data: { hName: `span` } } as unknown as typeof text,
+    { type: `text`, value: after ?? `` }
+  ];
+};
 
 // A plugin of someone else's adds a token or a node this plugin does not know. Whatever it renders, it is not text the rule can read, so the break beside it stays.
 describe(`a node or token the plugin does not know is not a character`, () => {
@@ -83,19 +98,6 @@ describe(`a node or token the plugin does not know is not a character`, () => {
   });
 
   it(`remark`, () => {
-    const widget = () => (tree: Root) => {
-      const [paragraph] = tree.children;
-      if (paragraph?.type !== `paragraph`) return;
-      const [text] = paragraph.children;
-      if (text?.type !== `text`) return;
-      const [before, after] = text.value.split(`@@`);
-      paragraph.children = [
-        { type: `text`, value: before ?? `` },
-        // A node type mdast does not have, as a plugin's own.
-        { type: `widget`, data: { hName: `span` } } as unknown as typeof text,
-        { type: `text`, value: after ?? `` }
-      ];
-    };
     const html = String(
       unified()
         .use(remarkParse)

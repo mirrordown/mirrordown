@@ -44,10 +44,10 @@ const figureCaption = (
 // image always gets the same id — so repeated references share one dialog, and
 // ids are stable across renders rather than position-dependent like a counter.
 const hashId = (src: string): string => {
-  let hash = 2166136261;
+  let hash = 2_166_136_261;
   for (let i = 0; i < src.length; i += 1) {
     hash ^= src.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+    hash = Math.imul(hash, 16_777_619);
   }
   return `markdown-lightbox-${(hash >>> 0).toString(36)}`;
 };
@@ -165,8 +165,11 @@ export const lightbox: PluginWithOptions<LightboxOptions> = (
       (token.meta as ImageMeta) = { ...token.meta, lightboxId: id };
       // Repeated images share one dialog, which shows the first caption any of them has.
       const shown = dialogImages.get(id);
-      if (!shown) dialogImages.set(id, { image: token, caption });
-      else shown.caption ??= caption;
+      if (shown) {
+        shown.caption ??= caption;
+      } else {
+        dialogImages.set(id, { image: token, caption });
+      }
     }
 
     const token = new state.Token("lightbox_dialogs", "", 0);

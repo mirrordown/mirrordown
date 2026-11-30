@@ -67,9 +67,9 @@ describe(`tabs ids: groups are numbered in document order`, () => {
   });
 
   it(`a nested group is counted after the group around it, in every engine`, () => {
-    const input = `% A\n%% Inner\n> x\n\n% B\n> b`;
+    const nestedInput = `% A\n%% Inner\n> x\n\n% B\n> b`;
     const [a, b, c] = engines.map(({ render }) => {
-      const html = render(input);
+      const html = render(nestedInput);
       return [`A`, `Inner`, `B`].map((label) => blockIdOf(html, label));
     });
     expect(a).toEqual(c);

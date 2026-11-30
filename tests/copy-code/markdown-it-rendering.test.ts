@@ -34,7 +34,7 @@ describe("mdit-copy-code: option text with dollar signs is written as it is", ()
       const html = new MarkdownIt().use(copyCode, options).render(input);
       // In the attribute an ampersand is escaped, and nothing else here is.
       expect(button(html)).toContain(
-        `aria-label="${copy.replace(/&/g, `&amp;`)}"`
+        `aria-label="${copy.replaceAll("&", `&amp;`)}"`
       );
       expect(normalizeHtml(html)).toBe(normalizeHtml(remark(options)));
     }

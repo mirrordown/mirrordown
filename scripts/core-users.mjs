@@ -2,7 +2,6 @@
 // Prints which packages use which `packages/core/src` modules, so a change to a core module can be given to one owner and its dependents tested. Packages import core by name (`@mirrordown/core`), so each imported name is traced to the module that defines it through core's entry files; core modules that import that module are listed with their own packages.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const HELP = `Which packages use which core modules.
 
@@ -27,7 +26,7 @@ const testsArg = flagValue(`--tests`);
 const firstWord = args.find((arg) => !arg.startsWith(`--`)) ?? ``;
 const filter = testsArg ?? (pkgArg === null ? firstWord : ``);
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const coreDir = join(root, `packages`, `core`);
 const coreSrc = join(coreDir, `src`);
 const moduleName = (file) => relative(coreSrc, file).replaceAll(`\\`, `/`);
@@ -39,7 +38,7 @@ const walk = (dir) =>
     if (statSync(path).isDirectory()) {
       return walk(path);
     }
-    return /\.(ts|mts)$/.test(name) && !name.endsWith(`.d.ts`) ? [path] : [];
+    return /\.(?:ts|mts)$/.test(name) && !name.endsWith(`.d.ts`) ? [path] : [];
   });
 
 // A relative import as written (`./escapes.js`, `../github-alerts/index.js`) to the source file it names, or `null`.
@@ -66,12 +65,13 @@ const names = (clause) =>
     });
 
 const NAMED_FROM =
-  /(import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g;
-const STAR_FROM = /export\s+\*\s+from\s*["']([^"']+)["']/g;
-const LOCAL_EXPORT = /export\s+(?:type\s+)?\{([^}]*)\}(?!\s*from)/g;
+  /(?<keyword>import|export)\s+(?:type\s+)?\{(?<clause>[^}]*)\}\s*from\s*["'](?<specifier>[^"']+)["']/g;
+const STAR_FROM = /export\s+\*\s+from\s*["'](?<specifier>[^"']+)["']/g;
+const LOCAL_EXPORT = /export\s+(?:type\s+)?\{(?<clause>[^}]*)\}(?!\s*from)/g;
 const DECLARED =
-  /export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/g;
-const ANY_FROM = /(?:import|export)\s[^;]*?from\s*["'](\.[^"']+)["']/g;
+  /export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+(?<name>[A-Za-z_$][\w$]*)/g;
+const ANY_FROM =
+  /(?:import|export)\s[^;]*?from\s*["'](?<specifier>\.[^"']+)["']/g;
 
 // For one core file: each exported name mapped to the file that defines it, following re-exports.
 const cache = new Map();
@@ -183,11 +183,11 @@ const importers = (module) =>
   [...imports]
     .filter(([, targets]) => targets.has(module))
     .map(([other]) => other)
-    .sort(byName);
+    .toSorted(byName);
 
-const packagesOf = (module) => [...(users.get(module) ?? [])].sort(byName);
+const packagesOf = (module) => [...(users.get(module) ?? [])].toSorted(byName);
 
-const modules = [...imports.keys()].sort(byName);
+const modules = [...imports.keys()].toSorted(byName);
 const matching = modules.filter((module) => module.includes(filter));
 
 if (pkgArg !== null) {
@@ -213,12 +213,12 @@ if (pkgArg !== null) {
     ...matching
       .flatMap((module) => [module, ...importers(module)])
       .flatMap(packagesOf)
-      .map((pkg) => pkg.replace(/^(mdit|remd|sat)-/, ``))
+      .map((pkg) => pkg.replace(/^(?:mdit|remd|sat)-/, ``))
   ]);
   console.log(
     [...sets]
       .filter((set) => existsSync(join(root, `tests`, set)))
-      .sort(byName)
+      .toSorted(byName)
       .map((set) => `tests/${set}`)
       .join(` `)
   );

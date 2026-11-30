@@ -46,9 +46,9 @@ const emptyOutParagraphs: Plugin<[], Root> = () => (tree) => {
   const walk = (node: { children?: Root["children"] }): void => {
     if (!node.children) return;
     for (const child of node.children) {
-      if (child.type === "element" && child.tagName === "p")
+      if (child.type === "element" && child.tagName === "p") {
         child.children = [];
-      else if ("children" in child) walk(child);
+      } else if ("children" in child) walk(child);
     }
   };
   walk(tree);

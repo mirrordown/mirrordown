@@ -20,8 +20,8 @@ type Parent = Parameters<AfterHook>[0] | Element;
 // The `<figcaption>` of the figure an image is the content of.
 const figureCaption = (parent: Parent): Element | undefined =>
   isCaptionFigure(parent)
-    ? [...parent.children]
-        .reverse()
+    ? parent.children
+        .toReversed()
         .find(
           (child): child is Element =>
             child.type === `element` && child.tagName === `figcaption`
@@ -102,8 +102,9 @@ export const satteriLightbox =
         const ids = new Map<string, string>();
         const named = opted.map(({ src, authorId }) => {
           if (authorId === undefined) return undefined;
-          if (owner.has(authorId) && owner.get(authorId) !== src)
+          if (owner.has(authorId) && owner.get(authorId) !== src) {
             return undefined;
+          }
           owner.set(authorId, src);
           if (!ids.has(src)) ids.set(src, authorId);
           return authorId;
@@ -138,8 +139,11 @@ export const satteriLightbox =
           rests.set(marker, rest);
           // Repeated images share one dialog, which shows the first caption any of them has.
           const shown = dialogs.get(id);
-          if (!shown) dialogs.set(id, { img: { ...img }, caption });
-          else shown.caption ??= caption;
+          if (shown) {
+            shown.caption ??= caption;
+          } else {
+            dialogs.set(id, { img: { ...img }, caption });
+          }
         }
         // A copy of a caption's children as the document will show them: the replacements above are queued, not applied, so the copy makes them itself, and a lightbox image inside the caption is a trigger in the dialog too.
         const copy = (children: Element["children"]): Element["children"] =>

@@ -20,6 +20,7 @@ export interface Insert extends Parent {
 /**
  * remark plugin for insertion syntax (`++text++`), wrapping each match in an {@link Insert} node that renders as an `<ins>` element. The scan is shared with markdown-it's pairing rules and the Sätteri plugin through `@mirrordown/core`.
  */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkIns: Plugin<[], Root> = function () {
   // remd-cjk-friendly says in the processor's data whether runs flank by its rule. It is read when the tree is transformed, so the two plugins may be listed in either order.
   const data = this.data();

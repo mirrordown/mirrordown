@@ -63,7 +63,9 @@ describe("mermaid-pele + tabs: the same diagram in two panels", () => {
     expect(html).toBe(first);
     expect(html).not.toContain(`language-mermaid`);
     // The second panel's diagram is a repeat, so its ids count it, and the page has no duplicate ids.
-    const ids = [...html.matchAll(/<title id="([^"]+)"/g)].map(([, id]) => id);
+    const ids = [...html.matchAll(/<title id="(?<id>[^"]+)"/g)].map(
+      ([, id]) => id
+    );
     expect(ids).toHaveLength(2);
     expect(ids[1]).toBe(ids[0]?.replace(/-title$/, `-2-title`));
   });

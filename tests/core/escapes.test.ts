@@ -39,7 +39,7 @@ describe("core: escapedIndices", () => {
   it("skips container prefixes the parser dropped from later lines", () => {
     // value of the paragraph inside `> a\n> \==b==`
     expect(
-      escapedIn(String.raw`a` + "\n> " + String.raw`\==b==`, "a\n==b==")
+      escapedIn(`${String.raw`a`}\n> ${String.raw`\==b==`}`, "a\n==b==")
     ).toEqual([2]);
   });
 
@@ -89,7 +89,7 @@ describe("core: escapedIndices", () => {
     // Smart punctuation and NUL replacement put characters in the value that the source lacks.
     expect(escapedIn(String.raw`"q" \==x==`, "“q” ==x==")).toEqual([4]);
     expect(escapedIn(String.raw`a -- b \==x==`, "a – b ==x==")).toEqual([6]);
-    expect(escapedIn("a\u0000 " + String.raw`\==x==`, "a� ==x==")).toEqual([3]);
+    expect(escapedIn(`a\u0000 ${String.raw`\==x==`}`, "a� ==x==")).toEqual([3]);
   });
 
   it("does not jump ahead to a later copy of a character the source lacks here", () => {
@@ -105,9 +105,9 @@ describe("core: escapedIndices", () => {
     const started = performance.now();
     // Every literal backslash is an escaped one; what matters is the `=` after the run.
     const afterRun = (source: string): number[] =>
-      escapedIn(source, literal + "==x==").filter((i) => i >= literal.length);
-    expect(afterRun("\\".repeat(200_000) + "==x==")).toEqual([]);
-    expect(afterRun("\\".repeat(200_001) + "==x==")).toEqual([100_000]);
+      escapedIn(source, `${literal}==x==`).filter((i) => i >= literal.length);
+    expect(afterRun(`${"\\".repeat(200_000)}==x==`)).toEqual([]);
+    expect(afterRun(`${"\\".repeat(200_001)}==x==`)).toEqual([100_000]);
     // Linear work takes about a tenth of a second and the quadratic version took over twenty, so the bound is generous enough for a slow CI runner.
     expect(performance.now() - started).toBeLessThan(5000);
   });

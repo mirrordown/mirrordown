@@ -3,10 +3,9 @@
 //
 //   node scripts/generate-prompt-icons.mjs
 import { writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 const output = join(root, "packages/core/src/prompt/icons.ts");
 
 const VERSION = "1.102.0";
@@ -33,8 +32,8 @@ const fetchIcon = async (name) => {
 
 // The markup the plugins need: the viewBox and the paths, without the size, inline style and title Lobe adds for its React components. The service's name is on the button, so the icon is decorative.
 const clean = (name, svg) => {
-  const viewBox = /viewBox="([^"]+)"/.exec(svg)?.[1];
-  const body = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(svg)?.[1];
+  const viewBox = /viewBox="(?<viewBox>[^"]+)"/.exec(svg)?.groups.viewBox;
+  const body = /<svg[^>]*>(?<body>[\s\S]*)<\/svg>/.exec(svg)?.groups.body;
   if (!viewBox || typeof body !== `string`) {
     throw new Error(`The icon "${name}" isn't an SVG`);
   }

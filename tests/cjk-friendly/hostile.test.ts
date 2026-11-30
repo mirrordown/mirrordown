@@ -59,7 +59,11 @@ describe.each(delimiters)(
         baseline: twins[i].input
       }))
     )("$name", { timeout: 60_000 }, ({ input, baseline }) => {
-      const without = timed(() => off.forEach((engine) => engine(baseline)));
+      const without = timed(() => {
+        off.forEach((engine) => {
+          engine(baseline);
+        });
+      });
       let html: string[] = [];
       const withIt = timed(() => {
         html = render(input);
@@ -136,7 +140,7 @@ describe("remark grows linearly with the plugin", () => {
         .use(remarkCjkFriendly)
         .use([remarkSub, remarkSup]);
       const shape = `🎉**a𝜵~a𐬻_a🎉~~a𝜵^a`;
-      const small = shape.repeat(2_500);
+      const small = shape.repeat(2500);
       const large = shape.repeat(10_000);
       expect(
         fastest(() => astral.parse(large)) / fastest(() => astral.parse(small))

@@ -41,7 +41,7 @@ const engines = [
 }));
 
 const fence = (attributes: string) =>
-  "```filetree " + attributes + "\nsrc/\n  index.ts\n```";
+  `\`\`\`filetree ${attributes}\nsrc/\n  index.ts\n\`\`\``;
 const treeTag = (html: string) =>
   /<ul class="markdown-file-tree[^>]*>/.exec(html)?.[0] ?? ``;
 

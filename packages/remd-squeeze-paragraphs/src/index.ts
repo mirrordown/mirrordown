@@ -6,10 +6,8 @@ import type { Plugin } from "unified";
 /** rehype plugin that removes empty (whitespace-only) paragraphs. The rule is shared with the Sätteri plugin through `@mirrordown/core`. */
 export const rehypeSqueezeParagraphs: Plugin<[], Root> = () => (tree) => {
   visit(tree, "element", (node, index, parent) => {
-    if (parent && typeof index === "number" && isEmptyParagraph(node)) {
-      parent.children.splice(index, 1);
-      return index;
-    }
-    return;
+    if (!parent || typeof index !== "number" || !isEmptyParagraph(node)) return;
+    parent.children.splice(index, 1);
+    return index;
   });
 };

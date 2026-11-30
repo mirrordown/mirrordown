@@ -70,33 +70,36 @@ theirs.core.ruler.after(`tag_breaks`, `snapshot`, (state) => {
   const snapshots: unknown = state.env.snapshots;
   if (!Array.isArray(snapshots)) return;
   for (const block of state.tokens) {
-    if (block.type === `inline` && block.children)
+    if (block.type === `inline` && block.children) {
       snapshots.push(
         block.children.map(({ type, content }) => ({ type, content }))
       );
+    }
   }
 });
+
+const kept = (tokens: ReturnType<MarkdownIt[`parse`]>): Set<number> => {
+  const ids = new Set<number>();
+  for (const block of tokens) {
+    for (const token of block.children ?? []) {
+      const meta: unknown = token.meta;
+      if (
+        token.type === `softbreak` &&
+        typeof meta === `object` &&
+        meta !== null &&
+        `id` in meta &&
+        typeof meta.id === `number`
+      ) {
+        ids.add(meta.id);
+      }
+    }
+  }
+  return ids;
+};
 
 // Runs both plugins on the same tokens and returns every break they decide differently with its kinds.
 const compare = (input: string): { input: string; kinds: Set<Kind> }[] => {
   const snapshots: Snapshot[][] = [];
-  const kept = (tokens: ReturnType<MarkdownIt[`parse`]>): Set<number> => {
-    const ids = new Set<number>();
-    for (const block of tokens) {
-      for (const token of block.children ?? []) {
-        const meta: unknown = token.meta;
-        if (
-          token.type === `softbreak` &&
-          typeof meta === `object` &&
-          meta !== null &&
-          `id` in meta &&
-          typeof meta.id === `number`
-        )
-          ids.add(meta.id);
-      }
-    }
-    return ids;
-  };
   const ourKept = kept(ours.parse(input, {}));
   const theirKept = kept(theirs.parse(input, { snapshots }));
   const differences: { input: string; kinds: Set<Kind> }[] = [];
@@ -124,22 +127,22 @@ const fixtures = readdirSync(join(dir, `fixtures`)).flatMap((file) =>
     ({ input }) => input
   )
 );
-const generated = paragraphs(4000, 20261125);
+const generated = paragraphs(4000, 20_261_125);
+
+const tally = (inputs: readonly string[]) => {
+  const differences = inputs.flatMap(compare);
+  const count = (kind: Kind) =>
+    differences.filter(({ kinds }) => kinds.has(kind)).length;
+  return {
+    differences,
+    unexplained: differences.filter(({ kinds }) => kinds.size === 0),
+    codeSpan: count(`code span`),
+    notACharacter: count(`not a character`),
+    wrappingMarkup: count(`wrapping markup`)
+  };
+};
 
 describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
-  const tally = (inputs: readonly string[]) => {
-    const differences = inputs.flatMap(compare);
-    const count = (kind: Kind) =>
-      differences.filter(({ kinds }) => kinds.has(kind)).length;
-    return {
-      differences,
-      unexplained: differences.filter(({ kinds }) => kinds.size === 0),
-      codeSpan: count(`code span`),
-      notACharacter: count(`not a character`),
-      wrappingMarkup: count(`wrapping markup`)
-    };
-  };
-
   it(`differs on the fixtures only where it reads the neighbours differently`, () => {
     const { unexplained, codeSpan, notACharacter, wrappingMarkup } =
       tally(fixtures);
@@ -175,17 +178,18 @@ describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
     const after = new state.Token(`text`, ``, 0);
     after.content = `日`;
     const differ: string[] = [];
-    for (let codePoint = 0; codePoint <= 0x10ffff; codePoint++) {
-      if (codePoint >= 0xd800 && codePoint <= 0xdfff) continue;
+    for (let codePoint = 0; codePoint <= 0x10_ff_ff; codePoint++) {
+      if (codePoint >= 0xd8_00 && codePoint <= 0xdf_ff) continue;
       const character = String.fromCodePoint(codePoint);
       before.content = character;
       const softbreak = new state.Token(`softbreak`, `br`, 0);
       block.children = [before, softbreak, after];
       state.tokens = [block];
       rule(state);
-      const theirs = softbreak.type !== `softbreak`;
-      if (theirs !== cjkBreakRemoved(character, `日`))
+      const theyRemoved = softbreak.type !== `softbreak`;
+      if (theyRemoved !== cjkBreakRemoved(character, `日`)) {
         differ.push(codePoint.toString(16));
+      }
     }
     expect(differ).toStrictEqual([]);
   });

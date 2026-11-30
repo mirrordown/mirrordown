@@ -46,7 +46,7 @@ const engines = [
 }));
 
 const fence = (meta: string) =>
-  "```prompt " + meta + "\nSummarize this page.\n```";
+  `\`\`\`prompt ${meta}\nSummarize this page.\n\`\`\``;
 const promptTag = (html: string) =>
   /<div class="markdown-prompt[^>]*>/.exec(html)?.[0] ?? ``;
 

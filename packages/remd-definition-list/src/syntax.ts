@@ -45,6 +45,8 @@ const skippableFlowTypes = new Set([
 // Token types that qualify as valid def-term content. `tableRow` is gfm-table's: a line with a pipe in it is a row of a table's head until the next line turns out not to be a delimiter row, and that row is the term. A `tableHead` is not one: it only closes once it has its delimiter row, and then it is a table, which the line after it continues. Taking it for a term made micromark close the table for a definition list that the second look, at the closed table, then declined, and the line fell out of the table as a paragraph.
 const validTermTypes = new Set(["paragraph", "chunkContent", "tableRow"]);
 
+// The constructs and their tokenizers refer to each other (a tokenizer attempts a construct), so one of the two comes first; the tokenizers are function declarations, defined before any of them runs.
+/* oxlint-disable no-use-before-define */
 const defListConstruct: Construct = {
   name: "defList",
   tokenize: tokenizeDefListStart,
@@ -64,149 +66,15 @@ const indentConstruct: Construct = {
   tokenize: tokenizeIndent,
   partial: true
 };
+/* oxlint-enable no-use-before-define */
 
 export const defList: Extension = {
   document: {
-    [58]: defListConstruct,
-    [126]: defListConstruct,
+    58: defListConstruct,
+    126: defListConstruct,
     null: []
   }
 };
-
-function resolveAllDefinitionTerm(
-  events: Event[],
-  context: TokenizeContext
-): Event[] {
-  const evts = events;
-
-  let index = 0;
-  while (index < evts.length) {
-    const event = evts[index];
-    if (event[0] === "enter" && event[1].type === tokenTypes.defList) {
-      index += resolveDefList(index, evts, context);
-    }
-    index++;
-  }
-
-  // merge adjacent definition lists
-  const dlStack: Token[] = [];
-  index = 0;
-  while (index < evts.length) {
-    const event = evts[index];
-    if (event[0] === "enter" && event[1].type === tokenTypes.defList) {
-      dlStack.push(event[1]);
-    } else if (event[0] === "exit" && event[1].type === tokenTypes.defList) {
-      // scan forward past ignorable prefix events to find an adjacent defList
-      let nextDlOffset = 1;
-      while (index + nextDlOffset < evts.length) {
-        const ahead = evts[index + nextDlOffset];
-        if (ahead[0] === "enter" && ahead[1].type === tokenTypes.defList) break;
-        if (!ignorablePrefixTypes.has(ahead[1].type)) {
-          nextDlOffset = 0;
-          break;
-        }
-        nextDlOffset++;
-      }
-      if (nextDlOffset > 0 && index + nextDlOffset < evts.length) {
-        // adjacent defList found â€” extend current token and splice out the gap+enter
-        event[1].end = clonePoint(evts[index + nextDlOffset][1].end);
-        splice(events, index, nextDlOffset + 1, []);
-        index -= nextDlOffset;
-      } else {
-        // no adjacent defList â€” fix up exit token to reference the enter token
-        event[1] = dlStack.pop()!;
-      }
-    }
-    index++;
-  }
-  return events;
-}
-
-function resolveDefList(
-  defListStart: number,
-  events: EventTuple[],
-  context: TokenizeContext
-): number {
-  let indexOffset = 0;
-  let defListDescriptionToken: Token | undefined;
-  let expectFirstDescription = true;
-  let lastMarkerLine: number | undefined;
-  let index = defListStart + 1;
-  index += resolveDefinitionTermTo(defListStart, events);
-
-  while (index < events.length) {
-    const event = events[index];
-
-    if (event[0] === "enter" && event[1].type === tokenTypes.defList) {
-      index += resolveDefList(index, events, context);
-    } else if (event[0] === "exit" && event[1].type === tokenTypes.defList) {
-      index += addDescriptionExit(index, events);
-      defListDescriptionToken = undefined;
-      indexOffset = index - defListStart;
-      break;
-    } else if (
-      event[0] === "exit" &&
-      event[1].type === tokenTypes.defListDescriptionPrefix
-    ) {
-      if (!expectFirstDescription) {
-        index += addDescriptionExit(index, events);
-        defListDescriptionToken = undefined;
-      }
-      index += addDescriptionEnter(
-        index,
-        events,
-        (event[1] as FlowToken)._loose
-      );
-      expectFirstDescription = false;
-    } else if (
-      event[0] === "enter" &&
-      event[1].type === tokenTypes.defListDescriptionPrefix
-    ) {
-      // mark this prefix loose if preceded by a blank line. The marker's indent and container prefixes (`>`, a list item's indent) sit between the blank and the marker, so they are stepped over. The rest of a bare marker's own line reaches the flow as a blank line too, but it is the empty definition, not a blank before the next marker.
-      let before = index - 1;
-      while (before > 0 && ignorablePrefixTypes.has(events[before][1].type))
-        before--;
-      let blank: Token | undefined = events[before][1];
-      if (blank.type === "chunkFlow") {
-        const flowEvents = (blank as FlowToken)._tokenizer?.events;
-        blank = flowEvents?.[flowEvents.length - 1][1];
-      }
-      if (
-        blank?.type === "lineEndingBlank" &&
-        blank.start.line !== lastMarkerLine
-      ) {
-        (event[1] as FlowToken)._loose = true;
-      }
-      lastMarkerLine = event[1].start.line;
-    }
-
-    index++;
-  }
-
-  return indexOffset;
-
-  function addDescriptionEnter(
-    index: number,
-    events: EventTuple[],
-    loose?: boolean
-  ): number {
-    defListDescriptionToken = {
-      type: tokenTypes.defListDescription,
-      start: clonePoint(events[index + 1][1].start),
-      end: clonePoint(events[index + 1][1].end),
-      _loose: loose
-    };
-    splice(events, index + 1, 0, [["enter", defListDescriptionToken, context]]);
-    return 1;
-  }
-
-  function addDescriptionExit(index: number, events: EventTuple[]): number {
-    defListDescriptionToken!.end = clonePoint(events[index - 1][1].end);
-
-    splice(events, index, 0, [["exit", defListDescriptionToken!, context]]);
-    return 1;
-  }
-}
 
 function createDefTermEvent(
   events: EventTuple[],
@@ -318,6 +186,142 @@ function resolveDefinitionTermTo(
   return newDefListStartIndex - defListStartIndex;
 }
 
+function resolveDefList(
+  defListStart: number,
+  events: EventTuple[],
+  context: TokenizeContext
+): number {
+  let indexOffset = 0;
+  let defListDescriptionToken: Token | undefined;
+  let expectFirstDescription = true;
+  let lastMarkerLine: number | undefined;
+  let index = defListStart + 1;
+  index += resolveDefinitionTermTo(defListStart, events);
+
+  function addDescriptionEnter(
+    at: number,
+    list: EventTuple[],
+    loose?: boolean
+  ): number {
+    defListDescriptionToken = {
+      type: tokenTypes.defListDescription,
+      start: clonePoint(list[at + 1][1].start),
+      end: clonePoint(list[at + 1][1].end),
+      _loose: loose
+    };
+    splice(list, at + 1, 0, [["enter", defListDescriptionToken, context]]);
+    return 1;
+  }
+
+  function addDescriptionExit(at: number, list: EventTuple[]): number {
+    defListDescriptionToken!.end = clonePoint(list[at - 1][1].end);
+
+    splice(list, at, 0, [["exit", defListDescriptionToken!, context]]);
+    return 1;
+  }
+
+  while (index < events.length) {
+    const event = events[index];
+
+    if (event[0] === "enter" && event[1].type === tokenTypes.defList) {
+      index += resolveDefList(index, events, context);
+    } else if (event[0] === "exit" && event[1].type === tokenTypes.defList) {
+      index += addDescriptionExit(index, events);
+      defListDescriptionToken = undefined;
+      indexOffset = index - defListStart;
+      break;
+    } else if (
+      event[0] === "exit" &&
+      event[1].type === tokenTypes.defListDescriptionPrefix
+    ) {
+      if (!expectFirstDescription) {
+        index += addDescriptionExit(index, events);
+        defListDescriptionToken = undefined;
+      }
+      index += addDescriptionEnter(
+        index,
+        events,
+        (event[1] as FlowToken)._loose
+      );
+      expectFirstDescription = false;
+    } else if (
+      event[0] === "enter" &&
+      event[1].type === tokenTypes.defListDescriptionPrefix
+    ) {
+      // mark this prefix loose if preceded by a blank line. The marker's indent and container prefixes (`>`, a list item's indent) sit between the blank and the marker, so they are stepped over. The rest of a bare marker's own line reaches the flow as a blank line too, but it is the empty definition, not a blank before the next marker.
+      let before = index - 1;
+      while (before > 0 && ignorablePrefixTypes.has(events[before][1].type)) {
+        before--;
+      }
+      let blank: Token | undefined = events[before][1];
+      if (blank.type === "chunkFlow") {
+        const flowEvents = (blank as FlowToken)._tokenizer?.events;
+        blank = flowEvents?.at(-1)?.[1];
+      }
+      if (
+        blank?.type === "lineEndingBlank" &&
+        blank.start.line !== lastMarkerLine
+      ) {
+        (event[1] as FlowToken)._loose = true;
+      }
+      lastMarkerLine = event[1].start.line;
+    }
+
+    index++;
+  }
+
+  return indexOffset;
+}
+
+function resolveAllDefinitionTerm(
+  events: Event[],
+  context: TokenizeContext
+): Event[] {
+  const evts = events;
+
+  let index = 0;
+  while (index < evts.length) {
+    const event = evts[index];
+    if (event[0] === "enter" && event[1].type === tokenTypes.defList) {
+      index += resolveDefList(index, evts, context);
+    }
+    index++;
+  }
+
+  // merge adjacent definition lists
+  const dlStack: Token[] = [];
+  index = 0;
+  while (index < evts.length) {
+    const event = evts[index];
+    if (event[0] === "enter" && event[1].type === tokenTypes.defList) {
+      dlStack.push(event[1]);
+    } else if (event[0] === "exit" && event[1].type === tokenTypes.defList) {
+      // scan forward past ignorable prefix events to find an adjacent defList
+      let nextDlOffset = 1;
+      while (index + nextDlOffset < evts.length) {
+        const ahead = evts[index + nextDlOffset];
+        if (ahead[0] === "enter" && ahead[1].type === tokenTypes.defList) break;
+        if (!ignorablePrefixTypes.has(ahead[1].type)) {
+          nextDlOffset = 0;
+          break;
+        }
+        nextDlOffset++;
+      }
+      if (nextDlOffset > 0 && index + nextDlOffset < evts.length) {
+        // adjacent defList found â€” extend current token and splice out the gap+enter
+        event[1].end = clonePoint(evts[index + nextDlOffset][1].end);
+        splice(events, index, nextDlOffset + 1, []);
+        index -= nextDlOffset;
+      } else {
+        // no adjacent defList â€” fix up exit token to reference the enter token
+        event[1] = dlStack.pop()!;
+      }
+    }
+    index++;
+  }
+  return events;
+}
+
 // Tokens a container leaves on a line it continues, keyed by container type.
 const continuationTypes: Record<string, Set<string>> = {
   blockQuote: new Set(["blockQuotePrefix"]),
@@ -342,7 +346,9 @@ function innermostContainerContinued(
     else open.pop();
   }
 
-  const types = continuationTypes[open[open.length - 1]];
+  const innermost = open.at(-1);
+  const types =
+    innermost === undefined ? undefined : continuationTypes[innermost];
   if (types == null) return true;
 
   const needed = open.filter((type) => continuationTypes[type] === types);
@@ -352,8 +358,9 @@ function innermostContainerContinued(
       events[i][0] === "enter" &&
       types.has(events[i][1].type) &&
       !events[i][1]._defListIndent
-    )
+    ) {
       continued++;
+    }
   }
   return continued >= needed.length;
 }
@@ -372,8 +379,9 @@ function continuesLineAbove(
     if (token.start.offset < flowStart.start.offset) return false;
     if (token.type === "lineEndingBlank") return false;
     // The term's own line (a row's cells), and line endings, come first.
-    if (token.start.line >= line || skippableFlowTypes.has(token.type))
+    if (token.start.line >= line || skippableFlowTypes.has(token.type)) {
       continue;
+    }
     return token.end.line === line - 1;
   }
   return false;
@@ -382,7 +390,7 @@ function continuesLineAbove(
 function checkPossibleDefTerm(events: EventTuple[]): boolean {
   if (events.length <= 1) return false;
 
-  const lastEvent = events[events.length - 1];
+  const lastEvent = events.at(-1)!;
   const lazyLines = (lastEvent[2] as unknown as LazyParser).parser.lazy;
   let flagBlockQuote = false;
   let termFlowStart: EventTuple | undefined;
@@ -452,7 +460,7 @@ function tokenizeDefListStart(
 ): State {
   this.containerState ??= {};
 
-  const tail = this.events[this.events.length - 1];
+  const tail = this.events.at(-1);
   let initialSize =
     tail?.[1].type === "linePrefix"
       ? tail[2].sliceSerialize(tail[1], true).length
@@ -466,6 +474,33 @@ function tokenizeDefListStart(
       return nok;
     }
   }
+
+  const prefixEnd = (code: number | null): State | undefined => {
+    this.containerState!.size =
+      initialSize +
+      this.sliceSerialize(
+        effects.exit(tokenTypes.defListDescriptionPrefix),
+        true
+      ).length;
+    return ok(code);
+  };
+
+  // A bare marker opens an empty description; like an empty list item, its
+  // content (if any) starts on the next line, one column past the marker.
+  const onBlank = (code: number | null): State | undefined => {
+    initialSize++;
+    return prefixEnd(code);
+  };
+
+  const otherPrefix = (code: number | null): State | undefined => {
+    if (markdownSpace(code)) {
+      effects.enter(tokenTypes.defListDescriptionPrefixWhitespace);
+      effects.consume(code);
+      effects.exit(tokenTypes.defListDescriptionPrefixWhitespace);
+      return prefixEnd;
+    }
+    return nok(code);
+  };
 
   const start = (code: number | null): State | undefined => {
     if (code !== 58 /* : */ && code !== 126 /* ~ */) return nok(code);
@@ -488,33 +523,6 @@ function tokenizeDefListStart(
     );
   };
 
-  // A bare marker opens an empty description; like an empty list item, its
-  // content (if any) starts on the next line, one column past the marker.
-  const onBlank = (code: number | null): State | undefined => {
-    initialSize++;
-    return prefixEnd(code);
-  };
-
-  const otherPrefix = (code: number | null): State | undefined => {
-    if (markdownSpace(code)) {
-      effects.enter(tokenTypes.defListDescriptionPrefixWhitespace);
-      effects.consume(code);
-      effects.exit(tokenTypes.defListDescriptionPrefixWhitespace);
-      return prefixEnd;
-    }
-    return nok(code);
-  };
-
-  const prefixEnd = (code: number | null): State | undefined => {
-    this.containerState!.size =
-      initialSize +
-      this.sliceSerialize(
-        effects.exit(tokenTypes.defListDescriptionPrefix),
-        true
-      ).length;
-    return ok(code);
-  };
-
   return start;
 }
 
@@ -527,8 +535,7 @@ function tokenizeDefListContinuation(
   this.containerState!._closeFlow = undefined;
 
   const onBlank = (code: number | null): State | undefined => {
-    this.containerState!.furtherBlankLines =
-      this.containerState!.furtherBlankLines ?? false;
+    this.containerState!.furtherBlankLines ??= false;
     this.containerState!.lastBlankLine = true;
     return factorySpace(
       effects,
@@ -572,11 +579,13 @@ function tokenizeIndent(
   ok: State,
   nok: State
 ): State {
+  // An enclosing list item leaves a `listItemIndent` of its own on the line, so only a token made here counts
+  const eventsBefore = this.events.length;
   const afterPrefix = (code: number | null): State | undefined => {
-    const tail = this.events[this.events.length - 1];
+    const tail = this.events.at(-1);
     if (
       this.events.length > eventsBefore &&
-      tail[1].type === "listItemIndent" &&
+      tail?.[1].type === "listItemIndent" &&
       tail[2].sliceSerialize(tail[1], true).length === this.containerState!.size
     ) {
       tail[1]._defListIndent = true;
@@ -584,8 +593,6 @@ function tokenizeIndent(
     }
     return nok(code);
   };
-  // An enclosing list item leaves a `listItemIndent` of its own on the line, so only a token made here counts
-  const eventsBefore = this.events.length;
   // Not a `linePrefix`: a construct that starts right after it (a nested marker, a list item) measures its own indent from a tail `linePrefix`, and must not take this definition's continuation indent for it. micromark's list has `listItemIndent` for the same reason, and that type is reused, flagged as ours, because mdast-util-from-markdown only steps over the indent types it knows when it decides whether a list is loose.
   return factorySpace(
     effects,
@@ -602,7 +609,7 @@ function tokenizeDefListDescriptionPrefixWhitespace(
   nok: State
 ): State {
   const afterPrefix = (code: number | null): State | undefined => {
-    const tail = this.events[this.events.length - 1];
+    const tail = this.events.at(-1);
     return !markdownSpace(code) &&
       tail &&
       tail[1].type === tokenTypes.defListDescriptionPrefixWhitespace

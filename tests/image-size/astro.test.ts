@@ -27,10 +27,10 @@ const processors = [
 
 // What the image pipeline receives: the attribute's JSON, its quotes written as references by either serializer.
 const pipelineProps = (code: string): unknown => {
-  const value = /__ASTRO_IMAGE_="([^"]*)"/.exec(code)?.[1];
+  const value = /__ASTRO_IMAGE_="(?<value>[^"]*)"/.exec(code)?.groups?.value;
   return value === undefined
     ? undefined
-    : JSON.parse(value.replace(/&#x22;|&quot;/g, `"`));
+    : JSON.parse(value.replaceAll(/&#x22;|&quot;/g, `"`));
 };
 
 describe.each(processors)("image-size in Astro's %s processor", (_, create) => {

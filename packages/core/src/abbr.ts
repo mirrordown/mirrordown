@@ -4,10 +4,10 @@ type Definitions = Array<[term: string, title: string]>;
 type Line = [term: string | undefined, title: string | undefined];
 
 // A definition line as the parser left it, in a text node.
-const DEFINITION = /^\*\[([^[\]]+)\]:(.+)$/;
+const DEFINITION = /^\*\[(?<term>[^[\]]+)\]:(?<title>.+)$/;
 // A definition line as written, by the rule markdown-it reads it with: a backslash takes the next character into the term, so the term can hold a bracket.
-const SOURCE_DEFINITION = /^\*\[((?:\\.|[^[\]\\])*)\]:(.+)$/;
-const ESCAPE = /\\(.)/g;
+const SOURCE_DEFINITION = /^\*\[(?<term>(?:\\.|[^[\]\\])*)\]:(?<title>.+)$/;
+const ESCAPE = /\\(?<escaped>.)/g;
 // What the source of a paragraph holds before the content of a line: indentation and block quote markers.
 const LINE_PREFIX = /^[\t >]+/;
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
@@ -22,7 +22,7 @@ const SMART: Record<string, string> = {
   "…": `...`
 };
 const plain = (term: string): string =>
-  term.replace(/[‘’“”–—…]/g, (char) => SMART[char] ?? char);
+  term.replaceAll(/[‘’“”–—…]/g, (char) => SMART[char] ?? char);
 
 const readLines = (
   lines: string,
@@ -40,12 +40,15 @@ const readLines = (
 
 const readText = (line: string): Line => {
   const match = DEFINITION.exec(line);
-  return [match?.[1]?.trim(), match?.[2]?.trim()];
+  return [match?.groups?.term?.trim(), match?.groups?.title?.trim()];
 };
 
 const readSource = (line: string): Line => {
   const match = SOURCE_DEFINITION.exec(line.replace(LINE_PREFIX, ``));
-  return [match?.[1]?.replace(ESCAPE, `$1`).trim(), match?.[2]?.trim()];
+  return [
+    match?.groups?.term?.replaceAll(ESCAPE, `$<escaped>`).trim(),
+    match?.groups?.title?.trim()
+  ];
 };
 
 /**
@@ -69,8 +72,9 @@ export const parseAbbreviations = (
       written !== undefined &&
       term !== written &&
       plain(term) === plain(written)
-    )
+    ) {
       definitions.push([term, title]);
+    }
   }
   return definitions;
 };
@@ -91,8 +95,8 @@ export const createAbbreviationScan = (
 ): ((value: string) => AbbreviationPart[] | undefined) => {
   const terms = [...abbreviations.keys()]
     .filter((term) => term.length > 0)
-    .sort((a, b) => b.length - a.length)
-    .map((term) => term.replace(REGEX_SPECIAL, `\\$&`));
+    .toSorted((a, b) => b.length - a.length)
+    .map((term) => term.replaceAll(REGEX_SPECIAL, `\\$&`));
   // Without a term the pattern would match the empty string at every boundary.
   if (terms.length === 0) return () => undefined;
   const pattern = new RegExp(

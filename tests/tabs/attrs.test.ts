@@ -184,12 +184,13 @@ describe("tabs + attrs: tabs and attrs coexist without interference", () => {
   });
 });
 
+const panel = (html: string) =>
+  /<section class="markdown-tabs-panel"[^>]*>(?<content>.*?)<\/section>/s.exec(
+    html
+  )?.groups?.content;
+
 // A block on a line of its own in a panel goes on the block it's written after, inside the panel: the panel's `>` makes the tab, and markdown-it reads the panel's body without it. A header lazily continuing the panel's last paragraph doesn't change that.
 describe("tabs + attrs: a block on a line of its own in a panel", () => {
-  const panel = (html: string) =>
-    /<section class="markdown-tabs-panel"[^>]*>(.*?)<\/section>/s.exec(
-      html
-    )?.[1];
   const cases: [string, string, string][] = [
     [
       "goes on the paragraph",
@@ -241,20 +242,22 @@ describe("tabs + attrs: a block on a line of its own in a panel", () => {
   });
 });
 
+const sat = (input: string): string =>
+  normalizeHtml(
+    markdownToHtml(input, {
+      features: { attributes: true },
+      mdastPlugins: [satteriTabs()]
+    }).html
+  );
+
+// The group's own attributes, and what follows the group.
+const shape = (html: string): [string, string] => [
+  /^<div class="[^"]*"/.exec(html)?.[0] ?? "",
+  html.slice(html.lastIndexOf("</section></div></div>") + 22)
+];
+
 // A block on a line of its own after the tabs, written without the panel's `>`, is the group's, as the attrs plugins of markdown-it and remark place it. Sätteri reads attribute blocks before the plugin runs and puts this one on the panel's blockquote, which recognition dissolves: the block was lost. Once a line that is neither a header nor a `>` line has ended the tabs, the block goes on the block it is written after instead; a blockquote rebuilt there had no position, so remd-attrs put the block on its paragraph.
 describe("tabs + attrs: a block on its own line after the tabs", () => {
-  const sat = (input: string): string =>
-    normalizeHtml(
-      markdownToHtml(input, {
-        features: { attributes: true },
-        mdastPlugins: [satteriTabs()]
-      }).html
-    );
-  // The group's own attributes, and what follows the group.
-  const shape = (html: string): [string, string] => [
-    /^<div class="[^"]*"/.exec(html)?.[0] ?? "",
-    html.slice(html.lastIndexOf("</section></div></div>") + 22)
-  ];
   const cases: [string, string, [string, string]][] = [
     [
       "goes on the group",
@@ -301,13 +304,6 @@ describe("tabs + attrs: a block on its own line after the tabs", () => {
 
 // CommonMark continues a paragraph nested in a panel (in a quote there) with the lines written after it, so Sätteri reads an attribute block that ends those lines off that nested paragraph. Recognition cuts the paragraph at the header among them; the attributes of a body line after the header were lost. They belong to the paragraph's last line.
 describe("tabs + attrs: attributes ending lines that continue a paragraph nested in a panel go with the last line", () => {
-  const sat = (input: string): string =>
-    normalizeHtml(
-      markdownToHtml(input, {
-        features: { attributes: true },
-        mdastPlugins: [satteriTabs()]
-      }).html
-    );
   const cases: [string, string, string][] = [
     [
       "on the label, when the last line is a header",
@@ -331,20 +327,21 @@ describe("tabs + attrs: attributes ending lines that continue a paragraph nested
   });
 });
 
+const attrsFirst = (src: string) =>
+  normalizeHtml(
+    String(
+      unified()
+        .use(remarkParse)
+        .use(remarkAttrs)
+        .use(remarkTabs)
+        .use(remarkRehype, { handlers: tabsHastHandlers as never })
+        .use(rehypeStringify, { allowDangerousHtml: true })
+        .processSync(src)
+    )
+  );
+
 // With remarkAttrs registered before remarkTabs, an attribute block is already gone from the text when tabs read it, and that text still starts where the block was written. The line after it was then placed one source line too high, on the panel's `>` line, so a header written under the panel was taken for one written in it and opened a nested group.
 describe("tabs + attrs (remark, attrs first): a line after an attribute block is placed on its own source line", () => {
-  const attrsFirst = (src: string) =>
-    normalizeHtml(
-      String(
-        unified()
-          .use(remarkParse)
-          .use(remarkAttrs)
-          .use(remarkTabs)
-          .use(remarkRehype, { handlers: tabsHastHandlers as never })
-          .use(rehypeStringify, { allowDangerousHtml: true })
-          .processSync(src)
-      )
-    );
   const cases: [string, string][] = [
     [
       "a header after an image with attributes is the group's next tab",

@@ -46,7 +46,8 @@ export const copyCode: PluginWithOptions<CopyCodeOptions> = (
       const token = tokens[idx];
       if (!token || !html.startsWith(`<pre`)) return html;
       // The core rule starts a document's ids on the `env` it is parsed with. A host that renders the tokens with another `env` starts them here, where it would otherwise get no ids and no buttons.
-      const ids = (env[IDS] ??= copyCodeIds());
+      env[IDS] ??= copyCodeIds();
+      const ids = env[IDS];
       if (copyCodeOptedOut(meta(md.utils.unescapeAll(token.info)))) return html;
       const text = copyCodeText(token.content);
       if (text === ``) return html;

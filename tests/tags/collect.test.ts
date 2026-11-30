@@ -24,13 +24,13 @@ import { satteriTags } from "../../packages/sat-tags/src";
 
 type List = (input: string) => unknown;
 
-const mdit = (md: MarkdownIt): List => {
-  return (input) => {
+const mdit =
+  (md: MarkdownIt): List =>
+  (input) => {
     const env: Record<string, unknown> = {};
     md.render(input, env);
     return env.tags;
   };
-};
 
 const remark = (plugins: PluggableList): List => {
   const processor = unified()
@@ -203,7 +203,9 @@ describe("createTagCollector", () => {
   it("collects names that are members of every object", () => {
     const { tags: list, add } = createTagCollector();
     const names = [`constructor`, `__proto__`, `toString`, `hasOwnProperty`];
-    names.forEach((name) => add(name));
+    names.forEach((name) => {
+      add(name);
+    });
     expect(list).toEqual(names);
   });
 
@@ -242,7 +244,9 @@ describe("createTagCollector", () => {
       "leaves the frontmatter as written for %s",
       (_name, frontmatter: Record<string, unknown>, names, expected) => {
         const { add } = createTagCollector(frontmatter);
-        names.forEach((name) => add(name));
+        names.forEach((name) => {
+          add(name);
+        });
         expect(frontmatter).toEqual(expected);
       }
     );

@@ -223,7 +223,7 @@ describe("mark and character references: a reference is never a delimiter", () =
 
     it("an escape after a NUL the parser replaced is honoured", () => {
       // Each engine writes the replaced NUL its own way, so only the pairing is compared.
-      const html = render("a\u0000 " + String.raw`\==b==`);
+      const html = render(`a\u0000 ${String.raw`\==b==`}`);
       expect(html).toContain("==b==");
       expect(html).not.toContain("<mark>");
     });
@@ -245,7 +245,7 @@ describe("mark and private use characters: what the author typed is not rewritte
     ],
     [
       "private use characters in text that also has an escape are kept",
-      "\u{F003C}b\u{F003E} " + String.raw`\* ==a==`,
+      `\u{F003C}b\u{F003E} ${String.raw`\* ==a==`}`,
       "<p>\u{F003C}b\u{F003E} * <mark>a</mark></p>"
     ]
   ];

@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, it, describe } from "vite-plus/test";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
@@ -30,7 +29,7 @@ const process = async (markdown: string, options?: Partial<Options>) => {
     .use(remarkRehype)
     .use(rehypeInlineSvg, options)
     .use(rehypeStringify, { allowDangerousHtml: true })
-    .process({ value: markdown, path: fileURLToPath(import.meta.url) });
+    .process({ value: markdown, path: import.meta.filename });
   return String(file);
 };
 
@@ -173,14 +172,15 @@ describe("inline-svg (rehype) deduplication", () => {
   });
 });
 
+const shared = () =>
+  unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeInlineSvg)
+    .use(rehypeStringify, { allowDangerousHtml: true });
+
 describe("inline-svg (rehype) failures and shared instances", () => {
-  const path = fileURLToPath(import.meta.url);
-  const shared = () =>
-    unified()
-      .use(remarkParse)
-      .use(remarkRehype)
-      .use(rehypeInlineSvg)
-      .use(rehypeStringify, { allowDangerousHtml: true });
+  const path = import.meta.filename;
 
   // A build reuses one processor for every page, so one page's broken image must not reject the pages after it, and the failure must not be remembered: the file may exist by the next render.
   it("a file that can't be read affects only its own image, in this and later documents", async () => {

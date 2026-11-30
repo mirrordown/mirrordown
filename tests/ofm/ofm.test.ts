@@ -19,10 +19,10 @@ const examples = ((): { id: string; section: string; input: string }[] => {
   let number = ``;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? ``;
-    const heading = /^#{2,4} (.+)$/.exec(line);
-    if (heading) section = heading[1] ?? ``;
-    const label = /^\*\*Example (\d+)/.exec(line);
-    if (label) number = label[1] ?? ``;
+    const heading = /^#{2,4} (?<section>.+)$/.exec(line);
+    if (heading) section = heading.groups?.section ?? ``;
+    const label = /^\*\*Example (?<number>\d+)/.exec(line);
+    if (label) number = label.groups?.number ?? ``;
     if (!line.startsWith(`${FENCE} example`)) continue;
     const input: string[] = [];
     for (i++; i < lines.length && lines[i] !== `.`; i++) {
@@ -72,22 +72,18 @@ if (process.env.OFM_UPDATE) {
 }
 const expected = new Map(
   readFileSync(expectedPath, "utf8")
-    .split(/<!--\s*@case:\s*example-(\S+)\s*-->/)
+    .split(/<!--\s*@case:\s*example-(?<id>\S+)\s*-->/)
     .slice(1)
-    .reduce<[string, string][]>(
-      (pairs, part, index, parts) =>
-        index % 2 === 0
-          ? [...pairs, [part, normalizeHtml(parts[index + 1] ?? ``)]]
-          : pairs,
-      []
+    .flatMap<[string, string]>((part, index, parts) =>
+      index % 2 === 0 ? [[part, normalizeHtml(parts[index + 1] ?? ``)]] : []
     )
 );
 
 describe("ofm", () => {
   // The ledger is only worth reading if it is complete: an example the spec adds, drops or renumbers has to be looked at.
   it("gives every example in the spec a status, and no other", () => {
-    expect([...status.keys()].sort()).toStrictEqual(
-      examples.map(({ id }) => id).sort()
+    expect([...status.keys()].toSorted()).toStrictEqual(
+      examples.map(({ id }) => id).toSorted()
     );
   });
 

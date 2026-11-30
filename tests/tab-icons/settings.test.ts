@@ -172,12 +172,13 @@ describe(`tab-icons options: containerClass`, () => {
   });
 });
 
+const withoutIds = (html: string): string =>
+  html.replaceAll(/ (?:data-tabs-group|name|id|for)="[^"]*"/g, ``);
+
 // The guide says to install the markdown-it plugin after the tabs plugin. Both are core rules that run in install order, and nothing enforces it, so this pins what each order does. After tabs, tab-icons reads the label's plain text, as the other engines do, and tabs has already named the group from the label as written. Before tabs, it reads the label's source, and tabs then names the group from the label without its marker: the same labels, but not the ids the other engines give.
 describe(`tab-icons (markdown-it): install order relative to tabs`, () => {
   const after = new MarkdownIt().use(tabs).use(tabIcons);
   const before = new MarkdownIt().use(tabIcons).use(tabs);
-  const withoutIds = (html: string): string =>
-    html.replace(/ (?:data-tabs-group|name|id|for)="[^"]*"/g, ``);
 
   it(`before tabs gives the same labels and panels, under other ids when a marker came out`, () => {
     const input = `% [!none] Next steps

@@ -85,8 +85,9 @@ export const satteriMermaidPele = (
               )
             };
           } catch (error) {
-            if (!errorFallback)
+            if (!errorFallback) {
               throw mermaidFailure(error, node.position?.start.line);
+            }
             replacement = errorFallback(node, source, error, ctx);
           }
           if (replacement) ctx.replaceNode(node, replacement);

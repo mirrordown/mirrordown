@@ -79,6 +79,31 @@ export const satteriTabs =
     // `back` writes copied nodes back as Sätteri's own (see `editableTree`).
     type Back = (node: MdastTarget) => MdastTarget;
 
+    const renderPanel = (
+      item: TabsItemNode,
+      cc: string,
+      label: TabsLabelNode["children"],
+      back: Back
+    ): Custom => {
+      // The panel's body and nested groups, in order: content can follow a nested group.
+      const content = (item.children as unknown as MdastTarget[]).filter(
+        (child) => child.type !== `tabsLabel`
+      );
+      const panel = element(
+        `tabsPanel`,
+        `section`,
+        // From the label as it is now, so plugins that ran after tabs count too.
+        {
+          className: [`${cc}-panel`],
+          ariaLabel: stripAttrs(tabLabelText(label))
+        },
+        content.map(back)
+      );
+      // Plugins that run after this one count the `>` markers of a panel's lines from the tree, and a `%%` tab's panel adds none to its parent's.
+      if (item.data?.sub) panel.data = { ...panel.data, sub: true };
+      return panel;
+    };
+
     const renderList = (list: TabsListNode, back: Back): Custom => {
       const cc = list.containerClass ?? containerClass;
       // Set at recognition, in document order, as in the remark plugin.
@@ -130,31 +155,6 @@ export const satteriTabs =
       );
     };
 
-    const renderPanel = (
-      item: TabsItemNode,
-      cc: string,
-      label: TabsLabelNode["children"],
-      back: Back
-    ): Custom => {
-      // The panel's body and nested groups, in order: content can follow a nested group.
-      const content = (item.children as unknown as MdastTarget[]).filter(
-        (child) => child.type !== `tabsLabel`
-      );
-      const panel = element(
-        `tabsPanel`,
-        `section`,
-        // From the label as it is now, so plugins that ran after tabs count too.
-        {
-          className: [`${cc}-panel`],
-          ariaLabel: stripAttrs(tabLabelText(label))
-        },
-        content.map(back)
-      );
-      // Plugins that run after this one count the `>` markers of a panel's lines from the tree, and a `%%` tab's panel adds none to its parent's.
-      if (item.data?.sub) panel.data = { ...panel.data, sub: true };
-      return panel;
-    };
-
     // A node recognition created: tabs render as `hName` nodes, anything else (paragraphs split around a group) as it is.
     const build = (node: MdastTarget, back: Back): MdastTarget =>
       node.type === `tabsList`
@@ -185,12 +185,13 @@ export const satteriTabs =
         );
         processTabs(tree as unknown as Root, containerClass, source);
         // Blocks a lazily continued header hid from Sätteri end their paragraphs now.
-        if (attributes)
+        if (attributes) {
           placeCutAttributes(
             tree as unknown as Root,
             source.split(/\r?\n/),
             readAttributes
           );
+        }
         writeBack(tree);
       }
     });

@@ -8,12 +8,15 @@ import { SPAN_ALPHABET, generate } from "./generate.js";
 
 const ASTRAL_PUNCTUATION = /^[\p{P}\p{S}]$/u;
 const isAstralPunctuation = (character: string): boolean =>
-  character.codePointAt(0)! > 0xffff && ASTRAL_PUNCTUATION.test(character);
+  character.codePointAt(0)! > 0xff_ff && ASTRAL_PUNCTUATION.test(character);
 
 const md = markdownIt();
 const rm = remark();
 const mdOff = markdownIt({ cjk: false });
 const rmOff = remark({ cjk: false });
+
+const asLetters = (text: string): string =>
+  Array.from(text, (c) => (isAstralPunctuation(c) ? `ß` : c)).join(``);
 
 describe.each([
   {
@@ -64,8 +67,6 @@ describe.each([
 
     // Without the plugin, micromark's own emphasis and strikethrough read `🎉` as two code units, neither punctuation, where markdown-it reads one symbol; inputs that differ for that reason alone (markdown-it, given a letter there, renders what remark does) are set aside above. With the plugin, remark reads the whole character too, and they render alike.
     it("closes the differences that come from astral characters alone", () => {
-      const asLetters = (text: string): string =>
-        Array.from(text, (c) => (isAstralPunctuation(c) ? `ß` : c)).join(``);
       const astralOnly = strings.filter(
         (input) =>
           asDel(mdOff(input)) !== rmOff(input) &&
@@ -82,12 +83,10 @@ describe.each([
 
 // The three strings pinned above, with the CJK text that lets a run flank replaced by a space or a letter, and no plugin: the engines differ there already. remark builds `==`, `++`, `--` and `||` after micromark has paired `~` and `_`, so a span of ours cannot cross one of micromark's, while markdown-it pairs all of them in one list.
 describe("cjk-friendly parity: spans that cross a micromark construct", () => {
-  const md = markdownIt({ cjk: false });
-  const rm = remark({ cjk: false });
   it.each([` --.a^~++--~`, `) ++))(_++_`, `||a ~_A--(==||~`])(
     "differ without the plugin: %s",
     (input) => {
-      expect(asDel(md(input))).not.toBe(rm(input));
+      expect(asDel(mdOff(input))).not.toBe(rmOff(input));
     }
   );
 });

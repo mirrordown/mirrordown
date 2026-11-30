@@ -33,14 +33,14 @@ describe("file-tree: a file named after an object's own members is a file", () =
   });
 });
 
+const timed = (source: string): number => {
+  const started = performance.now();
+  parseFileTree(source);
+  return performance.now() - started;
+};
+
 // A row is read with patterns that once started again from every character of a long run, so a line of a few tens of thousands of characters took seconds. The bound is far above what linear work takes and far below what that took.
 describe("file-tree: a long line is read in time proportional to its length", () => {
-  const timed = (source: string): number => {
-    const started = performance.now();
-    parseFileTree(source);
-    return performance.now() - started;
-  };
-
   it.each([
     [`without a tab`, `a`.repeat(80_000)],
     [`of spaces before a name`, `x${` `.repeat(80_000)}y`],

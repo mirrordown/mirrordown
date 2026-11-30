@@ -19,7 +19,8 @@ const satteri = satteriPreset();
 
 // The list in the first panel, where the attribute block ends up.
 const firstPanel = (html: string): string =>
-  /<section[^>]*>(.*?)<\/section>/s.exec(normalizeHtml(html))?.[1] ?? ``;
+  /<section[^>]*>(?<content>.*?)<\/section>/s.exec(normalizeHtml(html))?.groups
+    ?.content ?? ``;
 
 // A tab header right after a panel's last paragraph lazily continues it, so Sätteri, which reads attribute blocks before recognition, finds the block mid-paragraph; `placeCutAttributes` places it once the paragraph is cut. A block on its own line, indented to a list item's content, is written inside the item and goes on it. Where that content starts is the marker's to say: a task item's paragraph starts after its `[ ]`, and measured from there the block was read as written outside the item and went on the list.
 describe(`placeCutAttributes: an own-line block inside a list item goes on the item`, () => {
@@ -44,16 +45,16 @@ describe(`placeCutAttributes: an own-line block inside a list item goes on the i
   });
 });
 
+const both = (input: string): string => {
+  const fromSatteri = firstPanel(markdownToHtml(input, satteri).html);
+  expect(fromSatteri).toBe(
+    firstPanel(String(remarkProcessor.processSync(input)))
+  );
+  return fromSatteri;
+};
+
 // Sätteri's renderer gives a task item `task-list-item` and its list `contains-task-list`, unless a plugin has set a `className` on the node, which replaces them: a class placed here took the item's own away, and with it the styles that hide its bullet. Outside a panel the parser reads the same block itself and keeps both, as remark does.
 describe(`placeCutAttributes: a class placed on a task item or its list keeps the renderer's own`, () => {
-  const both = (input: string): string => {
-    const fromSatteri = firstPanel(markdownToHtml(input, satteri).html);
-    expect(fromSatteri).toBe(
-      firstPanel(String(remarkProcessor.processSync(input)))
-    );
-    return fromSatteri;
-  };
-
   it(`on the item, from a line of its own`, () => {
     expect(both(`% One\n> - [ ] Task\n>   {.a}\n% Two\n> body`)).toBe(
       `<ul class="contains-task-list"><li class="a task-list-item"><input type="checkbox" disabled> Task</li></ul>`

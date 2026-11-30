@@ -71,6 +71,8 @@ function tokenizeRuby(
   ok: State,
   nok: State
 ): State {
+  // micromark's state-machine style: each state returns the next, written after it, so the states read in the order the input is read.
+  /* oxlint-disable no-use-before-define */
   return start;
 
   function start(code: Code): State | undefined {
@@ -132,6 +134,7 @@ function tokenizeRuby(
     effects.consume(code);
     return reading;
   }
+  /* oxlint-enable no-use-before-define */
 }
 
 const rubyConstruct: Construct = {
@@ -164,15 +167,11 @@ const rubyFromMarkdownExtension: FromMarkdownExtension = {
   },
   exit: {
     rubyBaseData(token) {
-      const node = this.stack[
-        this.stack.length - 1
-      ] as unknown as RubyInProgress;
+      const node = this.stack.at(-1) as unknown as RubyInProgress;
       node.data.rawBase = this.sliceSerialize(token);
     },
     rubyReadingData(token) {
-      const node = this.stack[
-        this.stack.length - 1
-      ] as unknown as RubyInProgress;
+      const node = this.stack.at(-1) as unknown as RubyInProgress;
       node.data.rawReading = this.sliceSerialize(token);
     },
     ruby(token) {
@@ -181,7 +180,7 @@ const rubyFromMarkdownExtension: FromMarkdownExtension = {
       // attribute and renders no markup, so give the node its source as a
       // provisional text child: a ruby in alt text stays verbatim
       // (`alt="{base|reading}"`), as in mdit. The transformer replaces it.
-      const node = this.stack[this.stack.length - 1] as unknown as Ruby;
+      const node = this.stack.at(-1) as unknown as Ruby;
       node.children = [{ type: "text", value: this.sliceSerialize(token) }];
       this.exit(token);
     }
@@ -191,7 +190,7 @@ const rubyFromMarkdownExtension: FromMarkdownExtension = {
 // ---- Plugin ----
 
 // What a base or a reading that would parse as an HTML block is given to start with while it is parsed: a private-use character no author's text holds there.
-const START = String.fromCharCode(0xe003);
+const START = String.fromCharCode(0xe0_03);
 
 // `rp` is a pair. With one string the other side printed as `undefined`, so anything but two strings is refused.
 const checkRp = (rp: unknown): void => {
@@ -207,7 +206,32 @@ const checkRp = (rp: unknown): void => {
   }
 };
 
+const makeRt = (children: PhrasingContent[]): Rt => ({
+  type: "rt",
+  children,
+  data: { hName: "rt" }
+});
+
+const makeRp = (text: string): Rp => ({
+  type: "rp",
+  children: [{ type: "text", value: text }],
+  data: { hName: "rp" }
+});
+
+// Only recognition matters: the reference a fragment is parsed to resolves against the document's own definitions when the tree is rendered.
+const definitionsOf = (tree: Root): string => {
+  const labels: string[] = [];
+  visit(tree, "definition", (node) => {
+    labels.push(`[${node.label ?? node.identifier}]: #`);
+  });
+  visit(tree, "footnoteDefinition", (node) => {
+    labels.push(`[^${node.label ?? node.identifier}]: #`);
+  });
+  return labels.length > 0 ? `\n\n${labels.join("\n")}` : "";
+};
+
 /** remark plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements. */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
   options = {}
 ) {
@@ -225,7 +249,7 @@ export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
   // `definitions` is a placeholder definition for each link and footnote label the document defines (see `definitionsOf`): a base or a reading is parsed alone, where a reference to a label defined elsewhere would be text.
   function parseInline(raw: string, definitions: string): PhrasingContent[] {
     // Spaces and tabs around a base or a reading are not part of it, as a paragraph's are not; one that is nothing but whitespace is kept.
-    const text = raw.replace(/^[ \t]+|[ \t]+$/g, "") || raw;
+    const text = raw.replaceAll(/^[ \t]+|[ \t]+$/g, "") || raw;
     if (!text) return [];
     const parse = (source: string): Root["children"][number] | undefined =>
       fromMarkdown(source + definitions, {
@@ -246,30 +270,6 @@ export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
     }
     return [{ type: "text", value: text }];
   }
-
-  const makeRt = (children: PhrasingContent[]): Rt => ({
-    type: "rt",
-    children,
-    data: { hName: "rt" }
-  });
-
-  const makeRp = (text: string): Rp => ({
-    type: "rp",
-    children: [{ type: "text", value: text }],
-    data: { hName: "rp" }
-  });
-
-  // Only recognition matters: the reference a fragment is parsed to resolves against the document's own definitions when the tree is rendered.
-  const definitionsOf = (tree: Root): string => {
-    const labels: string[] = [];
-    visit(tree, "definition", (node) => {
-      labels.push(`[${node.label ?? node.identifier}]: #`);
-    });
-    visit(tree, "footnoteDefinition", (node) => {
-      labels.push(`[^${node.label ?? node.identifier}]: #`);
-    });
-    return labels.length > 0 ? `\n\n${labels.join("\n")}` : "";
-  };
 
   const transformer: Transformer<Root> = (tree) => {
     const definitions = definitionsOf(tree);

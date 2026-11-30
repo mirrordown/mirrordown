@@ -150,8 +150,9 @@ export const blockIds: PluginSimple = (md) => {
         let i = parents[index] ?? -1;
         i >= 0 && !BOUNDARIES.has(tokens[i]!.type);
         i = parents[i] ?? -1
-      )
+      ) {
         if (isQuote(tokens[i])) quote = tokens[i];
+      }
       return quote;
     };
 
@@ -161,8 +162,9 @@ export const blockIds: PluginSimple = (md) => {
         block.type !== `paragraph_open` &&
         block.type !== `heading_open` &&
         !title
-      )
+      ) {
         continue;
+      }
       const inline = tokens[index + 1];
       const children = inline?.type === `inline` ? inline.children : null;
       if (!children) continue;
@@ -194,8 +196,9 @@ export const blockIds: PluginSimple = (md) => {
         const line = container?.map?.[0];
         if (line !== undefined) {
           const next = tokens[index + 3];
-          if (next?.type === `paragraph_open` && next.map?.[0] === line)
+          if (next?.type === `paragraph_open` && next.map?.[0] === line) {
             continue;
+          }
           if (!titleMarkerWritten(lines[line], id)) continue;
         }
       } else if (map) {
@@ -221,8 +224,9 @@ export const blockIds: PluginSimple = (md) => {
       if (kept !== ``) {
         last.content = kept;
         content.push(last);
-      } else if (start === 0 && previous && BREAKS.has(previous.type))
+      } else if (start === 0 && previous && BREAKS.has(previous.type)) {
         content.pop();
+      }
       for (let tail = content.at(-1); isTextual(tail); tail = content.at(-1)) {
         const trimmed = trimBlankEnd(tail.content);
         if (trimmed === tail.content) break;
@@ -258,18 +262,23 @@ export const blockIds: PluginSimple = (md) => {
       else if (
         block.type === `paragraph_open` &&
         ITEMS.has(container?.type ?? ``)
-      )
+      ) {
         target = container;
-      else if (!alone) target = block;
-      else target = previousBlock(index);
+      } else if (alone) {
+        target = previousBlock(index);
+      } else {
+        target = block;
+      }
       if (alone) removed.set(block, target);
       // The id holds the `^`: it is the fragment Obsidian writes, and no heading's slug has one.
-      if (target && !target.attrGet(`id`))
+      if (target && !target.attrGet(`id`)) {
         namings.push({ element: target, id: `^${id}` });
+      }
     }
 
-    for (const [element, id] of resolveBlockIds(namings))
+    for (const [element, id] of resolveBlockIds(namings)) {
       nameBlock(element, id);
+    }
     if (removed.size === 0) return;
     // A paragraph a marker emptied goes, with its inline and closing tokens.
     const dropped = new Set<Token>();

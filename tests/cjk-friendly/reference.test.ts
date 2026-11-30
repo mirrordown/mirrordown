@@ -47,16 +47,27 @@ describe("cjk-friendly against markdown-it-cjk-friendly", () => {
   });
 });
 
+const remark = (plugins: PluggableList) => {
+  const processor = unified()
+    .use(remarkParse)
+    .use(plugins)
+    .use(remarkRehype)
+    .use(rehypeStringify);
+  return (input: string): string =>
+    normalizeHtml(String(processor.processSync(input)));
+};
+
+// Two ways the reference departs from remark, each of which ours keeps, since a document with no CJK character beside a run must render as it did:
+// 1. It drops micromark's rule that a `*` run flanks beside `_` and a `_` run beside `*` (micromark's own attention markers), so `a*_b_*` changes without any CJK text.
+// 2. Its strikethrough reads the character right before a closing run, not the one a variation selector belongs to, so `~︀~*` cannot close; the specification and markdown-it-cjk-friendly read through the selector.
+// Both read a character outside the Basic Multilingual Plane whole, where micromark alone reads two code units.
+const explain = (input: string): string | undefined => {
+  if (/\*_|_\*/u.test(input)) return `attention markers`;
+  if (/[︀-︎]~/u.test(input)) return `strikethrough selector`;
+  return undefined;
+};
+
 describe("cjk-friendly against remark-cjk-friendly", () => {
-  const remark = (plugins: PluggableList) => {
-    const processor = unified()
-      .use(remarkParse)
-      .use(plugins)
-      .use(remarkRehype)
-      .use(rehypeStringify);
-    return (input: string): string =>
-      normalizeHtml(String(processor.processSync(input)));
-  };
   // remark-gfm with its defaults on both sides, single-tilde strikethrough included, as the reference strikethrough package expects; that package comes after remark-gfm, which it needs.
   const ours = remark([remarkGfm, remarkCjkFriendly]);
   const reference = remark([
@@ -66,15 +77,6 @@ describe("cjk-friendly against remark-cjk-friendly", () => {
   ]);
   const plain = remark([remarkGfm]);
 
-  // Two ways the reference departs from remark, each of which ours keeps, since a document with no CJK character beside a run must render as it did:
-  // 1. It drops micromark's rule that a `*` run flanks beside `_` and a `_` run beside `*` (micromark's own attention markers), so `a*_b_*` changes without any CJK text.
-  // 2. Its strikethrough reads the character right before a closing run, not the one a variation selector belongs to, so `~︀~*` cannot close; the specification and markdown-it-cjk-friendly read through the selector.
-  // Both read a character outside the Basic Multilingual Plane whole, where micromark alone reads two code units.
-  const explain = (input: string): string | undefined => {
-    if (/\*_|_\*/u.test(input)) return `attention markers`;
-    if (/[︀-︎]~/u.test(input)) return `strikethrough selector`;
-    return undefined;
-  };
   const differences = (list: readonly string[]) =>
     list
       .filter((input) => ours(input) !== reference(input))
@@ -112,7 +114,7 @@ describe("cjk-friendly against remark-cjk-friendly", () => {
     const astral = /^[\p{P}\p{S}]$/u;
     const asAscii = (input: string): string =>
       Array.from(input, (c) =>
-        c.codePointAt(0)! > 0xffff && astral.test(c) ? `!` : c
+        c.codePointAt(0)! > 0xff_ff && astral.test(c) ? `!` : c
       ).join(``);
     const found = differences(inputs.generated).map(({ input }) => input);
     expect(

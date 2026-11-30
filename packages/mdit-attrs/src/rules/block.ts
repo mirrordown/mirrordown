@@ -40,7 +40,7 @@ export const createBlockRule = (options: DelimiterConfig): AttrRule => {
     transform(tokens, index, _position, _range, doc) {
       const inline = tokens[index];
       const children = inline.children!;
-      const lastChild = children[children.length - 1];
+      const lastChild = children.at(-1)!;
 
       const content = lastChild.content.trimEnd();
       const range = check(content, "end")!;
@@ -70,8 +70,9 @@ export const createBlockRule = (options: DelimiterConfig): AttrRule => {
         before.meta?.attrsItemTitle === true ||
         (before.type === "paragraph_open" &&
           tokens[doc.back(index, 2)]?.type === "list_item_open")
-      )
+      ) {
         return;
+      }
 
       addAttrs(openToken, content, range, options.allowed);
 

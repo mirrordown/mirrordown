@@ -11,16 +11,16 @@ const MERMAID_LANGUAGE_CLASS = `language-mermaid`;
 const MERMAID_PRE_CLASS = `mermaid`;
 
 const hash = (str: string): string => {
-  let h = 2166136261;
+  let h = 2_166_136_261;
   for (let i = 0; i < str.length; i++) {
-    h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+    h = Math.imul(h ^ str.charCodeAt(i), 16_777_619) >>> 0;
   }
   return h.toString(36);
 };
 
 /** A diagram's source as Pele reads it: line endings normalized, as markdown-it already has them. */
 export const mermaidSource = (text: string): string =>
-  text.replace(/\r\n?/g, `\n`);
+  text.replaceAll(/\r\n?/g, `\n`);
 
 /**
  * A document's id prefixes, one per diagram in document order: `prefix`, then a hash of the diagram's source, so a diagram's ids don't change when others are edited, with `-2`, `-3`… for repeats of one diagram. Pele namespaces every id it writes (an accessible title, a gradient) under it. Create one per document.
@@ -38,7 +38,7 @@ export const mermaidIdPrefixes = (
 };
 
 const escapeAttribute = (value: string): string =>
-  value.replace(/&/g, `&amp;`).replace(/"/g, `&quot;`);
+  value.replaceAll("&", `&amp;`).replaceAll('"', `&quot;`);
 
 const classes = (value: string): string[] =>
   value
@@ -65,11 +65,13 @@ export const mermaidSvg = (
     ...open
       .slice(4, selfClosing ? -2 : -1)
       // Every attribute the tag has is kept, or rewriting the tag would delete it: a value may also be unquoted or missing, and nothing has to separate an attribute from the quote that closes the one before it.
-      .matchAll(/([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)
+      .matchAll(
+        /(?<name>[^\s=/"'>]+)(?:\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^\s"'>]+)))?/g
+      )
   ].map(([, name = ``, double, single, bare = ``]): MermaidAttribute => [
     name,
     // A single-quoted, unquoted or missing value is written back in double quotes.
-    double ?? single?.replace(/"/g, `&quot;`) ?? bare
+    double ?? single?.replaceAll('"', `&quot;`) ?? bare
   ]);
   const merged = new Map<string, string>(own);
   for (const [name, value] of attributes) {
@@ -108,8 +110,9 @@ export const hastAttributes = (
   const attributes: MermaidAttribute[] = [];
   for (const [key, value] of Object.entries(properties ?? {})) {
     const written = text(value);
-    if (written !== undefined)
+    if (written !== undefined) {
       attributes.push([key === `className` ? `class` : key, written]);
+    }
   }
   return attributes;
 };
@@ -129,9 +132,9 @@ const languageClass = (code: HastLike): unknown => {
     : typeof value === `string`
       ? value.split(/\s+/)
       : [];
-  return names
-    .filter((name) => typeof name === `string` && name.startsWith(`language-`))
-    .at(-1);
+  return names.findLast(
+    (name) => typeof name === `string` && name.startsWith(`language-`)
+  );
 };
 
 const textOf = (node: HastLike): string =>
@@ -146,8 +149,9 @@ export const mermaidDiagram = (
   pre: HastLike
 ): { source: string; element: HastLike } | undefined => {
   if (pre.tagName !== `pre`) return undefined;
-  if (hasClass(pre, MERMAID_PRE_CLASS))
+  if (hasClass(pre, MERMAID_PRE_CLASS)) {
     return { source: mermaidSource(textOf(pre)), element: pre };
+  }
   let code: HastLike | undefined;
   for (const child of pre.children ?? []) {
     if (child.type === `text` && /^\s*$/.test(child.value ?? ``)) continue;

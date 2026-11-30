@@ -26,15 +26,15 @@ export const remark = (gfm = false): ((input: string) => string) => {
   return (input) => comparable(String(processor.processSync(input)));
 };
 
-export const satteri = (gfm = false): ((input: string) => string) => {
-  return (input) =>
+export const satteri =
+  (gfm = false): ((input: string) => string) =>
+  (input) =>
     comparable(
       markdownToHtml(input, {
         features: { gfm, frontmatter: false, smartPunctuation: false },
         mdastPlugins: [satteriCjkBreaks()]
       }).html
     );
-};
 
 export const engines = [
   [`markdown-it`, markdownIt()],

@@ -98,15 +98,15 @@ describe("promptHighlight", () => {
   });
 });
 
-describe("createPrompt", () => {
-  const render = (
-    options: Parameters<typeof createPrompt>[0],
-    meta?: string
-  ): string => {
-    const markup = createPrompt(options)({ source: `Hi\n`, meta }, promptIds());
-    return markup ? markup.open + markup.close : ``;
-  };
+const render = (
+  options: Parameters<typeof createPrompt>[0],
+  meta?: string
+): string => {
+  const markup = createPrompt(options)({ source: `Hi\n`, meta }, promptIds());
+  return markup ? markup.open + markup.close : ``;
+};
 
+describe("createPrompt", () => {
   it("adds services and replaces built-in ones by id", () => {
     const html = render(
       {
@@ -163,7 +163,7 @@ describe("createPrompt", () => {
 
   // Characters no one sees can carry instructions a reader would pass on unread (Unicode tags spell out ASCII): the prompt says so where it's closed, opens on its markdown, and marks each one there, with the character still inside, so what's copied is what the AI gets.
   it("warns of invisible characters and marks them in the markdown", () => {
-    const hidden = [0x200b, 0xe0068, 0xe0069]
+    const hidden = [0x20_0b, 0xe_00_68, 0xe_00_69]
       .map((code) => String.fromCodePoint(code))
       .join(``);
     const markup = createPrompt()({ source: `Hi${hidden}\n` }, promptIds());
@@ -174,7 +174,7 @@ describe("createPrompt", () => {
     expect(html).toContain(`value="markdown" checked>`);
     expect(html).not.toContain(`value="preview" checked>`);
     expect(html).toContain(
-      `Hi<span class="markdown-prompt-hidden" data-char="U+200B">${String.fromCodePoint(0x200b)}</span><span class="markdown-prompt-hidden" data-char="U+E0068">`
+      `Hi<span class="markdown-prompt-hidden" data-char="U+200B">${String.fromCodePoint(0x20_0b)}</span><span class="markdown-prompt-hidden" data-char="U+E0068">`
     );
   });
 
@@ -182,12 +182,12 @@ describe("createPrompt", () => {
   it("doesn't warn of emoji", () => {
     // A woman technologist (woman, zero-width joiner, laptop) and a red heart with its emoji selector.
     const emoji = String.fromCodePoint(
-      0x1f469,
-      0x200d,
-      0x1f4bb,
+      0x1_f4_69,
+      0x20_0d,
+      0x1_f4_bb,
       0x20,
-      0x2764,
-      0xfe0f
+      0x27_64,
+      0xfe_0f
     );
     const markup = createPrompt()({ source: `${emoji}\n` }, promptIds());
     expect(markup?.open).not.toContain(`markdown-prompt-warning`);

@@ -1,4 +1,5 @@
 import type { PluginWithOptions } from "markdown-it";
+import type { RenderRule } from "markdown-it/lib/renderer.mjs";
 import type Token from "markdown-it/lib/token.mjs";
 
 export interface AutolinkHeadingsOptions {
@@ -21,6 +22,9 @@ const headingId = (tokens: Token[], idx: number): string | null => {
   }
   return null;
 };
+
+const renderToken: RenderRule = (tokens, idx, opts, _env, self) =>
+  self.renderToken(tokens, idx, opts);
 
 /**
  * markdown-it plugin that adds a self-referential link to every heading that
@@ -52,9 +56,6 @@ export const autolinkHeadings: PluginWithOptions<AutolinkHeadingsOptions> = (
   const cls = md.utils.escapeHtml(options?.class ?? "anchor");
   const inject = behavior === "prepend" || behavior === "append";
 
-  type RenderRule = NonNullable<typeof md.renderer.rules.heading_open>;
-  const renderToken: RenderRule = (tokens, idx, opts, _env, self) =>
-    self.renderToken(tokens, idx, opts);
   const defaultOpen = md.renderer.rules.heading_open ?? renderToken;
   const defaultClose = md.renderer.rules.heading_close ?? renderToken;
 

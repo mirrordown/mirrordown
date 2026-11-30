@@ -45,13 +45,15 @@ const listLoose = (list: Node | undefined): boolean =>
 
 // The class the renderer itself gives the node's element: a task item's, or that of a list holding one.
 const generatedClass = (node: Node): string | undefined => {
-  if (node.type === "listItem" && typeof node.checked === "boolean")
+  if (node.type === "listItem" && typeof node.checked === "boolean") {
     return "task-list-item";
+  }
   if (
     node.type === "list" &&
     node.children.some((item) => typeof item.checked === "boolean")
-  )
+  ) {
     return "contains-task-list";
+  }
   return undefined;
 };
 
@@ -67,8 +69,9 @@ export const placeCutAttributes = (
   const cut: Paragraph[] = [];
   const items: TitledItem[] = [];
   const walk = (node: Node): void => {
-    if (node.type === "paragraph" && rebuiltParagraphs.has(node))
+    if (node.type === "paragraph" && rebuiltParagraphs.has(node)) {
       cut.push(node);
+    }
     const data: unknown = node.data;
     if (
       typeof data === "object" &&
@@ -77,10 +80,11 @@ export const placeCutAttributes = (
       data.attrsRole === "containerItem" &&
       "attrsTitle" in data &&
       Array.isArray(data.attrsTitle)
-    )
+    ) {
       // Recognition's own item nodes, which mdast's types don't name.
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion
       items.push(node as unknown as TitledItem);
+    }
     if (!("children" in node)) return;
     for (const child of node.children) {
       parents.set(child, node);
@@ -145,13 +149,14 @@ export const placeCutAttributes = (
           })
         : -1;
       const container = ancestors[outside];
-      if (container)
+      if (container) {
         target =
           container.type === "listItem"
             ? (ancestors[outside - 1] ?? container)
             : container;
-      else if (parent?.type === "listItem" && !listLoose(ancestors.at(-2)))
+      } else if (parent?.type === "listItem" && !listLoose(ancestors.at(-2))) {
         target = parent;
+      }
     } else if (parent?.type === "listItem" && parent.children[0] === para) {
       target = parent;
     }
@@ -165,11 +170,12 @@ export const placeCutAttributes = (
     const merged = mergeProperties(data?.hProperties, properties);
     // The renderer gives a task item and its list a class of their own, which a `className` set here replaces: written last, as the parser orders it after a block's classes, it stays.
     const generated = generatedClass(target);
-    if (generated && Array.isArray(merged.className))
+    if (generated && Array.isArray(merged.className)) {
       merged.className = [
         ...merged.className.filter((name) => name !== generated),
         generated
       ];
+    }
     target.data = { ...data, hProperties: merged };
     const kept = ownLine
       ? value.slice(0, Math.max(lineStart, 0))

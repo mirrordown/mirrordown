@@ -58,22 +58,23 @@ const INLINE_BLOCKS = new Set([
 // Nodes whose source is not inline content: a ruby inside them is left alone (an image label is alt text, which stays verbatim).
 const OPAQUE = new Set([`inlineCode`, `inlineMath`, `html`, `image`]);
 // The grammar remd-ruby's tokenizer and mdit-ruby's rule share: `{`, a base (no `|`, `{`, `}` or line ending, though it may start with `{`), `|`, a reading (no `}` or line ending), `}`.
-const RUBY = /^\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/;
-const RUBY_IN_TEXT = /\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/g;
+const RUBY = /^\{(?<base>[^|}\r\n][^|{}\r\n]*)\|(?<reading>[^}\r\n]+)\}/;
+const RUBY_IN_TEXT =
+  /\{(?<base>[^|}\r\n][^|{}\r\n]*)\|(?<reading>[^}\r\n]+)\}/g;
 const MAYBE_RUBY = /\{[^|{}\r\n]+\|[^}\r\n]+\}/;
 // A ruby's stand-in while its surroundings are re-parsed. The outer characters are punctuation, as the braces they replace are, so emphasis beside a ruby flanks the way it does in the other engines; the private-use characters inside keep the pair from matching anything an author would write.
-const OPEN = `⸨${String.fromCharCode(0xe000)}`;
-const CLOSE = `${String.fromCharCode(0xe001)}⸩`;
+const OPEN = `⸨${String.fromCharCode(0xe0_00)}`;
+const CLOSE = `${String.fromCharCode(0xe0_01)}⸩`;
 const PLACEHOLDER = new RegExp(`${OPEN}(\\d+)${CLOSE}`, `g`);
 // What a base or a reading that would parse as an HTML block is given to start with while it is parsed.
-const START = String.fromCharCode(0xe003);
+const START = String.fromCharCode(0xe0_03);
 // What a line after the first is indented by while a slice is re-parsed: four columns, where no block can open.
 const CONTINUATION = `    `;
 // What a slice that ends in an attribute block is given to end with while it is re-parsed, so the block stays the text it is in the document.
-const END = String.fromCharCode(0xe002);
+const END = String.fromCharCode(0xe0_02);
 // Spaces and tabs around a base or a reading are not part of it, as a paragraph's are not; one that is nothing but whitespace is kept.
 const tidy = (text: string): string =>
-  text.replace(/^[ \t]+|[ \t]+$/g, ``) || text;
+  text.replaceAll(/^[ \t]+|[ \t]+$/g, ``) || text;
 // In a GFM table cell, `\|` keeps its backslash in the base; it is dropped there, as remd-ruby does and as markdown-it's table rule does before its inline rules run. Anywhere else the backslash is the author's and stays.
 const baseOf = (raw: string, inCell: boolean): string =>
   inCell ? raw.replace(/\\$/, ``) : raw;
@@ -98,8 +99,8 @@ const findSpans = (
     spans.push({
       start: i,
       end: i + match[0].length,
-      base: baseOf(match[1] ?? ``, inCell),
-      reading: match[2] ?? ``
+      base: baseOf(match.groups?.base ?? ``, inCell),
+      reading: match.groups?.reading ?? ``
     });
     i += match[0].length - 1;
   }
@@ -119,6 +120,27 @@ const checkRp = (rp: unknown): void => {
     );
   }
 };
+
+// A copy of `node` with new children. Typed through `Custom`, which takes any node type: re-checking the spread against the original node's own type would reject children of other kinds.
+const withChildren = (node: MdastTarget, children: MdastTarget[]): Custom =>
+  // Some node types declare `position?: Position | undefined`, which `Custom`'s exact optional `position` rejects though the value is the same; listing fields instead would drop node-specific ones such as a link's `url`.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  ({ ...node, children }) as Custom;
+
+const custom = (type: string, children: MdastTarget[]): Custom => ({
+  type,
+  data: { hName: type },
+  children
+});
+
+const range = (n: MdastTarget): [number, number] | undefined => {
+  const start = n.position?.start.offset;
+  const end = n.position?.end.offset;
+  return start === undefined || end === undefined ? undefined : [start, end];
+};
+
+const rpNode = (value: string): Custom =>
+  custom(`rp`, [{ type: `text`, value }]);
 
 /**
  * Sätteri plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements with the same output as `@mirrordown/remd-ruby` and `@mirrordown/mdit-ruby`. `|` is a hard delimiter: the base and the reading are parsed as separate inline content, so no construct straddles them. Sätteri parses before plugins run, so the plugin finds rubies in each block's source and re-parses the content around them with each ruby held as a placeholder. List it before plugins that build nodes over the same text (the preset does), since nodes without a source position can't be re-read.
@@ -141,11 +163,6 @@ export const satteriRuby =
       const root = markdownToMdast(text, parse);
       return `children` in root ? root.children : [];
     };
-    // A copy of `node` with new children. Typed through `Custom`, which takes any node type: re-checking the spread against the original node's own type would reject children of other kinds.
-    const withChildren = (node: MdastTarget, children: MdastTarget[]): Custom =>
-      // Some node types declare `position?: Position | undefined`, which `Custom`'s exact optional `position` rejects though the value is the same; listing fields instead would drop node-specific ones such as a link's `url`.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      ({ ...node, children }) as Custom;
     // The text nodes of a re-parsed fragment hold offsets into that fragment (`parsed`), which a plugin that runs later would read as offsets into the document. Each is rebuilt without a position, in pieces around the `pattern` matches that `swap` turns into nodes, and every piece keeps a record of its escaped characters instead, so a span scan that runs later still tells `\==` from `==`. A match `swap` declines stays text. A node `swap` built takes the attribute blocks the text goes on with, unless their `{` is escaped.
     const rebuild = (
       nodes: readonly MdastTarget[],
@@ -185,11 +202,12 @@ export const satteriRuby =
             if (!swapped) continue;
             piece(match.index);
             out.push(swapped);
-            last = match.index + match[0].length;
+            const after = match.index + match[0].length;
+            last = after;
             // Escaped characters are masked for the read: an escaped `{` opens no block, and a block holding one is text.
             const rest = maskEscaped(
-              value.slice(last),
-              new Set([...escaped].map((at) => at - last))
+              value.slice(after),
+              new Set([...escaped].map((at) => at - after))
             );
             const taken = read && leadingAttributes(rest, read);
             if (!taken) continue;
@@ -222,8 +240,9 @@ export const satteriRuby =
       const text = tidy(raw);
       if (!text) return [];
       const first = parseChildren(text + definitions)[0];
-      if (first?.type === `paragraph` && `children` in first)
+      if (first?.type === `paragraph` && `children` in first) {
         return rebuild(first.children, text, inCell);
+      }
       // A base or a reading that opens with a tag is an HTML block when it stands alone, where in the document it is inline content, as markdown-it reads it. Parsed after a character, which is then dropped, it is a paragraph.
       if (first?.type === `html`) {
         const again = parseChildren(START + text + definitions)[0];
@@ -243,13 +262,6 @@ export const satteriRuby =
       }
       return [{ type: `text`, value: text }];
     };
-    const custom = (type: string, children: MdastTarget[]): Custom => ({
-      type,
-      data: { hName: type },
-      children
-    });
-    const rpNode = (value: string): Custom =>
-      custom(`rp`, [{ type: `text`, value }]);
     const rubyNode = (
       { base, reading }: Pick<Span, `base` | `reading`>,
       inCell: boolean
@@ -286,8 +298,8 @@ export const satteriRuby =
             ? undefined
             : rubyNode(
                 {
-                  base: baseOf(match[1] ?? ``, inCell),
-                  reading: match[2] ?? ``
+                  base: baseOf(match.groups?.base ?? ``, inCell),
+                  reading: match.groups?.reading ?? ``
                 },
                 inCell
               ),
@@ -302,8 +314,9 @@ export const satteriRuby =
       from.every((node, i) => node.type === to[i]?.type)
         ? to.map((node, i): MdastTarget => {
             const old = from[i];
-            if (!old || !(`children` in node) || !(`children` in old))
+            if (!old || !(`children` in node) || !(`children` in old)) {
               return node;
+            }
             const copy = withChildren(
               node,
               inherit(old.children, node.children)
@@ -336,20 +349,14 @@ export const satteriRuby =
       text(node, ctx) {
         if (!node.value.includes(`{`)) return;
         let block: MdastTarget | undefined = ctx.parent(node);
-        while (block && !INLINE_BLOCKS.has(block.type))
+        while (block && !INLINE_BLOCKS.has(block.type)) {
           block = ctx.parent(block);
+        }
         if (!block || seen.has(block) || !(`children` in block)) return;
         seen.add(block);
         const children: readonly MdastTarget[] = block.children;
         const inCell = block.type === `tableCell`;
 
-        const range = (n: MdastTarget): [number, number] | undefined => {
-          const start = n.position?.start.offset;
-          const end = n.position?.end.offset;
-          return start === undefined || end === undefined
-            ? undefined
-            : [start, end];
-        };
         const positioned = (n: MdastTarget): boolean =>
           range(n) !== undefined &&
           (!(`children` in n) || (n.children ?? []).every(positioned));
@@ -383,8 +390,9 @@ export const satteriRuby =
           while (
             last + 1 < children.length &&
             (range(children[last + 1] ?? node)?.[0] ?? Infinity) < span.end
-          )
+          ) {
             last++;
+          }
           const previous = groups.at(-1);
           if (previous && first <= previous.last) {
             previous.last = Math.max(previous.last, last);
@@ -417,26 +425,27 @@ export const satteriRuby =
           });
           slice += source.slice(at, end);
           // Continuation lines carry container prefixes: the indentation of a list item, and one `>` for each block quote the block is in. They come off after each line ending, and no more than that: a `>` past the quotes' own is text the author wrote (a line indented four columns opens no quote).
-          slice = slice.replace(prefix, `$1`);
+          slice = slice.replaceAll(prefix, `$1`);
           // A paragraph drops the whitespace at its own edges, but here it sits between the slice and a neighbouring node (`*x* {a|b}`): set it aside and put it back as text.
           const lead = /^[ \t\r\n]*/.exec(slice)?.[0] ?? ``;
           const content = slice.slice(lead.length).replace(/[ \t\r\n]+$/, ``);
           const trail = slice.slice(lead.length + content.length);
           // Every line after the first continues a paragraph, whatever it starts with (`>`, `-`, `#`, a fence). Parsed alone it would open a block and end the paragraph, so each is indented four columns, where nothing can open: the parser drops the indentation again.
-          const body = content.replace(/\r\n?|\n/g, `$&${CONTINUATION}`);
+          const body = content.replaceAll(/\r\n?|\n/g, `$&${CONTINUATION}`);
           let parsed = body + definitions;
           let reparsed = parseChildren(parsed)[0];
           // A slice that ends in an attribute block loses it to the paragraph it is re-parsed as, though in the document, where the content goes on or the block isn't the last, it is text: parsed again with a character after it, which is then dropped, it stays text.
           if (reparsed?.data && `hProperties` in reparsed.data) {
             const again = parseChildren(body + END + definitions)[0];
             const kept = again && `children` in again ? again.children : [];
-            const end = kept.at(-1);
-            const value = end?.type === `text` ? end.value : undefined;
-            if (again && end && value?.endsWith(END)) {
+            const lastKept = kept.at(-1);
+            const value =
+              lastKept?.type === `text` ? lastKept.value : undefined;
+            if (again && lastKept && value?.endsWith(END)) {
               parsed = body + END + definitions;
               reparsed = withChildren(again, [
                 ...kept.slice(0, -1),
-                { ...end, value: value.slice(0, -END.length) }
+                { ...lastKept, value: value.slice(0, -END.length) }
               ]);
             }
           }

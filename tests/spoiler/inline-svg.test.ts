@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
 import { unified } from "unified";
@@ -27,7 +26,7 @@ const remd = async (src: string) =>
         .use(remarkRehype, { handlers: spoilerHastHandlers })
         .use(rehypeInlineSvg)
         .use(rehypeStringify, { allowDangerousHtml: true })
-        .process({ value: src, path: fileURLToPath(import.meta.url) })
+        .process({ value: src, path: import.meta.filename })
     )
   );
 

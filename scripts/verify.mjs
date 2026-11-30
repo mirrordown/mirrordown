@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Runs every check a change needs, in the order that makes each one meaningful, and reports all of them even when an early one fails. `vp check` alone stops at formatting, and its type check reads each package's built types, so a stale build passes silently: hence the build first.
 import { spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const HELP = `Build, format check, lint and type check, then tests, reporting every stage.
 
@@ -29,7 +28,7 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const stages = [
   ...(args.includes(`--no-build`)
     ? []

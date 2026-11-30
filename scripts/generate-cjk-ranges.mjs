@@ -4,15 +4,14 @@
 //   node scripts/generate-cjk-ranges.mjs
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 // The version the specification's ranges.md is computed from.
 const VERSION = `18.0.0`;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const output = `packages/core/src/cjk-ranges.ts`;
-const CODE_POINTS = 0x110000;
+const CODE_POINTS = 0x11_00_00;
 
 const download = async (file) => {
   const url = `https://www.unicode.org/Public/${VERSION}/ucd/${file}`;
@@ -40,8 +39,8 @@ const range = (field) => {
 const enumerated = (lines) => {
   const values = Array.from({ length: CODE_POINTS });
   const missing = lines.flatMap((line) => {
-    const match = /^#\s*@missing:\s*(.*)$/.exec(line);
-    return match ? [match[1]] : [];
+    const match = /^#\s*@missing:\s*(?<value>.*)$/.exec(line);
+    return match ? [match.groups.value] : [];
   });
   const listed = lines.map((line) => line.split(`#`)[0].trim());
   for (const line of [...missing, ...listed]) {
@@ -122,7 +121,9 @@ const ambiguous = variants.flatMap((line) => {
     : [];
 });
 
-const point = (cp) => `0x${cp.toString(16)}`;
+// Hex digits in pairs from the right (`0x1_f6_00`), as the linter's numeric-separators-style wants them.
+const point = (cp) =>
+  `0x${cp.toString(16).replaceAll(/\B(?=(?:[\da-f]{2})+$)/g, `_`)}`;
 const table = (pairs) =>
   `[\n${pairs.map(([a, b]) => `  [${point(a)}, ${point(b)}]`).join(`,\n`)}\n]`;
 

@@ -34,8 +34,9 @@ export interface TestResult {
 }
 
 const matches = (test: unknown, actual: unknown): boolean => {
-  if (typeof test === "function")
+  if (typeof test === "function") {
     return (test as (v: unknown) => boolean)(actual);
+  }
   return test === actual;
 };
 
@@ -57,9 +58,11 @@ const testChild = (
   if (childTest.tag !== undefined && child.tag !== childTest.tag) {
     return { match: false, range: null };
   }
-  if (childTest.content !== undefined) {
-    if (!matches(childTest.content, child.content))
-      return { match: false, range: null };
+  if (
+    childTest.content !== undefined &&
+    !matches(childTest.content, child.content)
+  ) {
+    return { match: false, range: null };
   }
   if (childTest.attrChecker) {
     range = childTest.attrChecker(child.content, childTest.attrPos ?? "only");
@@ -78,11 +81,11 @@ export const testRule = (
 ): TestResult => {
   let tokenIndex: number;
   const shift = test.shift ?? 0;
-  if (test.position !== undefined) {
+  if (test.position === undefined) {
+    tokenIndex = shift < 0 ? steps.back(index, -shift) : index + shift;
+  } else {
     tokenIndex =
       test.position < 0 ? tokens.length + test.position : test.position;
-  } else {
-    tokenIndex = shift < 0 ? steps.back(index, -shift) : index + shift;
   }
 
   const token = tokens[tokenIndex];
@@ -118,11 +121,11 @@ export const testRule = (
     const children = token.children ?? [];
     for (const childTest of test.children) {
       const idx =
-        childTest.index !== undefined
-          ? childTest.index < 0
+        childTest.index === undefined
+          ? -1
+          : childTest.index < 0
             ? children.length + childTest.index
-            : childTest.index
-          : -1;
+            : childTest.index;
 
       if (idx >= 0) {
         const child = children[idx];
@@ -133,6 +136,7 @@ export const testRule = (
         if (result.range) range = result.range;
       } else {
         // No index: find any matching child
+        // oxlint-disable-next-line no-loop-func -- `some` calls it synchronously, before the iteration ends
         const found = children.some((child) => {
           const result = testChild(child, childTest);
           if (result.range) range = result.range;

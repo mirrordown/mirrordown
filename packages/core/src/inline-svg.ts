@@ -13,9 +13,9 @@ export interface InlineSvgLimits {
 }
 
 const hash = (str: string): string => {
-  let h = 2166136261;
+  let h = 2_166_136_261;
   for (let i = 0; i < str.length; i++) {
-    h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+    h = Math.imul(h ^ str.charCodeAt(i), 16_777_619) >>> 0;
   }
   return h.toString(36);
 };
@@ -27,9 +27,11 @@ export const svgSpriteId = (relativePath: string): string =>
   `svg-sprite-${hash(relativePath)}`;
 
 // The root's open tag: its attributes, then the `/` of a self-closing root (SVGO writes one when nothing is left inside). Quoted values are skipped whole, so a `>` inside one doesn't end the tag.
-const SVG_OPEN_TAG = /<svg((?:[^>"']|"[^"]*"|'[^']*')*?)(\s*\/)?>/i;
+const SVG_OPEN_TAG =
+  /<svg(?<attributes>(?:[^>"']|"[^"]*"|'[^']*')*?)(?<slash>\s*\/)?>/i;
 
-const ROOT_ATTRIBUTE = /([^\s=/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+const ROOT_ATTRIBUTE =
+  /(?<name>[^\s=/]+)\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)')/g;
 
 // What a deduplicated SVG's root splits into: the `viewBox` for the symbol, the size for each reference, and every other attribute, as written, for each reference too. Outline icons carry `fill="none"`, `stroke` and `class` on the root, and those inherit through `<use>`, so a reference without them would draw a different icon. Namespaces stay on the sprite and an `id` can't repeat. Attributes are matched whole, in either quote, so `stroke-width` isn't read as `width`.
 const extractSvgParts = (
@@ -43,9 +45,9 @@ const extractSvgParts = (
 } => {
   const open = SVG_OPEN_TAG.exec(content);
   const parts = { viewBox: ``, width: ``, height: ``, rest: [] as string[] };
-  for (const [source, name = ``, double, single] of (open?.[1] ?? ``).matchAll(
-    ROOT_ATTRIBUTE
-  )) {
+  for (const [source, name = ``, double, single] of (
+    open?.groups?.attributes ?? ``
+  ).matchAll(ROOT_ATTRIBUTE)) {
     const value = double ?? single ?? ``;
     const key = name.toLowerCase();
     if (key === `viewbox`) parts.viewBox = value;
@@ -56,14 +58,14 @@ const extractSvgParts = (
   // A self-closing root has nothing inside.
   const close = content.lastIndexOf(`</svg`);
   const inner =
-    open && !open[2] && close >= 0
+    open && !open.groups?.slash && close >= 0
       ? content.slice(open.index + open[0].length, close).trim()
       : ``;
   return { ...parts, inner };
 };
 
 const escAttr = (s: string): string =>
-  s.replace(/&/g, `&amp;`).replace(/"/g, `&quot;`);
+  s.replaceAll("&", `&amp;`).replaceAll('"', `&quot;`);
 
 // The image's alt text is the SVG's accessible name.
 const buildFullInline = (content: string, alt: string): string => {

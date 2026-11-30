@@ -21,10 +21,9 @@
 //      only shows installation/integration for that family
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 const repoRoot = join(__dirname, "..");
 
 const slugs = [
@@ -110,7 +109,7 @@ const parseBlocks = (md) => {
 // README we want only the Code variant (the raw source), since READMEs
 // don't have the demo renderer. Detect Demo/Code pairs at the top level
 // and keep only Code.
-const isDemoCodeLabel = (label) => /^(demo|code)$/i.test(label);
+const isDemoCodeLabel = (label) => /^(?:demo|code)$/i.test(label);
 
 // The guides place a "## Usage" divider just before the family tabs. Because
 // it has no "%"/"%%" marker, it gets absorbed into whatever block precedes the
@@ -119,7 +118,7 @@ const isDemoCodeLabel = (label) => /^(demo|code)$/i.test(label);
 // has exactly one "## Usage" heading, and we always replace it with a
 // family-specific "## Install" heading, so drop the heading line wherever it
 // lands in an emitted block body while keeping any prose that follows it.
-const stripUsageHeading = (text) => text.replace(/^## Usage[ \t]*\n?/gm, "");
+const stripUsageHeading = (text) => text.replaceAll(/^## Usage[ \t]*\n?/gm, "");
 
 // Render blocks back into flat markdown. Top-level family tabs
 // ("Remark" / "Markdown-It") are filtered to the requested family
@@ -216,7 +215,7 @@ const renderForFamily = (blocks, wantedFamily) => {
   flushPendingDemoCode();
   return `${out
     .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
+    .replaceAll(/\n{3,}/g, "\n\n")
     .trim()}\n`;
 };
 

@@ -130,8 +130,8 @@ describe("core: delimiterFlanking with the amendment", () => {
   // Emoji are wide but not CJK characters. An engine that reads `🎉` as neither whitespace nor punctuation (micromark sees two surrogates) gets no CJK clause from it.
   it("does not count an emoji as a CJK character", () => {
     const quote = neighbour(`"`);
-    const emoji: Neighbour = { kind: `other`, codePoint: 0x1f389 };
-    const ideograph: Neighbour = { kind: `other`, codePoint: 0x5b57 };
+    const emoji: Neighbour = { kind: `other`, codePoint: 0x1_f3_89 };
+    const ideograph: Neighbour = { kind: `other`, codePoint: 0x5b_57 };
     expect(delimiterFlanking(quote, emoji, true).right).toBe(false);
     expect(delimiterFlanking(quote, ideograph, true).right).toBe(true);
   });

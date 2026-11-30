@@ -23,12 +23,13 @@ const remark = (before?: string): ((input: string) => string) => {
   const plugins = preset.remarkPlugins.filter(
     (plugin) => before === undefined || name(plugin) !== `remarkCjkBreaks`
   );
-  if (before !== undefined)
+  if (before !== undefined) {
     plugins.splice(
       plugins.findIndex((plugin) => name(plugin) === before),
       0,
       remarkCjkBreaks
     );
+  }
   const processor = unified()
     .use(remarkParse)
     .use(plugins)
@@ -53,12 +54,13 @@ const satteri = (before?: string): ((input: string) => string) => {
   const plugins = preset.mdastPlugins.filter(
     (factory) => before === undefined || name(factory) !== `cjk-breaks`
   );
-  if (before !== undefined)
+  if (before !== undefined) {
     plugins.splice(
       plugins.findIndex((factory) => name(factory) === before),
       0,
       satteriCjkBreaks()
     );
+  }
   return (input) =>
     normalizeHtml(
       markdownToHtml(input, { ...preset, mdastPlugins: plugins }).html
@@ -220,14 +222,15 @@ describe.each([
   });
 });
 
+const render = (md: MarkdownIt, input: string): string =>
+  normalizeHtml(md.render(input));
+
 describe(`markdown-it: cjk-breaks runs after`, () => {
   // Registered before the preset, its rule runs before every rule the preset's plugins put at the end of the core chain.
   const right = new MarkdownIt().use(markdownItPreset, options);
   const first = new MarkdownIt()
     .use(cjkBreaks)
     .use(markdownItPreset, { ...options, cjkBreaks: false });
-  const render = (md: MarkdownIt, input: string): string =>
-    normalizeHtml(md.render(input));
 
   it(`caption, which joins a table caption's rows with soft breaks`, () => {
     const input = `| a |\n| - |\n| b |\n~: 説明\n続き`;

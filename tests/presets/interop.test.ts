@@ -21,6 +21,9 @@ const spoiler = (content: string): string =>
 const alert = (type: string, label: string, title: string, body: string) =>
   `<div class="markdown-alert" data-alert="${type}"><p class="markdown-alert-title" aria-label="${label}">${title}</p>${body}</div>`;
 
+const item = (marker: string, label: string, text: string) =>
+  `<li class="task-list-item" data-task="${marker}"><input type="checkbox" disabled aria-label="${label}"> ${text}</li>`;
+
 describe("presets: the plugins together", () => {
   // remark and Sätteri fix an alert title's `aria-label` when the alerts plugin runs, so it has to run after every plugin that rewrites inline text, or the label announces the raw markers.
   describe("an alert's title is read after the inline plugins have formatted it", () => {
@@ -187,9 +190,6 @@ describe("presets: the plugins together", () => {
 
   // GFM reads `[ ]` and `[x]` while remark and Sätteri parse, before any plugin; task-lists reads the other markers, and every box in markdown-it, after. The inline plugins, attrs and abbr have to find an item's text without its box either way, so task-lists comes before them in the remark and Sätteri presets (in markdown-it its rule runs before theirs wherever it is added), and before prompt in the markdown-it preset, whose rule parses a preview's text where this one looks for boxes.
   describe("a task item's text is read without its box", () => {
-    const item = (marker: string, label: string, text: string) =>
-      `<li class="task-list-item" data-task="${marker}"><input type="checkbox" disabled aria-label="${label}"> ${text}</li>`;
-
     it("by the inline plugins", () => {
       expect(
         rendered("- [?] ==m== [[K]] --d-- ++i++ ||s|| {漢字|かんじ}")
@@ -206,9 +206,11 @@ describe("presets: the plugins together", () => {
 
     it("by abbr", () => {
       expect(rendered("*[x]: ex\n\n- [x] x\n- [?] x")).toBe(
-        '<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> <abbr title="ex">x</abbr></li>' +
-          item("?", "Question", '<abbr title="ex">x</abbr>') +
-          "</ul>"
+        `<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> <abbr title="ex">x</abbr></li>${item(
+          "?",
+          "Question",
+          '<abbr title="ex">x</abbr>'
+        )}</ul>`
       );
     });
 

@@ -227,7 +227,7 @@ const backslashes: Case[] = [
   ],
   [
     "on a line of its own",
-    "text\n" + String.raw`{data-path="C:\dir"}`,
+    `text\n${String.raw`{data-path="C:\dir"}`}`,
     String.raw`<p data-path="C:\dir">text</p>`
   ],
   [
@@ -340,8 +340,9 @@ describe("attrs/grammar: the case of an attribute's name", () => {
   });
 
   it("is kept by every engine for a name HTML doesn't define", () => {
-    for (const render of [mdit, remd, sat])
+    for (const render of [mdit, remd, sat]) {
       expect(render("p {DATA-Foo=y}")).toBe('<p DATA-Foo="y">p</p>');
+    }
   });
 });
 
@@ -506,10 +507,11 @@ describe.each(engines)("attrs/grammar: tables (%s)", (_engine, render) => {
   });
 });
 
+const read = (path: string): string =>
+  readFileSync(join(import.meta.dirname, path), "utf8");
+
 // The shared fixtures run through markdown-it and remark, and Sätteri can't read every one of them (its limits above). These two groups are where markdown-it once differed from both: it removed a paragraph holding only a block and then read on from the wrong token, skipping the one after it (a fence lost its block, a second block made an empty paragraph), and it wrote a fence's other attributes before its class. Sätteri reads them as the fixtures say.
 describe("attrs/grammar: Sätteri on the shared fixtures it reads", () => {
-  const read = (path: string): string =>
-    readFileSync(join(import.meta.dirname, path), "utf8");
   const cases = parseFixture(
     read("fixtures/attrs.md"),
     read("expected/attrs.html")

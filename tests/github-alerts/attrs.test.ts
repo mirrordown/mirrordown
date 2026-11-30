@@ -269,7 +269,7 @@ describe.each(engines)(
 
 // Open question for the plugin's owner: whether a block that ends the title line is supported. Until it is decided the engines differ, and these pin each one so a change shows. markdown-it's attrs plugin gives the block to the title; whatever it leaves, the title keeps text and a label that matches it, where it once lost the title element altogether. remark has no rule for an alert's title, and Sätteri's parser sees a block in the middle of a paragraph, which it leaves as text.
 describe("github-alerts + attrs: a block ending the title line, which the engines read differently", () => {
-  const [[, mdit], [, remd], [, sat]] = engines;
+  const [[, mdit], [, remark], [, sat]] = engines;
 
   it("after a title", () => {
     const input = "> [!NOTE] Title {.foo}\n> body";
@@ -282,7 +282,7 @@ describe("github-alerts + attrs: a block ending the title line, which the engine
     expect(mdit(input)).toBe(
       '<div class="markdown-alert" data-alert="note"><p class="markdown-alert-title foo" aria-label="Title">Title</p><p>body</p></div>'
     );
-    expect(remd(input)).toBe(text);
+    expect(remark(input)).toBe(text);
     expect(sat(input)).toBe(text);
   });
 
@@ -291,19 +291,19 @@ describe("github-alerts + attrs: a block ending the title line, which the engine
     const input = "> [!NOTE]{.foo}\n> body";
     const quote = "<blockquote><p>[!NOTE]{.foo}\nbody</p></blockquote>";
     expect(mdit(input)).toBe(quote);
-    expect(remd(input)).toBe(quote);
+    expect(remark(input)).toBe(quote);
     expect(sat(input)).toBe(quote);
   });
 });
 
 // Engine limit (Sätteri). A block after a blank line is the previous block's in markdown-it and remark, which is how an alert is given an id. Sätteri's parser reads a paragraph that is only a block as an empty paragraph carrying the attributes, before any plugin runs, so the alert never sees them.
 describe("github-alerts + attrs, engine limit: a block after a blank line", () => {
-  const [[, mdit], [, remd], [, sat]] = engines;
+  const [[, mdit], [, remark], [, sat]] = engines;
   const input = "> [!NOTE]\n> body\n\n{.foo #bar}";
 
   it.each([
     ["markdown-it", mdit],
-    ["remark", remd]
+    ["remark", remark]
   ] as const)("%s puts it on the alert", (_engine, render) => {
     expect(render(input)).toBe(
       alert(' foo" data-alert="note" id="bar"', "Note", "<p>body</p>")
@@ -319,7 +319,7 @@ describe("github-alerts + attrs, engine limit: a block after a blank line", () =
 
 // Not an engine limit: an alert with no body, followed by a line without its `>`. Sätteri's parser gives the block to the blockquote, and so to the alert. In markdown-it and remark the line is all that is left of the alert's paragraph once the marker is taken, and it is read as a paragraph of its own inside the alert.
 describe("github-alerts + attrs: a block on the line after a marker with no body, which the engines read differently", () => {
-  const [[, mdit], [, remd], [, sat]] = engines;
+  const [[, mdit], [, remark], [, sat]] = engines;
   const input = "> [!NOTE]\n{.foo}";
 
   it("sätteri puts it on the alert", () => {
@@ -328,7 +328,7 @@ describe("github-alerts + attrs: a block on the line after a marker with no body
 
   it.each([
     ["markdown-it", mdit],
-    ["remark", remd]
+    ["remark", remark]
   ] as const)(
     "%s leaves an empty paragraph with the class inside the alert",
     (_engine, render) => {

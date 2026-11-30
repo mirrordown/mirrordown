@@ -193,16 +193,16 @@ export interface MirrordownPreset {
   >;
 }
 
+// `true` (or unset) uses the plugin's defaults.
+const settings = <O>(setting: boolean | O | undefined): O | undefined =>
+  typeof setting === `boolean` ? undefined : setting;
+
 /**
  * The Mirrordown suite for Sätteri. `inline-svg` is not included: it reads files from disk, so add `@mirrordown/sat-inline-svg` to `hastPlugins` yourself where that fits. `features` sets `smartPunctuation: false` explicitly, because hosts such as Astro turn it on by default and it rewrites delimiters some plugins read; pass `features: { smartPunctuation: true }` to turn it back on.
  */
 export const mirrordown = (
   options: MirrordownOptions = {}
 ): MirrordownPreset => {
-  // `true` (or unset) uses the plugin's defaults.
-  const settings = <O>(setting: boolean | O | undefined): O | undefined =>
-    typeof setting === `boolean` ? undefined : setting;
-
   const features: Features = {
     gfm: options.gfm !== false,
     attributes: options.attrs !== false,

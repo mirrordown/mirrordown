@@ -8,6 +8,77 @@ import type Token from "markdown-it/lib/token.mjs";
 // A pair nested deeper than this stays text, as in the remark and Sätteri plugins (the scan in `@mirrordown/core`): Sätteri rejects a document whose content nests deeper than 128 levels, and markdown-it's own `maxNesting` is 100.
 const MAX_DEPTH = 100;
 
+const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
+  let token: Token;
+  const loneMarkers: number[] = [];
+  const max = delimiters.length;
+  // The closers of the pairs around the current delimiter, innermost last.
+  const around: number[] = [];
+
+  for (let i = 0; i < max; i++) {
+    const startDelim = delimiters[i];
+
+    if (startDelim.marker !== 0x2b /* + */) {
+      continue;
+    }
+
+    if (startDelim.end === -1) {
+      continue;
+    }
+
+    while (around.length && around.at(-1)! < i) {
+      around.pop();
+    }
+
+    if (around.length >= MAX_DEPTH) {
+      continue;
+    }
+
+    around.push(startDelim.end);
+
+    const endDelim = delimiters[startDelim.end];
+
+    token = state.tokens[startDelim.token];
+    token.type = `ins_open`;
+    token.tag = `ins`;
+    token.nesting = 1;
+    token.markup = `++`;
+    token.content = ``;
+
+    token = state.tokens[endDelim.token];
+    token.type = `ins_close`;
+    token.tag = `ins`;
+    token.nesting = -1;
+    token.markup = `++`;
+    token.content = ``;
+
+    if (
+      state.tokens[endDelim.token - 1].type === `text` &&
+      state.tokens[endDelim.token - 1].content === `+`
+    ) {
+      loneMarkers.push(endDelim.token - 1);
+    }
+  }
+
+  // odd-length delimiter sequences leave a lone marker that must move after ins_close tags
+  while (loneMarkers.length) {
+    const i = loneMarkers.pop()!;
+    let j = i + 1;
+
+    while (j < state.tokens.length && state.tokens[j].type === `ins_close`) {
+      j++;
+    }
+
+    j--;
+
+    if (i !== j) {
+      token = state.tokens[j];
+      state.tokens[j] = state.tokens[i];
+      state.tokens[i] = token;
+    }
+  }
+};
+
 /** markdown-it plugin for `++insertion++` syntax, rendering `<ins>` elements. */
 export function ins(md: MDit): void {
   md.inline.ruler.before(`emphasis`, `ins`, (state, silent) => {
@@ -59,77 +130,6 @@ export function ins(md: MDit): void {
 
     return true;
   });
-
-  const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
-    let token: Token;
-    const loneMarkers: number[] = [];
-    const max = delimiters.length;
-    // The closers of the pairs around the current delimiter, innermost last.
-    const around: number[] = [];
-
-    for (let i = 0; i < max; i++) {
-      const startDelim = delimiters[i];
-
-      if (startDelim.marker !== 0x2b /* + */) {
-        continue;
-      }
-
-      if (startDelim.end === -1) {
-        continue;
-      }
-
-      while (around.length && around[around.length - 1] < i) {
-        around.pop();
-      }
-
-      if (around.length >= MAX_DEPTH) {
-        continue;
-      }
-
-      around.push(startDelim.end);
-
-      const endDelim = delimiters[startDelim.end];
-
-      token = state.tokens[startDelim.token];
-      token.type = `ins_open`;
-      token.tag = `ins`;
-      token.nesting = 1;
-      token.markup = `++`;
-      token.content = ``;
-
-      token = state.tokens[endDelim.token];
-      token.type = `ins_close`;
-      token.tag = `ins`;
-      token.nesting = -1;
-      token.markup = `++`;
-      token.content = ``;
-
-      if (
-        state.tokens[endDelim.token - 1].type === `text` &&
-        state.tokens[endDelim.token - 1].content === `+`
-      ) {
-        loneMarkers.push(endDelim.token - 1);
-      }
-    }
-
-    // odd-length delimiter sequences leave a lone marker that must move after ins_close tags
-    while (loneMarkers.length) {
-      const i = loneMarkers.pop()!;
-      let j = i + 1;
-
-      while (j < state.tokens.length && state.tokens[j].type === `ins_close`) {
-        j++;
-      }
-
-      j--;
-
-      if (i !== j) {
-        token = state.tokens[j];
-        state.tokens[j] = state.tokens[i];
-        state.tokens[i] = token;
-      }
-    }
-  };
 
   md.inline.ruler2.before(`emphasis`, `ins`, (state) => {
     const tokens_meta = state.tokens_meta;

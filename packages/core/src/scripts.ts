@@ -31,8 +31,8 @@ const temporary = (type: string): TokenType =>
 const TEMPORARY = new Map<string, (typeof SCRIPTS)[Marker]>(
   Object.values(SCRIPTS).map((script) => [temporary(script.type), script])
 );
-const scriptOf = (tokenType: string): (typeof SCRIPTS)[Marker] | undefined =>
-  TEMPORARY.get(tokenType);
+const scriptOf = (type: string): (typeof SCRIPTS)[Marker] | undefined =>
+  TEMPORARY.get(type);
 
 // micromark-util-chunked's `splice`, inlined: spreading a long list into Array#splice can overflow the stack.
 const splice = <T>(
@@ -77,8 +77,9 @@ const resolveScripts: Resolver = (events, context) => {
         !opener ||
         opener.type !== closer.type ||
         !opener._open
-      )
+      ) {
         continue;
+      }
 
       opener.type = tokenType(`${script.type}Sequence`);
       closer.type = tokenType(`${script.type}Sequence`);
@@ -136,8 +137,9 @@ function tokenize(
     if (
       previous === script.code &&
       events.at(-1)?.[1].type !== `characterEscape`
-    )
+    ) {
       return nok(start);
+    }
     const { before, twoBefore } = micromarkBefore(this);
     effects.enter(temporary(script.type));
     effects.consume(start);

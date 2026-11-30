@@ -51,14 +51,15 @@ const remark = (
 };
 
 const satteri =
+  // oxlint-disable-next-line typescript/no-generated-empty-object-type -- `markdownToHtml`'s options are generic, and this loose type is what keeps its result synchronous for the plugins these tests pass
   (options: Omit<Parameters<typeof markdownToHtml>[1], `features`>): Render =>
-  (input) =>
-    normalizeHtml(
-      markdownToHtml(input, {
-        features: { gfm: false, frontmatter: false, smartPunctuation: false },
-        ...options
-      }).html
-    );
+    (input) =>
+      normalizeHtml(
+        markdownToHtml(input, {
+          features: { gfm: false, frontmatter: false, smartPunctuation: false },
+          ...options
+        }).html
+      );
 
 // A highlight or a deletion is an element like emphasis: a tag can open its content, and a `#` straight after it is text. In remark and Sätteri the span plugins build those elements after parsing, so the tags plugin is listed after them.
 describe("tags + mark and del", () => {
@@ -164,6 +165,9 @@ describe("tags + kbd", () => {
   });
 });
 
+const anchor = (id: string): string =>
+  `<a class="anchor" aria-hidden="true" tabindex="-1" href="#${id}"></a>`;
+
 // A heading's id comes from its text, and a tag's text, `#` included, is part of it; github-slugger drops the `#` and the `/`. All three engines slug the same text.
 describe("tags + slug and autolink-headings", () => {
   const engines = [
@@ -180,9 +184,6 @@ describe("tags + slug and autolink-headings", () => {
       })
     ]
   ] as const;
-
-  const anchor = (id: string): string =>
-    `<a class="anchor" aria-hidden="true" tabindex="-1" href="#${id}"></a>`;
 
   const cases: [name: string, input: string, expected: string][] = [
     [

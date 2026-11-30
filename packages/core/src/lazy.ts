@@ -122,8 +122,12 @@ const numberedLines = (
     if (before !== undefined) line.line ??= before + 1;
   }
   // A hard break can only end a paragraph that was cut after it (CommonMark has none at the end of a block), and no line follows it there.
-  if (lines.length > 1 && current.segs.length === 0) {
-    if (para.children.at(-1)?.type === "break") lines.pop();
+  if (
+    lines.length > 1 &&
+    current.segs.length === 0 &&
+    para.children.at(-1)?.type === "break"
+  ) {
+    lines.pop();
   }
   return lines;
 };
@@ -160,30 +164,6 @@ export const paraToSourceLines = (
 const segsOf = (lines: readonly MarkedLine[]): PhrasingContent[][] =>
   lines.map(({ segs }) => segs);
 
-/**
- * A header line's content without the hard break that ends it. A header is one line, so nothing breaks after it: the spaces that made the break are trailing spaces, and a backslash is a literal one, as CommonMark reads a backslash that ends a block and as markdown-it reads the header's line. Without the source, which tells the two apart, the break is dropped.
- */
-export const headerLineContent = (
-  segs: PhrasingContent[],
-  sourceLines?: readonly string[]
-): PhrasingContent[] => {
-  const last = segs.at(-1);
-  if (last?.type !== "break") return segs;
-  const content = segs.slice(0, -1);
-  const start = last.position?.start;
-  if (start && sourceLines?.[start.line - 1]?.[start.column - 1] === "\\")
-    pushPhrasing(content, { type: "text", value: "\\" });
-  return content;
-};
-
-/** The attributes a paragraph carries, which a parser that reads attribute blocks before recognition (Sätteri) read off its end: they belong to its last line. */
-export const paragraphProperties = (
-  para: Paragraph
-): Properties | undefined => {
-  const data: ParagraphAttributes | undefined = para.data;
-  return data?.hProperties;
-};
-
 /** Appends `node` to `children`, merging text into the text before it, as remark keeps a run of text in one node. */
 const pushPhrasing = (
   children: PhrasingContent[],
@@ -204,6 +184,31 @@ const pushPhrasing = (
   children[children.length - 1] = merged;
 };
 
+/**
+ * A header line's content without the hard break that ends it. A header is one line, so nothing breaks after it: the spaces that made the break are trailing spaces, and a backslash is a literal one, as CommonMark reads a backslash that ends a block and as markdown-it reads the header's line. Without the source, which tells the two apart, the break is dropped.
+ */
+export const headerLineContent = (
+  segs: PhrasingContent[],
+  sourceLines?: readonly string[]
+): PhrasingContent[] => {
+  const last = segs.at(-1);
+  if (last?.type !== "break") return segs;
+  const content = segs.slice(0, -1);
+  const start = last.position?.start;
+  if (start && sourceLines?.[start.line - 1]?.[start.column - 1] === "\\") {
+    pushPhrasing(content, { type: "text", value: "\\" });
+  }
+  return content;
+};
+
+/** The attributes a paragraph carries, which a parser that reads attribute blocks before recognition (Sätteri) read off its end: they belong to its last line. */
+export const paragraphProperties = (
+  para: Paragraph
+): Properties | undefined => {
+  const data: ParagraphAttributes | undefined = para.data;
+  return data?.hProperties;
+};
+
 /** A paragraph from lines of phrasing content, or `null` for none. Lines join with a line ending, except after a hard break, which is one. Pass the source where the paragraph is cut before a line that was part of it: a hard break that would then end the paragraph is read as CommonMark reads one at the end of a block (see `headerLineContent`). */
 export const linesToParagraph = (
   lines: PhrasingContent[][],
@@ -211,8 +216,9 @@ export const linesToParagraph = (
 ): Paragraph | null => {
   const children: PhrasingContent[] = [];
   for (const [i, line] of lines.entries()) {
-    if (i > 0 && lines[i - 1]?.at(-1)?.type !== "break")
+    if (i > 0 && lines[i - 1]?.at(-1)?.type !== "break") {
       pushPhrasing(children, { type: "text", value: "\n" });
+    }
     const segs =
       sourceLines && i === lines.length - 1
         ? headerLineContent(line, sourceLines)
@@ -354,8 +360,9 @@ export const splitAtOpeningLine = (
       first?.type !== `text` ||
       !opens(first.value, first) ||
       markers !== quotes
-    )
+    ) {
       return false;
+    }
     const indent = indentPast(sourceLines[line - 1] ?? ``, quotes, column);
     return indent >= 0 && indent < 4;
   });

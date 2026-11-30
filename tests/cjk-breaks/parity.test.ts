@@ -37,7 +37,7 @@ const fixtures = withLineEndings(
     parseCases(readFileSync(join(dir, `fixtures`, file), `utf8`))
   )
 ).map(({ input }) => input);
-const generated = paragraphs(4000, 20261125);
+const generated = paragraphs(4000, 20_261_125);
 
 const agree = (html: readonly string[]): boolean =>
   html.every((one) => one.trimEnd() === html[0].trimEnd());

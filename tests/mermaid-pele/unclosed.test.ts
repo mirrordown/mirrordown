@@ -38,7 +38,8 @@ const engines = [
 
 // `accTitle` makes the renderer write an id, which is where the prefix shows.
 const diagram = "```mermaid\nflowchart LR\n  accTitle: T\n  A --> B";
-const titleId = (html: string) => /<title id="([^"]*)"/.exec(html)?.[1];
+const titleId = (html: string) =>
+  /<title id="(?<id>[^"]*)"/.exec(html)?.groups?.id;
 
 describe("mermaid-pele: an unclosed fence at the end of the input", () => {
   const closed = titleId(md.render(`${diagram}\n\`\`\`\n`));
