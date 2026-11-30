@@ -3,7 +3,7 @@ import {
   defineConfig,
   type TestProjectInlineConfiguration
 } from "vite-plus";
-import { lint, fmt, mergeLint } from "@saeris/configs";
+import { lint, fmt, mergeLint, TEST_FILES } from "@saeris/configs";
 import { playwright } from "vite-plus/test/browser/providers/playwright";
 
 const root = import.meta.dirname;
@@ -96,6 +96,15 @@ export default defineConfig({
       // Astro's own build.
       "docs/src/content.config.ts",
       "docs/src/utils/getLastEditTime.ts"
+    ],
+    overrides: [
+      {
+        files: TEST_FILES,
+        rules: {
+          // Tests build expected HTML with capitalised helpers named after the element they write (`OL`, `LI(1)`), which read as markup; they are functions, not constructors.
+          "new-cap": "off"
+        }
+      }
     ],
     options: { typeAware: true, typeCheck: true }
   }),
