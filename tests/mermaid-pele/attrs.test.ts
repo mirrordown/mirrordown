@@ -42,7 +42,7 @@ const engines = [
 }));
 
 const fence = (attributes: string) =>
-  "```mermaid " + attributes + "\nflowchart LR\n  A --> B\n```";
+  `\`\`\`mermaid ${attributes}\nflowchart LR\n  A --> B\n\`\`\``;
 const svgTag = (html: string) => /<svg[^>]*>/.exec(html)?.[0] ?? ``;
 
 describe("mermaid-pele + attrs: a class joins Pele's, and an id is set", () => {

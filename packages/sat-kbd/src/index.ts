@@ -69,8 +69,12 @@ export const satteriKbd =
     ): void => {
       const start = node.position?.start.offset;
       if (start === undefined) return;
-      if (source.startsWith(`[[`, start) || source.startsWith(`[[`, start - 1))
+      if (
+        source.startsWith(`[[`, start) ||
+        source.startsWith(`[[`, start - 1)
+      ) {
         scan(node, ctx);
+      }
     };
     return defineMdastPlugin({
       name: `kbd`,

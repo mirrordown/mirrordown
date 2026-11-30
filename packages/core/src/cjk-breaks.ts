@@ -2,7 +2,7 @@
 import { codePointBefore, isEastAsianWide, isHangul } from "./cjk.js";
 import { carryEscapes, textEscapes, type TextLikeNode } from "./escapes.js";
 
-const ZERO_WIDTH_SPACE = 0x200b;
+const ZERO_WIDTH_SPACE = 0x20_0b;
 
 // Korean puts spaces between words, as Latin does: its line breaks stay.
 const joins = (codePoint: number): boolean =>
@@ -156,11 +156,13 @@ export const removeCjkBreaks = (
             start > 0 ? before(value, start) : beside(path, true),
             end < value.length ? after(value, end) : beside(path, false)
           )
-        )
+        ) {
           removed.push({ start, end });
+        }
       }
-      if (removed.length > 0)
+      if (removed.length > 0) {
         texts.push({ node: child, parent, old: value, removed });
+      }
     }
     path.pop();
   };

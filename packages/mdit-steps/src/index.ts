@@ -102,8 +102,9 @@ const paragraphOpen = (
     last >= 0 &&
     tokens[last].nesting === -1 &&
     tokens[last].type !== "paragraph_close"
-  )
+  ) {
     last--;
+  }
   return tokens[last]?.type === "paragraph_close";
 };
 
@@ -272,8 +273,9 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
         currentFrame !== null &&
         isLazyLine(state, nextLine, endLine) &&
         paragraphOpen(state, currentFrame.bodyLines)
-      )
+      ) {
         lazyEnd = true;
+      }
       break;
     }
 
@@ -341,8 +343,9 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
         targetDepth === 1 ? containerClass : `${containerClass}-list`
       );
       // The map ends at the last line of the steps (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
-      if (mapStart !== undefined && mapEnd !== undefined)
+      if (mapStart !== undefined && mapEnd !== undefined) {
         olOpen.map = [mapStart, mapEnd];
+      }
       olOpen.block = true;
       olOpen.meta = { attrsRole: "container" };
 
@@ -412,8 +415,9 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
         // They appear between this item (k) and the next targetDepth item
         const childStart = k + 1;
         let childEnd = childStart;
-        while (childEnd < group.length && group[childEnd].depth > targetDepth)
+        while (childEnd < group.length && group[childEnd].depth > targetDepth) {
           childEnd++;
+        }
         const children = group.slice(childStart, childEnd);
 
         if (children.length > 0) {

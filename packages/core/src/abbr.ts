@@ -22,7 +22,7 @@ const SMART: Record<string, string> = {
   "…": `...`
 };
 const plain = (term: string): string =>
-  term.replace(/[‘’“”–—…]/g, (char) => SMART[char] ?? char);
+  term.replaceAll(/[‘’“”–—…]/g, (char) => SMART[char] ?? char);
 
 const readLines = (
   lines: string,
@@ -45,7 +45,7 @@ const readText = (line: string): Line => {
 
 const readSource = (line: string): Line => {
   const match = SOURCE_DEFINITION.exec(line.replace(LINE_PREFIX, ``));
-  return [match?.[1]?.replace(ESCAPE, `$1`).trim(), match?.[2]?.trim()];
+  return [match?.[1]?.replaceAll(ESCAPE, `$1`).trim(), match?.[2]?.trim()];
 };
 
 /**
@@ -69,8 +69,9 @@ export const parseAbbreviations = (
       written !== undefined &&
       term !== written &&
       plain(term) === plain(written)
-    )
+    ) {
       definitions.push([term, title]);
+    }
   }
   return definitions;
 };
@@ -92,7 +93,7 @@ export const createAbbreviationScan = (
   const terms = [...abbreviations.keys()]
     .filter((term) => term.length > 0)
     .sort((a, b) => b.length - a.length)
-    .map((term) => term.replace(REGEX_SPECIAL, `\\$&`));
+    .map((term) => term.replaceAll(REGEX_SPECIAL, `\\$&`));
   // Without a term the pattern would match the empty string at every boundary.
   if (terms.length === 0) return () => undefined;
   const pattern = new RegExp(

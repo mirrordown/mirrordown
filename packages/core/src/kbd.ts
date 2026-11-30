@@ -154,8 +154,11 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
         if (pair(i, `]`)) levels[i] = closable(i + 2) + 1;
         else if (pair(i, `[`)) levels[i] = Math.max(0, closable(i + 2) - 1);
         else if (linkAt(i)) levels[i] = closable(i + (linkAt(i)?.span ?? 1));
-        else if (!isLineEnding(list[i])) levels[i] = closable(i + 1);
-        else levels[i] = 0;
+        else if (isLineEnding(list[i])) {
+          levels[i] = 0;
+        } else {
+          levels[i] = closable(i + 1);
+        }
       }
 
       /**

@@ -14,7 +14,7 @@ if (!input || !commit) {
   process.exit(1);
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const recorded = JSON.parse(readFileSync(input, `utf8`));
 
 // A callout in Obsidian's HTML, by its fold marker: "" (not foldable), "+" or "-".

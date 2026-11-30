@@ -227,7 +227,7 @@ const backslashes: Case[] = [
   ],
   [
     "on a line of its own",
-    "text\n" + String.raw`{data-path="C:\dir"}`,
+    `text\n${String.raw`{data-path="C:\dir"}`}`,
     String.raw`<p data-path="C:\dir">text</p>`
   ],
   [
@@ -340,8 +340,9 @@ describe("attrs/grammar: the case of an attribute's name", () => {
   });
 
   it("is kept by every engine for a name HTML doesn't define", () => {
-    for (const render of [mdit, remd, sat])
+    for (const render of [mdit, remd, sat]) {
       expect(render("p {DATA-Foo=y}")).toBe('<p DATA-Foo="y">p</p>');
+    }
   });
 });
 

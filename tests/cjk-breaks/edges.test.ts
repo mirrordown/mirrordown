@@ -42,8 +42,9 @@ describe(`cjk-breaks where the engines' HTML differs anyway`, () => {
   // markdown-it reads no footnotes without a plugin; in remark and Sätteri (GFM) a footnote reference is not a character.
   it(`a footnote reference is not a character`, () => {
     const input = `日本[^1]\n語\n\n[^1]: 注`;
-    for (const render of [remark(true), satteri(true)])
+    for (const render of [remark(true), satteri(true)]) {
       expect(render(input)).toContain(`</sup>\n語</p>`);
+    }
   });
 
   // Raw HTML reaches the page only where the engine is told to keep it: markdown-it's `html`, remark-rehype's `allowDangerousHtml`, and Sätteri by default.

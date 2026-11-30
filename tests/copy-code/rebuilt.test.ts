@@ -52,8 +52,9 @@ describe("copy-code: a block rebuilt by a highlighter", () => {
               const data: { meta?: unknown } | undefined = code.data;
               const meta = data?.meta;
               ctx.setField(code, `data`, null);
-              if (typeof meta === `string`)
+              if (typeof meta === `string`) {
                 ctx.setProperty(node, `dataMeta`, meta);
+              }
             }
           }
         }),

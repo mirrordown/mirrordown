@@ -6,7 +6,7 @@ import type { AttrRule } from "./types.js";
 // One backslash escape or character reference, as markdown-it's `unescapeAll` matches them.
 const ESCAPE = /\\[!-/:-@[-`{-~]|&[a-z#][a-z0-9]{1,31};/gi;
 // Stands in for a delimiter character that was escaped or written as a reference, which no block opens or closes with.
-const LITERAL = String.fromCharCode(0xffff);
+const LITERAL = String.fromCharCode(0xff_ff);
 
 /**
  * An info string as markdown-it's fence renderer, remark and Sätteri read it, with its backslash escapes and character references resolved: `text` is that, `masked` the same with every escaped or referenced delimiter character replaced by a stand-in of the same length, and `rawAt` the index in `raw` each of its characters was written at.

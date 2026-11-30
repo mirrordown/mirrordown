@@ -18,7 +18,7 @@ export const copyCodeOptedOut = (meta: string | null | undefined): boolean =>
 
 /** The text a block copies: its code with line endings normalized and without the newline that ends it. */
 export const copyCodeText = (code: string): string =>
-  code.replace(/\r\n?/g, `\n`).replace(/\n$/, ``);
+  code.replaceAll(/\r\n?/g, `\n`).replace(/\n$/, ``);
 
 /**
  * A document's code block ids, one per block in document order: `code-` and a hash of the block's text, so a block's id doesn't change when others are edited, with `-2`, `-3`… for repeats of one block. Create one per document.
@@ -86,7 +86,10 @@ export const COPY_CODE_TEXT: Record<CopyCodeState, string> = {
 const DEFAULT_LABEL = `Copy code`;
 
 const escape = (value: string): string =>
-  value.replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/"/g, `&quot;`);
+  value
+    .replaceAll("&", `&amp;`)
+    .replaceAll("<", `&lt;`)
+    .replaceAll('"', `&quot;`);
 
 /**
  * Builds a document's copy buttons under the plugin's options. A button is for the code block whose `<pre>` has the id, and goes in the `<pre>` after its `<code>`. It starts `hidden`: the client script shows it where it can copy, so a page without the script has no button that does nothing. Each state's icon and text are spans marked `data-state`, which the stylesheet shows by the button's `data-copied`; the client script names the copied button by its copied text.

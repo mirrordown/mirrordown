@@ -112,7 +112,7 @@ describe("cjk-friendly against remark-cjk-friendly", () => {
     const astral = /^[\p{P}\p{S}]$/u;
     const asAscii = (input: string): string =>
       Array.from(input, (c) =>
-        c.codePointAt(0)! > 0xffff && astral.test(c) ? `!` : c
+        c.codePointAt(0)! > 0xff_ff && astral.test(c) ? `!` : c
       ).join(``);
     const found = differences(inputs.generated).map(({ input }) => input);
     expect(

@@ -19,7 +19,7 @@ import {
 
 type Category = ReturnType<typeof classifyCharacter>;
 
-const LAST_CODE_POINT = 0x10ffff;
+const LAST_CODE_POINT = 0x10_ff_ff;
 
 // The reference's class of every code point, computed once: it is the slow side.
 const REFERENCE = Int32Array.from({ length: LAST_CODE_POINT + 1 }, (_, cp) =>
@@ -52,15 +52,15 @@ const differences = (
 const SELECTORS = Array.from(
   { length: 16 },
   (_, index): [name: string, selector: number] => [
-    `U+${(0xfe00 + index).toString(16).toUpperCase()}`,
-    0xfe00 + index
+    `U+${(0xfe_00 + index).toString(16).toUpperCase()}`,
+    0xfe_00 + index
   ]
 );
 
 describe("core: CJK tables against micromark-extension-cjk-friendly-util, on every code point", () => {
   it("agree on CJK characters, but for the ideographic space, which the reference reads as whitespace first", () => {
     // The reference gives each code point one class for the flanking rule, and whitespace wins. U+3000 is fullwidth, so by the definition it is a CJK character; the flanking rule never asks, because it tests for whitespace first (see cjk.test.ts).
-    expect(differences(isCjkCharacter, isCjk).known).toEqual([0x3000]);
+    expect(differences(isCjkCharacter, isCjk).known).toEqual([0x30_00]);
   });
 
   it("differ elsewhere only on wide emoji newer than the runtime's Unicode, which ours knows are emoji", () => {

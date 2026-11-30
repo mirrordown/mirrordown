@@ -36,8 +36,9 @@ const abbrDefinition: RuleBlock = (
     pos + 2 >= max ||
     state.src.charCodeAt(pos++) !== 42 /* * */ ||
     state.src.charCodeAt(pos++) !== 91 /* [ */
-  )
+  ) {
     return false;
+  }
 
   const labelStart = pos;
 
@@ -52,8 +53,9 @@ const abbrDefinition: RuleBlock = (
     pos++;
   }
 
-  if (labelEnd < 0 || state.src.charCodeAt(labelEnd + 1) !== 58 /* : */)
+  if (labelEnd < 0 || state.src.charCodeAt(labelEnd + 1) !== 58 /* : */) {
     return false;
+  }
 
   const label = state.src
     .slice(labelStart, labelEnd)

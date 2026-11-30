@@ -57,8 +57,9 @@ export const prompt: PluginWithOptions<PromptOptions> = (md, options = {}) => {
         token.type !== `fence` ||
         !isPrompt(md.utils.unescapeAll(token.info)) ||
         token.content.trim() === ``
-      )
+      ) {
         continue;
+      }
       const preview: Token[] = [];
       // The environment is the page's, so ids stay unique across the page and its previews, but for the link reference definitions: the preview collects its own, and the page's are put back.
       const page: References = state.env.references;

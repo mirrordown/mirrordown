@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 // opentype.js is CommonJS, and Node finds no named exports in it.
 const { parse } = createRequire(import.meta.url)("opentype.js");
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 const output = join(root, "packages/core/src/file-tree/icons.ts");
 
 const COMMIT = "2d6c5e68b4ded73c92dac291845ee44e1182d511";

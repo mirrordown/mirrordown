@@ -177,7 +177,7 @@ describe(`tab-icons (markdown-it): install order relative to tabs`, () => {
   const after = new MarkdownIt().use(tabs).use(tabIcons);
   const before = new MarkdownIt().use(tabIcons).use(tabs);
   const withoutIds = (html: string): string =>
-    html.replace(/ (?:data-tabs-group|name|id|for)="[^"]*"/g, ``);
+    html.replaceAll(/ (?:data-tabs-group|name|id|for)="[^"]*"/g, ``);
 
   it(`before tabs gives the same labels and panels, under other ids when a marker came out`, () => {
     const input = `% [!none] Next steps

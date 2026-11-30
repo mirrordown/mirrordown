@@ -42,8 +42,9 @@ export const editableTree = <N extends TreeNode>(
   const writeBack = (node: N): N => {
     const original = originals.get(node);
     if (!original) return build(node, writeBack);
-    if (setData && node.data !== original.node.data)
+    if (setData && node.data !== original.node.data) {
       setData(original.node, node.data);
+    }
     if (!node.children) return original.node;
     const children = (node.children as readonly N[]).map(writeBack);
     const changed =

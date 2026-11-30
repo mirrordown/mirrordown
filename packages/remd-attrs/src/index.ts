@@ -49,7 +49,7 @@ type RuleSet = Set<string>;
 // A code fence's opening line from its marker on, capturing the info string as written.
 const FENCE_OPENING = /(?:`{3,}|~{3,})[ \t]*([^\r\n]*)/y;
 // Stands in for a delimiter character that was escaped or written as a reference, which no block opens or closes with.
-const LITERAL = String.fromCharCode(0xffff);
+const LITERAL = String.fromCharCode(0xff_ff);
 
 const ALL_RULES = new Set([
   "fence",
@@ -63,8 +63,9 @@ const ALL_RULES = new Set([
 ]);
 
 const resolveRules = (rule: AttrsOptions["rule"]): RuleSet => {
-  if (rule === false || (Array.isArray(rule) && rule.length === 0))
+  if (rule === false || (Array.isArray(rule) && rule.length === 0)) {
     return new Set();
+  }
   if (rule === "all" || rule === true || rule === undefined) return ALL_RULES;
   // A name that is no rule used to be dropped, so a typo read no block at all without a word.
   const names: readonly string[] = Array.isArray(rule) ? rule : [rule];
@@ -100,8 +101,9 @@ const placeSiblingBlocks = (
       if (!parent || typeof index === "undefined") return;
       if (node.type !== "paragraph") return;
       const para = node as Paragraph;
-      if (para.children.length !== 1 || para.children[0].type !== "text")
+      if (para.children.length !== 1 || para.children[0].type !== "text") {
         return;
+      }
       const content = para.children[0].value.trim();
       const range = blockAt(para.children[0], content, "only");
       if (!range) return;
@@ -116,8 +118,9 @@ const placeSiblingBlocks = (
   );
   for (const parent of parents) {
     let kept = 0;
-    for (const child of parent.children)
+    for (const child of parent.children) {
       if (!removed.has(child)) parent.children[kept++] = child;
+    }
     parent.children.length = kept;
   }
 };
@@ -144,8 +147,9 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         if (typeof value !== "string") return true;
         const begin =
           at === "start" ? skip : value.trimEnd().length - block.length;
-        for (const index of textEscapes(node, source))
+        for (const index of textEscapes(node, source)) {
           if (index >= begin && index < begin + block.length) return false;
+        }
         return true;
       }
       const raw = source.slice(from, to);
@@ -257,15 +261,17 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
             prevType === "break" ||
             prevType === "html" ||
             prevType === "footnoteReference"
-          )
+          ) {
             continue;
+          }
 
           // How much of the node's source the blocks read so far take up.
           let taken = 0;
           while (range) {
             const length = range[1] + right.length;
-            if (!written(child, content.slice(0, length), "start", taken))
+            if (!written(child, content.slice(0, length), "start", taken)) {
               break;
+            }
             applyAttrs(prev, content, range, allowed);
             taken += length;
             content = content.slice(length);
@@ -277,8 +283,9 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         }
         if (emptied.size === 0) return;
         let kept = 0;
-        for (const child of children)
+        for (const child of children) {
           if (!emptied.has(child)) children[kept++] = child;
+        }
         children.length = kept;
       });
     }
@@ -318,9 +325,9 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
       visit(tree, (node: Node) => {
         if (node.type !== "paragraph" && node.type !== "heading") return;
         const children = (node as Paragraph).children;
-        const last = children[children.length - 1];
+        const last = children.at(-1);
         if (last?.type !== "text") return;
-        const hard = children[children.length - 2]?.type === "break";
+        const hard = children.at(-2)?.type === "break";
         const lineStart = last.value.trimEnd().lastIndexOf("\n");
         if (!hard && lineStart === -1) return;
         const content = last.value.slice(lineStart + 1).trim();
@@ -331,8 +338,9 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
 
         // The blockquotes and list items around the block, outermost first.
         const ancestors: Parent[] = [];
-        for (let p = parentMap.get(node); p; p = parentMap.get(p))
+        for (let p = parentMap.get(node); p; p = parentMap.get(p)) {
           ancestors.unshift(p);
+        }
         const containers: Array<{
           target: Node;
           line: LineContainer;
@@ -386,8 +394,9 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         else if (
           parent?.type === "listItem" &&
           !looseList(parentMap.get(parent) as List)
-        )
+        ) {
           target = parent;
+        }
         applyAttrs(target, content, range, allowed);
 
         // Keep a hard break, as markdown-it-attrs does; drop only the attrs.
@@ -399,7 +408,7 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
     // â”€â”€ heading: attrs at end of heading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if (rules.has("heading")) {
       visit(tree, "heading", (node: Heading) => {
-        const last = node.children[node.children.length - 1];
+        const last = node.children.at(-1);
         if (last?.type !== "text") return;
         const content = last.value.trimEnd();
         const range = blockAt(last, content, "end");
@@ -417,7 +426,7 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
       visit(tree, "listItem", (node: ListItem) => {
         const para = node.children[0];
         if (para?.type !== "paragraph") return;
-        const last = para.children[para.children.length - 1];
+        const last = para.children.at(-1);
         if (last?.type !== "text") return;
 
         const content = last.value.trimEnd();
@@ -433,7 +442,7 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
     // table: attrs at the end of a cell apply to that cell (`td` or `th`).
     if (rules.has("table")) {
       visit(tree, "tableCell", (node: TableCell) => {
-        const last = node.children[node.children.length - 1];
+        const last = node.children.at(-1);
         if (last?.type !== "text") return;
         const content = last.value.trimEnd();
         const range = blockAt(last, content, "end");
@@ -468,7 +477,7 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         };
         if (n.data?.attrsRole !== "containerItem" || !n.data.attrsTitle) return;
         const title = n.data.attrsTitle;
-        const last = title[title.length - 1];
+        const last = title.at(-1);
         if (last?.type !== "text") return;
         const content = last.value.trimEnd();
         const range = blockAt(last, content, "end");
@@ -519,7 +528,7 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
       visit(tree, "paragraph", (node: Paragraph, index, parent) => {
         // The end of a list item's first paragraph is the list rule's, so that `block` means the same with or without it. Read here, the block would go on the paragraph a tight list never renders, where it is lost.
         if (parent?.type === "listItem" && index === 0) return;
-        const last = node.children[node.children.length - 1];
+        const last = node.children.at(-1);
         if (last?.type !== "text") return;
         const content = last.value.trimEnd();
         const range = blockAt(last, content, "end");

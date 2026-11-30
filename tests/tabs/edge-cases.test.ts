@@ -36,8 +36,8 @@ const engines = [
 
 const mask = (html: string): string =>
   normalizeHtml(html)
-    .replace(/data-tabs-group="[0-9a-f]+"/g, `data-tabs-group="G"`)
-    .replace(/tabs-[0-9a-f]+(?=[-"])/g, `tabs-X`);
+    .replaceAll(/data-tabs-group="[0-9a-f]+"/g, `data-tabs-group="G"`)
+    .replaceAll(/tabs-[0-9a-f]+(?=[-"])/g, `tabs-X`);
 
 /** One tab: its label as rendered, its panel's HTML, and its `aria-label` where that differs from the label. */
 type Tab = [label: string, body?: string, aria?: string];

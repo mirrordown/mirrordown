@@ -454,8 +454,9 @@ const splitBlockquote = (
   }
 
   segments.push(currentSegment);
-  if (!ending || !sourceLines || base === undefined)
+  if (!ending || !sourceLines || base === undefined) {
     return { segments, after: null, ended };
+  }
 
   // The lines that ended the group, rebuilt from their markers over those of the content around the group (one fewer than the body's), with the quote's later blocks still quoted.
   const over = base - 1;
@@ -472,9 +473,9 @@ const splitBlockquote = (
   const firstQuoted = quoted[0];
   if (firstQuoted) {
     const lastRebuilt = after.at(-1);
-    if (lastRebuilt?.type === "blockquote")
+    if (lastRebuilt?.type === "blockquote") {
       lastRebuilt.children.push(...quoted);
-    else {
+    } else {
       const quote: Blockquote = { type: "blockquote", children: quoted };
       const from = firstQuoted.position?.start.line;
       const to = quoted.at(-1)?.position?.end.line;
@@ -501,8 +502,9 @@ const isOwnAlert = (
   if (
     !isAlertMarkerLine(source) ||
     markerCount(source) !== blockquoteMarkers(bq, sourceLines)
-  )
+  ) {
     return false;
+  }
   if (before && line > before.end.line + 1) return true;
   const text =
     bq.children[0]?.type === "paragraph" && bq.children[0].children[0];
@@ -528,8 +530,9 @@ const buildTree = (
     }
 
     let childEnd = i + 1;
-    while (childEnd < end && (steps[childEnd]?.depth ?? 0) > targetDepth)
+    while (childEnd < end && (steps[childEnd]?.depth ?? 0) > targetDepth) {
       childEnd++;
+    }
 
     // The title node shares `titleNodes` with `attrsTitle`, so attrs trimming one trims the other.
     const bodyChildren: StepsItemNode["children"] = [
@@ -625,7 +628,7 @@ export const processStepsInChildren = (
         let listProperties = headerPara.listProperties;
         let j = i + 1;
         // A group always starts with at least one step.
-        const lastStep = (): RawStep => rawSteps[rawSteps.length - 1]!;
+        const lastStep = (): RawStep => rawSteps.at(-1)!;
         let currentStepIdx = rawSteps.length - 1;
         let currentDepth = lastStep().depth;
 
@@ -637,8 +640,9 @@ export const processStepsInChildren = (
             if (
               sourceLines &&
               isOwnAlert(sibling, children[j - 1]?.position, sourceLines)
-            )
+            ) {
               break;
+            }
             const { segments, after, ended } = splitBlockquote(
               sibling,
               counters,
@@ -669,18 +673,20 @@ export const processStepsInChildren = (
             if (after) {
               // The quote's attributes were written after its last line, which is now in the last of these blocks.
               const lastBlock = after.at(-1);
-              if (quoteProperties && lastBlock)
+              if (quoteProperties && lastBlock) {
                 lastBlock.data = {
                   ...lastBlock.data,
                   hProperties: { ...quoteProperties }
                 } as typeof lastBlock.data;
+              }
               children.splice(j, 0, ...after);
               break;
             }
             // A line in the quote ended the group and was left for the pass that ends groups at their markers: the quote's attributes were written after that line, so they go where that pass puts its blocks.
             if (ended) {
-              if (quoteProperties)
+              if (quoteProperties) {
                 keepQuoteAttributes(lastStep().body, quoteProperties);
+              }
               break;
             }
             if (quoteProperties) {
@@ -715,8 +721,9 @@ export const processStepsInChildren = (
         const list = buildTree(rawSteps, 1, 0, rawSteps.length);
         list.containerClass = containerClass;
         if (parentType === "stepsItem") list.inBody = true;
-        if (listProperties)
+        if (listProperties) {
           list.data = { ...list.data, hProperties: { ...listProperties } };
+        }
         newChildren.push(list as unknown as Root["children"][number]);
         children.splice(
           j,

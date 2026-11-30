@@ -84,8 +84,9 @@ export const githubAlerts: PluginWithOptions<AlertOptions> = (
         tokens[i + 1]?.type !== "paragraph_open" ||
         firstInline?.type !== "inline" ||
         !firstInline.children
-      )
+      ) {
         continue;
+      }
 
       // Check first child text token for the [!TYPE] marker
       const firstChild = firstInline.children[0];
@@ -100,8 +101,9 @@ export const githubAlerts: PluginWithOptions<AlertOptions> = (
         marker.length === firstChild.content.trimStart().length &&
         afterText !== undefined &&
         !isLineBreak(afterText.type)
-      )
+      ) {
         continue;
+      }
 
       const type = resolve(marker.keyword);
       if (!type) continue;
@@ -128,8 +130,9 @@ export const githubAlerts: PluginWithOptions<AlertOptions> = (
         .slice(0, lineEnd)
         .filter((t) => t.type !== "text" || t.content !== "");
       const lastTitle = titleTokens.at(-1);
-      if (lastTitle?.type === "text")
+      if (lastTitle?.type === "text") {
         lastTitle.content = lastTitle.content.trimEnd();
+      }
       const titleText = plainText(titleTokens).trim();
 
       const body = children.slice(lineEnd + 1);
@@ -175,8 +178,9 @@ export const githubAlerts: PluginWithOptions<AlertOptions> = (
       );
       containerOpen.attrSet("class", containerClass);
       containerOpen.attrSet("data-alert", type);
-      if (marker.metadata)
+      if (marker.metadata) {
         containerOpen.attrSet("data-alert-metadata", marker.metadata);
+      }
       if (marker.fold === "+") containerOpen.attrSet("open", "");
       containerOpen.map = tokens[i].map;
       containerOpen.block = true;

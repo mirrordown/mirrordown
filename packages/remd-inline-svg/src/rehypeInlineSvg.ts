@@ -51,10 +51,10 @@ const groupSvgNodes = (
     const imagePath = resolveSvgPath(imgNode.properties.src, htmlFile.dirname!);
     if (imagePath === null) continue;
     const group = groupedNodes.get(imagePath);
-    if (!group) {
-      groupedNodes.set(imagePath, [imgNode]);
-    } else {
+    if (group) {
       group.push(imgNode);
+    } else {
+      groupedNodes.set(imagePath, [imgNode]);
     }
   }
 
@@ -67,8 +67,8 @@ export const rehypeInlineSvg = (
 ): Transformer<Root, Root> => {
   const options = applyDefaults(config);
   const svgCache = new SvgCache();
-  let hits = 0,
-    misses = 0;
+  let hits = 0;
+  let misses = 0;
 
   return async (tree: Root, file: VFile): Promise<Root> => {
     // Without the document's path there is nothing to resolve images against, so they are left as they are, as in the markdown-it and Sätteri plugins.

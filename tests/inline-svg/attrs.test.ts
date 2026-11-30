@@ -22,7 +22,7 @@ const remd = async (src: string) => {
     .use(remarkRehype)
     .use(rehypeInlineSvg)
     .use(rehypeStringify, { allowDangerousHtml: true })
-    .process({ value: src, path: fileURLToPath(import.meta.url) });
+    .process({ value: src, path: import.meta.filename });
   return normalizeHtml(String(file));
 };
 

@@ -23,7 +23,7 @@ const optimizeSvg = (content: string, path: string, config: Config): string =>
       {
         name: `prefixIds`,
         params: {
-          prefix: svgSpriteId(content.replace(/\r\n?/g, `\n`)),
+          prefix: svgSpriteId(content.replaceAll(/\r\n?/g, `\n`)),
           prefixClassNames: false
         }
       }
@@ -58,8 +58,8 @@ export const inlineSvg = (md: MarkdownIt, config?: Partial<Options>): void => {
   const options = applyDefaults(config);
   const svgCache = new SvgCache();
   const planMap = new WeakMap<object, Map<Token, string | null>>();
-  let prevHits = 0,
-    prevMisses = 0;
+  let prevHits = 0;
+  let prevMisses = 0;
 
   md.core.ruler.push(`inline_svg_scan`, (state) => {
     if (typeof state.env.currentDocument === `undefined`) return;

@@ -29,10 +29,12 @@ const generatedClass = (node: Node): string | undefined => {
     checked?: unknown;
     children?: Array<{ checked?: unknown }>;
   };
-  if (node.type === "listItem" && typeof checked === "boolean")
+  if (node.type === "listItem" && typeof checked === "boolean") {
     return "task-list-item";
-  if (node.type === "list" && holdsTask(node, children))
+  }
+  if (node.type === "list" && holdsTask(node, children)) {
     return "contains-task-list";
+  }
   return undefined;
 };
 

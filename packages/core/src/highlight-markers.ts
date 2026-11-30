@@ -58,7 +58,7 @@ export interface HighlightMarkers {
   take: (children: PhrasingLike[]) => string | undefined;
 }
 
-const SELECTOR = 0xfe0f;
+const SELECTOR = 0xfe_0f;
 const VARIANT_NAME = /^[\p{L}\p{N}_-]+$/u;
 
 interface Marker extends HighlightVariant {
@@ -96,10 +96,11 @@ export const createHighlightMarkers = (
   const given: Record<string, unknown> = options.markers ?? {};
   for (const [key, setting] of Object.entries(given)) {
     // A key of only variation selectors would match every highlight.
-    if (!withoutSelectors(key) || /\s/u.test(key))
+    if (!withoutSelectors(key) || /\s/u.test(key)) {
       throw new TypeError(
         `mark: the marker ${JSON.stringify(key)} must be one or more characters, not only U+FE0F, with no whitespace`
       );
+    }
     if (setting === false) {
       table.delete(withoutSelectors(key));
       continue;
@@ -110,10 +111,11 @@ export const createHighlightMarkers = (
         : typeof setting === `object` && setting !== null && `name` in setting
           ? setting.name
           : undefined;
-    if (typeof name !== `string` || !VARIANT_NAME.test(name))
+    if (typeof name !== `string` || !VARIANT_NAME.test(name)) {
       throw new TypeError(
         `mark: the marker ${JSON.stringify(key)} must name a variant of letters, digits, "_" and "-", as a string or as { name, keep }, or be false`
       );
+    }
     const keep =
       typeof setting === `object` && setting !== null && `keep` in setting
         ? setting.keep !== false
@@ -142,7 +144,7 @@ export const createHighlightMarkers = (
     let end = 0;
     for (let i = 0; i < text.length;) {
       const point = text.codePointAt(i) ?? 0;
-      i += point > 0xffff ? 2 : 1;
+      i += point > 0xff_ff ? 2 : 1;
       // A variation selector inside a marker or after it is passed over, as the keys were stored without one. One at the very start is not part of a marker.
       if (point === SELECTOR && node !== root) continue;
       const next = node.next.get(point);

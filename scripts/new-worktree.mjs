@@ -35,7 +35,7 @@ if (!name || !branch) {
   process.exit(1);
 }
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = resolve(import.meta.dirname, `..`);
 const path = join(resolve(root, option(`--dir`, `../mirrordown-wt`)), name);
 if (existsSync(path)) {
   console.error(

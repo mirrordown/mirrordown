@@ -100,7 +100,7 @@ describe("mermaid-pele/remd: diagrams in HTML", () => {
     .use(rehypeStringify, { allowDangerousHtml: true });
   const run = (tree: Root) => normalizeHtml(html.stringify(html.runSync(tree)));
   const diagram = `flowchart LR\n  A --> B\n`;
-  const rendered = render("```mermaid\n" + diagram + "```");
+  const rendered = render(`\`\`\`mermaid\n${diagram}\`\`\``);
 
   it('renders a <pre class="mermaid">', () => {
     expect(

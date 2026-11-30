@@ -99,7 +99,7 @@ const readInput = () => {
 };
 const input = readInput();
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const work = mkdtempSync(join(tmpdir(), `mirrordown-render-`));
 const requestPath = join(work, `request.json`);
 const outputPath = join(work, `result.json`);

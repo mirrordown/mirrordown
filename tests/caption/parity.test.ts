@@ -124,7 +124,7 @@ const cases: Case[] = [
 
 // remark and Sätteri keep a document's own line endings inside text, which markdown-it normalizes; that's the parser's, so the comparison reads them alike.
 const normalize = (html: string): string =>
-  normalizeHtml(html).replace(/\r\n?/g, `\n`);
+  normalizeHtml(html).replaceAll(/\r\n?/g, `\n`);
 
 describe.each(cases)(`caption parity: $name`, ({ input, expected }) => {
   it.each(engines)(`$engine`, ({ render }) => {

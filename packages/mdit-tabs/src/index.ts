@@ -29,18 +29,20 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
   // markdown-it renders every attribute as `name="value"`; emit the boolean
   // `hidden` and `checked` bare, as hast does, so both engines match.
   md.renderer.rules["tab_input"] = (tokens, idx, opts, _env, self): string =>
-    self.renderToken(tokens, idx, opts).replace(/ (hidden|checked)=""/g, " $1");
+    self
+      .renderToken(tokens, idx, opts)
+      .replaceAll(/ (hidden|checked)=""/g, " $1");
 
   // A label's plain text, as the remark and Sätteri plugins compute it: the rendered label without its tags and with markdown-it's escapes undone, so the aria-label is escaped once when rendered, and without a trailing attrs block. It's rendered from the label's own tokens with the document's env, so it reads what the label shows: a link through a reference definition counts as its text.
   const plainLabel = (label: Token | undefined, env: unknown): string =>
     stripAttrs(
       md.renderer
         .renderInline(label?.children ?? [], md.options, env)
-        .replace(/<[^>]+>/g, "")
-        .replace(/&quot;/g, '"')
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&amp;/g, "&")
+        .replaceAll(/<[^>]+>/g, "")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&amp;", "&")
     );
 
   // A group's ids are set once the whole document is tokenized, so they depend neither on when a group was parsed nor on anything kept between parses. Groups are numbered in the order their tokens are in, which is document order, as the remark and Sätteri plugins number them: a group another rule parses late into its place (a prompt's preview) counts where it is. The label text the ids hash is read after the inline rules and the core rules installed before this one have run. An author's own `for` or `data-tabs-group` (through attrs) is kept.
@@ -166,8 +168,9 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
             continue;
           }
           if (!CONTINUATION_RE.test(following)) break;
-          for (; nextLine < after; nextLine++)
+          for (; nextLine < after; nextLine++) {
             currentFrame.bodyLines.push(null);
+          }
           continue;
         }
 
@@ -197,8 +200,9 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
         currentFrame !== null &&
         isLazyLine(state, nextLine, endLine) &&
         paragraphOpen(state, currentFrame.bodyLines)
-      )
+      ) {
         lazyEnd = true;
+      }
       break;
     }
 
@@ -267,8 +271,9 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
       divOpen.attrSet("class", containerClass);
       divOpen.attrSet("data-tabs-group", "");
       // The map ends at the last line of the tabs (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
-      if (mapStart !== undefined && mapEnd !== undefined)
+      if (mapStart !== undefined && mapEnd !== undefined) {
         divOpen.map = [mapStart, mapEnd];
+      }
       divOpen.block = true;
       divOpen.meta = { attrsRole: "container" };
 
@@ -311,8 +316,9 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
         // Find child frames for this tab (needed later for panels)
         const childStart = labelK + 1;
         let childEnd = childStart;
-        while (childEnd < group.length && group[childEnd].depth > targetDepth)
+        while (childEnd < group.length && group[childEnd].depth > targetDepth) {
           childEnd++;
+        }
 
         labelIdx++;
         labelK = childEnd;
@@ -336,8 +342,9 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
         // Find child frames
         const childStart = panelK + 1;
         let childEnd = childStart;
-        while (childEnd < group.length && group[childEnd].depth > targetDepth)
+        while (childEnd < group.length && group[childEnd].depth > targetDepth) {
           childEnd++;
+        }
         const children = group.slice(childStart, childEnd);
 
         // <section>

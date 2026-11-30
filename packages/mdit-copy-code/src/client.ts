@@ -29,8 +29,9 @@ const copy = async (button: HTMLElement, pre: Element): Promise<void> => {
   const copied =
     button.querySelector(`.markdown-copy-code-text[data-state="copied"]`)
       ?.textContent ?? `Copied`;
-  if (!labels.has(button))
+  if (!labels.has(button)) {
     labels.set(button, button.getAttribute(`aria-label`) ?? ``);
+  }
   announce(copied);
   button.dataset.copied = ``;
   button.setAttribute(`aria-label`, copied);
@@ -58,8 +59,9 @@ if (`CommandEvent` in window && `clipboard` in navigator && !page[LOADED]) {
     (event) => {
       if (!(event instanceof CommandEvent) || event.command !== COMMAND) return;
       const { source, target } = event;
-      if (!(source instanceof HTMLElement) || !(target instanceof Element))
+      if (!(source instanceof HTMLElement) || !(target instanceof Element)) {
         return;
+      }
       // `commandfor` finds the first element with the id, which is the button's own `<pre>` unless something before it on the page has the same one (a heading whose slug spells the hash, the same block in another document): the button is in its block, so that is the one it copies.
       const pre = target.contains(source) ? target : source.closest(`pre`);
       if (pre) void copy(source, pre);

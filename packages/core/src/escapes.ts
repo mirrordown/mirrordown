@@ -11,7 +11,7 @@ const HIGH_SURROGATE = /^[\uD800-\uDBFF]$/;
 const LOW_SURROGATE = /^[\uDC00-\uDFFF]$/;
 
 // Masked characters move into Supplementary Private Use Area-A, where no delimiter pattern can match them: a UTF-16 unit maps to U+F0000 plus its value.
-const MASK_BASE = 0xf0000;
+const MASK_BASE = 0xf_00_00;
 const MASKED = /[\u{F0000}-\u{FFFFF}]/u;
 const MASKED_ALL = /[\u{F0000}-\u{FFFFF}]/gu;
 
@@ -113,7 +113,7 @@ export const maskEscaped = (
 
 /** Restore characters replaced by {@link maskEscaped}. */
 export const unmaskEscaped = (value: string): string =>
-  value.replace(MASKED_ALL, (c) =>
+  value.replaceAll(MASKED_ALL, (c) =>
     String.fromCharCode(c.codePointAt(0)! - MASK_BASE)
   );
 
@@ -148,8 +148,9 @@ const recorded = (
     !(`indices` in entry) ||
     entry.length !== value.length ||
     !Array.isArray(entry.indices)
-  )
+  ) {
     return undefined;
+  }
   return new Set(
     entry.indices.filter((index): index is number => typeof index === `number`)
   );

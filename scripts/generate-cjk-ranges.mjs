@@ -10,9 +10,9 @@ import { fileURLToPath } from "node:url";
 // The version the specification's ranges.md is computed from.
 const VERSION = `18.0.0`;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const output = `packages/core/src/cjk-ranges.ts`;
-const CODE_POINTS = 0x110000;
+const CODE_POINTS = 0x11_00_00;
 
 const download = async (file) => {
   const url = `https://www.unicode.org/Public/${VERSION}/ucd/${file}`;

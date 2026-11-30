@@ -120,9 +120,9 @@ const slugify = (text: string): string =>
   text
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/[^\w\s-]/g, "")
+    .replaceAll(/[\s_]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
 
 // content-based: same label set → same id regardless of page position
 const groupId = (labels: string[]): string => {
@@ -134,7 +134,7 @@ const groupId = (labels: string[]): string => {
  * A group's block id, unique in its document even when label sets match: its group id with the group's index among the document's tab groups, counted in document order (each nested group after the group around it), so every engine counts the same groups the same way. It is not unique across documents: two documents rendered into one page give their Nth groups the same id when those have the same labels.
  */
 export const tabsBlockId = (index: number, groupId: string): string =>
-  "tabs-" + djb2(`${index}:${groupId}`).toString(16);
+  `tabs-${djb2(`${index}:${groupId}`).toString(16)}`;
 
 // ── Raw extraction types ──────────────────────────────────────────────────────
 
@@ -158,8 +158,9 @@ interface RawTab {
 export const tabLabelText = (nodes: PhrasingContent[]): string =>
   nodes
     .map((n) => {
-      if (n.type === "text" || n.type === "inlineCode")
+      if (n.type === "text" || n.type === "inlineCode") {
         return "value" in n ? n.value : "";
+      }
       if ("children" in n) return tabLabelText(n.children);
       return "";
     })
@@ -343,9 +344,7 @@ const extractTrailingTabHeader = (
   const path: Array<BlockContent | DefinitionContent> = [];
   let current: BlockContent | DefinitionContent = node;
   while ("children" in current && current.children.length > 0) {
-    const last = current.children[current.children.length - 1] as
-      | BlockContent
-      | DefinitionContent;
+    const last = current.children.at(-1) as BlockContent | DefinitionContent;
     if (last.type === "paragraph") {
       path.push(current);
       // Find the first line of this paragraph that is a tab header. A nested
@@ -438,8 +437,9 @@ const splitBlockquote = (
 
     for (const [index, line] of lines.entries()) {
       if (ended) {
-        if (markersOf)
+        if (markersOf) {
           currentSegment.lines.push({ segs: line, markers: markersOf(index) });
+        }
         continue;
       }
       // A header's line, without the hard break that can't follow it.
@@ -548,14 +548,14 @@ const splitBlockquote = (
         }
         let target: ParentLike = cloned as unknown as ParentLike;
         for (let pi = 1; pi < extracted.path.length; pi++) {
-          target = target.children[target.children.length - 1]!;
+          target = target.children.at(-1)!;
         }
         const deepestParent = target as unknown as { children: unknown[] };
         if (extracted.truncatedPara) {
           deepestParent.children[deepestParent.children.length - 1] =
             extracted.truncatedPara;
         } else {
-          deepestParent.children.splice(deepestParent.children.length - 1, 1);
+          deepestParent.children.splice(-1, 1);
         }
         currentSegment.body.push(cloned);
         // Start a new segment for the extracted tab header
@@ -605,8 +605,9 @@ const endsAtUnmarkedLine = (
 ): boolean => {
   const base = blockquoteMarkers(bq, sourceLines);
   let last: { type: string; children?: unknown[] } | undefined = bq;
-  while (last && last.type !== "paragraph")
+  while (last && last.type !== "paragraph") {
     last = last.children?.at(-1) as typeof last;
+  }
   const lines = last && paraToSourceLines(last as Paragraph, sourceLines);
   if (base === undefined || !lines) return false;
   return lines.some(({ segs, markers }, index) => {
@@ -652,11 +653,12 @@ const afterSkip = (
   } else if (blocks.length > 0) {
     const last = content.at(-1);
     if (last?.type === "blockquote") last.children.push(...blocks);
-    else
+    else {
       content.push({
         type: "blockquote",
         children: blocks
       });
+    }
   }
   return content;
 };
@@ -697,8 +699,9 @@ const buildTree = (
     }
 
     let childEnd = i + 1;
-    while (childEnd < end && (rawTabs[childEnd]?.depth ?? 0) > targetDepth)
+    while (childEnd < end && (rawTabs[childEnd]?.depth ?? 0) > targetDepth) {
       childEnd++;
+    }
 
     // First %+ wins; if none, first tab is open
     const isOpen =
@@ -803,7 +806,7 @@ export const processTabsInChildren = (
       if (headerPara) {
         const rawTabs: RawTab[] = [...headerPara.tabs];
         // A group always starts with at least one tab.
-        const lastTab = (): RawTab => rawTabs[rawTabs.length - 1]!;
+        const lastTab = (): RawTab => rawTabs.at(-1)!;
         // Lines left over after a depth-skipping header end the group.
         let rest = headerPara.rest;
         let restLine = headerPara.restLine;
@@ -862,9 +865,9 @@ export const processTabsInChildren = (
                 );
                 const last = ending.at(-1);
                 if (seg.body.length === 0) break;
-                if (last?.type === "blockquote")
+                if (last?.type === "blockquote") {
                   last.children.push(...seg.body);
-                else ending.push({ type: "blockquote", children: seg.body });
+                } else ending.push({ type: "blockquote", children: seg.body });
                 break;
               }
               if (!seg.header) continue;
@@ -953,7 +956,10 @@ export const processTabsInChildren = (
                     continue;
                   }
                   const innerBq = b;
-                  if (!isExplicitBQ(innerBq, sourceLines)) {
+                  if (isExplicitBQ(innerBq, sourceLines)) {
+                    // Explicit inner blockquote — use children directly
+                    seg.header.body.push(...innerBq.children);
+                  } else {
                     // Re-split absorbed inner blockquote to extract sibling headers
                     const innerSegs = splitBlockquote(
                       innerBq,
@@ -1000,9 +1006,6 @@ export const processTabsInChildren = (
                       innerSeg.header.body.push(...innerSeg.body);
                       deferredInnerSegs.push(innerSeg);
                     }
-                  } else {
-                    // Explicit inner blockquote — use children directly
-                    seg.header.body.push(...innerBq.children);
                   }
                 }
                 // Push the current seg first, then any deferred inner siblings
@@ -1028,11 +1031,12 @@ export const processTabsInChildren = (
             );
             if (ending) {
               const lastBlock = ending.at(-1);
-              if (quoteProperties && lastBlock)
+              if (quoteProperties && lastBlock) {
                 lastBlock.data = {
                   ...lastBlock.data,
                   hProperties: { ...quoteProperties }
                 } as typeof lastBlock.data;
+              }
               children.splice(j, 0, ...ending);
               break;
             }
@@ -1042,8 +1046,9 @@ export const processTabsInChildren = (
               sourceLines &&
               endsAtUnmarkedLine(bq, sourceLines)
             ) {
-              if (quoteProperties)
+              if (quoteProperties) {
                 keepQuoteAttributes(lastTab().body, quoteProperties);
+              }
               break;
             }
             if (quoteProperties) {
@@ -1075,8 +1080,9 @@ export const processTabsInChildren = (
 
         const list = buildTree(rawTabs, 1, 0, rawTabs.length, containerClass);
         list.containerClass = containerClass;
-        if (listProperties)
+        if (listProperties) {
           list.data = { ...list.data, hProperties: { ...listProperties } };
+        }
         newChildren.push(list as unknown as RootContent);
         children.splice(
           j,
@@ -1134,8 +1140,9 @@ export const processTabs = (
       const list = node as TabsListNode;
       list.blockId = tabsBlockId(groups++, list.groupId);
     }
-    if (Array.isArray(node.children))
+    if (Array.isArray(node.children)) {
       for (const child of node.children) number(child as Container);
+    }
   };
   number(root);
 };

@@ -35,7 +35,7 @@ export const createHeadingRule = (options: DelimiterConfig): AttrRule => {
       const openToken = tokens[index - 1];
       const inline = tokens[index];
       const children = inline.children!;
-      const lastChild = children[children.length - 1];
+      const lastChild = children.at(-1);
 
       const content = lastChild.content;
       const trimmed = content.trimEnd();

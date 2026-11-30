@@ -182,7 +182,7 @@ U+1F6B9..U+1F6BA
 U+1F6BC
 `;
 
-const LAST_CODE_POINT = 0x10ffff;
+const LAST_CODE_POINT = 0x10_ff_ff;
 
 const codePoint = (written: string): number =>
   Number.parseInt(written.replace(`U+`, ``), 16);
@@ -215,7 +215,7 @@ const disagreements = (
 };
 
 // U+2FFFE and U+2FFFF are noncharacters, which EastAsianWidth.txt leaves N. ranges.md says so and puts them in anyway, "to simplify the ranges", since the specification does not care how noncharacters are read. The tables follow the data file.
-const NONCHARACTERS_MERGED_BY_RANGES_MD = [0x2fffe, 0x2ffff];
+const NONCHARACTERS_MERGED_BY_RANGES_MD = [0x2_ff_fe, 0x2_ff_ff];
 
 describe("core: CJK tables against the specification's ranges.md", () => {
   it("are computed from Unicode 18, the version ranges.md is computed from", () => {
@@ -245,7 +245,7 @@ describe("core: CJK tables against the specification's ranges.md", () => {
   it("know exactly the listed CJK ambiguous punctuation sequences", () => {
     const found: string[] = [];
     for (let cp = 0; cp <= LAST_CODE_POINT; cp++) {
-      for (let selector = 0xfe00; selector <= 0xfe0f; selector++) {
+      for (let selector = 0xfe_00; selector <= 0xfe_0f; selector++) {
         if (isCjkAmbiguousPunctuationSequence(cp, selector)) {
           found.push(
             [cp, selector]

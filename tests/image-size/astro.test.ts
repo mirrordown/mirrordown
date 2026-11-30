@@ -30,7 +30,7 @@ const pipelineProps = (code: string): unknown => {
   const value = /__ASTRO_IMAGE_="([^"]*)"/.exec(code)?.[1];
   return value === undefined
     ? undefined
-    : JSON.parse(value.replace(/&#x22;|&quot;/g, `"`));
+    : JSON.parse(value.replaceAll(/&#x22;|&quot;/g, `"`));
 };
 
 describe.each(processors)("image-size in Astro's %s processor", (_, create) => {

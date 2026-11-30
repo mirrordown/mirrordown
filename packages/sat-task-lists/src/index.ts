@@ -79,8 +79,9 @@ export const satteriTaskLists = (
           ctx.indexOf(paragraph) !== 0 ||
           // Sätteri reads `[x]` only on the line the item starts on, so every marker is read there.
           paragraph.position?.start.line !== item.position?.start.line
-        )
+        ) {
           return;
+        }
         const [, next, ...phrasing] = paragraph.children;
         const start = head.position?.start;
         const box = matchTaskBox(

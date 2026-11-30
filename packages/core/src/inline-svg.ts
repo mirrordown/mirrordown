@@ -13,9 +13,9 @@ export interface InlineSvgLimits {
 }
 
 const hash = (str: string): string => {
-  let h = 2166136261;
+  let h = 2_166_136_261;
   for (let i = 0; i < str.length; i++) {
-    h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+    h = Math.imul(h ^ str.charCodeAt(i), 16_777_619) >>> 0;
   }
   return h.toString(36);
 };
@@ -63,7 +63,7 @@ const extractSvgParts = (
 };
 
 const escAttr = (s: string): string =>
-  s.replace(/&/g, `&amp;`).replace(/"/g, `&quot;`);
+  s.replaceAll("&", `&amp;`).replaceAll('"', `&quot;`);
 
 // The image's alt text is the SVG's accessible name.
 const buildFullInline = (content: string, alt: string): string => {

@@ -133,8 +133,9 @@ export const startAfterBox = (
   }
   // Back to the line ending, one character at a time: `lastIndexOf` for a `\r` the document does not hold would read back to its start for every task.
   let lineStart = offset;
-  while (lineStart > 0 && !/[\n\r]/.test(source.charAt(lineStart - 1)))
+  while (lineStart > 0 && !/[\n\r]/.test(source.charAt(lineStart - 1))) {
     lineStart--;
+  }
   return { line: start.line + 1, column: offset - lineStart + 1, offset };
 };
 
@@ -156,8 +157,9 @@ export const matchTaskBox = (
   if (after === ``) {
     // The box ends its text: a task only before a hard line break made of trailing whitespace, which stays.
     if (!breakAfter) return undefined;
-    if (sourceAfter !== undefined && !/^[\t ]/.test(sourceAfter))
+    if (sourceAfter !== undefined && !/^[\t ]/.test(sourceAfter)) {
       return undefined;
+    }
     length = 3;
   } else if (after === ` ` || after === `\t`) {
     length = 4;

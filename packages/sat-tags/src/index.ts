@@ -57,8 +57,9 @@ export const satteriTags =
         ancestor;
         ancestor = ctx.parent(ancestor)
       ) {
-        if (ancestor.type === `link` || ancestor.type === `linkReference`)
+        if (ancestor.type === `link` || ancestor.type === `linkReference`) {
           return { inLink: true, inTableCell };
+        }
         inTableCell ||= ancestor.type === `tableCell`;
       }
       return { inLink: false, inTableCell };

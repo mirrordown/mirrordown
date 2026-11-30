@@ -16,7 +16,7 @@ const MARKER = /^\[!([^\]\s]+)\][ \t]*/;
 const NONE = `none`;
 
 const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`);
+  value.replaceAll(/[.*+?^${}()|[\]\\]/g, `\\$&`);
 
 // A keyword matches a whole word, optionally followed by a `js`, `rc` or `ignore` suffix or digits: `vite` matches `vite.config.ts`, `Vite 8` and `VitePress`, but not `invite.ts`.
 const keywordPattern = (keyword: string): RegExp =>
@@ -60,10 +60,11 @@ export const createTabIconResolver = (
     // `undefined` is left alone: it takes a built-in icon away.
     if (icon === undefined) continue;
     const parts = typeof icon === `object` ? [icon?.light, icon?.dark] : [icon];
-    if (!parts.every(isSvg))
+    if (!parts.every(isSvg)) {
       throw new TypeError(
         `tab-icons: the icon for "${key}" must be SVG markup that starts with <svg, or a { light, dark } pair of such markup`
       );
+    }
   }
   // Keys are matched without regard to case, so they're merged that way too: `NPM` replaces the built-in `npm`.
   const custom = Object.fromEntries(
@@ -101,7 +102,7 @@ export const createTabIconResolver = (
   );
 
   const matchText = (label: string): TabIcon | undefined => {
-    const words = [label, label.replace(/([a-z0-9])([A-Z])/g, `$1 $2`)];
+    const words = [label, label.replaceAll(/([a-z0-9])([A-Z])/g, `$1 $2`)];
     const keyword = keywords.find(([pattern]) =>
       words.some((word) => pattern.test(word))
     );

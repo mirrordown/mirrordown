@@ -30,7 +30,7 @@ const process = async (markdown: string, options?: Partial<Options>) => {
     .use(remarkRehype)
     .use(rehypeInlineSvg, options)
     .use(rehypeStringify, { allowDangerousHtml: true })
-    .process({ value: markdown, path: fileURLToPath(import.meta.url) });
+    .process({ value: markdown, path: import.meta.filename });
   return String(file);
 };
 
@@ -174,7 +174,7 @@ describe("inline-svg (rehype) deduplication", () => {
 });
 
 describe("inline-svg (rehype) failures and shared instances", () => {
-  const path = fileURLToPath(import.meta.url);
+  const path = import.meta.filename;
   const shared = () =>
     unified()
       .use(remarkParse)

@@ -73,8 +73,9 @@ export const paragraphOpen = (
     last >= 0 &&
     tokens[last].nesting === -1 &&
     tokens[last].type !== "paragraph_close"
-  )
+  ) {
     last--;
+  }
   return tokens[last]?.type === "paragraph_close";
 };
 
@@ -110,9 +111,9 @@ export const slugify = (text: string): string =>
   text
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/[^\w\s-]/g, "")
+    .replaceAll(/[\s_]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
 
 // content-based: same label set → same id regardless of page position
 export const groupId = (labels: string[]): string => {
@@ -123,5 +124,5 @@ export const groupId = (labels: string[]): string => {
 // A group's block id: its group id with the group's index among the document's tab groups, counted in the order they open, as the remark and Sätteri plugins count them.
 export const blockId = (index: number, gId: string): string => {
   const key = `${index}:${gId}`;
-  return "tabs-" + djb2(key).toString(16);
+  return `tabs-${djb2(key).toString(16)}`;
 };

@@ -123,8 +123,9 @@ const captionContent = (lines: PhrasingContent[][]): PhrasingContent[] => {
   }
   // A hard break ending a caption that another caption follows ends the caption instead, as one before a caption ends its paragraph.
   const last = lines.at(-1);
-  if (last?.at(-1)?.type === `break`)
+  if (last?.at(-1)?.type === `break`) {
     lines[lines.length - 1] = last.slice(0, -1);
+  }
   return linesToParagraph(lines)?.children ?? [];
 };
 
@@ -198,22 +199,26 @@ export const processCaptions = (root: Root, source: string): void => {
       };
       switch (ancestor.type) {
         case `blockquote`:
-        case `alert`:
+        case `alert`: {
           quote(ancestor);
           break;
+        }
         // A tab panel (remark builds `tabsItem`, Sätteri renders `tabsPanel`).
         case `tabsItem`:
-        case `tabsPanel`:
+        case `tabsPanel`: {
           quote(nearest(index, `tabsList`));
           break;
+        }
         // A step body (Sätteri renders it as `stepsBody` inside its item).
-        case `stepsItem`:
+        case `stepsItem`: {
           if (!(ancestor.children ?? []).some((c) => c.type === `stepsBody`))
             quote(nearest(index, `stepsList`));
           break;
-        case `stepsBody`:
+        }
+        case `stepsBody`: {
           quote(nearest(index, `stepsList`));
           break;
+        }
         case `listItem`:
         case `defListDescription`:
         case `descriptionDetails`: {
@@ -312,8 +317,9 @@ export const processCaptions = (root: Root, source: string): void => {
         UNCAPTIONED.has(before.type) ||
         above === undefined ||
         above.replace(/^[ \t>]*/, ``) === ``
-      )
+      ) {
         continue;
+      }
       const author = takeProperties(para);
       replace(para, null);
       replace(before, figure([before], captionContent(lines), author));
@@ -344,8 +350,9 @@ export const processCaptions = (root: Root, source: string): void => {
     const head = lines.slice(0, segments[0]!.index);
     // A hard break ending the line before a caption ends the paragraph instead.
     const lastLine = head.at(-1);
-    if (lastLine?.at(-1)?.type === `break`)
+    if (lastLine?.at(-1)?.type === `break`) {
       head[head.length - 1] = lastLine.slice(0, -1);
+    }
     para.children = (linesToParagraph(head)?.children ??
       []) as unknown as Node[];
     const author = takeProperties(para);
@@ -356,9 +363,9 @@ export const processCaptions = (root: Root, source: string): void => {
       // Attributes ending the paragraph end its last caption.
       const properties = i === segments.length - 1 ? author : undefined;
       const { target } = segment;
-      if (target === para && onlyImages(para.children ?? []))
+      if (target === para && onlyImages(para.children ?? [])) {
         replace(para, figure(para.children ?? [], caption, properties));
-      else replace(target, figure([target], caption, properties));
+      } else replace(target, figure([target], caption, properties));
     }
   }
 };

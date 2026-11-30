@@ -42,7 +42,7 @@ const labels = (html: string): string[] =>
     ...normalizeHtml(html).matchAll(
       /<label class="markdown-tabs-label"[^>]*>(.*?)<\/label>(?=<input|<\/div>)/g
     )
-  ].map(([, label = ``]) => label.replace(/<svg\b.*?<\/svg>/g, `<svg/>`));
+  ].map(([, label = ``]) => label.replaceAll(/<svg\b.*?<\/svg>/g, `<svg/>`));
 
 // The other inline plugins write the label's markup before tab-icons reads it, so the marker has to come out of what they left, without their text being written a second time, and a marker they took a piece of has to stay whole.
 const cases: [string, string, string][] = [

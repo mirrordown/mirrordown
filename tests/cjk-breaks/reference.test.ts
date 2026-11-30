@@ -70,10 +70,11 @@ theirs.core.ruler.after(`tag_breaks`, `snapshot`, (state) => {
   const snapshots: unknown = state.env.snapshots;
   if (!Array.isArray(snapshots)) return;
   for (const block of state.tokens) {
-    if (block.type === `inline` && block.children)
+    if (block.type === `inline` && block.children) {
       snapshots.push(
         block.children.map(({ type, content }) => ({ type, content }))
       );
+    }
   }
 });
 
@@ -91,8 +92,9 @@ const compare = (input: string): { input: string; kinds: Set<Kind> }[] => {
           meta !== null &&
           `id` in meta &&
           typeof meta.id === `number`
-        )
+        ) {
           ids.add(meta.id);
+        }
       }
     }
     return ids;
@@ -124,7 +126,7 @@ const fixtures = readdirSync(join(dir, `fixtures`)).flatMap((file) =>
     ({ input }) => input
   )
 );
-const generated = paragraphs(4000, 20261125);
+const generated = paragraphs(4000, 20_261_125);
 
 describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
   const tally = (inputs: readonly string[]) => {
@@ -175,8 +177,8 @@ describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
     const after = new state.Token(`text`, ``, 0);
     after.content = `日`;
     const differ: string[] = [];
-    for (let codePoint = 0; codePoint <= 0x10ffff; codePoint++) {
-      if (codePoint >= 0xd800 && codePoint <= 0xdfff) continue;
+    for (let codePoint = 0; codePoint <= 0x10_ff_ff; codePoint++) {
+      if (codePoint >= 0xd8_00 && codePoint <= 0xdf_ff) continue;
       const character = String.fromCodePoint(codePoint);
       before.content = character;
       const softbreak = new state.Token(`softbreak`, `br`, 0);
@@ -184,8 +186,9 @@ describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
       state.tokens = [block];
       rule(state);
       const theirs = softbreak.type !== `softbreak`;
-      if (theirs !== cjkBreakRemoved(character, `日`))
+      if (theirs !== cjkBreakRemoved(character, `日`)) {
         differ.push(codePoint.toString(16));
+      }
     }
     expect(differ).toStrictEqual([]);
   });

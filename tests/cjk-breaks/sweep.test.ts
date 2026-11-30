@@ -81,8 +81,9 @@ const unexplained = (off: string, on: string): string | undefined => {
     if (inTag) return `removed a line ending inside a tag at ${String(i)}`;
     const before = visible(off, i, -1);
     const after = visible(off, i + ending.length, 1);
-    if (!cjkBreakRemoved(before, after))
+    if (!cjkBreakRemoved(before, after)) {
       return `removed a line ending between ${JSON.stringify(before)} and ${JSON.stringify(after)}`;
+    }
     i += ending.length;
   }
   return undefined;

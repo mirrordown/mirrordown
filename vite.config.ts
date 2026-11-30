@@ -7,7 +7,7 @@ import {
 import { lint, fmt, mergeLint } from "@saeris/configs";
 import { playwright } from "vite-plus/test/browser/providers/playwright";
 
-const root = fileURLToPath(new URL(".", import.meta.url));
+const root = import.meta.dirname;
 
 // The node "unit" project runs everywhere. The browser-mode "visual regression
 // tests" project is OPT-IN via VITEST_VRT: it needs Playwright's Chromium and

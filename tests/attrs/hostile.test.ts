@@ -245,8 +245,9 @@ describe("many blocks through attrs", () => {
       count(tree);
       unified().use(remarkAttrs).runSync(tree, input);
       expect(counts.length).toBeGreaterThan(0);
-      for (const { length, reads } of counts)
+      for (const { length, reads } of counts) {
         expect(reads).toBeLessThan(50 * length);
+      }
     }
   );
 });

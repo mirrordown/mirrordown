@@ -67,8 +67,8 @@ const indentConstruct: Construct = {
 
 export const defList: Extension = {
   document: {
-    [58]: defListConstruct,
-    [126]: defListConstruct,
+    58: defListConstruct,
+    126: defListConstruct,
     null: []
   }
 };
@@ -164,12 +164,13 @@ function resolveDefList(
     ) {
       // mark this prefix loose if preceded by a blank line. The marker's indent and container prefixes (`>`, a list item's indent) sit between the blank and the marker, so they are stepped over. The rest of a bare marker's own line reaches the flow as a blank line too, but it is the empty definition, not a blank before the next marker.
       let before = index - 1;
-      while (before > 0 && ignorablePrefixTypes.has(events[before][1].type))
+      while (before > 0 && ignorablePrefixTypes.has(events[before][1].type)) {
         before--;
+      }
       let blank: Token | undefined = events[before][1];
       if (blank.type === "chunkFlow") {
         const flowEvents = (blank as FlowToken)._tokenizer?.events;
-        blank = flowEvents?.[flowEvents.length - 1][1];
+        blank = flowEvents.at(-1)[1];
       }
       if (
         blank?.type === "lineEndingBlank" &&
@@ -342,7 +343,7 @@ function innermostContainerContinued(
     else open.pop();
   }
 
-  const types = continuationTypes[open[open.length - 1]];
+  const types = continuationTypes[open.at(-1)];
   if (types == null) return true;
 
   const needed = open.filter((type) => continuationTypes[type] === types);
@@ -352,8 +353,9 @@ function innermostContainerContinued(
       events[i][0] === "enter" &&
       types.has(events[i][1].type) &&
       !events[i][1]._defListIndent
-    )
+    ) {
       continued++;
+    }
   }
   return continued >= needed.length;
 }
@@ -372,8 +374,9 @@ function continuesLineAbove(
     if (token.start.offset < flowStart.start.offset) return false;
     if (token.type === "lineEndingBlank") return false;
     // The term's own line (a row's cells), and line endings, come first.
-    if (token.start.line >= line || skippableFlowTypes.has(token.type))
+    if (token.start.line >= line || skippableFlowTypes.has(token.type)) {
       continue;
+    }
     return token.end.line === line - 1;
   }
   return false;
@@ -382,7 +385,7 @@ function continuesLineAbove(
 function checkPossibleDefTerm(events: EventTuple[]): boolean {
   if (events.length <= 1) return false;
 
-  const lastEvent = events[events.length - 1];
+  const lastEvent = events.at(-1);
   const lazyLines = (lastEvent[2] as unknown as LazyParser).parser.lazy;
   let flagBlockQuote = false;
   let termFlowStart: EventTuple | undefined;
@@ -452,7 +455,7 @@ function tokenizeDefListStart(
 ): State {
   this.containerState ??= {};
 
-  const tail = this.events[this.events.length - 1];
+  const tail = this.events.at(-1);
   let initialSize =
     tail?.[1].type === "linePrefix"
       ? tail[2].sliceSerialize(tail[1], true).length
@@ -573,7 +576,7 @@ function tokenizeIndent(
   nok: State
 ): State {
   const afterPrefix = (code: number | null): State | undefined => {
-    const tail = this.events[this.events.length - 1];
+    const tail = this.events.at(-1);
     if (
       this.events.length > eventsBefore &&
       tail[1].type === "listItemIndent" &&
@@ -602,7 +605,7 @@ function tokenizeDefListDescriptionPrefixWhitespace(
   nok: State
 ): State {
   const afterPrefix = (code: number | null): State | undefined => {
-    const tail = this.events[this.events.length - 1];
+    const tail = this.events.at(-1);
     return !markdownSpace(code) &&
       tail &&
       tail[1].type === tokenTypes.defListDescriptionPrefixWhitespace

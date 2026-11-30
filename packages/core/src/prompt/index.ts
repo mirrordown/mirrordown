@@ -141,17 +141,24 @@ export const parsePromptMeta = (
     const [, name, double, single, bare, word] = match;
     if (name === `title`) title = double ?? single ?? bare;
     else if (word === `open`) open = true;
-    else if (word && Object.hasOwn(services, word) && !named.includes(word))
+    else if (word && Object.hasOwn(services, word) && !named.includes(word)) {
       named.push(word);
+    }
   }
   return { services: named, open, title };
 };
 
 const escapeText = (value: string): string =>
-  value.replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`);
+  value
+    .replaceAll("&", `&amp;`)
+    .replaceAll("<", `&lt;`)
+    .replaceAll(">", `&gt;`);
 
 const escapeAttribute = (value: string): string =>
-  value.replace(/&/g, `&amp;`).replace(/"/g, `&quot;`).replace(/</g, `&lt;`);
+  value
+    .replaceAll("&", `&amp;`)
+    .replaceAll('"', `&quot;`)
+    .replaceAll("<", `&lt;`);
 
 // A replacer function, here and for the prompt below: in a replacement string a `$&` or `$$` in the text put in would be a pattern.
 const fill = (template: string, service: string): string =>
@@ -175,8 +182,9 @@ export const promptServiceTarget = (
   | { kind: `link`; href: string; copy: boolean } => {
   if (!url.includes(`{prompt}`)) return { kind: `link`, href: url, copy: true };
   const filled = url.replaceAll(`{prompt}`, encodeURIComponent(prompt));
-  if (!forms && filled.length <= MAX_URL_LENGTH)
+  if (!forms && filled.length <= MAX_URL_LENGTH) {
     return { kind: `link`, href: filled, copy: false };
+  }
   // Without the prompt in it, for a service whose URL would be too long.
   const bare = (): string => {
     try {
@@ -186,8 +194,9 @@ export const promptServiceTarget = (
       return url.replaceAll(`{prompt}`, ``);
     }
   };
-  if (filled.length > MAX_URL_LENGTH)
+  if (filled.length > MAX_URL_LENGTH) {
     return { kind: `link`, href: bare(), copy: true };
+  }
   let parsed: URL;
   try {
     parsed = new URL(url.replaceAll(`{prompt}`, PLACEHOLDER));
@@ -198,8 +207,9 @@ export const promptServiceTarget = (
   if (
     (parsed.protocol !== `https:` && parsed.protocol !== `http:`) ||
     outside.includes(PLACEHOLDER)
-  )
+  ) {
     return { kind: `link`, href: filled, copy: false };
+  }
   return {
     kind: `form`,
     action: `${parsed.origin}${parsed.pathname}`,
@@ -240,7 +250,7 @@ export const PROMPT_HIDDEN =
 
 // Each invisible character in the markdown view's HTML, in a mark the stylesheet labels with its code point. The character stays inside, so what's copied from the view is unchanged.
 const markHidden = (html: string): string =>
-  html.replace(PROMPT_HIDDEN, (char) => {
+  html.replaceAll(PROMPT_HIDDEN, (char) => {
     const code = (char.codePointAt(0) ?? 0)
       .toString(16)
       .toUpperCase()
@@ -273,7 +283,7 @@ export const createPrompt = (
   return ({ source, meta, attributes = [], highlighted }, ids) => {
     if (source.trim() === ``) return undefined;
     // Without the newline a fence ends with, which highlighters drop, so a prompt's id is the same whoever built its <pre>.
-    const prompt = source.replace(/\r\n?/g, `\n`).replace(/\n$/, ``);
+    const prompt = source.replaceAll(/\r\n?/g, `\n`).replace(/\n$/, ``);
     const id = ids(prompt);
     const asked = parsePromptMeta(meta, services);
     const chosen = (
@@ -379,8 +389,9 @@ const lineStarts = (value: string): number[] => {
     let index = value.indexOf(`\n`);
     index !== -1;
     index = value.indexOf(`\n`, index + 1)
-  )
+  ) {
     starts.push(index + 1);
+  }
   return starts;
 };
 
@@ -453,7 +464,7 @@ const attributeName = (property: string): string =>
   property === `className`
     ? `class`
     : /^data[A-Z]/.test(property)
-      ? property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+      ? property.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
       : property;
 
 // The HTML of the elements a highlighter put in a `<code>`: its spans, with their classes and styles.
@@ -489,12 +500,13 @@ export const promptBlock = (pre: HastLike): PromptBlock | undefined => {
   );
   const [code] = elements;
   if (elements.length !== 1 || code?.tagName !== `code`) return undefined;
-  if (classes(code).includes(LANGUAGE_CLASS))
+  if (classes(code).includes(LANGUAGE_CLASS)) {
     return {
       source: textOf(code),
       meta: metaOf(code, pre),
       attributes: hastAttributes(code.properties)
     };
+  }
   if (pre.properties?.dataLanguage !== PROMPT_LANGUAGE) return undefined;
   const style = pre.properties.style;
   return {
@@ -522,10 +534,10 @@ export const promptHighlight = (html: string): PromptHighlight => {
   const attribute = (name: string): string | undefined =>
     new RegExp(`\\s${name}="([^"]*)"`)
       .exec(attributes)?.[1]
-      ?.replace(/&quot;|&#34;|&#x22;/gi, `"`)
-      .replace(/&lt;|&#60;|&#x3c;/gi, `<`)
-      .replace(/&gt;|&#62;|&#x3e;/gi, `>`)
-      .replace(/&amp;|&#38;|&#x26;/gi, `&`);
+      ?.replaceAll(/&quot;|&#34;|&#x22;/gi, `"`)
+      .replaceAll(/&lt;|&#60;|&#x3c;/gi, `<`)
+      .replaceAll(/&gt;|&#62;|&#x3e;/gi, `>`)
+      .replaceAll(/&amp;|&#38;|&#x26;/gi, `&`);
   const className = attribute(`class`);
   const style = attribute(`style`);
   return {

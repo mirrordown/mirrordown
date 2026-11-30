@@ -33,8 +33,9 @@ const focus = (tree: Element, item: HTMLElement | null | undefined): void => {
   if (!item) return;
   for (const other of tree.querySelectorAll<HTMLElement>(
     `${ITEM}[tabindex="0"]`
-  ))
+  )) {
     other.tabIndex = -1;
+  }
   item.tabIndex = 0;
   item.focus();
 };
@@ -60,39 +61,47 @@ const onKey = (tree: HTMLElement, event: KeyboardEvent): void => {
         ? `ArrowLeft`
         : event.key;
   switch (key) {
-    case `ArrowDown`:
+    case `ArrowDown`: {
       focus(tree, items[index + 1]);
       break;
-    case `ArrowUp`:
+    }
+    case `ArrowUp`: {
       focus(tree, items[index - 1]);
       break;
-    case `Home`:
+    }
+    case `Home`: {
       focus(tree, items[0]);
       break;
-    case `End`:
+    }
+    case `End`: {
       focus(tree, items.at(-1));
       break;
-    case `ArrowRight`:
+    }
+    case `ArrowRight`: {
       if (!folder) return;
       if (folder.open)
         focus(tree, itemOf(folder.querySelector(`:scope > ul > li`)));
       else folder.open = true;
       break;
-    case `ArrowLeft`:
+    }
+    case `ArrowLeft`: {
       if (folder?.open) folder.open = false;
       else focus(tree, item.parentElement?.closest<HTMLElement>(ITEM) ?? null);
       break;
+    }
     case `Enter`:
-    case ` `:
+    case ` `: {
       if (!folder) return;
       folder.open = !folder.open;
       break;
-    case `*`:
+    }
+    case `*`: {
       for (const sibling of item.closest(`li`)?.parentElement?.children ?? []) {
         const siblingItem = itemOf(sibling);
         if (siblingItem && isFolder(siblingItem)) siblingItem.open = true;
       }
       break;
+    }
     default: {
       if (event.key.length !== 1 || event.ctrlKey || event.metaKey) return;
       const now = event.timeStamp;
@@ -147,8 +156,12 @@ const upgrade = (tree: HTMLElement): void => {
   if (marked[UPGRADED]) return;
   marked[UPGRADED] = true;
   tree.setAttribute(`role`, `tree`);
-  if (!tree.hasAttribute(`aria-label`) && !tree.hasAttribute(`aria-labelledby`))
+  if (
+    !tree.hasAttribute(`aria-label`) &&
+    !tree.hasAttribute(`aria-labelledby`)
+  ) {
     tree.setAttribute(`aria-label`, `Files`);
+  }
   label(tree);
   tree.addEventListener(`keydown`, (event) => onKey(tree, event));
   // A click on a row makes its item the one focused.
@@ -164,13 +177,15 @@ const upgrade = (tree: HTMLElement): void => {
     `toggle`,
     (event) => {
       const folder = event.target;
-      if (!(folder instanceof HTMLDetailsElement) || !tree.contains(folder))
+      if (!(folder instanceof HTMLDetailsElement) || !tree.contains(folder)) {
         return;
+      }
       folder.setAttribute(`aria-expanded`, String(folder.open));
       // Focus inside a folder that closed moves to the folder.
       const active = document.activeElement;
-      if (!folder.open && active !== folder && folder.contains(active))
+      if (!folder.open && active !== folder && folder.contains(active)) {
         focus(tree, folder);
+      }
     },
     { capture: true }
   );
@@ -182,12 +197,13 @@ const upgradeAll = (root: ParentNode): void => {
 
 upgradeAll(document);
 new MutationObserver((records) => {
-  for (const record of records)
+  for (const record of records) {
     for (const node of record.addedNodes)
       if (node instanceof HTMLElement) {
         if (node.matches(TREE)) upgrade(node);
         else upgradeAll(node);
       }
+  }
 }).observe(document.documentElement, { childList: true, subtree: true });
 
 // A module, so its names stay out of the global scope.

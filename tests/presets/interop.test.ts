@@ -206,9 +206,11 @@ describe("presets: the plugins together", () => {
 
     it("by abbr", () => {
       expect(rendered("*[x]: ex\n\n- [x] x\n- [?] x")).toBe(
-        '<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> <abbr title="ex">x</abbr></li>' +
-          item("?", "Question", '<abbr title="ex">x</abbr>') +
-          "</ul>"
+        `<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> <abbr title="ex">x</abbr></li>${item(
+          "?",
+          "Question",
+          '<abbr title="ex">x</abbr>'
+        )}</ul>`
       );
     });
 

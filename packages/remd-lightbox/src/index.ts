@@ -129,8 +129,11 @@ export const rehypeLightbox: Plugin<[LightboxOptions?], Root> =
       parent.children[index] = lightboxTrigger(id, img);
       // Repeated images share one dialog, which shows the first caption any of them has.
       const shown = dialogImages.get(id);
-      if (!shown) dialogImages.set(id, { img: structuredClone(img), caption });
-      else shown.caption ??= caption;
+      if (shown) {
+        shown.caption ??= caption;
+      } else {
+        dialogImages.set(id, { img: structuredClone(img), caption });
+      }
     }
 
     // Drop any text node the marker emptied, so an image left alone in its

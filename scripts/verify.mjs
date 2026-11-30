@@ -29,7 +29,7 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const stages = [
   ...(args.includes(`--no-build`)
     ? []

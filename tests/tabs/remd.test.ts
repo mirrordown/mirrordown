@@ -49,8 +49,9 @@ describe("tabs/remd: author classes join the element's own, however they are spe
             const list = tree.children.find(
               (node) => (node.type as string) === "tabsList"
             );
-            if (list)
+            if (list) {
               Object.assign(list, { data: { hProperties: properties } });
+            }
           })
           .use(remarkRehype, { handlers: tabsHastHandlers as never })
           .use(rehypeStringify)

@@ -53,8 +53,8 @@ describe("spoiler/mdit: the replaced text rule stops where markdown-it's own doe
     const differing = ascii.filter(
       (char) =>
         char !== "|" &&
-        stops(new MarkdownIt(), `a${char}b`).join() !==
-          stops(new MarkdownIt().use(spoiler), `a${char}b`).join()
+        stops(new MarkdownIt(), `a${char}b`).join(",") !==
+          stops(new MarkdownIt().use(spoiler), `a${char}b`).join(",")
     );
     expect(differing).toEqual([]);
   });

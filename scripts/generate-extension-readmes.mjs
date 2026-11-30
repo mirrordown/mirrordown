@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 const repoRoot = join(__dirname, "..");
 
 // extension dir -> guide slug (denden-furigana wraps the `ruby` plugin)
@@ -118,13 +118,13 @@ const renderPreview = (blocks) => {
   flushCode();
   return out
     .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
+    .replaceAll(/\n{3,}/g, "\n\n")
     .trim();
 };
 
 // displayNames/descriptions contain literal HTML element names (<mark>, <kbd>…);
 // escape them so they render as text and don't open stray HTML elements.
-const esc = (s) => s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s) => s.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 const STYLING_NOTE = `## Styling
 

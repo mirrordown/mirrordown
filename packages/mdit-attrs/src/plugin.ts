@@ -89,8 +89,9 @@ const readDocument = (src: string, tokens: Token[]): AttrDocument => {
       let at = index;
       for (let step = 0; step < steps && at >= 0; step++) {
         at--;
-        while (at >= 0 && removed.has(tokens[at]))
+        while (at >= 0 && removed.has(tokens[at])) {
           at = (runStart.get(at) ?? at) - 1;
+        }
       }
       return at;
     }
@@ -136,8 +137,9 @@ export const attrs: PluginWithOptions<AttrsOptions> = (
     if (rules.length === 0) return;
 
     for (const token of tokens) {
-      if (token.children)
+      if (token.children) {
         token.children = joinLiteralBackslashes(token.children);
+      }
     }
 
     const doc = readDocument(state.src, tokens);

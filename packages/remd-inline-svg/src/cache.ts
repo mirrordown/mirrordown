@@ -11,7 +11,7 @@ const optimizeSvg = (content: string, path: string, config: Config): string =>
       {
         name: `prefixIds`,
         params: {
-          prefix: svgSpriteId(content.replace(/\r\n?/g, `\n`)),
+          prefix: svgSpriteId(content.replaceAll(/\r\n?/g, `\n`)),
           prefixClassNames: false
         }
       }

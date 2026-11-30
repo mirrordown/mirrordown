@@ -88,7 +88,7 @@ const astralBesideRun = (text: string): boolean => {
       [characters[index - 1], characters[index + 1]].some(
         (beside) =>
           beside !== undefined &&
-          beside.codePointAt(0)! > 0xffff &&
+          beside.codePointAt(0)! > 0xff_ff &&
           ASTRAL_PUNCTUATION.test(beside)
       )
   );

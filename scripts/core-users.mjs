@@ -27,7 +27,7 @@ const testsArg = flagValue(`--tests`);
 const firstWord = args.find((arg) => !arg.startsWith(`--`)) ?? ``;
 const filter = testsArg ?? (pkgArg === null ? firstWord : ``);
 
-const root = join(dirname(fileURLToPath(import.meta.url)), `..`);
+const root = join(import.meta.dirname, `..`);
 const coreDir = join(root, `packages`, `core`);
 const coreSrc = join(coreDir, `src`);
 const moduleName = (file) => relative(coreSrc, file).replaceAll(`\\`, `/`);

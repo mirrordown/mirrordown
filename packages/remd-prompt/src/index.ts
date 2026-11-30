@@ -57,8 +57,9 @@ export const remarkPrompt: Plugin<[], MdastRoot> = function () {
         node.value.trim() === `` ||
         !parent ||
         index === undefined
-      )
+      ) {
         return;
+      }
       let preview: RootContent[];
       try {
         preview = (processor.parse(node.value) as MdastRoot).children;

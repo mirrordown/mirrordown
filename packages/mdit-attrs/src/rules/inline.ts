@@ -25,8 +25,9 @@ export const createInlineRules = (options: DelimiterConfig): AttrRule[] => {
   const dropEmptied = (children: Token[], emptied: Set<Token>): void => {
     if (emptied.size === 0) return;
     let kept = 0;
-    for (const child of children)
+    for (const child of children) {
       if (!emptied.has(child)) children[kept++] = child;
+    }
     children.length = kept;
   };
 

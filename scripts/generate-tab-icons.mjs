@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { getIconData, iconToHTML, iconToSVG } from "@iconify/utils";
 
 const require = createRequire(import.meta.url);
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(import.meta.dirname, "..");
 
 const pair = (dark, light) => ({ dark, light });
 
@@ -161,8 +161,9 @@ const prefixIDs = (body, prefix) => {
       `${prefix}${index}`
     ])
   );
-  return body.replace(/(\sid="|url\(#|href="#)([^")]+)/g, (whole, lead, id) =>
-    ids.has(id) ? lead + ids.get(id) : whole
+  return body.replaceAll(
+    /(\sid="|url\(#|href="#)([^")]+)/g,
+    (whole, lead, id) => (ids.has(id) ? lead + ids.get(id) : whole)
   );
 };
 
@@ -176,7 +177,7 @@ const svgOf = (id) => {
   const { attributes, body } = iconToSVG(data);
   const { width: _width, height: _height, ...rest } = attributes;
   const constName = `${collection}_${name}`
-    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replaceAll(/[^A-Za-z0-9]+/g, "_")
     .toUpperCase();
   const svg = iconToHTML(
     prefixIDs(body, `markdown-tab-icon-${collection}-${name}-`),

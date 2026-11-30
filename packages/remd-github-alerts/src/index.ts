@@ -164,8 +164,9 @@ export const githubAlertsHastHandlers: Record<string, Handler> = {
     const label = plainText(
       (node.children[0] as { children?: PhrasingLike[] }).children ?? []
     ).trim();
-    if (label && title?.type === "element")
+    if (label && title?.type === "element") {
       title.properties["aria-label"] = label;
+    }
     if (icon && title?.type === "element") title.children.unshift(icon);
 
     const result: Element = {

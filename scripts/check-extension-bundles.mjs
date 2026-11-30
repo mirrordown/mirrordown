@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(import.meta.dirname, "..");
 const extensionsDir = join(repoRoot, "extensions");
 const ALLOWED = new Set(["vscode"]);
 const REQUIRE = /\brequire\(\s*["'`]([^"'`]+)["'`]\s*\)/g;

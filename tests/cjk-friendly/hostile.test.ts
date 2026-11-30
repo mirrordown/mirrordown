@@ -136,7 +136,7 @@ describe("remark grows linearly with the plugin", () => {
         .use(remarkCjkFriendly)
         .use([remarkSub, remarkSup]);
       const shape = `🎉**a𝜵~a𐬻_a🎉~~a𝜵^a`;
-      const small = shape.repeat(2_500);
+      const small = shape.repeat(2500);
       const large = shape.repeat(10_000);
       expect(
         fastest(() => astral.parse(large)) / fastest(() => astral.parse(small))

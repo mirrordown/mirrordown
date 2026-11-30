@@ -46,9 +46,9 @@ const neighbours = (
 
 describe("core: micromarkBefore and micromarkAfter", () => {
   it.each([
-    [`an emoji, a symbol (So)`, `🎉*a`, 0x1f389],
-    [`a mathematical symbol (Sm)`, `𝜵*a`, 0x1d735],
-    [`astral punctuation (Po)`, `𐬻*a`, 0x10b3b]
+    [`an emoji, a symbol (So)`, `🎉*a`, 0x1_f3_89],
+    [`a mathematical symbol (Sm)`, `𝜵*a`, 0x1_d7_35],
+    [`astral punctuation (Po)`, `𐬻*a`, 0x1_0b_3b]
   ])("reads %s before a run whole, as punctuation", (_, input, codePoint) => {
     expect(neighbours(input)[0]?.before).toStrictEqual({
       kind: `punctuation`,
@@ -57,9 +57,9 @@ describe("core: micromarkBefore and micromarkAfter", () => {
   });
 
   it.each([
-    [`an emoji, a symbol (So)`, `a*🎉`, 0x1f389],
-    [`a mathematical symbol (Sm)`, `a*𝜵`, 0x1d735],
-    [`astral punctuation (Po)`, `a*𐬻`, 0x10b3b]
+    [`an emoji, a symbol (So)`, `a*🎉`, 0x1_f3_89],
+    [`a mathematical symbol (Sm)`, `a*𝜵`, 0x1_d7_35],
+    [`astral punctuation (Po)`, `a*𐬻`, 0x1_0b_3b]
   ])("reads %s after a run whole, as punctuation", (_, input, codePoint) => {
     expect(neighbours(input)[0]?.after).toStrictEqual({
       kind: `punctuation`,
@@ -70,8 +70,8 @@ describe("core: micromarkBefore and micromarkAfter", () => {
   // An ideograph outside the Basic Multilingual Plane is a letter (Lo), as it always was; whole, it is also a CJK character, which the amendment tests.
   it("reads an astral letter as a letter, on either side", () => {
     expect(neighbours(`𠮷*𠮷`)[0]).toStrictEqual({
-      before: { kind: `other`, codePoint: 0x20bb7 },
-      after: { kind: `other`, codePoint: 0x20bb7 }
+      before: { kind: `other`, codePoint: 0x2_0b_b7 },
+      after: { kind: `other`, codePoint: 0x2_0b_b7 }
     });
   });
 
@@ -84,7 +84,7 @@ describe("core: micromarkBefore and micromarkAfter", () => {
   ] as const)("reads %s as U+FFFD, a symbol", (_, input, side) => {
     expect(neighbours(input)[0]?.[side]).toStrictEqual({
       kind: `punctuation`,
-      codePoint: 0xfffd
+      codePoint: 0xff_fd
     });
   });
 

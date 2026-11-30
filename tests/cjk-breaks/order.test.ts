@@ -23,12 +23,13 @@ const remark = (before?: string): ((input: string) => string) => {
   const plugins = preset.remarkPlugins.filter(
     (plugin) => before === undefined || name(plugin) !== `remarkCjkBreaks`
   );
-  if (before !== undefined)
+  if (before !== undefined) {
     plugins.splice(
       plugins.findIndex((plugin) => name(plugin) === before),
       0,
       remarkCjkBreaks
     );
+  }
   const processor = unified()
     .use(remarkParse)
     .use(plugins)
@@ -53,12 +54,13 @@ const satteri = (before?: string): ((input: string) => string) => {
   const plugins = preset.mdastPlugins.filter(
     (factory) => before === undefined || name(factory) !== `cjk-breaks`
   );
-  if (before !== undefined)
+  if (before !== undefined) {
     plugins.splice(
       plugins.findIndex((factory) => name(factory) === before),
       0,
       satteriCjkBreaks()
     );
+  }
   return (input) =>
     normalizeHtml(
       markdownToHtml(input, { ...preset, mdastPlugins: plugins }).html

@@ -179,12 +179,13 @@ export const satteriSteps =
         );
         processSteps(tree as unknown as Root, containerClass, source);
         // Blocks a lazily continued header hid from Sätteri end their paragraphs now.
-        if (attributes)
+        if (attributes) {
           placeCutAttributes(
             tree as unknown as Root,
             source.split(/\r\n|\r|\n/),
             readAttributes
           );
+        }
         writeBack(tree);
       }
     });

@@ -14,7 +14,7 @@ export interface RubyOptions {
 const RUBY = /\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/y;
 // Spaces and tabs around a base or a reading are not part of it, as a paragraph's are not; one that is nothing but whitespace is kept.
 const tidy = (text: string): string =>
-  text.replace(/^[ \t]+|[ \t]+$/g, "") || text;
+  text.replaceAll(/^[ \t]+|[ \t]+$/g, "") || text;
 
 function makeRule(rp: [string, string] | undefined) {
   const hasRp = Array.isArray(rp) && rp[0] !== "" && rp[1] !== "";

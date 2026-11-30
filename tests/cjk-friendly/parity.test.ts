@@ -8,7 +8,7 @@ import { SPAN_ALPHABET, generate } from "./generate.js";
 
 const ASTRAL_PUNCTUATION = /^[\p{P}\p{S}]$/u;
 const isAstralPunctuation = (character: string): boolean =>
-  character.codePointAt(0)! > 0xffff && ASTRAL_PUNCTUATION.test(character);
+  character.codePointAt(0)! > 0xff_ff && ASTRAL_PUNCTUATION.test(character);
 
 const md = markdownIt();
 const rm = remark();

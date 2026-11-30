@@ -86,15 +86,17 @@ function getSubtokensForDefTerm(termFlowToken: FlowToken): {
 
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check
     switch (tmpToken.type) {
-      case "paragraph":
+      case "paragraph": {
         if (pEnterIndex == null && tmpEvent[0] === "enter") pEnterIndex = i;
         else if (pExitIndex == null && tmpEvent[0] === "exit") pExitIndex = i;
         break;
-      case "content":
+      }
+      case "content": {
         if (tmpEvent[0] === "enter") contentEnterIndex = i;
         else if (tmpEvent[0] === "exit") contentExitIndex = i;
         break;
-      default:
+      }
+      default: {
         // A line ending belongs to the chunk it starts in. Its end can lie past the chunk's: inside a container the flow skips the next line's prefix (`>`), and the token runs up to where the next chunk begins.
         if (
           termFlowToken.start.offset <= tmpToken.start.offset &&
@@ -131,6 +133,7 @@ function getSubtokensForDefTerm(termFlowToken: FlowToken): {
           if (contentEnterIndex == null && contentExitIndex != null)
             contentEvents.unshift(tmpEvent);
         }
+      }
     }
 
     if (tmpToken.end.offset <= termFlowToken.start.offset) break;
@@ -138,9 +141,7 @@ function getSubtokensForDefTerm(termFlowToken: FlowToken): {
 
   if (pExitIndex != null) {
     if (paragraphEvents.length >= 1) {
-      flowEvents[pExitIndex][1].end = clonePoint(
-        paragraphEvents[paragraphEvents.length - 1][1].end
-      );
+      flowEvents[pExitIndex][1].end = clonePoint(paragraphEvents.at(-1)[1].end);
     } else if (pEnterIndex != null) {
       removedEventIndexes.push(pEnterIndex, pExitIndex);
     }
@@ -149,7 +150,7 @@ function getSubtokensForDefTerm(termFlowToken: FlowToken): {
   if (contentExitIndex != null) {
     if (contentEvents.length >= 1) {
       flowEvents[contentExitIndex][1].end = clonePoint(
-        contentEvents[contentEvents.length - 1][1].end
+        contentEvents.at(-1)[1].end
       );
     } else if (contentEnterIndex != null) {
       removedEventIndexes.push(contentEnterIndex, contentExitIndex);

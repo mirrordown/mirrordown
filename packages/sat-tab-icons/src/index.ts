@@ -124,11 +124,12 @@ export const satteriTabIcons = (
               else ctx.replaceNode(first, { type: `text`, value: rest });
               if (panel) ctx.setProperty(panel, `ariaLabel`, text);
             }
-            if (icon)
+            if (icon) {
               ctx.prependChild(label, {
                 type: `raw`,
                 value: tabIconMarkup(icon)
               });
+            }
           }
         };
         walk(root.children);

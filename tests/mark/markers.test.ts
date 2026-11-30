@@ -329,8 +329,8 @@ describe.each(engines)("mark markers on long input (%s)", (_engine, build) => {
   });
 
   it("an option of 2,000 markers over a document of 2,000 highlights", () => {
-    const keys = Array.from({ length: 2_000 }, (_, i) =>
-      String.fromCodePoint(0x4e00 + i)
+    const keys = Array.from({ length: 2000 }, (_, i) =>
+      String.fromCodePoint(0x4e_00 + i)
     );
     const markers = Object.fromEntries(keys.map((key, i) => [key, `v${i}`]));
     const input = keys.map((key) => `==${key}x==`).join(" ");

@@ -11,18 +11,18 @@ import {
 const characterBefore = (src: string, index: number): number => {
   if (index <= 0) return 0x20;
   const codePoint = codePointBefore(src, index) ?? 0x20;
-  return codePoint >= 0xd800 && codePoint <= 0xdfff ? 0xfffd : codePoint;
+  return codePoint >= 0xd8_00 && codePoint <= 0xdf_ff ? 0xff_fd : codePoint;
 };
 const characterAt = (src: string, index: number, max: number): number => {
   if (index >= max) return 0x20;
   const unit = src.charCodeAt(index);
-  if (unit >= 0xd800 && unit <= 0xdbff) {
+  if (unit >= 0xd8_00 && unit <= 0xdb_ff) {
     const low = src.charCodeAt(index + 1);
-    return low >= 0xdc00 && low <= 0xdfff
-      ? 0x10000 + ((unit - 0xd800) << 10) + (low - 0xdc00)
-      : 0xfffd;
+    return low >= 0xdc_00 && low <= 0xdf_ff
+      ? 0x1_00_00 + ((unit - 0xd8_00) << 10) + (low - 0xdc_00)
+      : 0xff_fd;
   }
-  return unit >= 0xdc00 && unit <= 0xdfff ? 0xfffd : unit;
+  return unit >= 0xdc_00 && unit <= 0xdf_ff ? 0xff_fd : unit;
 };
 
 // markdown-it's rules for opening and closing, given a run's flanking. A run that cannot split a word (`_`) opens only if it is not right-flanking or follows punctuation, and closes only if it is not left-flanking or precedes punctuation.

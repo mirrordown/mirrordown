@@ -80,7 +80,7 @@ export const createAlertResolver = (
   ): V | undefined => (Object.hasOwn(map, key) ? map[key] : undefined);
   // As Obsidian reads a type: `[! My type ]` is `my-type`.
   const normalise = (keyword: string): string => {
-    const id = keyword.trim().replace(/\s+/g, `-`);
+    const id = keyword.trim().replaceAll(/\s+/g, `-`);
     return matchCaseInsensitive ? id.toLowerCase() : id;
   };
   // A keyword is normalised before the lookup, so the keys of `options.types` are too.
@@ -112,13 +112,13 @@ export const createAlertResolver = (
       capitalize(registered.has(type) ? type : type.replaceAll(`-`, ` `)),
     // A fallback type looks like a note until a stylesheet says otherwise.
     iconFor: (type) =>
-      !icons
-        ? ``
-        : isAlertType(type)
+      icons
+        ? isAlertType(type)
           ? ICONS[type]
           : registered.has(type)
             ? ``
-            : ICONS.note,
+            : ICONS.note
+        : ``,
     containerClass
   };
 };

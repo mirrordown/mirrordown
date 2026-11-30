@@ -171,8 +171,9 @@ export const headerLineContent = (
   if (last?.type !== "break") return segs;
   const content = segs.slice(0, -1);
   const start = last.position?.start;
-  if (start && sourceLines?.[start.line - 1]?.[start.column - 1] === "\\")
+  if (start && sourceLines?.[start.line - 1]?.[start.column - 1] === "\\") {
     pushPhrasing(content, { type: "text", value: "\\" });
+  }
   return content;
 };
 
@@ -211,8 +212,9 @@ export const linesToParagraph = (
 ): Paragraph | null => {
   const children: PhrasingContent[] = [];
   for (const [i, line] of lines.entries()) {
-    if (i > 0 && lines[i - 1]?.at(-1)?.type !== "break")
+    if (i > 0 && lines[i - 1]?.at(-1)?.type !== "break") {
       pushPhrasing(children, { type: "text", value: "\n" });
+    }
     const segs =
       sourceLines && i === lines.length - 1
         ? headerLineContent(line, sourceLines)
@@ -354,8 +356,9 @@ export const splitAtOpeningLine = (
       first?.type !== `text` ||
       !opens(first.value, first) ||
       markers !== quotes
-    )
+    ) {
       return false;
+    }
     const indent = indentPast(sourceLines[line - 1] ?? ``, quotes, column);
     return indent >= 0 && indent < 4;
   });

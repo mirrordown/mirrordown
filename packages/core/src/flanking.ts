@@ -85,8 +85,9 @@ export const delimiterFlanking = (
   const left = !afterPunctuation || punctuationBefore;
   const right = !punctuationBefore || afterPunctuation;
   // Punctuation on both sides or on neither: the run flanks both ways, with or without the amendment.
-  if (!cjkFriendly || (left && right))
+  if (!cjkFriendly || (left && right)) {
     return { left, right, punctuationBefore };
+  }
   // Punctuation on one side only. CommonMark then flanks only toward the punctuation, which is why `**テスト。**テスト` stays literal: the closer follows `。` and precedes `テ`. The amendment flanks both ways when either side is a CJK character (a CJK sequence before, with the four quotation marks that U+FE01 makes fullwidth), since CJK text puts no space where CommonMark expects one.
   const cjk =
     isCjk(after.codePoint) ||

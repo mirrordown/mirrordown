@@ -125,9 +125,10 @@ describe("copy-code: button options", () => {
       ),
       markdownToHtml(input, satteriPreset({ copyCode })).html
     ];
-    for (const html of outputs)
+    for (const html of outputs) {
       expect(button(html)).toContain(
         `data-state="copied" aria-hidden="true">Kopiert!</span>`
       );
+    }
   });
 });

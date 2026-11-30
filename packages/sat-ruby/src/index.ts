@@ -62,18 +62,18 @@ const RUBY = /^\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/;
 const RUBY_IN_TEXT = /\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/g;
 const MAYBE_RUBY = /\{[^|{}\r\n]+\|[^}\r\n]+\}/;
 // A ruby's stand-in while its surroundings are re-parsed. The outer characters are punctuation, as the braces they replace are, so emphasis beside a ruby flanks the way it does in the other engines; the private-use characters inside keep the pair from matching anything an author would write.
-const OPEN = `⸨${String.fromCharCode(0xe000)}`;
-const CLOSE = `${String.fromCharCode(0xe001)}⸩`;
+const OPEN = `⸨${String.fromCharCode(0xe0_00)}`;
+const CLOSE = `${String.fromCharCode(0xe0_01)}⸩`;
 const PLACEHOLDER = new RegExp(`${OPEN}(\\d+)${CLOSE}`, `g`);
 // What a base or a reading that would parse as an HTML block is given to start with while it is parsed.
-const START = String.fromCharCode(0xe003);
+const START = String.fromCharCode(0xe0_03);
 // What a line after the first is indented by while a slice is re-parsed: four columns, where no block can open.
 const CONTINUATION = `    `;
 // What a slice that ends in an attribute block is given to end with while it is re-parsed, so the block stays the text it is in the document.
-const END = String.fromCharCode(0xe002);
+const END = String.fromCharCode(0xe0_02);
 // Spaces and tabs around a base or a reading are not part of it, as a paragraph's are not; one that is nothing but whitespace is kept.
 const tidy = (text: string): string =>
-  text.replace(/^[ \t]+|[ \t]+$/g, ``) || text;
+  text.replaceAll(/^[ \t]+|[ \t]+$/g, ``) || text;
 // In a GFM table cell, `\|` keeps its backslash in the base; it is dropped there, as remd-ruby does and as markdown-it's table rule does before its inline rules run. Anywhere else the backslash is the author's and stays.
 const baseOf = (raw: string, inCell: boolean): string =>
   inCell ? raw.replace(/\\$/, ``) : raw;
@@ -222,8 +222,9 @@ export const satteriRuby =
       const text = tidy(raw);
       if (!text) return [];
       const first = parseChildren(text + definitions)[0];
-      if (first?.type === `paragraph` && `children` in first)
+      if (first?.type === `paragraph` && `children` in first) {
         return rebuild(first.children, text, inCell);
+      }
       // A base or a reading that opens with a tag is an HTML block when it stands alone, where in the document it is inline content, as markdown-it reads it. Parsed after a character, which is then dropped, it is a paragraph.
       if (first?.type === `html`) {
         const again = parseChildren(START + text + definitions)[0];
@@ -302,8 +303,9 @@ export const satteriRuby =
       from.every((node, i) => node.type === to[i]?.type)
         ? to.map((node, i): MdastTarget => {
             const old = from[i];
-            if (!old || !(`children` in node) || !(`children` in old))
+            if (!old || !(`children` in node) || !(`children` in old)) {
               return node;
+            }
             const copy = withChildren(
               node,
               inherit(old.children, node.children)
@@ -336,8 +338,9 @@ export const satteriRuby =
       text(node, ctx) {
         if (!node.value.includes(`{`)) return;
         let block: MdastTarget | undefined = ctx.parent(node);
-        while (block && !INLINE_BLOCKS.has(block.type))
+        while (block && !INLINE_BLOCKS.has(block.type)) {
           block = ctx.parent(block);
+        }
         if (!block || seen.has(block) || !(`children` in block)) return;
         seen.add(block);
         const children: readonly MdastTarget[] = block.children;
@@ -383,8 +386,9 @@ export const satteriRuby =
           while (
             last + 1 < children.length &&
             (range(children[last + 1] ?? node)?.[0] ?? Infinity) < span.end
-          )
+          ) {
             last++;
+          }
           const previous = groups.at(-1);
           if (previous && first <= previous.last) {
             previous.last = Math.max(previous.last, last);
@@ -417,13 +421,13 @@ export const satteriRuby =
           });
           slice += source.slice(at, end);
           // Continuation lines carry container prefixes: the indentation of a list item, and one `>` for each block quote the block is in. They come off after each line ending, and no more than that: a `>` past the quotes' own is text the author wrote (a line indented four columns opens no quote).
-          slice = slice.replace(prefix, `$1`);
+          slice = slice.replaceAll(prefix, `$1`);
           // A paragraph drops the whitespace at its own edges, but here it sits between the slice and a neighbouring node (`*x* {a|b}`): set it aside and put it back as text.
           const lead = /^[ \t\r\n]*/.exec(slice)?.[0] ?? ``;
           const content = slice.slice(lead.length).replace(/[ \t\r\n]+$/, ``);
           const trail = slice.slice(lead.length + content.length);
           // Every line after the first continues a paragraph, whatever it starts with (`>`, `-`, `#`, a fence). Parsed alone it would open a block and end the paragraph, so each is indented four columns, where nothing can open: the parser drops the indentation again.
-          const body = content.replace(/\r\n?|\n/g, `$&${CONTINUATION}`);
+          const body = content.replaceAll(/\r\n?|\n/g, `$&${CONTINUATION}`);
           let parsed = body + definitions;
           let reparsed = parseChildren(parsed)[0];
           // A slice that ends in an attribute block loses it to the paragraph it is re-parsed as, though in the document, where the content goes on or the block isn't the last, it is text: parsed again with a character after it, which is then dropped, it stays text.

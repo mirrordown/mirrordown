@@ -77,8 +77,9 @@ const resolveScripts: Resolver = (events, context) => {
         !opener ||
         opener.type !== closer.type ||
         !opener._open
-      )
+      ) {
         continue;
+      }
 
       opener.type = tokenType(`${script.type}Sequence`);
       closer.type = tokenType(`${script.type}Sequence`);
@@ -136,8 +137,9 @@ function tokenize(
     if (
       previous === script.code &&
       events.at(-1)?.[1].type !== `characterEscape`
-    )
+    ) {
       return nok(start);
+    }
     const { before, twoBefore } = micromarkBefore(this);
     effects.enter(temporary(script.type));
     effects.consume(start);

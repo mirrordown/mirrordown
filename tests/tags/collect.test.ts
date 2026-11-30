@@ -24,13 +24,13 @@ import { satteriTags } from "../../packages/sat-tags/src";
 
 type List = (input: string) => unknown;
 
-const mdit = (md: MarkdownIt): List => {
-  return (input) => {
+const mdit =
+  (md: MarkdownIt): List =>
+  (input) => {
     const env: Record<string, unknown> = {};
     md.render(input, env);
     return env.tags;
   };
-};
 
 const remark = (plugins: PluggableList): List => {
   const processor = unified()
