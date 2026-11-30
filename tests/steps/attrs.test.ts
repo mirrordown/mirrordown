@@ -192,11 +192,12 @@ describe("steps + attrs: attrs on standard ordered list adjacent to step block a
   });
 });
 
+const body = (html: string) =>
+  /<div class="markdown-steps-body">(?<content>.*?)<\/div>/s.exec(html)?.groups
+    ?.content;
+
 // A block on a line of its own in a step's body goes on the block it's written after, inside the body, whose `>` makes the step. A header lazily continuing the body's last paragraph doesn't change that.
 describe("steps + attrs: a block on a line of its own in a body", () => {
-  const body = (html: string) =>
-    /<div class="markdown-steps-body">(?<content>.*?)<\/div>/s.exec(html)
-      ?.groups?.content;
   const cases: [string, string, string][] = [
     [
       "goes on the paragraph",
@@ -402,20 +403,21 @@ describe("steps (remark): an author class set as className joins the element's o
   });
 });
 
+const attrsFirst = (src: string) =>
+  normalizeHtml(
+    String(
+      unified()
+        .use(remarkParse)
+        .use(remarkAttrs)
+        .use(remarkSteps)
+        .use(remarkRehype, { handlers: stepsHastHandlers as never })
+        .use(rehypeStringify)
+        .processSync(src)
+    )
+  );
+
 // With remarkAttrs registered before remarkSteps, an attribute block is already gone from the text when steps read it, and that text still starts where the block was written. The line after it was then placed one source line too high, on the body's `>` line, so a header written under the body was missed and stayed text in the body.
 describe("steps + attrs (remark, attrs first): a line after an attribute block is placed on its own source line", () => {
-  const attrsFirst = (src: string) =>
-    normalizeHtml(
-      String(
-        unified()
-          .use(remarkParse)
-          .use(remarkAttrs)
-          .use(remarkSteps)
-          .use(remarkRehype, { handlers: stepsHastHandlers as never })
-          .use(rehypeStringify)
-          .processSync(src)
-      )
-    );
   const cases: [string, string][] = [
     [
       "a header after an image with attributes starts the next step",

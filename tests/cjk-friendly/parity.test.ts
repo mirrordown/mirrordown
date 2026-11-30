@@ -15,6 +15,9 @@ const rm = remark();
 const mdOff = markdownIt({ cjk: false });
 const rmOff = remark({ cjk: false });
 
+const asLetters = (text: string): string =>
+  Array.from(text, (c) => (isAstralPunctuation(c) ? `ß` : c)).join(``);
+
 describe.each([
   {
     inputs: `generated strings`,
@@ -64,8 +67,6 @@ describe.each([
 
     // Without the plugin, micromark's own emphasis and strikethrough read `🎉` as two code units, neither punctuation, where markdown-it reads one symbol; inputs that differ for that reason alone (markdown-it, given a letter there, renders what remark does) are set aside above. With the plugin, remark reads the whole character too, and they render alike.
     it("closes the differences that come from astral characters alone", () => {
-      const asLetters = (text: string): string =>
-        Array.from(text, (c) => (isAstralPunctuation(c) ? `ß` : c)).join(``);
       const astralOnly = strings.filter(
         (input) =>
           asDel(mdOff(input)) !== rmOff(input) &&

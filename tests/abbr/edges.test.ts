@@ -128,13 +128,11 @@ describe("abbr: a term stands between the same boundaries in every engine", () =
   });
 });
 
+const typographer = (input: string): string =>
+  normalizeHtml(new MarkdownIt({ typographer: true }).use(abbr).render(input));
+
 // markdown-it holds an escaped character or a character reference in a token of its own until `text_join`. The abbreviation rule reads such a run as one text (the shared fixture has those cases) but stays ahead of the typographer, so a term is found as it was written, and what was escaped is still escaped when the typographer runs.
 describe("mdit-abbr: abbreviations are found before the typographer runs", () => {
-  const typographer = (input: string): string =>
-    normalizeHtml(
-      new MarkdownIt({ typographer: true }).use(abbr).render(input)
-    );
-
   it("finds a term holding characters the typographer rewrites", () => {
     expect(typographer(`*[rock'n'roll]: music\n\nrock'n'roll here`)).toBe(
       `<p><abbr title="music">rock’n’roll</abbr> here</p>`
@@ -275,6 +273,13 @@ describe("abbr: a definition is read from its source line", () => {
   });
 });
 
+// What `remark-smartypants` does to an apostrophe, without depending on it here.
+const curlApostrophes = () => (tree: Root) => {
+  visit(tree, "text", (node) => {
+    node.value = node.value.replaceAll(`'`, `’`);
+  });
+};
+
 // Smart punctuation rewrites quotes and dashes: in markdown-it after abbreviations are found, in remark (Astro adds `remark-smartypants` before a site's own plugins) and in Sätteri before any plugin runs. A term written with an apostrophe has to be found either way, so remark and Sätteri also look for the term as the parser left it. The title stays as written, as in markdown-it.
 describe("abbr: a term holding a quote is found with smart punctuation on", () => {
   const input = `*[Int'l]: Int'l Business\n\nAn Int'l call`;
@@ -289,12 +294,6 @@ describe("abbr: a term holding a quote is found with smart punctuation on", () =
   });
 
   it("remark", () => {
-    // What `remark-smartypants` does to an apostrophe, without depending on it here.
-    const curlApostrophes = () => (tree: Root) => {
-      visit(tree, "text", (node) => {
-        node.value = node.value.replaceAll(`'`, `’`);
-      });
-    };
     expect(
       normalizeHtml(
         String(

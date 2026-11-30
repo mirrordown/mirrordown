@@ -104,16 +104,17 @@ describe("del + other span plugins: an escape outlives the del scan", () => {
   });
 });
 
+// unified ignores a second `.use` of the same function, so the repeat is wrapped.
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`, which an arrow function has not
+const again: Plugin<[], Root> = function () {
+  return remarkDel.call(this);
+};
+
 describe("del registered twice: the second scan honours the first one's escapes", () => {
   const input = String.raw`--a --b-- c-- \--d--`;
   const expected = "<p><del>a <del>b</del> c</del> --d--</p>";
 
   it("remark", () => {
-    // unified ignores a second `.use` of the same function, so the repeat is wrapped.
-    // oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`, which an arrow function has not
-    const again: Plugin<[], Root> = function () {
-      return remarkDel.call(this);
-    };
     const processor = unified()
       .use(remarkParse)
       .use(remarkDel)
@@ -263,10 +264,11 @@ describe("a hard break after a run: how the break was written decides whether th
   });
 });
 
+// Sätteri throws on content nested deeper than 128 levels, where markdown-it and remark would render any depth. All three stop at markdown-it's own nesting limit instead, as keys do, and leave the markers of deeper pairs as text: the outer 100 pairs still form.
+const nested = (marker: string, depth: number): string =>
+  `${marker.repeat(depth)}a${marker.repeat(depth)}`;
+
 describe("nesting stops at 100 spans, so one deep run can't make Sätteri reject the whole document", () => {
-  // Sätteri throws on content nested deeper than 128 levels, where markdown-it and remark would render any depth. All three stop at markdown-it's own nesting limit instead, as keys do, and leave the markers of deeper pairs as text: the outer 100 pairs still form.
-  const nested = (marker: string, depth: number): string =>
-    `${marker.repeat(depth)}a${marker.repeat(depth)}`;
   const spans: [marker: string, tag: string][] = [
     ["--", "del"],
     ["++", "ins"],

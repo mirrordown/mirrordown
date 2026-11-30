@@ -98,15 +98,15 @@ describe("promptHighlight", () => {
   });
 });
 
-describe("createPrompt", () => {
-  const render = (
-    options: Parameters<typeof createPrompt>[0],
-    meta?: string
-  ): string => {
-    const markup = createPrompt(options)({ source: `Hi\n`, meta }, promptIds());
-    return markup ? markup.open + markup.close : ``;
-  };
+const render = (
+  options: Parameters<typeof createPrompt>[0],
+  meta?: string
+): string => {
+  const markup = createPrompt(options)({ source: `Hi\n`, meta }, promptIds());
+  return markup ? markup.open + markup.close : ``;
+};
 
+describe("createPrompt", () => {
   it("adds services and replaces built-in ones by id", () => {
     const html = render(
       {

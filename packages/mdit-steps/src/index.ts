@@ -124,6 +124,150 @@ const isLazyLine = (
     .some((rule) => rule(state, line, endLine, true));
 };
 
+// A title that held only an attribute block is empty once attrs has taken the block for the step: it renders nothing, like a step written without a title. The check is made when rendering because attrs runs after this rule, whichever plugin is installed first.
+const isEmptied = (inline: Token | undefined): boolean =>
+  inline?.type === "inline" &&
+  (inline.children ?? []).every(
+    (child) => child.type === "text" && child.content === ""
+  );
+
+function emitFrames(
+  state: StateBlock,
+  frames: StepFrame[],
+  parentDepth: number,
+  stepsClass: string,
+  mapStart?: number,
+  mapEnd?: number
+): void {
+  const targetDepth = parentDepth + 1;
+
+  // Collect frames at this depth level in order, grouped by parent
+  let i = 0;
+  while (i < frames.length) {
+    const frame = frames[i];
+    if (frame.depth !== targetDepth) {
+      i++;
+      continue;
+    }
+
+    // Collect all frames at this depth and deeper until depth drops back
+    const group: StepFrame[] = [];
+    let j = i;
+    while (j < frames.length) {
+      if (frames[j].depth < targetDepth) break;
+      group.push(frames[j]);
+      j++;
+    }
+
+    // Emit <ol> â€” top-level list gets containerClass, nested lists get containerClass-list
+    const olOpen = state.push("steps_list_open", "ol", 1);
+    olOpen.attrSet(
+      "class",
+      targetDepth === 1 ? stepsClass : `${stepsClass}-list`
+    );
+    // The map ends at the last line of the steps (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
+    if (mapStart !== undefined && mapEnd !== undefined) {
+      olOpen.map = [mapStart, mapEnd];
+    }
+    olOpen.block = true;
+    olOpen.meta = { attrsRole: "container" };
+
+    // Emit each <li> at targetDepth within group
+    let k = 0;
+    while (k < group.length) {
+      const f = group[k];
+      if (f.depth !== targetDepth) {
+        k++;
+        continue;
+      }
+
+      const liOpen = state.push("steps_item_open", "li", 1);
+      liOpen.attrSet("class", `${stepsClass}-item`);
+      liOpen.attrSet("data-step", String(f.number));
+      liOpen.block = true;
+      liOpen.meta = { attrsRole: "containerItem" };
+
+      // Step title
+      if (f.title.trim()) {
+        const titleOpen = state.push("steps_title_open", "p", 1);
+        titleOpen.attrSet("class", `${stepsClass}-title`);
+        titleOpen.meta = { attrsItemTitle: true };
+
+        const titleInline = state.push("inline", "", 0);
+        titleInline.content = f.title;
+        titleInline.children = [];
+
+        state.push("steps_title_close", "p", -1);
+      }
+
+      // Step body â€” parse as nested block content
+      // Blank lines alone (between two headers, or a lone `>`) are not a body.
+      if (f.bodyLines.some((line) => line !== null && line.trim() !== "")) {
+        const bodyOpen = state.push("steps_body_open", "div", 1);
+        bodyOpen.attrSet("class", `${stepsClass}-body`);
+        bodyOpen.block = true;
+
+        const bodyContent = f.bodyLines.map((line) => line ?? "").join("\n");
+        // The `attrsSource` protocol: the body is tokenized from its own text, so the `map` of every token between this one and its close indexes the lines of `attrsSource` (the body without its `>` markers), not the document's. A rule that reads a body token's lines must take them from here, as attrs and caption do; `map` alone points at the wrong document lines.
+        bodyOpen.meta = { attrsSource: bodyContent };
+
+        // Tokenize the body content by creating a child state. The body's last line ends with a line ending, as every line of a blockquote's content does: a fence the end of the body closes keeps its last line's.
+        const childState = new (state.constructor as typeof StateBlock)(
+          `${bodyContent}\n`,
+          state.md,
+          state.env,
+          state.tokens
+        );
+        // Body tokens nest inside the list, item and body tokens, so core rules that only act at the top level (such as sectionize) leave them alone.
+        childState.level = state.level;
+        // A blank line written without the body's `>` ends the blocks before it, as CommonMark ends a blockquote there (the other engines get two blockquotes). So each run of lines between such blank lines is tokenized on its own: a list or a fence doesn't continue across one.
+        let runStart = 0;
+        for (let l = 0; l <= f.bodyLines.length; l++) {
+          if (l < f.bodyLines.length && f.bodyLines[l] !== null) continue;
+          if (l > runStart) {
+            childState.lineMax = l;
+            childState.md.block.tokenize(childState, runStart, l);
+          }
+          runStart = l + 1;
+        }
+
+        state.push("steps_body_close", "div", -1);
+      }
+
+      // Find child frames (depth > targetDepth) that belong to this item
+      // They appear between this item (k) and the next targetDepth item
+      const childStart = k + 1;
+      let childEnd = childStart;
+      while (childEnd < group.length && group[childEnd].depth > targetDepth) {
+        childEnd++;
+      }
+      const children = group.slice(childStart, childEnd);
+
+      if (children.length > 0) {
+        emitFrames(state, children, targetDepth, stepsClass);
+      }
+
+      state.push("steps_item_close", "li", -1);
+      k = childEnd;
+    }
+
+    const olClose = state.push("steps_list_close", "ol", -1);
+    olClose.meta = { attrsRole: "container" };
+
+    i = j;
+  }
+}
+
+function emitStepsTokens(
+  state: StateBlock,
+  frames: StepFrame[],
+  startLine: number,
+  endLine: number,
+  stepsClass: string
+): void {
+  emitFrames(state, frames, 0, stepsClass, startLine, endLine);
+}
+
 /** markdown-it plugin for numbered step sequences, rendering ordered step lists. */
 export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
   const { containerClass = "markdown-steps" } = options;
@@ -132,12 +276,6 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
     alt: ["paragraph", "reference"]
   });
 
-  // A title that held only an attribute block is empty once attrs has taken the block for the step: it renders nothing, like a step written without a title. The check is made when rendering because attrs runs after this rule, whichever plugin is installed first.
-  const isEmptied = (inline: Token | undefined): boolean =>
-    inline?.type === "inline" &&
-    (inline.children ?? []).every(
-      (child) => child.type === "text" && child.content === ""
-    );
   md.renderer.rules.steps_title_open = (
     tokens,
     idx,
@@ -298,142 +436,5 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
     if (lazyEnd) lazyParagraph(state, nextLine, endLine);
 
     return true;
-  }
-
-  function emitStepsTokens(
-    state: StateBlock,
-    frames: StepFrame[],
-    startLine: number,
-    endLine: number,
-    stepsClass: string
-  ): void {
-    emitFrames(state, frames, 0, stepsClass, startLine, endLine);
-  }
-
-  function emitFrames(
-    state: StateBlock,
-    frames: StepFrame[],
-    parentDepth: number,
-    stepsClass: string,
-    mapStart?: number,
-    mapEnd?: number
-  ): void {
-    const targetDepth = parentDepth + 1;
-
-    // Collect frames at this depth level in order, grouped by parent
-    let i = 0;
-    while (i < frames.length) {
-      const frame = frames[i];
-      if (frame.depth !== targetDepth) {
-        i++;
-        continue;
-      }
-
-      // Collect all frames at this depth and deeper until depth drops back
-      const group: StepFrame[] = [];
-      let j = i;
-      while (j < frames.length) {
-        if (frames[j].depth < targetDepth) break;
-        group.push(frames[j]);
-        j++;
-      }
-
-      // Emit <ol> â€” top-level list gets containerClass, nested lists get containerClass-list
-      const olOpen = state.push("steps_list_open", "ol", 1);
-      olOpen.attrSet(
-        "class",
-        targetDepth === 1 ? stepsClass : `${stepsClass}-list`
-      );
-      // The map ends at the last line of the steps (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
-      if (mapStart !== undefined && mapEnd !== undefined) {
-        olOpen.map = [mapStart, mapEnd];
-      }
-      olOpen.block = true;
-      olOpen.meta = { attrsRole: "container" };
-
-      // Emit each <li> at targetDepth within group
-      let k = 0;
-      while (k < group.length) {
-        const f = group[k];
-        if (f.depth !== targetDepth) {
-          k++;
-          continue;
-        }
-
-        const liOpen = state.push("steps_item_open", "li", 1);
-        liOpen.attrSet("class", `${stepsClass}-item`);
-        liOpen.attrSet("data-step", String(f.number));
-        liOpen.block = true;
-        liOpen.meta = { attrsRole: "containerItem" };
-
-        // Step title
-        if (f.title.trim()) {
-          const titleOpen = state.push("steps_title_open", "p", 1);
-          titleOpen.attrSet("class", `${stepsClass}-title`);
-          titleOpen.meta = { attrsItemTitle: true };
-
-          const titleInline = state.push("inline", "", 0);
-          titleInline.content = f.title;
-          titleInline.children = [];
-
-          state.push("steps_title_close", "p", -1);
-        }
-
-        // Step body â€” parse as nested block content
-        // Blank lines alone (between two headers, or a lone `>`) are not a body.
-        if (f.bodyLines.some((line) => line !== null && line.trim() !== "")) {
-          const bodyOpen = state.push("steps_body_open", "div", 1);
-          bodyOpen.attrSet("class", `${stepsClass}-body`);
-          bodyOpen.block = true;
-
-          const bodyContent = f.bodyLines.map((line) => line ?? "").join("\n");
-          // The `attrsSource` protocol: the body is tokenized from its own text, so the `map` of every token between this one and its close indexes the lines of `attrsSource` (the body without its `>` markers), not the document's. A rule that reads a body token's lines must take them from here, as attrs and caption do; `map` alone points at the wrong document lines.
-          bodyOpen.meta = { attrsSource: bodyContent };
-
-          // Tokenize the body content by creating a child state. The body's last line ends with a line ending, as every line of a blockquote's content does: a fence the end of the body closes keeps its last line's.
-          const childState = new (state.constructor as typeof StateBlock)(
-            `${bodyContent}\n`,
-            state.md,
-            state.env,
-            state.tokens
-          );
-          // Body tokens nest inside the list, item and body tokens, so core rules that only act at the top level (such as sectionize) leave them alone.
-          childState.level = state.level;
-          // A blank line written without the body's `>` ends the blocks before it, as CommonMark ends a blockquote there (the other engines get two blockquotes). So each run of lines between such blank lines is tokenized on its own: a list or a fence doesn't continue across one.
-          let runStart = 0;
-          for (let l = 0; l <= f.bodyLines.length; l++) {
-            if (l < f.bodyLines.length && f.bodyLines[l] !== null) continue;
-            if (l > runStart) {
-              childState.lineMax = l;
-              childState.md.block.tokenize(childState, runStart, l);
-            }
-            runStart = l + 1;
-          }
-
-          state.push("steps_body_close", "div", -1);
-        }
-
-        // Find child frames (depth > targetDepth) that belong to this item
-        // They appear between this item (k) and the next targetDepth item
-        const childStart = k + 1;
-        let childEnd = childStart;
-        while (childEnd < group.length && group[childEnd].depth > targetDepth) {
-          childEnd++;
-        }
-        const children = group.slice(childStart, childEnd);
-
-        if (children.length > 0) {
-          emitFrames(state, children, targetDepth, stepsClass);
-        }
-
-        state.push("steps_item_close", "li", -1);
-        k = childEnd;
-      }
-
-      const olClose = state.push("steps_list_close", "ol", -1);
-      olClose.meta = { attrsRole: "container" };
-
-      i = j;
-    }
   }
 };

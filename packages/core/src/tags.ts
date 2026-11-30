@@ -167,10 +167,11 @@ export const tagAncestors = (name: string): string[] => {
   return names;
 };
 
+const withoutHash = (name: string): string =>
+  name.startsWith(`#`) ? name.slice(1) : name;
+
 // The tags a frontmatter's `tags` property lists, read as Obsidian reads it: a list of strings or a single string, each without a leading `#`. A frontmatter without the property, or with it empty (`tags:` in YAML, which is `null`), lists none. `undefined` when it holds anything else.
 const listedTags = (value: unknown): string[] | undefined => {
-  const withoutHash = (name: string): string =>
-    name.startsWith(`#`) ? name.slice(1) : name;
   if (value === undefined || value === null) return [];
   if (typeof value === `string`) return [withoutHash(value)];
   if (!Array.isArray(value)) return undefined;

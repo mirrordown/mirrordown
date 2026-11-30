@@ -58,6 +58,10 @@ const withAuthorProperties = (
   return { ...own, className: [...own.className, ...extra], ...rest };
 };
 
+// A step's `@@` sub-steps render after its body; a group written in the body stays in it.
+const isSubSteps = (child: MdastTarget): boolean =>
+  child.type === `stepsList` && !(child as unknown as StepsListNode).inBody;
+
 /**
  * Sätteri plugin for numbered step sequences (`@1. Title` lines with `>` bodies), rendering the same ordered step lists as `@mirrordown/remd-steps` and `@mirrordown/mdit-steps`. Recognition is shared with the remark plugin through `@mirrordown/core`; Sätteri has no hast handler hook, so the lists render through `hName` nodes.
  */
@@ -76,10 +80,6 @@ export const satteriSteps =
         (child): child is StepsTitleNode => child.type === `stepsTitle`
       );
       const nodes = item.children as unknown as MdastTarget[];
-      // A step's `@@` sub-steps render after its body; a group written in the body stays in it.
-      const isSubSteps = (child: MdastTarget): boolean =>
-        child.type === `stepsList` &&
-        !(child as unknown as StepsListNode).inBody;
       const body = nodes.filter(
         (child) => child.type !== `stepsTitle` && !isSubSteps(child)
       );

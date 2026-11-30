@@ -23,6 +23,12 @@ const sets: readonly {
   { key: `cjkBreaks`, wrap: (text) => `日本\n${text}\n語`, marker: `\n` }
 ];
 
+const timed = (run: () => void): number => {
+  const started = performance.now();
+  run();
+  return performance.now() - started;
+};
+
 // Input an author would never write on purpose still arrives: pasted logs, generated files, text from another system. None of it may throw, hang, or make the engines disagree.
 describe.each(sets)("hostile input through $key", ({ key, wrap, marker }) => {
   // Only the set under test is on, so a failure names it.
@@ -36,11 +42,6 @@ describe.each(sets)("hostile input through $key", ({ key, wrap, marker }) => {
   const bare = engines.map(([, render]) =>
     render({ ...options, [key]: false })
   );
-  const timed = (run: () => void): number => {
-    const started = performance.now();
-    run();
-    return performance.now() - started;
-  };
 
   it.each(hostileCases(wrap, marker))("$name", ({ input }) => {
     const html: string[] = [];

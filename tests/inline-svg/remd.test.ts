@@ -172,14 +172,15 @@ describe("inline-svg (rehype) deduplication", () => {
   });
 });
 
+const shared = () =>
+  unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeInlineSvg)
+    .use(rehypeStringify, { allowDangerousHtml: true });
+
 describe("inline-svg (rehype) failures and shared instances", () => {
   const path = import.meta.filename;
-  const shared = () =>
-    unified()
-      .use(remarkParse)
-      .use(remarkRehype)
-      .use(rehypeInlineSvg)
-      .use(rehypeStringify, { allowDangerousHtml: true });
 
   // A build reuses one processor for every page, so one page's broken image must not reject the pages after it, and the failure must not be remembered: the file may exist by the next render.
   it("a file that can't be read affects only its own image, in this and later documents", async () => {

@@ -27,6 +27,14 @@ export function parseCases(
 // A tag, allowing `>` inside quoted attribute values.
 const TAG = /<(?:[^"'>]|"[^"]*"|'[^']*')*>/g;
 
+const spelling = (s: string): string =>
+  s
+    .replaceAll(/&#(?:x3c|60);/gi, "&lt;")
+    .replaceAll(/&#(?:x26|38);/gi, "&amp;")
+    .replaceAll(/&#(?:x22|34);/gi, "&quot;")
+    .replaceAll(/&#(?:x3e|62);/gi, "&gt;")
+    .replaceAll(/&#(?:x27|39);/gi, "'");
+
 // Engines spell character references differently, and plugins can't change
 // that: markdown-it writes `&lt;` `&amp;` `&quot;` `&gt;`, while hast writes
 // `&#x3C;` `&#x26;` and leaves `"` and `>` bare in text. An apostrophe is bare
@@ -38,13 +46,6 @@ const TAG = /<(?:[^"'>]|"[^"]*"|'[^']*')*>/g;
 // but a quote in an attribute value must stay escaped. A raw `&`, or a raw `<`
 // in text, is never produced, so a missing escape still fails.
 const canonicalReferences = (html: string): string => {
-  const spelling = (s: string): string =>
-    s
-      .replaceAll(/&#(?:x3c|60);/gi, "&lt;")
-      .replaceAll(/&#(?:x26|38);/gi, "&amp;")
-      .replaceAll(/&#(?:x22|34);/gi, "&quot;")
-      .replaceAll(/&#(?:x3e|62);/gi, "&gt;")
-      .replaceAll(/&#(?:x27|39);/gi, "'");
   let out = "";
   let last = 0;
   for (const match of html.matchAll(TAG)) {
@@ -75,34 +76,34 @@ export function normalizeHtml(html: string): string {
   return joined.slice(start, end);
 }
 
+const split = (content: string): Array<{ name: string; content: string }> => {
+  const sections: Array<{ name: string; content: string }> = [];
+  const pattern = /<!--\s*@case:\s*(?<name>.+?)\s*-->/g;
+  let lastName = "";
+  let lastEnd = 0;
+
+  for (const match of content.matchAll(pattern)) {
+    if (lastName) {
+      sections.push({
+        name: lastName,
+        content: content.slice(lastEnd, match.index).trim()
+      });
+    }
+    lastName = match.groups!.name.trim();
+    lastEnd = match.index + match[0].length;
+  }
+
+  if (lastName) {
+    sections.push({ name: lastName, content: content.slice(lastEnd).trim() });
+  }
+
+  return sections;
+};
+
 export function parseFixture(
   fixtureMd: string,
   fixtureHtml: string
 ): Array<{ name: string; input: string; expected: string }> {
-  const split = (content: string): Array<{ name: string; content: string }> => {
-    const sections: Array<{ name: string; content: string }> = [];
-    const pattern = /<!--\s*@case:\s*(?<name>.+?)\s*-->/g;
-    let lastName = "";
-    let lastEnd = 0;
-
-    for (const match of content.matchAll(pattern)) {
-      if (lastName) {
-        sections.push({
-          name: lastName,
-          content: content.slice(lastEnd, match.index).trim()
-        });
-      }
-      lastName = match.groups!.name.trim();
-      lastEnd = match.index + match[0].length;
-    }
-
-    if (lastName) {
-      sections.push({ name: lastName, content: content.slice(lastEnd).trim() });
-    }
-
-    return sections;
-  };
-
   const inputs = split(fixtureMd);
   const expecteds = split(fixtureHtml);
 

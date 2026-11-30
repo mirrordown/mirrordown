@@ -5,14 +5,15 @@ import { createRules } from "./rules/index.js";
 import type { AttrDocument } from "./rules/types.js";
 import { testRule } from "./helper/index.js";
 
+const isLiteral = (child: Token): boolean =>
+  child.type === "text_special" &&
+  child.info === "escape" &&
+  child.content === child.markup;
+
 /**
  * Joins a backslash that escapes nothing back into the text around it. markdown-it emits every backslash and the character after it as a `text_special` token, so the rules below see the text split there and read no block across it. For a real escape or a character reference that is the point: a block that holds one stays text. A backslash before anything but ASCII punctuation is two literal characters (`C:\dir`), which remark and Sätteri read as part of the block. markdown-it's own `text_join` does this joining later, for every such token.
  */
 const joinLiteralBackslashes = (children: Token[]): Token[] => {
-  const isLiteral = (child: Token): boolean =>
-    child.type === "text_special" &&
-    child.info === "escape" &&
-    child.content === child.markup;
   if (!children.some(isLiteral)) return children;
 
   const joined: Token[] = [];

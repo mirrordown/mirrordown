@@ -61,6 +61,13 @@ export interface AlertResolver {
   containerClass: string;
 }
 
+// Own properties only, wherever a keyword or type from the document is the key: `constructor` and `toString` are members of every object, and are not types anyone registered.
+const own = <V>(map: Partial<Record<string, V>>, key: string): V | undefined =>
+  Object.hasOwn(map, key) ? map[key] : undefined;
+
+const isAlertType = (type: string): type is AlertType =>
+  Object.hasOwn(DEFAULT_TITLE, type);
+
 /** Resolve alert keywords, titles and icons the same way in every engine. */
 export const createAlertResolver = (
   options: AlertOptions = {}
@@ -73,11 +80,6 @@ export const createAlertResolver = (
     containerClass = `markdown-alert`,
     fallback = true
   } = options;
-  // Own properties only, wherever a keyword or type from the document is the key: `constructor` and `toString` are members of every object, and are not types anyone registered.
-  const own = <V>(
-    map: Partial<Record<string, V>>,
-    key: string
-  ): V | undefined => (Object.hasOwn(map, key) ? map[key] : undefined);
   // As Obsidian reads a type: `[! My type ]` is `my-type`.
   const normalise = (keyword: string): string => {
     const id = keyword.trim().replaceAll(/\s+/g, `-`);
@@ -94,8 +96,6 @@ export const createAlertResolver = (
   const registered = new Set(Object.values(extraTypes));
   // Titles may name user-defined types from `options.types` too.
   const customTitles: Partial<Record<string, string>> = titles;
-  const isAlertType = (type: string): type is AlertType =>
-    Object.hasOwn(DEFAULT_TITLE, type);
   return {
     resolve: (keyword) => {
       const id = normalise(keyword);

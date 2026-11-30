@@ -226,6 +226,13 @@ export interface FileTreeIcon {
   color: FileTreeColor | undefined;
 }
 
+// The tables are plain objects, and a file can be named after what every object inherits (`constructor`, `toString`): only a table's own keys are icons.
+const own = <T>(
+  table: Record<string, T> | undefined,
+  key: string
+): T | undefined =>
+  table && Object.hasOwn(table, key) ? table[key] : undefined;
+
 /** The icon a file or folder named `name` gets. */
 export const fileTreeIcon = (
   name: string,
@@ -245,12 +252,6 @@ export const fileTreeIcon = (
   });
   // A row may be a path, such as `components/Button.tsx`: its last part names it.
   const base = name.slice(name.lastIndexOf(`/`) + 1);
-  // The tables are plain objects, and a file can be named after what every object inherits (`constructor`, `toString`): only a table's own keys are icons.
-  const own = <T>(
-    table: Record<string, T> | undefined,
-    key: string
-  ): T | undefined =>
-    table && Object.hasOwn(table, key) ? table[key] : undefined;
   const custom = own(icons.names, base);
   if (custom) return { svg: custom, color: undefined };
   const named = own(SETI_NAMES, base);

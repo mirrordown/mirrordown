@@ -182,6 +182,12 @@ const onlyImages = (children: readonly Token[]): boolean => {
   return images > 0;
 };
 
+const takeAttrs = (token: Token | undefined): Array<[string, string]> => {
+  const attrs = token?.attrs ?? [];
+  if (token) token.attrs = null;
+  return attrs;
+};
+
 /**
  * markdown-it plugin that captions a block with a `~:` line right after it: the block goes in a `<figure class="markdown-caption">` whose `<figcaption>` holds the caption, which runs to the end of its paragraph and can hold inline markdown. An image alone in its paragraph is the figure's content itself. The `>` markers and indentation a caption line is written with decide which block it captions; attributes ending a caption (with markdown-it-attrs) go on the figure. Recognition is shared with the remark and Sätteri plugins through `@mirrordown/core`.
  */
@@ -221,11 +227,6 @@ export const caption: PluginSimple = (md) => {
         make(`figcaption_close`, `figcaption`, -1),
         make(`figure_close`, `figure`, -1)
       ]);
-    };
-    const takeAttrs = (token: Token | undefined): Array<[string, string]> => {
-      const attrs = token?.attrs ?? [];
-      if (token) token.attrs = null;
-      return attrs;
     };
     const captioned = new Set<Token>();
 

@@ -222,14 +222,15 @@ describe.each([
   });
 });
 
+const render = (md: MarkdownIt, input: string): string =>
+  normalizeHtml(md.render(input));
+
 describe(`markdown-it: cjk-breaks runs after`, () => {
   // Registered before the preset, its rule runs before every rule the preset's plugins put at the end of the core chain.
   const right = new MarkdownIt().use(markdownItPreset, options);
   const first = new MarkdownIt()
     .use(cjkBreaks)
     .use(markdownItPreset, { ...options, cjkBreaks: false });
-  const render = (md: MarkdownIt, input: string): string =>
-    normalizeHtml(md.render(input));
 
   it(`caption, which joins a table caption's rows with soft breaks`, () => {
     const input = `| a |\n| - |\n| b |\n~: 説明\n続き`;

@@ -68,6 +68,18 @@ const gfmProcessor = unified()
   .use(remarkRehype)
   .use(rehypeStringify);
 
+const render = (plugins: PluggableList): string =>
+  normalizeHtml(
+    String(
+      unified()
+        .use(remarkParse)
+        .use(plugins)
+        .use(remarkRehype)
+        .use(rehypeStringify)
+        .processSync("H~2~O ~~x~~")
+    )
+  );
+
 describe("sub/remd", () => {
   it.each(cmCases)("sub (remark): $name", ({ input, expected }) => {
     expect(normalizeHtml(String(cmProcessor.processSync(input)))).toBe(
@@ -113,18 +125,6 @@ describe("sub/remd", () => {
 
   // Both plugins register on `~`, and micromark tries the construct registered last first. So with remark-gfm's default single-tilde strikethrough the order decides who gets `~text~`; `singleTilde: false` is what makes the order irrelevant.
   describe("with remark-gfm's default single-tilde strikethrough", () => {
-    const render = (plugins: PluggableList): string =>
-      normalizeHtml(
-        String(
-          unified()
-            .use(remarkParse)
-            .use(plugins)
-            .use(remarkRehype)
-            .use(rehypeStringify)
-            .processSync("H~2~O ~~x~~")
-        )
-      );
-
     it("reads `~text~` as subscript when remarkSub is added after remarkGfm", () => {
       expect(render([remarkGfm, remarkSub])).toBe(
         "<p>H<sub>2</sub>O <del>x</del></p>"

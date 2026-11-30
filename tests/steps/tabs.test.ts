@@ -426,14 +426,15 @@ describe("steps + tabs: a tab group directly after a step group, without a blank
   });
 });
 
+const afterTabs = (html: string): string =>
+  html.slice(html.lastIndexOf("</section></div></div>") + 22);
+
 // Known difference, pinned so a change to it is noticed. A step header directly under a tab group's last panel is a lazy continuation of that panel's paragraph in CommonMark. Steps run before tabs in remark and Sätteri, and it is tabs that move the line out of the panel, after steps have looked: the header stays text. markdown-it's rules read line by line and start the steps. The other order (a tab header under a step's body) reads the same in every engine, and so does this one with a blank line between.
 describe("steps + tabs: a step header directly after a tab group (known difference)", () => {
   const input = "% Tab\n> t\n@1. A\n> body";
   const stepsList =
     '<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p><div class="markdown-steps-body"><p>body</p></div></li></ol>';
   const text = "<p>@1. A</p><blockquote><p>body</p></blockquote>";
-  const afterTabs = (html: string): string =>
-    html.slice(html.lastIndexOf("</section></div></div>") + 22);
 
   it("markdown-it starts the steps", () =>
     expect(afterTabs(normalizeHtml(md.render(input)))).toBe(stepsList));

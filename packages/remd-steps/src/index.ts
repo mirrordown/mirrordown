@@ -44,6 +44,10 @@ const withAuthorProperties = (
   return { ...own, class: [own.class, ...extra].join(" "), ...rest };
 };
 
+// A step's `@@` sub-steps render after its body; a group written in the body stays in it.
+const isSubSteps = (c: { type: string }): boolean =>
+  c.type === "stepsList" && !(c as StepsListNode).inBody;
+
 const buildListHast = (
   list: StepsListNode,
   containerClass: string,
@@ -74,9 +78,6 @@ const buildListHast = (
       });
     }
 
-    // A step's `@@` sub-steps render after its body; a group written in the body stays in it.
-    const isSubSteps = (c: { type: string }): boolean =>
-      c.type === "stepsList" && !(c as StepsListNode).inBody;
     const bodyBlocks = item.children.filter(
       (c): c is Exclude<typeof c, StepsTitleNode> =>
         c.type !== "stepsTitle" && !isSubSteps(c)

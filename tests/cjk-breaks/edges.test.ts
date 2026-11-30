@@ -64,6 +64,20 @@ describe(`cjk-breaks where the engines' HTML differs anyway`, () => {
   });
 });
 
+const widget = () => (tree: Root) => {
+  const [paragraph] = tree.children;
+  if (paragraph?.type !== `paragraph`) return;
+  const [text] = paragraph.children;
+  if (text?.type !== `text`) return;
+  const [before, after] = text.value.split(`@@`);
+  paragraph.children = [
+    { type: `text`, value: before ?? `` },
+    // A node type mdast does not have, as a plugin's own.
+    { type: `widget`, data: { hName: `span` } } as unknown as typeof text,
+    { type: `text`, value: after ?? `` }
+  ];
+};
+
 // A plugin of someone else's adds a token or a node this plugin does not know. Whatever it renders, it is not text the rule can read, so the break beside it stays.
 describe(`a node or token the plugin does not know is not a character`, () => {
   it(`markdown-it`, () => {
@@ -84,19 +98,6 @@ describe(`a node or token the plugin does not know is not a character`, () => {
   });
 
   it(`remark`, () => {
-    const widget = () => (tree: Root) => {
-      const [paragraph] = tree.children;
-      if (paragraph?.type !== `paragraph`) return;
-      const [text] = paragraph.children;
-      if (text?.type !== `text`) return;
-      const [before, after] = text.value.split(`@@`);
-      paragraph.children = [
-        { type: `text`, value: before ?? `` },
-        // A node type mdast does not have, as a plugin's own.
-        { type: `widget`, data: { hName: `span` } } as unknown as typeof text,
-        { type: `text`, value: after ?? `` }
-      ];
-    };
     const html = String(
       unified()
         .use(remarkParse)

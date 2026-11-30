@@ -45,16 +45,16 @@ describe(`placeCutAttributes: an own-line block inside a list item goes on the i
   });
 });
 
+const both = (input: string): string => {
+  const fromSatteri = firstPanel(markdownToHtml(input, satteri).html);
+  expect(fromSatteri).toBe(
+    firstPanel(String(remarkProcessor.processSync(input)))
+  );
+  return fromSatteri;
+};
+
 // Sätteri's renderer gives a task item `task-list-item` and its list `contains-task-list`, unless a plugin has set a `className` on the node, which replaces them: a class placed here took the item's own away, and with it the styles that hide its bullet. Outside a panel the parser reads the same block itself and keeps both, as remark does.
 describe(`placeCutAttributes: a class placed on a task item or its list keeps the renderer's own`, () => {
-  const both = (input: string): string => {
-    const fromSatteri = firstPanel(markdownToHtml(input, satteri).html);
-    expect(fromSatteri).toBe(
-      firstPanel(String(remarkProcessor.processSync(input)))
-    );
-    return fromSatteri;
-  };
-
   it(`on the item, from a line of its own`, () => {
     expect(both(`% One\n> - [ ] Task\n>   {.a}\n% Two\n> body`)).toBe(
       `<ul class="contains-task-list"><li class="a task-list-item"><input type="checkbox" disabled> Task</li></ul>`

@@ -38,6 +38,25 @@ interface TreeNode {
   children?: readonly TreeNode[];
 }
 
+// Whether `node` is inside a link, whose text is the link's (a tag is never read in it), and whether it is inside a table cell, where `\|` is the table's and not an escape.
+const context = (
+  node: MdastTarget,
+  ctx: Context
+): { inLink: boolean; inTableCell: boolean } => {
+  let inTableCell = false;
+  for (
+    let ancestor = ctx.parent(node);
+    ancestor;
+    ancestor = ctx.parent(ancestor)
+  ) {
+    if (ancestor.type === `link` || ancestor.type === `linkReference`) {
+      return { inLink: true, inTableCell };
+    }
+    inTableCell ||= ancestor.type === `tableCell`;
+  }
+  return { inLink: false, inTableCell };
+};
+
 /**
  * Sätteri plugin for tags (`#tag`), rendering each as `<a class="tag" href="#tag">#tag</a>`. What a tag is and where one may start are shared with the markdown-it and remark plugins through `@mirrordown/core`. A parent's children are read together, the first time one of its text nodes holding a `#` is visited, as markdown-it reads a run of text tokens. List it after the plugins whose spans a tag can open (mark, del, ins, kbd and the rest). The document's tags, in the order they first appear, are in `ctx.data.tags` (the result's `data.tags`); under Astro they are also merged into the frontmatter's `tags`.
  */
@@ -46,24 +65,6 @@ export const satteriTags =
   ({ source }) => {
     const href = tagHref(options);
     const seen = new WeakSet<object>();
-    // Whether `node` is inside a link, whose text is the link's (a tag is never read in it), and whether it is inside a table cell, where `\|` is the table's and not an escape.
-    const context = (
-      node: MdastTarget,
-      ctx: Context
-    ): { inLink: boolean; inTableCell: boolean } => {
-      let inTableCell = false;
-      for (
-        let ancestor = ctx.parent(node);
-        ancestor;
-        ancestor = ctx.parent(ancestor)
-      ) {
-        if (ancestor.type === `link` || ancestor.type === `linkReference`) {
-          return { inLink: true, inTableCell };
-        }
-        inTableCell ||= ancestor.type === `tableCell`;
-      }
-      return { inLink: false, inTableCell };
-    };
     return defineMdastPlugin({
       name: `tags`,
       // Positions let the scan tell an escaped `\#` from a real one.

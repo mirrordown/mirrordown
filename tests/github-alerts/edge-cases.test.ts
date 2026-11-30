@@ -51,6 +51,9 @@ const inAll = (html: string): string[] => [html, html, html];
 const alert = (title: string, rest: string, label = title): string =>
   `<div class="markdown-alert" data-alert="note"><p class="markdown-alert-title" aria-label="${label}">${title}</p>${rest}</div>`;
 
+const alertHtml = (alertType: string, alertTitle: string): string =>
+  `<div class="markdown-alert" data-alert="${alertType}"><p class="markdown-alert-title" aria-label="${alertTitle}">${alertTitle}</p><p>body</p></div>`;
+
 describe("github-alerts: keywords that name Object.prototype members", () => {
   // The alias table is a plain object, so an inherited member must never count as an alias: it resolved to a function, and building the title from it threw on plain input. Such a keyword is an undefined type like any other word, and falls back to an alert of its own.
   it.each([
@@ -59,12 +62,10 @@ describe("github-alerts: keywords that name Object.prototype members", () => {
     ["hasOwnProperty", "hasownproperty", "Hasownproperty", "HasOwnProperty"],
     ["valueOf", "valueof", "Valueof", "ValueOf"]
   ])("makes `[!%s]` a fallback alert", (keyword, type, title, exactTitle) => {
-    const html = (alertType: string, alertTitle: string): string =>
-      `<div class="markdown-alert" data-alert="${alertType}"><p class="markdown-alert-title" aria-label="${alertTitle}">${alertTitle}</p><p>body</p></div>`;
     const src = `> [!${keyword}]\n> body`;
-    expect(renderAll(src)).toStrictEqual(inAll(html(type, title)));
+    expect(renderAll(src)).toStrictEqual(inAll(alertHtml(type, title)));
     expect(renderAll(src, { matchCaseInsensitive: false })).toStrictEqual(
-      inAll(html(keyword, exactTitle))
+      inAll(alertHtml(keyword, exactTitle))
     );
     expect(renderAll(src, { fallback: false })).toStrictEqual(
       inAll(`<blockquote><p>[!${keyword}]\nbody</p></blockquote>`)
@@ -268,26 +269,24 @@ describe("github-alerts: a title for a custom type", () => {
       types: { release: "release", changelog: "release" },
       titles: { release: "Release notes", tip: "Pro tip" }
     };
-    const html = (type: string, title: string): string =>
-      `<div class="markdown-alert" data-alert="${type}"><p class="markdown-alert-title" aria-label="${title}">${title}</p><p>body</p></div>`;
     expect(renderAll("> [!RELEASE]\n> body", options)).toStrictEqual(
-      inAll(html("release", "Release notes"))
+      inAll(alertHtml("release", "Release notes"))
     );
     expect(renderAll("> [!CHANGELOG]\n> body", options)).toStrictEqual(
-      inAll(html("release", "Release notes"))
+      inAll(alertHtml("release", "Release notes"))
     );
     // A built-in type's title is still taken from the same map.
     expect(renderAll("> [!TIP]\n> body", options)).toStrictEqual(
-      inAll(html("tip", "Pro tip"))
+      inAll(alertHtml("tip", "Pro tip"))
     );
   });
 });
 
+const quote = (text: string): string =>
+  `<blockquote><p>${text}\nbody</p></blockquote>`;
+
 // An undefined type falls back to an alert of its own, and only when its identifier could be a `data-alert` value that reads the same in every engine.
 describe("github-alerts: undefined types", () => {
-  const quote = (text: string): string =>
-    `<blockquote><p>${text}\nbody</p></blockquote>`;
-
   it.each(["a.b", 'x"y', "what?", "a/b", "my type.v2"])(
     "leaves `[!%s]` a blockquote: a character outside letters, numbers, `_` and `-`",
     (keyword) => {

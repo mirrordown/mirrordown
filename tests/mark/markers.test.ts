@@ -301,14 +301,15 @@ describe.each(engines)("mark markers option (%s)", (_engine, build) => {
   });
 });
 
+const timed = (run: () => unknown): number => {
+  const started = performance.now();
+  run();
+  return performance.now() - started;
+};
+
 describe.each(engines)("mark markers on long input (%s)", (_engine, build) => {
   // Reading a marker must not restart at each emoji of a run, and many markers must not be tried one by one. Each case is timed against the same work without a marker (an ant, an emoji of the same length that is not one, or no option), so what is measured is the markers' own cost.
   const ANT = "\u{1F41C}";
-  const timed = (run: () => unknown): number => {
-    const started = performance.now();
-    run();
-    return performance.now() - started;
-  };
 
   it.each([
     [

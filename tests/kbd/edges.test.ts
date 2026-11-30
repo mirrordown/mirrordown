@@ -201,6 +201,11 @@ const content: Case[] = [
   ]
 ];
 
+const nested = (depth: number): string =>
+  `${"[[".repeat(depth)}x${"]]".repeat(depth)}`;
+
+const keys = (html: string): number => html.split("<kbd>").length - 1;
+
 describe.each(engines)("kbd edges (%s)", (_engine, render) => {
   it.each(escapes)("escapes: %s", (_name, input, expected) => {
     expect(render(input)).toBe(expected);
@@ -226,9 +231,6 @@ describe.each(engines)("kbd edges (%s)", (_engine, render) => {
       timeout: 30_000
     },
     () => {
-      const nested = (depth: number): string =>
-        `${"[[".repeat(depth)}x${"]]".repeat(depth)}`;
-      const keys = (html: string): number => html.split("<kbd>").length - 1;
       expect(keys(render(nested(100)))).toBe(100);
       expect(keys(render(nested(150)))).toBe(100);
       expect(keys(render(nested(3000)))).toBe(100);

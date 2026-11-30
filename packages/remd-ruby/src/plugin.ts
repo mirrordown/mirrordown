@@ -203,6 +203,30 @@ const checkRp = (rp: unknown): void => {
   }
 };
 
+const makeRt = (children: PhrasingContent[]): Rt => ({
+  type: "rt",
+  children,
+  data: { hName: "rt" }
+});
+
+const makeRp = (text: string): Rp => ({
+  type: "rp",
+  children: [{ type: "text", value: text }],
+  data: { hName: "rp" }
+});
+
+// Only recognition matters: the reference a fragment is parsed to resolves against the document's own definitions when the tree is rendered.
+const definitionsOf = (tree: Root): string => {
+  const labels: string[] = [];
+  visit(tree, "definition", (node) => {
+    labels.push(`[${node.label ?? node.identifier}]: #`);
+  });
+  visit(tree, "footnoteDefinition", (node) => {
+    labels.push(`[^${node.label ?? node.identifier}]: #`);
+  });
+  return labels.length > 0 ? `\n\n${labels.join("\n")}` : "";
+};
+
 /** remark plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements. */
 // oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
@@ -243,30 +267,6 @@ export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
     }
     return [{ type: "text", value: text }];
   }
-
-  const makeRt = (children: PhrasingContent[]): Rt => ({
-    type: "rt",
-    children,
-    data: { hName: "rt" }
-  });
-
-  const makeRp = (text: string): Rp => ({
-    type: "rp",
-    children: [{ type: "text", value: text }],
-    data: { hName: "rp" }
-  });
-
-  // Only recognition matters: the reference a fragment is parsed to resolves against the document's own definitions when the tree is rendered.
-  const definitionsOf = (tree: Root): string => {
-    const labels: string[] = [];
-    visit(tree, "definition", (node) => {
-      labels.push(`[${node.label ?? node.identifier}]: #`);
-    });
-    visit(tree, "footnoteDefinition", (node) => {
-      labels.push(`[^${node.label ?? node.identifier}]: #`);
-    });
-    return labels.length > 0 ? `\n\n${labels.join("\n")}` : "";
-  };
 
   const transformer: Transformer<Root> = (tree) => {
     const definitions = definitionsOf(tree);

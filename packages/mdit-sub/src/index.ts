@@ -21,6 +21,29 @@ const strikethroughEnabled = (md: MDit): boolean => {
   );
 };
 
+const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
+  for (const start of delimiters) {
+    if (start.marker !== MARKER || start.end === -1) continue;
+    const end = delimiters[start.end];
+    const open = state.tokens[start.token];
+    const close = state.tokens[end.token];
+    Object.assign(open, {
+      type: `sub_open`,
+      tag: `sub`,
+      nesting: 1,
+      markup: `~`,
+      content: ``
+    });
+    Object.assign(close, {
+      type: `sub_close`,
+      tag: `sub`,
+      nesting: -1,
+      markup: `~`,
+      content: ``
+    });
+  }
+};
+
 /**
  * markdown-it plugin for `~subscript~` syntax, rendering `<sub>` elements. A single `~` is a delimiter run like emphasis: it opens when left-flanking, closes when right-flanking, pairs with the nearest opener, and its content is parsed as inline markup, so subscript nests with superscript and emphasis.
  */
@@ -62,29 +85,6 @@ export function sub(md: MDit): void {
         scanned.can_close ||= closes;
       }
       return scanned;
-    }
-  };
-
-  const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
-    for (const start of delimiters) {
-      if (start.marker !== MARKER || start.end === -1) continue;
-      const end = delimiters[start.end];
-      const open = state.tokens[start.token];
-      const close = state.tokens[end.token];
-      Object.assign(open, {
-        type: `sub_open`,
-        tag: `sub`,
-        nesting: 1,
-        markup: `~`,
-        content: ``
-      });
-      Object.assign(close, {
-        type: `sub_close`,
-        tag: `sub`,
-        nesting: -1,
-        markup: `~`,
-        content: ``
-      });
     }
   };
 

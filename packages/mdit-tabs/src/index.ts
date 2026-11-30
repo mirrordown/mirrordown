@@ -18,6 +18,193 @@ import {
 
 export type { TabsOptions };
 
+// A group's ids are set once the whole document is tokenized, so they depend neither on when a group was parsed nor on anything kept between parses. Groups are numbered in the order their tokens are in, which is document order, as the remark and Sätteri plugins number them: a group another rule parses late into its place (a prompt's preview) counts where it is. The label text the ids hash is read after the inline rules and the core rules installed before this one have run. An author's own `for` or `data-tabs-group` (through attrs) is kept.
+const fill = (token: Token | undefined, name: string, value: string): void => {
+  if (token?.attrGet(name) === "") token.attrSet(name, value);
+};
+
+function emitFrames(
+  state: StateBlock,
+  frames: TabFrame[],
+  parentDepth: number,
+  tabsClass: string,
+  mapStart?: number,
+  mapEnd?: number
+): void {
+  const targetDepth = parentDepth + 1;
+
+  let i = 0;
+  while (i < frames.length) {
+    const frame = frames[i];
+    if (frame.depth !== targetDepth) {
+      i++;
+      continue;
+    }
+
+    // Collect all frames at targetDepth and deeper until depth drops back
+    const group: TabFrame[] = [];
+    let j = i;
+    while (j < frames.length) {
+      if (frames[j].depth < targetDepth) break;
+      group.push(frames[j]);
+      j++;
+    }
+
+    // Determine which tab is open: first explicit %+, else first tab
+    const explicitOpenIdx = group.findIndex(
+      (f) => f.depth === targetDepth && f.open
+    );
+
+    // Emit container <div>. Its group id, and the ids of its inputs and labels, are placeholders here, in the place they render in: the `tabs_ids` core rule sets them.
+    const divOpen = state.push("tabs_open", "div", 1);
+    divOpen.attrSet("class", tabsClass);
+    divOpen.attrSet("data-tabs-group", "");
+    // The map ends at the last line of the tabs (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
+    if (mapStart !== undefined && mapEnd !== undefined) {
+      divOpen.map = [mapStart, mapEnd];
+    }
+    divOpen.block = true;
+    divOpen.meta = { attrsRole: "container" };
+
+    // Emit <div class="...-labels"> containing all radio inputs + labels
+    const labelsOpen = state.push("tabs_labels_open", "div", 1);
+    labelsOpen.attrSet("class", `${tabsClass}-labels`);
+    labelsOpen.block = true;
+
+    let labelK = 0;
+    let labelIdx = 0;
+    while (labelK < group.length) {
+      const f = group[labelK];
+      if (f.depth !== targetDepth) {
+        labelK++;
+        continue;
+      }
+      const isOpen =
+        explicitOpenIdx >= 0 ? labelK === explicitOpenIdx : labelIdx === 0;
+
+      // <input type="radio">
+      const inputTok = state.push("tab_input", "input", 0);
+      inputTok.attrSet("type", "radio");
+      inputTok.attrSet("name", "");
+      inputTok.attrSet("id", "");
+      inputTok.attrSet("hidden", "");
+      if (isOpen) inputTok.attrSet("checked", "");
+
+      // <label>
+      const labelOpen = state.push("tab_label_open", "label", 1);
+      labelOpen.attrSet("class", `${tabsClass}-label`);
+      labelOpen.attrSet("for", "");
+      labelOpen.meta = { attrsRole: "containerItem", attrsItemTitle: true };
+
+      const labelInline = state.push("inline", "", 0);
+      labelInline.content = f.label;
+      labelInline.children = [];
+
+      state.push("tab_label_close", "label", -1);
+
+      // Find child frames for this tab (needed later for panels)
+      const childStart = labelK + 1;
+      let childEnd = childStart;
+      while (childEnd < group.length && group[childEnd].depth > targetDepth) {
+        childEnd++;
+      }
+
+      labelIdx++;
+      labelK = childEnd;
+    }
+
+    state.push("tabs_labels_close", "div", -1);
+
+    // Emit <div class="...-panels"> containing all sections
+    const panelsOpen = state.push("tabs_panels_open", "div", 1);
+    panelsOpen.attrSet("class", `${tabsClass}-panels`);
+    panelsOpen.block = true;
+
+    let panelK = 0;
+    while (panelK < group.length) {
+      const f = group[panelK];
+      if (f.depth !== targetDepth) {
+        panelK++;
+        continue;
+      }
+
+      // Find child frames
+      const childStart = panelK + 1;
+      let childEnd = childStart;
+      while (childEnd < group.length && group[childEnd].depth > targetDepth) {
+        childEnd++;
+      }
+      const children = group.slice(childStart, childEnd);
+
+      // <section>
+      const sectionOpen = state.push("tab_panel_open", "section", 1);
+      // Its `aria-label`, the label's plain text, is set by the `tabs_ids` core rule.
+      sectionOpen.attrSet("class", `${tabsClass}-panel`);
+      sectionOpen.block = true;
+
+      // Tokenize panel body
+      if (f.bodyLines.length > 0) {
+        const bodyContent = f.bodyLines.map((line) => line ?? "").join("\n");
+        // Token maps inside the body index its lines, without the `>` markers.
+        sectionOpen.meta = { attrsSource: bodyContent };
+        const oldParentType = state.parentType;
+        state.parentType = "blockquote" as typeof state.parentType;
+        const oldLineMax = state.lineMax;
+
+        // The body's last line ends with a line ending, as every line of a blockquote's content does: a fence or indented code the end of the panel closes keeps its last line's.
+        const childState = new (state.constructor as typeof StateBlock)(
+          `${bodyContent}\n`,
+          state.md,
+          state.env,
+          state.tokens
+        );
+        // Panel tokens nest inside the tabs tokens, so core rules that only act at the top level (such as sectionize) leave them alone.
+        childState.level = state.level;
+        // A blank line written without the panel's `>` ends the blocks before it, as CommonMark ends a blockquote there (the other engines get two blockquotes). So each run of lines between such blank lines is tokenized on its own: a list or a fence doesn't continue across one.
+        let runStart = 0;
+        for (let l = 0; l <= f.bodyLines.length; l++) {
+          if (l < f.bodyLines.length && f.bodyLines[l] !== null) continue;
+          if (l > runStart) {
+            childState.lineMax = l;
+            childState.md.block.tokenize(childState, runStart, l);
+          }
+          runStart = l + 1;
+        }
+
+        state.parentType = oldParentType;
+        state.lineMax = oldLineMax;
+      }
+
+      // Nested tabs within this panel
+      if (children.length > 0) {
+        emitFrames(state, children, targetDepth, tabsClass);
+      }
+
+      state.push("tab_panel_close", "section", -1);
+
+      panelK = childEnd;
+    }
+
+    state.push("tabs_panels_close", "div", -1);
+
+    const divClose = state.push("tabs_close", "div", -1);
+    divClose.block = true;
+    divClose.meta = { attrsRole: "container" };
+
+    i = j;
+  }
+}
+
+function emitTabsTokens(
+  state: StateBlock,
+  frames: TabFrame[],
+  startLine: number,
+  endLine: number,
+  tabsClass: string
+): void {
+  emitFrames(state, frames, 0, tabsClass, startLine, endLine);
+}
+
 /** markdown-it plugin for tabbed content blocks. */
 export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
   const { containerClass = "markdown-tabs" } = options;
@@ -45,14 +232,6 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
         .replaceAll("&amp;", "&")
     );
 
-  // A group's ids are set once the whole document is tokenized, so they depend neither on when a group was parsed nor on anything kept between parses. Groups are numbered in the order their tokens are in, which is document order, as the remark and Sätteri plugins number them: a group another rule parses late into its place (a prompt's preview) counts where it is. The label text the ids hash is read after the inline rules and the core rules installed before this one have run. An author's own `for` or `data-tabs-group` (through attrs) is kept.
-  const fill = (
-    token: Token | undefined,
-    name: string,
-    value: string
-  ): void => {
-    if (token?.attrGet(name) === "") token.attrSet(name, value);
-  };
   md.core.ruler.push("tabs_ids", (state) => {
     const { tokens } = state;
     let groups = 0;
@@ -222,187 +401,5 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
     if (lazyEnd) lazyParagraph(state, nextLine, endLine);
 
     return true;
-  }
-
-  function emitTabsTokens(
-    state: StateBlock,
-    frames: TabFrame[],
-    startLine: number,
-    endLine: number,
-    tabsClass: string
-  ): void {
-    emitFrames(state, frames, 0, tabsClass, startLine, endLine);
-  }
-
-  function emitFrames(
-    state: StateBlock,
-    frames: TabFrame[],
-    parentDepth: number,
-    tabsClass: string,
-    mapStart?: number,
-    mapEnd?: number
-  ): void {
-    const targetDepth = parentDepth + 1;
-
-    let i = 0;
-    while (i < frames.length) {
-      const frame = frames[i];
-      if (frame.depth !== targetDepth) {
-        i++;
-        continue;
-      }
-
-      // Collect all frames at targetDepth and deeper until depth drops back
-      const group: TabFrame[] = [];
-      let j = i;
-      while (j < frames.length) {
-        if (frames[j].depth < targetDepth) break;
-        group.push(frames[j]);
-        j++;
-      }
-
-      // Determine which tab is open: first explicit %+, else first tab
-      const explicitOpenIdx = group.findIndex(
-        (f) => f.depth === targetDepth && f.open
-      );
-
-      // Emit container <div>. Its group id, and the ids of its inputs and labels, are placeholders here, in the place they render in: the `tabs_ids` core rule sets them.
-      const divOpen = state.push("tabs_open", "div", 1);
-      divOpen.attrSet("class", tabsClass);
-      divOpen.attrSet("data-tabs-group", "");
-      // The map ends at the last line of the tabs (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
-      if (mapStart !== undefined && mapEnd !== undefined) {
-        divOpen.map = [mapStart, mapEnd];
-      }
-      divOpen.block = true;
-      divOpen.meta = { attrsRole: "container" };
-
-      // Emit <div class="...-labels"> containing all radio inputs + labels
-      const labelsOpen = state.push("tabs_labels_open", "div", 1);
-      labelsOpen.attrSet("class", `${tabsClass}-labels`);
-      labelsOpen.block = true;
-
-      let labelK = 0;
-      let labelIdx = 0;
-      while (labelK < group.length) {
-        const f = group[labelK];
-        if (f.depth !== targetDepth) {
-          labelK++;
-          continue;
-        }
-        const isOpen =
-          explicitOpenIdx >= 0 ? labelK === explicitOpenIdx : labelIdx === 0;
-
-        // <input type="radio">
-        const inputTok = state.push("tab_input", "input", 0);
-        inputTok.attrSet("type", "radio");
-        inputTok.attrSet("name", "");
-        inputTok.attrSet("id", "");
-        inputTok.attrSet("hidden", "");
-        if (isOpen) inputTok.attrSet("checked", "");
-
-        // <label>
-        const labelOpen = state.push("tab_label_open", "label", 1);
-        labelOpen.attrSet("class", `${tabsClass}-label`);
-        labelOpen.attrSet("for", "");
-        labelOpen.meta = { attrsRole: "containerItem", attrsItemTitle: true };
-
-        const labelInline = state.push("inline", "", 0);
-        labelInline.content = f.label;
-        labelInline.children = [];
-
-        state.push("tab_label_close", "label", -1);
-
-        // Find child frames for this tab (needed later for panels)
-        const childStart = labelK + 1;
-        let childEnd = childStart;
-        while (childEnd < group.length && group[childEnd].depth > targetDepth) {
-          childEnd++;
-        }
-
-        labelIdx++;
-        labelK = childEnd;
-      }
-
-      state.push("tabs_labels_close", "div", -1);
-
-      // Emit <div class="...-panels"> containing all sections
-      const panelsOpen = state.push("tabs_panels_open", "div", 1);
-      panelsOpen.attrSet("class", `${tabsClass}-panels`);
-      panelsOpen.block = true;
-
-      let panelK = 0;
-      while (panelK < group.length) {
-        const f = group[panelK];
-        if (f.depth !== targetDepth) {
-          panelK++;
-          continue;
-        }
-
-        // Find child frames
-        const childStart = panelK + 1;
-        let childEnd = childStart;
-        while (childEnd < group.length && group[childEnd].depth > targetDepth) {
-          childEnd++;
-        }
-        const children = group.slice(childStart, childEnd);
-
-        // <section>
-        const sectionOpen = state.push("tab_panel_open", "section", 1);
-        // Its `aria-label`, the label's plain text, is set by the `tabs_ids` core rule.
-        sectionOpen.attrSet("class", `${tabsClass}-panel`);
-        sectionOpen.block = true;
-
-        // Tokenize panel body
-        if (f.bodyLines.length > 0) {
-          const bodyContent = f.bodyLines.map((line) => line ?? "").join("\n");
-          // Token maps inside the body index its lines, without the `>` markers.
-          sectionOpen.meta = { attrsSource: bodyContent };
-          const oldParentType = state.parentType;
-          state.parentType = "blockquote" as typeof state.parentType;
-          const oldLineMax = state.lineMax;
-
-          // The body's last line ends with a line ending, as every line of a blockquote's content does: a fence or indented code the end of the panel closes keeps its last line's.
-          const childState = new (state.constructor as typeof StateBlock)(
-            `${bodyContent}\n`,
-            state.md,
-            state.env,
-            state.tokens
-          );
-          // Panel tokens nest inside the tabs tokens, so core rules that only act at the top level (such as sectionize) leave them alone.
-          childState.level = state.level;
-          // A blank line written without the panel's `>` ends the blocks before it, as CommonMark ends a blockquote there (the other engines get two blockquotes). So each run of lines between such blank lines is tokenized on its own: a list or a fence doesn't continue across one.
-          let runStart = 0;
-          for (let l = 0; l <= f.bodyLines.length; l++) {
-            if (l < f.bodyLines.length && f.bodyLines[l] !== null) continue;
-            if (l > runStart) {
-              childState.lineMax = l;
-              childState.md.block.tokenize(childState, runStart, l);
-            }
-            runStart = l + 1;
-          }
-
-          state.parentType = oldParentType;
-          state.lineMax = oldLineMax;
-        }
-
-        // Nested tabs within this panel
-        if (children.length > 0) {
-          emitFrames(state, children, targetDepth, tabsClass);
-        }
-
-        state.push("tab_panel_close", "section", -1);
-
-        panelK = childEnd;
-      }
-
-      state.push("tabs_panels_close", "div", -1);
-
-      const divClose = state.push("tabs_close", "div", -1);
-      divClose.block = true;
-      divClose.meta = { attrsRole: "container" };
-
-      i = j;
-    }
   }
 };

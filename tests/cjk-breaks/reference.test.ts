@@ -78,27 +78,28 @@ theirs.core.ruler.after(`tag_breaks`, `snapshot`, (state) => {
   }
 });
 
+const kept = (tokens: ReturnType<MarkdownIt[`parse`]>): Set<number> => {
+  const ids = new Set<number>();
+  for (const block of tokens) {
+    for (const token of block.children ?? []) {
+      const meta: unknown = token.meta;
+      if (
+        token.type === `softbreak` &&
+        typeof meta === `object` &&
+        meta !== null &&
+        `id` in meta &&
+        typeof meta.id === `number`
+      ) {
+        ids.add(meta.id);
+      }
+    }
+  }
+  return ids;
+};
+
 // Runs both plugins on the same tokens and returns every break they decide differently with its kinds.
 const compare = (input: string): { input: string; kinds: Set<Kind> }[] => {
   const snapshots: Snapshot[][] = [];
-  const kept = (tokens: ReturnType<MarkdownIt[`parse`]>): Set<number> => {
-    const ids = new Set<number>();
-    for (const block of tokens) {
-      for (const token of block.children ?? []) {
-        const meta: unknown = token.meta;
-        if (
-          token.type === `softbreak` &&
-          typeof meta === `object` &&
-          meta !== null &&
-          `id` in meta &&
-          typeof meta.id === `number`
-        ) {
-          ids.add(meta.id);
-        }
-      }
-    }
-    return ids;
-  };
   const ourKept = kept(ours.parse(input, {}));
   const theirKept = kept(theirs.parse(input, { snapshots }));
   const differences: { input: string; kinds: Set<Kind> }[] = [];
@@ -128,20 +129,20 @@ const fixtures = readdirSync(join(dir, `fixtures`)).flatMap((file) =>
 );
 const generated = paragraphs(4000, 20_261_125);
 
-describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
-  const tally = (inputs: readonly string[]) => {
-    const differences = inputs.flatMap(compare);
-    const count = (kind: Kind) =>
-      differences.filter(({ kinds }) => kinds.has(kind)).length;
-    return {
-      differences,
-      unexplained: differences.filter(({ kinds }) => kinds.size === 0),
-      codeSpan: count(`code span`),
-      notACharacter: count(`not a character`),
-      wrappingMarkup: count(`wrapping markup`)
-    };
+const tally = (inputs: readonly string[]) => {
+  const differences = inputs.flatMap(compare);
+  const count = (kind: Kind) =>
+    differences.filter(({ kinds }) => kinds.has(kind)).length;
+  return {
+    differences,
+    unexplained: differences.filter(({ kinds }) => kinds.size === 0),
+    codeSpan: count(`code span`),
+    notACharacter: count(`not a character`),
+    wrappingMarkup: count(`wrapping markup`)
   };
+};
 
+describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
   it(`differs on the fixtures only where it reads the neighbours differently`, () => {
     const { unexplained, codeSpan, notACharacter, wrappingMarkup } =
       tally(fixtures);

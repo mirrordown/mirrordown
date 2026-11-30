@@ -227,11 +227,13 @@ describe("span attributes: an escaped block stays text", () => {
   });
 });
 
+const table = (content: string): string => `| h |\n| - |\n| ${content} |`;
+
+const cell = (content: string): string =>
+  `<table><thead><tr><th>h</th></tr></thead><tbody><tr><td>${content}</td></tr></tbody></table>`;
+
 // In a table cell `\|` is the table's way to write a pipe, not an escape, however far up the cell is. A span plugin that rebuilds the text of an emphasis inside a cell records which characters were escaped for the plugins after it, and must not record the pipes: the spoiler plugin, which runs last, would leave the spoiler literal.
 describe("span plugins: a table cell's pipes are not escapes to the plugin that rebuilds its text", () => {
-  const table = (content: string): string => `| h |\n| - |\n| ${content} |`;
-  const cell = (content: string): string =>
-    `<table><thead><tr><th>h</th></tr></thead><tbody><tr><td>${content}</td></tr></tbody></table>`;
   const cases: Case[] = [
     [
       "del",

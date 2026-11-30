@@ -410,28 +410,34 @@ describe("ruby (remark): the transformer may meet a tree twice", () => {
   });
 });
 
-describe("ruby (sätteri): the plugin is listed first", () => {
-  const render = (input: string, rubyFirst: boolean): string =>
-    normalizeHtml(
-      markdownToHtml(input, {
-        features: { gfm: true, frontmatter: false, smartPunctuation: false },
-        mdastPlugins: rubyFirst
-          ? [satteriRuby(), satteriMark()]
-          : [satteriMark(), satteriRuby()]
-      }).html
-    );
+const renderWithMark = (input: string, rubyFirst: boolean): string =>
+  normalizeHtml(
+    markdownToHtml(input, {
+      features: { gfm: true, frontmatter: false, smartPunctuation: false },
+      mdastPlugins: rubyFirst
+        ? [satteriRuby(), satteriMark()]
+        : [satteriMark(), satteriRuby()]
+    }).html
+  );
 
+describe("ruby (sätteri): the plugin is listed first", () => {
   // Listed first, sat-ruby re-reads each block from source, so a ruby may hold other syntax. Listed later it only sees the text nodes the earlier plugin left, and a ruby whose parts that plugin already cut apart is out of reach. The guide states the order; this pins what breaking it costs.
   it("a ruby that holds a mark needs ruby first", () => {
-    expect(render("{==a==|b}", true)).toBe(
+    expect(renderWithMark("{==a==|b}", true)).toBe(
       `<p>${R("<mark>a</mark>", "b")}</p>`
     );
-    expect(render("{==a==|b}", false)).toBe("<p>{<mark>a</mark>|b}</p>");
+    expect(renderWithMark("{==a==|b}", false)).toBe(
+      "<p>{<mark>a</mark>|b}</p>"
+    );
   });
 
   it("an escaped brace opens no ruby in either order", () => {
-    expect(render("==x== \\{a|b}", true)).toBe("<p><mark>x</mark> {a|b}</p>");
-    expect(render("==x== \\{a|b}", false)).toBe("<p><mark>x</mark> {a|b}</p>");
+    expect(renderWithMark("==x== \\{a|b}", true)).toBe(
+      "<p><mark>x</mark> {a|b}</p>"
+    );
+    expect(renderWithMark("==x== \\{a|b}", false)).toBe(
+      "<p><mark>x</mark> {a|b}</p>"
+    );
   });
 });
 

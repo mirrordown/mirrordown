@@ -121,6 +121,27 @@ const checkRp = (rp: unknown): void => {
   }
 };
 
+// A copy of `node` with new children. Typed through `Custom`, which takes any node type: re-checking the spread against the original node's own type would reject children of other kinds.
+const withChildren = (node: MdastTarget, children: MdastTarget[]): Custom =>
+  // Some node types declare `position?: Position | undefined`, which `Custom`'s exact optional `position` rejects though the value is the same; listing fields instead would drop node-specific ones such as a link's `url`.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  ({ ...node, children }) as Custom;
+
+const custom = (type: string, children: MdastTarget[]): Custom => ({
+  type,
+  data: { hName: type },
+  children
+});
+
+const range = (n: MdastTarget): [number, number] | undefined => {
+  const start = n.position?.start.offset;
+  const end = n.position?.end.offset;
+  return start === undefined || end === undefined ? undefined : [start, end];
+};
+
+const rpNode = (value: string): Custom =>
+  custom(`rp`, [{ type: `text`, value }]);
+
 /**
  * Sätteri plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements with the same output as `@mirrordown/remd-ruby` and `@mirrordown/mdit-ruby`. `|` is a hard delimiter: the base and the reading are parsed as separate inline content, so no construct straddles them. Sätteri parses before plugins run, so the plugin finds rubies in each block's source and re-parses the content around them with each ruby held as a placeholder. List it before plugins that build nodes over the same text (the preset does), since nodes without a source position can't be re-read.
  */
@@ -142,11 +163,6 @@ export const satteriRuby =
       const root = markdownToMdast(text, parse);
       return `children` in root ? root.children : [];
     };
-    // A copy of `node` with new children. Typed through `Custom`, which takes any node type: re-checking the spread against the original node's own type would reject children of other kinds.
-    const withChildren = (node: MdastTarget, children: MdastTarget[]): Custom =>
-      // Some node types declare `position?: Position | undefined`, which `Custom`'s exact optional `position` rejects though the value is the same; listing fields instead would drop node-specific ones such as a link's `url`.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      ({ ...node, children }) as Custom;
     // The text nodes of a re-parsed fragment hold offsets into that fragment (`parsed`), which a plugin that runs later would read as offsets into the document. Each is rebuilt without a position, in pieces around the `pattern` matches that `swap` turns into nodes, and every piece keeps a record of its escaped characters instead, so a span scan that runs later still tells `\==` from `==`. A match `swap` declines stays text. A node `swap` built takes the attribute blocks the text goes on with, unless their `{` is escaped.
     const rebuild = (
       nodes: readonly MdastTarget[],
@@ -246,13 +262,6 @@ export const satteriRuby =
       }
       return [{ type: `text`, value: text }];
     };
-    const custom = (type: string, children: MdastTarget[]): Custom => ({
-      type,
-      data: { hName: type },
-      children
-    });
-    const rpNode = (value: string): Custom =>
-      custom(`rp`, [{ type: `text`, value }]);
     const rubyNode = (
       { base, reading }: Pick<Span, `base` | `reading`>,
       inCell: boolean
@@ -348,13 +357,6 @@ export const satteriRuby =
         const children: readonly MdastTarget[] = block.children;
         const inCell = block.type === `tableCell`;
 
-        const range = (n: MdastTarget): [number, number] | undefined => {
-          const start = n.position?.start.offset;
-          const end = n.position?.end.offset;
-          return start === undefined || end === undefined
-            ? undefined
-            : [start, end];
-        };
         const positioned = (n: MdastTarget): boolean =>
           range(n) !== undefined &&
           (!(`children` in n) || (n.children ?? []).every(positioned));

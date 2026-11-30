@@ -134,31 +134,33 @@ export interface MirrordownPreset {
   smartypants: false;
 }
 
+// A plugin with options: `true` (or unset) uses its defaults.
+const configured = <O extends object, T extends MdastRoot | HastRoot>(
+  setting: boolean | O | undefined,
+  plugin: Plugin<[O?], T>
+): Array<PluginEntry<T>> =>
+  setting === false
+    ? []
+    : setting === true || setting === undefined
+      ? [plugin]
+      : [[plugin, setting]];
+
+const on = <T extends MdastRoot | HastRoot>(
+  setting: boolean | undefined,
+  plugin: Plugin<[], T>
+): Array<PluginEntry<T>> => (setting === false ? [] : [plugin]);
+
+const handlers = (
+  setting: unknown,
+  map: Record<string, Handler>
+): Record<string, Handler> => (setting === false ? {} : map);
+
 /**
  * The full Mirrordown suite for remark and rehype. `inline-svg` is not included: it reads files from disk and runs asynchronously, so add `@mirrordown/remd-inline-svg` to `rehypePlugins` yourself where that fits.
  */
 export const mirrordown = (
   options: MirrordownOptions = {}
 ): MirrordownPreset => {
-  // A plugin with options: `true` (or unset) uses its defaults.
-  const configured = <O extends object, T extends MdastRoot | HastRoot>(
-    setting: boolean | O | undefined,
-    plugin: Plugin<[O?], T>
-  ): Array<PluginEntry<T>> =>
-    setting === false
-      ? []
-      : setting === true || setting === undefined
-        ? [plugin]
-        : [[plugin, setting]];
-  const on = <T extends MdastRoot | HastRoot>(
-    setting: boolean | undefined,
-    plugin: Plugin<[], T>
-  ): Array<PluginEntry<T>> => (setting === false ? [] : [plugin]);
-  const handlers = (
-    setting: unknown,
-    map: Record<string, Handler>
-  ): Record<string, Handler> => (setting === false ? {} : map);
-
   const gfm: Array<PluginEntry<MdastRoot>> =
     options.gfm === false ? [] : [[remarkGfm, { singleTilde: false }]];
 

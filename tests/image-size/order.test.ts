@@ -113,11 +113,12 @@ describe("image-size after a prompt's preview", () => {
   });
 });
 
+const label = (html: string): string | undefined =>
+  /aria-label="(?<label>[^"]*)"/.exec(html)?.groups?.label;
+
 // Sätteri's alerts plugin writes a title's `aria-label` when it runs, from the alt the image has then. markdown-it and remark write it later, once the image is sized.
 describe("image-size before alerts", () => {
   const input = "> [!NOTE] ![b|100](u.jpg)\n> body";
-  const label = (html: string): string | undefined =>
-    /aria-label="(?<label>[^"]*)"/.exec(html)?.groups?.label;
 
   it("markdown-it and remark label the title without the size in either order", () => {
     for (const md of [
