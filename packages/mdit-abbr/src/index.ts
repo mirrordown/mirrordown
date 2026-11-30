@@ -95,7 +95,7 @@ export const abbr: PluginSimple = (md) => {
 
     const abbreviationsRegExpText = Object.keys(abbreviations)
       .map((item) => item.slice(1))
-      .sort((a, b) => b.length - a.length)
+      .toSorted((a, b) => b.length - a.length)
       .map(escapeRE)
       .join("|");
 

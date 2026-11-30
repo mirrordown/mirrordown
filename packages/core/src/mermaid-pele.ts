@@ -132,9 +132,9 @@ const languageClass = (code: HastLike): unknown => {
     : typeof value === `string`
       ? value.split(/\s+/)
       : [];
-  return names
-    .filter((name) => typeof name === `string` && name.startsWith(`language-`))
-    .at(-1);
+  return names.findLast(
+    (name) => typeof name === `string` && name.startsWith(`language-`)
+  );
 };
 
 const textOf = (node: HastLike): string =>

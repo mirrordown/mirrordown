@@ -59,7 +59,11 @@ describe.each(delimiters)(
         baseline: twins[i].input
       }))
     )("$name", { timeout: 60_000 }, ({ input, baseline }) => {
-      const without = timed(() => off.forEach((engine) => engine(baseline)));
+      const without = timed(() => {
+        off.forEach((engine) => {
+          engine(baseline);
+        });
+      });
       let html: string[] = [];
       const withIt = timed(() => {
         html = render(input);

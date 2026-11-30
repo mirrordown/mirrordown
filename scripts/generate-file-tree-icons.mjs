@@ -202,7 +202,7 @@ const paths = Object.fromEntries(
 
 const sorted = (record) =>
   Object.fromEntries(
-    Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    Object.entries(record).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   );
 
 const json = (value) => JSON.stringify(value, null, 2);
@@ -213,7 +213,7 @@ writeFileSync(
 
 /** A Seti color, which the stylesheet turns into a \`--markdown-file-tree-<color>\` token. */
 export type FileTreeColor = ${[...colors]
-    .sort()
+    .toSorted()
     .map((color) => `"${color}"`)
     .join(` | `)};
 

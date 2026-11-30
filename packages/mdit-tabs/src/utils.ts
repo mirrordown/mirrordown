@@ -119,7 +119,7 @@ export const slugify = (text: string): string =>
 
 // content-based: same label set → same id regardless of page position
 export const groupId = (labels: string[]): string => {
-  const key = [...labels].map(slugify).sort().join("-");
+  const key = [...labels].map(slugify).toSorted().join("-");
   return djb2(key).toString(16);
 };
 

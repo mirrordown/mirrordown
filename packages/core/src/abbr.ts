@@ -95,7 +95,7 @@ export const createAbbreviationScan = (
 ): ((value: string) => AbbreviationPart[] | undefined) => {
   const terms = [...abbreviations.keys()]
     .filter((term) => term.length > 0)
-    .sort((a, b) => b.length - a.length)
+    .toSorted((a, b) => b.length - a.length)
     .map((term) => term.replaceAll(REGEX_SPECIAL, `\\$&`));
   // Without a term the pattern would match the empty string at every boundary.
   if (terms.length === 0) return () => undefined;

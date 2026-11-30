@@ -20,8 +20,8 @@ type Parent = Parameters<AfterHook>[0] | Element;
 // The `<figcaption>` of the figure an image is the content of.
 const figureCaption = (parent: Parent): Element | undefined =>
   isCaptionFigure(parent)
-    ? [...parent.children]
-        .reverse()
+    ? parent.children
+        .toReversed()
         .find(
           (child): child is Element =>
             child.type === `element` && child.tagName === `figcaption`

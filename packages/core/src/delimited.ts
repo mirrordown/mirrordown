@@ -245,7 +245,7 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
         lone.push(closer.item - 1);
       }
     }
-    for (const i of lone.reverse()) {
+    for (const i of lone.toReversed()) {
       let j = i + 1;
       while (items[j]?.kind === `closing`) j++;
       j--;

@@ -294,8 +294,12 @@ describe("nesting stops at 100 spans, so one deep run can't make Sätteri reject
     it.each(spans)(
       "%s: spans side by side are not nested, however many",
       (marker, tag) => {
-        expect(render(Array(150).fill(`${marker}a${marker}`).join(" "))).toBe(
-          `<p>${Array(150).fill(`<${tag}>a</${tag}>`).join(" ")}</p>`
+        expect(
+          render(
+            Array.from({ length: 150 }, () => `${marker}a${marker}`).join(" ")
+          )
+        ).toBe(
+          `<p>${Array.from({ length: 150 }, () => `<${tag}>a</${tag}>`).join(" ")}</p>`
         );
       }
     );

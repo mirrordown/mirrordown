@@ -57,7 +57,7 @@ const extensionFaults = (name) => {
 };
 
 const results = readdirSync(extensionsDir)
-  .sort()
+  .toSorted()
   .map(extensionFaults)
   .filter((faults) => faults !== null);
 const faults = results.flat();

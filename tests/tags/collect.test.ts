@@ -203,7 +203,9 @@ describe("createTagCollector", () => {
   it("collects names that are members of every object", () => {
     const { tags: list, add } = createTagCollector();
     const names = [`constructor`, `__proto__`, `toString`, `hasOwnProperty`];
-    names.forEach((name) => add(name));
+    names.forEach((name) => {
+      add(name);
+    });
     expect(list).toEqual(names);
   });
 
@@ -242,7 +244,9 @@ describe("createTagCollector", () => {
       "leaves the frontmatter as written for %s",
       (_name, frontmatter: Record<string, unknown>, names, expected) => {
         const { add } = createTagCollector(frontmatter);
-        names.forEach((name) => add(name));
+        names.forEach((name) => {
+          add(name);
+        });
         expect(frontmatter).toEqual(expected);
       }
     );

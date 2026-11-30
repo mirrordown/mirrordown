@@ -126,7 +126,7 @@ const slugify = (text: string): string =>
 
 // content-based: same label set → same id regardless of page position
 const labelSetId = (labels: string[]): string => {
-  const key = [...labels].map(slugify).sort().join("-");
+  const key = [...labels].map(slugify).toSorted().join("-");
   return djb2(key).toString(16);
 };
 
@@ -537,6 +537,7 @@ const splitBlockquote = (
       const extracted = extractTrailingTabHeader(child, sourceLines);
       if (extracted) {
         // Clone the child with the trailing header line removed from its nested paragraph
+        // oxlint-disable-next-line unicorn/prefer-structured-clone -- a JSON round trip drops `undefined` fields and anything that isn't plain data, where `structuredClone` would keep them or throw
         const cloned = JSON.parse(JSON.stringify(child)) as
           | BlockContent
           | DefinitionContent;

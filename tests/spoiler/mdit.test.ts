@@ -40,7 +40,7 @@ const stops = (instance: MarkdownIt, src: string): number[] => {
     return false;
   });
   instance.parseInline(src, {});
-  return [...seen].sort((a, b) => a - b);
+  return [...seen].toSorted((a, b) => a - b);
 };
 
 // markdown-it's `text` rule does not stop at `|`, so the plugin replaces it with a copy whose terminator list is markdown-it's plus `|`. The list is copied by hand. If markdown-it changes its own list, enabling spoiler would silently change where every text run breaks, and a rule keyed on the new character would stop firing. A probe rule placed straight after `text` runs exactly where `text` declined, which shows each implementation's terminators without reaching into either.

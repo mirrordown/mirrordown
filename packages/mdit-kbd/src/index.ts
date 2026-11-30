@@ -48,7 +48,7 @@ function levels(state: StateInline, pos: number): number {
     path.push([at, change]);
     at = next;
   }
-  for (const [at, change] of path.reverse()) {
+  for (const [at, change] of path.toReversed()) {
     count = change < 0 ? count + 1 : Math.max(0, count - change);
     known.set(key(at), count);
   }

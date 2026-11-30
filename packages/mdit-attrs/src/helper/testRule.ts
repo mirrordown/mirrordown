@@ -58,10 +58,11 @@ const testChild = (
   if (childTest.tag !== undefined && child.tag !== childTest.tag) {
     return { match: false, range: null };
   }
-  if (childTest.content !== undefined) {
-    if (!matches(childTest.content, child.content)) {
-      return { match: false, range: null };
-    }
+  if (
+    childTest.content !== undefined &&
+    !matches(childTest.content, child.content)
+  ) {
+    return { match: false, range: null };
   }
   if (childTest.attrChecker) {
     range = childTest.attrChecker(child.content, childTest.attrPos ?? "only");

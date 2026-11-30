@@ -8,27 +8,30 @@ async function inlineSvgImages(): Promise<void> {
     `img[src$=".svg"]:not([${DONE_ATTR}])`
   );
 
-  for (const img of images) {
-    img.setAttribute(DONE_ATTR, `1`);
-    try {
-      const res = await fetch(img.src);
-      if (!res.ok) continue;
-      const svgText = (await res.text()).trim();
+  // Each image is fetched and replaced on its own, so they are fetched at once.
+  await Promise.all(
+    Array.from(images, async (img) => {
+      img.setAttribute(DONE_ATTR, `1`);
+      try {
+        const res = await fetch(img.src);
+        if (!res.ok) return;
+        const svgText = (await res.text()).trim();
 
-      const template = document.createElement(`template`);
-      template.innerHTML = svgText;
-      const svg = template.content.querySelector(`svg`);
-      if (!svg) continue;
+        const template = document.createElement(`template`);
+        template.innerHTML = svgText;
+        const svg = template.content.querySelector(`svg`);
+        if (!svg) return;
 
-      if (img.alt) svg.setAttribute(`aria-label`, img.alt);
-      if (img.className) svg.setAttribute(`class`, img.className);
-      if (img.style.cssText) svg.setAttribute(`style`, img.style.cssText);
+        if (img.alt) svg.setAttribute(`aria-label`, img.alt);
+        if (img.className) svg.setAttribute(`class`, img.className);
+        if (img.style.cssText) svg.setAttribute(`style`, img.style.cssText);
 
-      img.replaceWith(svg);
-    } catch {
-      // Leave the img tag as-is on failure
-    }
-  }
+        img.replaceWith(svg);
+      } catch {
+        // Leave the img tag as-is on failure
+      }
+    })
+  );
 }
 
 window.addEventListener(

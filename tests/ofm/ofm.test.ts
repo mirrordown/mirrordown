@@ -82,8 +82,8 @@ const expected = new Map(
 describe("ofm", () => {
   // The ledger is only worth reading if it is complete: an example the spec adds, drops or renumbers has to be looked at.
   it("gives every example in the spec a status, and no other", () => {
-    expect([...status.keys()].sort()).toStrictEqual(
-      examples.map(({ id }) => id).sort()
+    expect([...status.keys()].toSorted()).toStrictEqual(
+      examples.map(({ id }) => id).toSorted()
     );
   });
 

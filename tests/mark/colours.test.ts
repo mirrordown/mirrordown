@@ -65,7 +65,7 @@ const SPOILER = (content: string): string =>
   `<label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">${content}</span></label>`;
 
 const inOrder = <T>(list: T[], reverse: boolean): T[] =>
-  reverse ? [...list].reverse() : list;
+  reverse ? list.toReversed() : list;
 
 describe("highlight colours beside the other span sets: the colour is the highlight's own first character", () => {
   // The presets run kbd, del, ins, mark and spoiler together. A span another set builds is a node like any other: as the highlight's first child it is not text, so it colours nothing, and inside one the colour is read as usual.

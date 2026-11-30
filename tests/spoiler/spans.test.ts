@@ -234,8 +234,8 @@ describe("spoiler: nesting stops at 50 spoilers, so one deep run can't make Sät
     });
 
     it("spoilers side by side are not nested, however many", () => {
-      expect(render(Array(80).fill("||a||").join(" "))).toBe(
-        `<p>${Array(80).fill(S("a")).join(" ")}</p>`
+      expect(render(Array.from({ length: 80 }, () => "||a||").join(" "))).toBe(
+        `<p>${Array.from({ length: 80 }, () => S("a")).join(" ")}</p>`
       );
     });
   });

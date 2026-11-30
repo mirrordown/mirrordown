@@ -122,8 +122,12 @@ const numberedLines = (
     if (before !== undefined) line.line ??= before + 1;
   }
   // A hard break can only end a paragraph that was cut after it (CommonMark has none at the end of a block), and no line follows it there.
-  if (lines.length > 1 && current.segs.length === 0) {
-    if (para.children.at(-1)?.type === "break") lines.pop();
+  if (
+    lines.length > 1 &&
+    current.segs.length === 0 &&
+    para.children.at(-1)?.type === "break"
+  ) {
+    lines.pop();
   }
   return lines;
 };

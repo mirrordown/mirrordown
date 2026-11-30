@@ -40,7 +40,7 @@ const transformer: Transformer<Root> = (tree, file) => {
     nodesToRemove.push({ parent, index });
   });
 
-  for (const { parent, index } of [...nodesToRemove].reverse()) {
+  for (const { parent, index } of nodesToRemove.toReversed()) {
     parent.children.splice(index, 1);
   }
 

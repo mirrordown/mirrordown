@@ -71,6 +71,7 @@ const promptOpen = (tokens: readonly Token[], close: number): number => {
   ) {
     return -1;
   }
+  // oxlint-disable-next-line unicorn/prefer-array-index-of -- `meta.fence` is `unknown`: `indexOf` would need a cast to `Token`, a comparison does not
   return tokens.findIndex((t) => t === meta.fence);
 };
 

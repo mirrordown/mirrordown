@@ -45,9 +45,15 @@ describe.each(sets)("hostile input through $key", ({ key, wrap, marker }) => {
 
   it.each(hostileCases(wrap, marker))("$name", ({ input }) => {
     const html: string[] = [];
-    const without = timed(() => bare.forEach((render) => render(input)));
+    const without = timed(() => {
+      bare.forEach((render) => {
+        render(input);
+      });
+    });
     const withSet = timed(() =>
-      renderers.forEach((render) => html.push(comparable(render(input))))
+      renderers.forEach((render) => {
+        html.push(comparable(render(input)));
+      })
     );
     expect(withSet - without).toBeLessThan(HOSTILE_TIME_LIMIT);
     expect(html).toStrictEqual(html.map(() => html[0]));

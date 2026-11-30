@@ -184,10 +184,7 @@ export const processCaptions = (root: Root, source: string): void => {
   ): Array<{ target: Node; line: LineContainer }> | undefined => {
     const containers: Array<{ target: Node; line: LineContainer }> = [];
     const nearest = (index: number, type: string): Node | undefined =>
-      ancestors
-        .slice(0, index)
-        .reverse()
-        .find((a) => a.type === type);
+      ancestors.slice(0, index).findLast((a) => a.type === type);
     let quotes = 0;
     const items: Node[] = [];
     for (const [index, ancestor] of ancestors.entries()) {
@@ -281,7 +278,7 @@ export const processCaptions = (root: Root, source: string): void => {
   }
 
   // Paragraphs, innermost and last first, so a figure made inside a block is in place before the block is wrapped.
-  for (const para of paragraphs.reverse()) {
+  for (const para of paragraphs.toReversed()) {
     const first = para.position?.start.line;
     if (first === undefined) continue;
     // An alert's first paragraph lost its marker line (`> [!NOTE]`) to the alert, which leaves its start there.

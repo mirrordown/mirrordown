@@ -183,11 +183,11 @@ const importers = (module) =>
   [...imports]
     .filter(([, targets]) => targets.has(module))
     .map(([other]) => other)
-    .sort(byName);
+    .toSorted(byName);
 
-const packagesOf = (module) => [...(users.get(module) ?? [])].sort(byName);
+const packagesOf = (module) => [...(users.get(module) ?? [])].toSorted(byName);
 
-const modules = [...imports.keys()].sort(byName);
+const modules = [...imports.keys()].toSorted(byName);
 const matching = modules.filter((module) => module.includes(filter));
 
 if (pkgArg !== null) {
@@ -218,7 +218,7 @@ if (pkgArg !== null) {
   console.log(
     [...sets]
       .filter((set) => existsSync(join(root, `tests`, set)))
-      .sort(byName)
+      .toSorted(byName)
       .map((set) => `tests/${set}`)
       .join(` `)
   );

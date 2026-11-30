@@ -22,8 +22,8 @@ export interface LightboxOptions {
 // The `<figcaption>` of the figure an image is the content of. The dialog's caption is a copy of its children, taken once every trigger is in place, so a lightbox image inside the caption is a trigger in the copy too.
 const figureCaption = (parent: Root | Element): Element | undefined =>
   isCaptionFigure(parent)
-    ? [...parent.children]
-        .reverse()
+    ? parent.children
+        .toReversed()
         .find(
           (child): child is Element =>
             child.type === "element" && child.tagName === "figcaption"

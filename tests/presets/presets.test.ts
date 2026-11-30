@@ -98,10 +98,10 @@ describe("presets", () => {
         const shared = render({ mermaidPele });
         const inputs = fixtureCases.map(({ input }) => input);
         const forwards = inputs.map((input) => shared(input));
-        const backwards = [...inputs]
-          .reverse()
+        const backwards = inputs
+          .toReversed()
           .map((input) => shared(input))
-          .reverse();
+          .toReversed();
         expect(backwards).toEqual(forwards);
       });
 

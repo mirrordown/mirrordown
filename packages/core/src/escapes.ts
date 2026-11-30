@@ -237,7 +237,9 @@ export const maskTreeEscapes = (
   ): void => {
     visit(node, parent, inTableCell);
     const inside = inTableCell || node.type === `tableCell`;
-    node.children?.forEach((child) => walk(child, visit, node, inside));
+    node.children?.forEach((child) => {
+      walk(child, visit, node, inside);
+    });
   };
   walk(tree, (node, parent, inTableCell) => {
     if (node.type !== `text` || typeof node.value !== `string`) return;

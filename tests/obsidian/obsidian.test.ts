@@ -109,11 +109,11 @@ const facts: readonly {
     name: `blocks`,
     why: `a link to a block finds the same identifiers its author can link to in Obsidian`,
     // Which identifiers a page has, not which element holds each: Obsidian records a source range, and here an identifier is an element's id.
-    obsidian: ({ blocks }) => [...blocks].sort(),
+    obsidian: ({ blocks }) => [...blocks].toSorted(),
     ours: (html) =>
       [...html.matchAll(/<[a-z][^>]*\sid="\^(?<id>[^"]*)"/g)]
         .map(([, id]) => text(id ?? ``))
-        .sort()
+        .toSorted()
   }
 ];
 

@@ -193,7 +193,7 @@ export const removeCjkBreaks = (
     const kept = new Set<number>();
     let shift = 0;
     let next = 0;
-    for (const index of [...escaped].sort((a, b) => a - b)) {
+    for (const index of [...escaped].toSorted((a, b) => a - b)) {
       while (next < removed.length && removed[next]!.start < index) {
         shift += removed[next]!.end - removed[next]!.start;
         next++;
