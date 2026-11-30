@@ -6,6 +6,12 @@
 
 
 
+
+## 0.3.1
+<sub>2026-11-30</sub>
+
+- *(patch)* Updated dependency `@mirrordown/core` v0.4.0
+
 ## 0.3.0
 <sub>2026-11-24</sub>
 
