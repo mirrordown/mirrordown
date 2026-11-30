@@ -10,7 +10,7 @@ const svgs = [
   )
 ];
 const idsOf = (svg: string): string[] =>
-  [...svg.matchAll(/\sid="([^"]+)"/g)].map(([, id = ``]) => id);
+  [...svg.matchAll(/\sid="(?<id>[^"]+)"/g)].map(([, id = ``]) => id);
 const all = svgs.flatMap(idsOf);
 
 // An inline SVG's ids are the page's ids: a gradient or clip path is found by `url(#id)` in the whole document. So the generator names every id after the plugin and the icon, which keeps two icons, or an icon and the page it is on, from finding each other's definitions.
@@ -30,7 +30,7 @@ describe(`tab-icons: the built-in icons' ids`, () => {
     for (const svg of svgs) {
       const ids = new Set(idsOf(svg));
       const references = [
-        ...svg.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/g)
+        ...svg.matchAll(/url\(#(?<url>[^)]+)\)|href="#(?<href>[^"]+)"/g)
       ].map(([, url, href]) => url ?? href ?? ``);
       expect(references.filter((id) => !ids.has(id))).toEqual([]);
     }

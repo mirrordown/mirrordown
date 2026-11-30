@@ -63,17 +63,17 @@ const facts: readonly {
     why: `the tags a page shows are the tags its author sees in Obsidian`,
     obsidian: ({ tags }) => tags,
     ours: (html) =>
-      [...html.matchAll(/<a class="tag" href="[^"]*">#([^<]*)<\/a>/g)].map(
-        ([, name]) => name
-      )
+      [
+        ...html.matchAll(/<a class="tag" href="[^"]*">#(?<name>[^<]*)<\/a>/g)
+      ].map(([, name]) => name)
   },
   {
     name: `highlights`,
     why: `the same text is highlighted`,
     obsidian: ({ highlights }) => highlights.map((mark) => text(mark)),
     ours: (html) =>
-      [...html.matchAll(/<mark\b[^>]*>([\s\S]*?)<\/mark>/g)].map(([, inner]) =>
-        text(inner ?? ``)
+      [...html.matchAll(/<mark\b[^>]*>(?<inner>[\s\S]*?)<\/mark>/g)].map(
+        ([, inner]) => text(inner ?? ``)
       )
   },
   {
@@ -82,9 +82,12 @@ const facts: readonly {
     obsidian: ({ callouts }) => callouts,
     // An alert is a `<div>`, or a `<details>` when foldable, open for `+`.
     ours: (html) =>
-      [...html.matchAll(/<(div|details) class="markdown-alert"([^>]*)>/g)].map(
-        ([, tag, rest]) =>
-          tag === `div` ? `` : /\sopen\b/.test(rest ?? ``) ? `+` : `-`
+      [
+        ...html.matchAll(
+          /<(?<tag>div|details) class="markdown-alert"(?<rest>[^>]*)>/g
+        )
+      ].map(([, tag, rest]) =>
+        tag === `div` ? `` : /\sopen\b/.test(rest ?? ``) ? `+` : `-`
       )
   },
   {
@@ -96,7 +99,7 @@ const facts: readonly {
     ours: (html) =>
       [
         ...html.matchAll(
-          /<li class="[^"]*\btask-list-item\b[^"]*"(?: data-task="([^"]*)")?[^>]*>\s*(?:<p>)?\s*<input type="checkbox"( checked)?/g
+          /<li class="[^"]*\btask-list-item\b[^"]*"(?: data-task="(?<marker>[^"]*)")?[^>]*>\s*(?:<p>)?\s*<input type="checkbox"(?<checked> checked)?/g
         )
       ].map(([, marker, checked]) =>
         marker === undefined ? (checked ? `x` : ` `) : text(marker)
@@ -108,7 +111,7 @@ const facts: readonly {
     // Which identifiers a page has, not which element holds each: Obsidian records a source range, and here an identifier is an element's id.
     obsidian: ({ blocks }) => [...blocks].sort(),
     ours: (html) =>
-      [...html.matchAll(/<[a-z][^>]*\sid="\^([^"]*)"/g)]
+      [...html.matchAll(/<[a-z][^>]*\sid="\^(?<id>[^"]*)"/g)]
         .map(([, id]) => text(id ?? ``))
         .sort()
   }

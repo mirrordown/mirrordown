@@ -117,7 +117,7 @@ describe("image-size after a prompt's preview", () => {
 describe("image-size before alerts", () => {
   const input = "> [!NOTE] ![b|100](u.jpg)\n> body";
   const label = (html: string): string | undefined =>
-    /aria-label="([^"]*)"/.exec(html)?.[1];
+    /aria-label="(?<label>[^"]*)"/.exec(html)?.groups?.label;
 
   it("markdown-it and remark label the title without the size in either order", () => {
     for (const md of [

@@ -52,7 +52,7 @@ describe("lightbox + inline-svg: in the supported order, the trigger and the dia
   it("markdown-it (inline-svg, then lightbox), remark and Sätteri (lightbox, then inline-svg) agree", async () => {
     const html = markdownIt(inlineSvg, lightbox);
     expect(html).toMatch(
-      /^<p><button type="button" class="markdown-lightbox-trigger" command="show-modal" commandfor="(markdown-lightbox-[a-z0-9]+)"><svg [^]*<\/svg><\/button><\/p><dialog id="\1" class="markdown-lightbox" closedby="any"><button type="button" class="markdown-lightbox-close" command="close" commandfor="\1" aria-label="Close image"><svg [^]*<\/svg><\/button><\/dialog>$/
+      /^<p><button type="button" class="markdown-lightbox-trigger" command="show-modal" commandfor="(?<id>markdown-lightbox-[a-z0-9]+)"><svg [^]*<\/svg><\/button><\/p><dialog id="\k<id>" class="markdown-lightbox" closedby="any"><button type="button" class="markdown-lightbox-close" command="close" commandfor="\k<id>" aria-label="Close image"><svg [^]*<\/svg><\/button><\/dialog>$/
     );
     expect(html).not.toContain(`<img`);
     await expect(remark(rehypeLightbox, rehypeInlineSvg)).resolves.toBe(html);

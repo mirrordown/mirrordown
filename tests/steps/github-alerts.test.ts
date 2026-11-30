@@ -82,7 +82,7 @@ describe("steps + github-alerts: an alert nested in a body stays in the body", (
       const html = render(input);
       expect(html).toBe(first);
       expect(html).toMatch(
-        /<div class="markdown-steps-body">(<p>Do this\.<\/p>)?<div class="markdown-alert" data-alert="note">.*<\/div><\/li><\/ol>$/s
+        /<div class="markdown-steps-body">(?:<p>Do this\.<\/p>)?<div class="markdown-alert" data-alert="note">.*<\/div><\/li><\/ol>$/s
       );
     });
   });

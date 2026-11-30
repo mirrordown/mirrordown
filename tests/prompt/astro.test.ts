@@ -69,7 +69,7 @@ describe.each(processors)("prompt in Astro's %s processor", (_, create) => {
     expect(code).toContain(`data-service="cursor"`);
     // The form carries the prompt as written; Astro may encode its backticks when it writes the attribute again.
     expect(code).toMatch(
-      /name="text" value="# Task\n\nRead (`|&#x60;)README\.md(`|&#x60;)\."/
+      /name="text" value="# Task\n\nRead (?:`|&#x60;)README\.md(?:`|&#x60;)\."/
     );
   });
 });

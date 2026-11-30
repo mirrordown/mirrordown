@@ -61,7 +61,7 @@ describe("lightbox + caption: a captioned lightbox image's trigger is the figure
     const html = render(captioned);
     expect(html).toBe(first);
     expect(html).toMatch(
-      /^<figure class="markdown-caption"><button type="button" class="markdown-lightbox-trigger" command="show-modal" commandfor="(markdown-lightbox-[a-z0-9]+)"><img src="lighthouse.jpg" alt="A lighthouse"><\/button><figcaption>The <em>Point Reyes<\/em> light<\/figcaption><\/figure><dialog id="\1"/
+      /^<figure class="markdown-caption"><button type="button" class="markdown-lightbox-trigger" command="show-modal" commandfor="(?<id>markdown-lightbox-[a-z0-9]+)"><img src="lighthouse.jpg" alt="A lighthouse"><\/button><figcaption>The <em>Point Reyes<\/em> light<\/figcaption><\/figure><dialog id="\k<id>"/
     );
   });
 });
@@ -141,7 +141,8 @@ describe("lightbox + caption: with `caption: true`, a lightbox image inside the 
   it.each(all)("$engine", ({ render }) => {
     const html = render(nested);
     expect(html).toBe(first);
-    const inFigure = /<figcaption>(.*)<\/figcaption>/.exec(html)?.[1];
+    const inFigure = /<figcaption>(?<caption>.*)<\/figcaption>/.exec(html)
+      ?.groups?.caption;
     expect(inFigure).toMatch(
       /^cap with <button type="button" class="markdown-lightbox-trigger" command="show-modal" commandfor="markdown-lightbox-[a-z0-9]+"><img src="y\.jpg" alt="b"><\/button> and <button /
     );

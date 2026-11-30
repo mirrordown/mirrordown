@@ -24,7 +24,7 @@ const fixtureCases = readdirSync(testsDir)
       .filter(
         (file) =>
           file.endsWith(".md") &&
-          !/-(mdit|remd|gfm|html|no-icons)\.md$/.test(file) &&
+          !/-(?:mdit|remd|gfm|html|no-icons)\.md$/.test(file) &&
           existsSync(
             join(testsDir, feature, "expected", file.replace(/\.md$/, ".html"))
           )

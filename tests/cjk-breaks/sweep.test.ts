@@ -47,14 +47,16 @@ const visible = (html: string, index: number, step: -1 | 1): string => {
         return String.fromCodePoint(codePointBefore(html, i)!);
       }
       const start = html.lastIndexOf(`<`, i - 1);
-      const annotation = /^<\/(rt|rp)>$/.exec(html.slice(start, i))?.[1];
+      const annotation = /^<\/(?<tag>rt|rp)>$/.exec(html.slice(start, i))
+        ?.groups?.tag;
       i = annotation ? html.lastIndexOf(`<${annotation}`, start) : start;
     } else {
       if (i >= html.length) return ``;
       if (html.charAt(i) !== `<`) {
         return String.fromCodePoint(html.codePointAt(i)!);
       }
-      const annotation = /^<(rt|rp)[\s>]/.exec(html.slice(i, i + 4))?.[1];
+      const annotation = /^<(?<tag>rt|rp)[\s>]/.exec(html.slice(i, i + 4))
+        ?.groups?.tag;
       const close = annotation ? `</${annotation}>` : `>`;
       const end = html.indexOf(close, i);
       if (end < 0) return ``;

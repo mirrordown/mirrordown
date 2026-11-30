@@ -40,7 +40,7 @@ const engines = [
 const labels = (html: string): string[] =>
   [
     ...normalizeHtml(html).matchAll(
-      /<label class="markdown-tabs-label"[^>]*>(.*?)<\/label>(?=<input|<\/div>)/g
+      /<label class="markdown-tabs-label"[^>]*>(?<label>.*?)<\/label>(?=<input|<\/div>)/g
     )
   ].map(([, label = ``]) => label.replaceAll(/<svg\b.*?<\/svg>/g, `<svg/>`));
 

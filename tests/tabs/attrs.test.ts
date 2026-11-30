@@ -187,9 +187,9 @@ describe("tabs + attrs: tabs and attrs coexist without interference", () => {
 // A block on a line of its own in a panel goes on the block it's written after, inside the panel: the panel's `>` makes the tab, and markdown-it reads the panel's body without it. A header lazily continuing the panel's last paragraph doesn't change that.
 describe("tabs + attrs: a block on a line of its own in a panel", () => {
   const panel = (html: string) =>
-    /<section class="markdown-tabs-panel"[^>]*>(.*?)<\/section>/s.exec(
+    /<section class="markdown-tabs-panel"[^>]*>(?<content>.*?)<\/section>/s.exec(
       html
-    )?.[1];
+    )?.groups?.content;
   const cases: [string, string, string][] = [
     [
       "goes on the paragraph",

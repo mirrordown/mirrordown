@@ -12,7 +12,9 @@ const code = stylesheet.replaceAll(/\/\*[\s\S]*?\*\//g, ``);
 
 // The selector and body of every style rule: the text before each `{` that opens a block and is not an at-rule, and what the block holds.
 const rules = [
-  ...code.matchAll(/(?<=^|[;{}])\s*([^;{}@]+?)\s*\{([^{}]*)\}/g)
+  ...code.matchAll(
+    /(?<=^|[;{}])\s*(?<selector>[^;{}@]+?)\s*\{(?<body>[^{}]*)\}/g
+  )
 ].map(([, selector = ``, body = ``]) => ({ selector, body }));
 const bodyOf = (selector: string): string =>
   rules.find((rule) => rule.selector === selector)?.body ?? ``;

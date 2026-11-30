@@ -338,18 +338,18 @@ const engines: [string, (src: string) => string][] = [
 
 // A group's labels, and the radio name its inputs share.
 const groups = (html: string) =>
-  [...html.matchAll(/<div class="markdown-tabs-labels">(.*?)<\/div>/g)].map(
-    ([, strip = ""]) => ({
-      labels: [...strip.matchAll(/<label[^>]*>(.*?)<\/label>/g)].map(
-        ([, label]) => label
-      ),
-      names: [
-        ...new Set(
-          [...strip.matchAll(/name="([^"]+)"/g)].map(([, name]) => name)
-        )
-      ]
-    })
-  );
+  [
+    ...html.matchAll(/<div class="markdown-tabs-labels">(?<strip>.*?)<\/div>/g)
+  ].map(([, strip = ""]) => ({
+    labels: [...strip.matchAll(/<label[^>]*>(?<label>.*?)<\/label>/g)].map(
+      ([, label]) => label
+    ),
+    names: [
+      ...new Set(
+        [...strip.matchAll(/name="(?<name>[^"]+)"/g)].map(([, name]) => name)
+      )
+    ]
+  }));
 
 // Block ids number the document's groups in the order they open, so groups with the same labels never share radio names: shared names would let one group's tabs switch the other's.
 describe("steps + tabs: identical tab groups in two steps stay independent", () => {

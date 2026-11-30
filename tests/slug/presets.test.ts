@@ -3,7 +3,7 @@ import { engines } from "../presets/engines.js";
 
 // A heading's id is made from the text a reader sees. remark and Sätteri read that off the rendered tree; markdown-it reads it off its tokens, where each inline plugin decides what its tokens hold. A link to `#press-ctrl-now` has to land in every engine, so each inline set's syntax goes through the three presets here: a new set whose markdown-it tokens keep text somewhere the slug does not look, or that renders text the tree does not have, fails this.
 const ids = (html: string): string[] =>
-  [...html.matchAll(/<h\d[^>]*\sid="([^"]*)"/g)].map(([, id = ``]) => id);
+  [...html.matchAll(/<h\d[^>]*\sid="(?<id>[^"]*)"/g)].map(([, id = ``]) => id);
 
 const cases: [set: string, input: string, id: string][] = [
   [`kbd`, `## Press [[Ctrl]] now`, `press-ctrl-now`],

@@ -2,7 +2,7 @@ export function parseCases(
   fixtureMd: string
 ): Array<{ name: string; input: string }> {
   const sections: Array<{ name: string; input: string }> = [];
-  const pattern = /<!--\s*@case:\s*(.+?)\s*-->/g;
+  const pattern = /<!--\s*@case:\s*(?<name>.+?)\s*-->/g;
   let lastName = "";
   let lastEnd = 0;
 
@@ -13,7 +13,7 @@ export function parseCases(
         input: fixtureMd.slice(lastEnd, match.index).trim()
       });
     }
-    lastName = match[1].trim();
+    lastName = match.groups!.name.trim();
     lastEnd = match.index + match[0].length;
   }
 
@@ -81,7 +81,7 @@ export function parseFixture(
 ): Array<{ name: string; input: string; expected: string }> {
   const split = (content: string): Array<{ name: string; content: string }> => {
     const sections: Array<{ name: string; content: string }> = [];
-    const pattern = /<!--\s*@case:\s*(.+?)\s*-->/g;
+    const pattern = /<!--\s*@case:\s*(?<name>.+?)\s*-->/g;
     let lastName = "";
     let lastEnd = 0;
 
@@ -92,7 +92,7 @@ export function parseFixture(
           content: content.slice(lastEnd, match.index).trim()
         });
       }
-      lastName = match[1].trim();
+      lastName = match.groups!.name.trim();
       lastEnd = match.index + match[0].length;
     }
 
