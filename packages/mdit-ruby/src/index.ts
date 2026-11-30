@@ -11,7 +11,7 @@ export interface RubyOptions {
 }
 
 // The grammar the three engines share: `{`, a base (no `|`, `{`, `}` or line ending, though it may start with `{`), `|`, a reading (no `}` or line ending), `}`. A ruby never crosses a line or another brace group, so prose braces and an attribute block before a ruby (`{.a}{b|c}`) are left alone.
-const RUBY = /\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/y;
+const RUBY = /\{(?<base>[^|}\r\n][^|{}\r\n]*)\|(?<reading>[^}\r\n]+)\}/y;
 // Spaces and tabs around a base or a reading are not part of it, as a paragraph's are not; one that is nothing but whitespace is kept.
 const tidy = (text: string): string =>
   text.replaceAll(/^[ \t]+|[ \t]+$/g, "") || text;
@@ -36,8 +36,8 @@ function makeRule(rp: [string, string] | undefined) {
       return true;
     }
 
-    const baseText = tidy(match[1]);
-    const rubyText = tidy(match[2]);
+    const baseText = tidy(match.groups!.base);
+    const rubyText = tidy(match.groups!.reading);
 
     const pushInline = (content: string): void => {
       const tokens: Token[] = [];

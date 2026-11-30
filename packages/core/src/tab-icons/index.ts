@@ -10,7 +10,7 @@ export type { TabIcon, TabIconsOptions };
 export const TAB_ICON_CLASS = "markdown-tab-icon";
 
 // A marker at the start of a label: `[!keyword]`, then spaces.
-const MARKER = /^\[!([^\]\s]+)\][ \t]*/;
+const MARKER = /^\[!(?<keyword>[^\]\s]+)\][ \t]*/;
 
 // The marker that turns matching off for one label.
 const NONE = `none`;
@@ -102,7 +102,13 @@ export const createTabIconResolver = (
   );
 
   const matchText = (label: string): TabIcon | undefined => {
-    const words = [label, label.replaceAll(/([a-z0-9])([A-Z])/g, `$1 $2`)];
+    const words = [
+      label,
+      label.replaceAll(
+        /(?<lower>[a-z0-9])(?<upper>[A-Z])/g,
+        `$<lower> $<upper>`
+      )
+    ];
     const keyword = keywords.find(([pattern]) =>
       words.some((word) => pattern.test(word))
     );
@@ -119,7 +125,7 @@ export const createTabIconResolver = (
 
   return (label, lead = label) => {
     const marker = MARKER.exec(label);
-    const keyword = marker?.[1]?.toLowerCase();
+    const keyword = marker?.groups?.keyword?.toLowerCase();
     if (
       marker &&
       keyword &&

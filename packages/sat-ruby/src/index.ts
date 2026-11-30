@@ -58,8 +58,9 @@ const INLINE_BLOCKS = new Set([
 // Nodes whose source is not inline content: a ruby inside them is left alone (an image label is alt text, which stays verbatim).
 const OPAQUE = new Set([`inlineCode`, `inlineMath`, `html`, `image`]);
 // The grammar remd-ruby's tokenizer and mdit-ruby's rule share: `{`, a base (no `|`, `{`, `}` or line ending, though it may start with `{`), `|`, a reading (no `}` or line ending), `}`.
-const RUBY = /^\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/;
-const RUBY_IN_TEXT = /\{([^|}\r\n][^|{}\r\n]*)\|([^}\r\n]+)\}/g;
+const RUBY = /^\{(?<base>[^|}\r\n][^|{}\r\n]*)\|(?<reading>[^}\r\n]+)\}/;
+const RUBY_IN_TEXT =
+  /\{(?<base>[^|}\r\n][^|{}\r\n]*)\|(?<reading>[^}\r\n]+)\}/g;
 const MAYBE_RUBY = /\{[^|{}\r\n]+\|[^}\r\n]+\}/;
 // A ruby's stand-in while its surroundings are re-parsed. The outer characters are punctuation, as the braces they replace are, so emphasis beside a ruby flanks the way it does in the other engines; the private-use characters inside keep the pair from matching anything an author would write.
 const OPEN = `⸨${String.fromCharCode(0xe0_00)}`;
@@ -98,8 +99,8 @@ const findSpans = (
     spans.push({
       start: i,
       end: i + match[0].length,
-      base: baseOf(match[1] ?? ``, inCell),
-      reading: match[2] ?? ``
+      base: baseOf(match.groups?.base ?? ``, inCell),
+      reading: match.groups?.reading ?? ``
     });
     i += match[0].length - 1;
   }
@@ -288,8 +289,8 @@ export const satteriRuby =
             ? undefined
             : rubyNode(
                 {
-                  base: baseOf(match[1] ?? ``, inCell),
-                  reading: match[2] ?? ``
+                  base: baseOf(match.groups?.base ?? ``, inCell),
+                  reading: match.groups?.reading ?? ``
                 },
                 inCell
               ),

@@ -107,8 +107,9 @@ export const remarkGithubAlerts: Plugin<[AlertOptions?], Root> = (
 };
 
 // The icons in icons.ts are fixed Lucide SVGs: elements with quoted attributes and explicit closing tags, no text. They become hast elements rather than a `raw` node, which rehype-stringify escapes unless `allowDangerousHtml` is on.
-const SVG_TAG = /<(\/?)([a-zA-Z]+)((?:\s+[^\s=/>]+="[^"]*")*)\s*>/g;
-const SVG_ATTRIBUTE = /([^\s=]+)="([^"]*)"/g;
+const SVG_TAG =
+  /<(?<closing>\/?)(?<tagName>[a-zA-Z]+)(?<attributes>(?:\s+[^\s=/>]+="[^"]*")*)\s*>/g;
+const SVG_ATTRIBUTE = /(?<name>[^\s=]+)="(?<value>[^"]*)"/g;
 const svgToHast = (svgString: string): Element | undefined => {
   const roots: Element[] = [];
   const open: Element[] = [];

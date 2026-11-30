@@ -98,8 +98,8 @@ const PREFIX = /^(?:[├└┣┗╰`+|][─━-]+ ?|[│┃|]|[-*+] |\s)*/u;
 const SUMMARY = /^\d+ (?:director(?:y|ies)|files?)(?:, \d+ files?)?$/;
 // A comment: `#` or `//` after a space, followed by a space or nothing. Both patterns look at one space before their marker, not at the run of them: a `\s+` is tried again from every space of a long run, which takes the square of its length.
 const COMMENT = /(?<=\s)(?:#|\/\/)(?=\s|$)/;
-const STATUS = /\s\[([AMDRUI])\]$/;
-const HIGHLIGHT = /^\*\*(.+)\*\*$/;
+const STATUS = /\s\[(?<status>[AMDRUI])\]$/;
+const HIGHLIGHT = /^\*\*(?<name>.+)\*\*$/;
 const PLACEHOLDER = /^(?:\.{3}|…)$/;
 const COLLAPSED = /\/(?:\.{3}|…)$/;
 
@@ -135,11 +135,11 @@ const parseRow = (line: string): Row | undefined => {
   let status: FileTreeStatus | undefined;
   const statusAt = STATUS.exec(rest);
   if (statusAt) {
-    status = STATUSES.get(statusAt[1] ?? ``);
+    status = STATUSES.get(statusAt.groups?.status ?? ``);
     rest = rest.slice(0, statusAt.index).trimEnd();
   }
   const highlighted = HIGHLIGHT.exec(rest);
-  let name = (highlighted?.[1] ?? rest).trim();
+  let name = (highlighted?.groups?.name ?? rest).trim();
   if (PLACEHOLDER.test(name)) {
     return {
       name: `…`,

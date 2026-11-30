@@ -65,7 +65,9 @@ export const mermaidSvg = (
     ...open
       .slice(4, selfClosing ? -2 : -1)
       // Every attribute the tag has is kept, or rewriting the tag would delete it: a value may also be unquoted or missing, and nothing has to separate an attribute from the quote that closes the one before it.
-      .matchAll(/([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)
+      .matchAll(
+        /(?<name>[^\s=/"'>]+)(?:\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^\s"'>]+)))?/g
+      )
   ].map(([, name = ``, double, single, bare = ``]): MermaidAttribute => [
     name,
     // A single-quoted, unquoted or missing value is written back in double quotes.

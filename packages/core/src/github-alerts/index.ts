@@ -10,9 +10,9 @@ import { carryEscapes, textEscapes, type TextLikeNode } from "../escapes.js";
 export { ALERT_ALIASES, DEFAULT_TITLE, ICONS };
 export type { AlertOptions, AlertType };
 
-// Groups: 1=identifier, 2=metadata (after `|`), 3=foldable marker (+/-). Neither the identifier nor the metadata crosses a line ending: markdown-it ends its text token there, so a marker that did would be one in remark and Sätteri only. After the marker comes whitespace or the end of the text: `[!NOTE]x` and `[!NOTE]-x` are no markers, and the quote stays a quote, as it does in Obsidian and on GitHub.
+// Groups: the identifier, the metadata (after `|`) and the foldable marker (+/-). Neither the identifier nor the metadata crosses a line ending: markdown-it ends its text token there, so a marker that did would be one in remark and Sätteri only. After the marker comes whitespace or the end of the text: `[!NOTE]x` and `[!NOTE]-x` are no markers, and the quote stays a quote, as it does in Obsidian and on GitHub.
 const MARKER_RE =
-  /^\[!([^\]|\r\n]+)(?:\|([^\]\r\n]*))?\]([+-])?(?=[ \t\r\n]|$)/;
+  /^\[!(?<keyword>[^\]|\r\n]+)(?:\|(?<metadata>[^\]\r\n]*))?\](?<fold>[+-])?(?=[ \t\r\n]|$)/;
 
 /** An alert marker (`[!TYPE|metadata]+`) at the start of a text, split into its parts. */
 export interface AlertMarker {

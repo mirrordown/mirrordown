@@ -17,7 +17,7 @@ interface AbbrStateCore extends StateCore {
   env: { abbreviations?: Record<string, string> };
 }
 
-const ESCAPE_RE = /\\(.)/g;
+const ESCAPE_RE = /\\(?<escaped>.)/g;
 
 const isText = (token: Token): boolean =>
   token.type === "text" || token.type === "text_special";
@@ -59,7 +59,7 @@ const abbrDefinition: RuleBlock = (
 
   const label = state.src
     .slice(labelStart, labelEnd)
-    .replaceAll(ESCAPE_RE, "$1")
+    .replaceAll(ESCAPE_RE, "$<escaped>")
     .trim();
   const title = state.src.slice(labelEnd + 2, max).trim();
 
