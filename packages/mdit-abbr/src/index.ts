@@ -142,10 +142,9 @@ export const abbr: PluginSimple = (md) => {
             nodes.push(textToken);
           }
         };
-        let match: RegExpExecArray | null;
         let pos = 0;
 
-        while ((match = regExp.exec(text))) {
+        for (let match = regExp.exec(text); match; match = regExp.exec(text)) {
           const [, before, word, after] = match;
           const wordStart = match.index + before.length;
 
@@ -168,11 +167,12 @@ export const abbr: PluginSimple = (md) => {
 
         pushText(pos, text.length);
 
-        token.children = children = [
+        children = [
           ...children.slice(0, index),
           ...nodes,
           ...children.slice(end)
         ];
+        token.children = children;
       }
     }
   };

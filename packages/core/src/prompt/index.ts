@@ -246,7 +246,7 @@ const icon = (svg: string, state?: string): string =>
  * Characters that show as nothing, or that reorder the text around them, which can hide instructions in a prompt a reader would hand on without seeing: zero-width and other invisible characters, bidirectional controls, Unicode tags (which spell out ASCII no one sees) and the variation selectors past the first sixteen. The zero-width joiner and the first sixteen selectors are left out, because emoji are built with them.
  */
 export const PROMPT_HIDDEN =
-  /[\u00AD\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\u3164\uFEFF\uFFA0\u{E0000}-\u{E007F}]|\u034F|[\u{E0100}-\u{E01EF}]/gu;
+  /[\u00AD\u061C\u115F\u1160\u180E\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\u3164\uFEFF\uFFA0\u{E0000}-\u{E007F}]|\u034F|\u17B4|\u17B5|[\u{E0100}-\u{E01EF}]/gu;
 
 // Each invisible character in the markdown view's HTML, in a mark the stylesheet labels with its code point. The character stays inside, so what's copied from the view is unchanged.
 const markHidden = (html: string): string =>

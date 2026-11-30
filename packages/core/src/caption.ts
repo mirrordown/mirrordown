@@ -191,6 +191,7 @@ export const processCaptions = (root: Root, source: string): void => {
     let quotes = 0;
     const items: Node[] = [];
     for (const [index, ancestor] of ancestors.entries()) {
+      // oxlint-disable-next-line no-loop-func -- only called in this iteration's `switch`
       const quote = (target: Node | undefined): void => {
         containers.push({
           target: target ?? ancestor,
@@ -211,8 +212,9 @@ export const processCaptions = (root: Root, source: string): void => {
         }
         // A step body (Sätteri renders it as `stepsBody` inside its item).
         case `stepsItem`: {
-          if (!(ancestor.children ?? []).some((c) => c.type === `stepsBody`))
+          if (!(ancestor.children ?? []).some((c) => c.type === `stepsBody`)) {
             quote(nearest(index, `stepsList`));
+          }
           break;
         }
         case `stepsBody`: {
@@ -308,7 +310,6 @@ export const processCaptions = (root: Root, source: string): void => {
 
     // A paragraph that is a caption: it captions the block right before it, on the line above.
     if (captionLineAt(0) !== undefined) {
-      const parent = parents.get(para);
       const siblings = parent?.children ?? [];
       const before = siblings[siblings.indexOf(para) - 1];
       const above = sourceLines[start - 2];

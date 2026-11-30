@@ -330,8 +330,9 @@ export const caption: PluginSimple = (md) => {
       }
       // A body left without rows goes too, as remark leaves it out.
       if (first === 0) {
-        for (let i = index; i < close; i++)
+        for (let i = index; i < close; i++) {
           if (tokens[i]!.type.startsWith(`tbody_`)) dropped.add(tokens[i]!);
+        }
       }
       wrap(token, tokens[close]!, captionChildren(captionLines), author);
       captioned.add(token);
@@ -362,8 +363,11 @@ export const caption: PluginSimple = (md) => {
         if (text?.type !== `text` || !startsCaption(text.content)) {
           return undefined;
         }
-        const before = numbered[i]!.breaks;
-        return [start + before, open.map![1] - 1 - (breaks - before)]
+        const breaksBefore = numbered[i]!.breaks;
+        return [
+          start + breaksBefore,
+          open.map![1] - 1 - (breaks - breaksBefore)
+        ]
           .map((line) => context.lines[line] ?? ``)
           .find(isCaptionLine);
       };
@@ -425,7 +429,9 @@ export const caption: PluginSimple = (md) => {
         const { target } = segment;
         if (target === open) {
           // An image alone is the figure's content; otherwise the paragraph shows, even in a tight list.
-          open.hidden = close.hidden = onlyImages(head);
+          const hidden = onlyImages(head);
+          open.hidden = hidden;
+          close.hidden = hidden;
           wrap(open, close, children, properties);
         } else {
           wrap(

@@ -74,12 +74,8 @@ const expected = new Map(
   readFileSync(expectedPath, "utf8")
     .split(/<!--\s*@case:\s*example-(\S+)\s*-->/)
     .slice(1)
-    .reduce<[string, string][]>(
-      (pairs, part, index, parts) =>
-        index % 2 === 0
-          ? [...pairs, [part, normalizeHtml(parts[index + 1] ?? ``)]]
-          : pairs,
-      []
+    .flatMap<[string, string]>((part, index, parts) =>
+      index % 2 === 0 ? [[part, normalizeHtml(parts[index + 1] ?? ``)]] : []
     )
 );
 

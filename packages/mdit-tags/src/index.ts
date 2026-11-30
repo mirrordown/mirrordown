@@ -94,9 +94,9 @@ export const tags: PluginWithOptions<TagsOptions> = (md, options) => {
         let base = 0;
         const pushText = (from: number, to: number): void => {
           for (let child = run[at]; child !== undefined; child = run[at]) {
-            const end = base + child.content.length;
+            const childEnd = base + child.content.length;
             const start = Math.max(from, base);
-            const stop = Math.min(to, end);
+            const stop = Math.min(to, childEnd);
             if (start < stop) {
               const text = new state.Token(child.type, ``, 0);
               text.content = child.content.slice(start - base, stop - base);
@@ -105,9 +105,9 @@ export const tags: PluginWithOptions<TagsOptions> = (md, options) => {
               out.push(text);
             }
             // A token that goes on past this piece holds the start of the next one.
-            if (end > to) return;
+            if (childEnd > to) return;
             at++;
-            base = end;
+            base = childEnd;
           }
         };
         let offset = 0;

@@ -229,16 +229,16 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
     frames: TabFrame[],
     startLine: number,
     endLine: number,
-    containerClass: string
+    tabsClass: string
   ): void {
-    emitFrames(state, frames, 0, containerClass, startLine, endLine);
+    emitFrames(state, frames, 0, tabsClass, startLine, endLine);
   }
 
   function emitFrames(
     state: StateBlock,
     frames: TabFrame[],
     parentDepth: number,
-    containerClass: string,
+    tabsClass: string,
     mapStart?: number,
     mapEnd?: number
   ): void {
@@ -268,7 +268,7 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
 
       // Emit container <div>. Its group id, and the ids of its inputs and labels, are placeholders here, in the place they render in: the `tabs_ids` core rule sets them.
       const divOpen = state.push("tabs_open", "div", 1);
-      divOpen.attrSet("class", containerClass);
+      divOpen.attrSet("class", tabsClass);
       divOpen.attrSet("data-tabs-group", "");
       // The map ends at the last line of the tabs (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
       if (mapStart !== undefined && mapEnd !== undefined) {
@@ -279,7 +279,7 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
 
       // Emit <div class="...-labels"> containing all radio inputs + labels
       const labelsOpen = state.push("tabs_labels_open", "div", 1);
-      labelsOpen.attrSet("class", `${containerClass}-labels`);
+      labelsOpen.attrSet("class", `${tabsClass}-labels`);
       labelsOpen.block = true;
 
       let labelK = 0;
@@ -303,7 +303,7 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
 
         // <label>
         const labelOpen = state.push("tab_label_open", "label", 1);
-        labelOpen.attrSet("class", `${containerClass}-label`);
+        labelOpen.attrSet("class", `${tabsClass}-label`);
         labelOpen.attrSet("for", "");
         labelOpen.meta = { attrsRole: "containerItem", attrsItemTitle: true };
 
@@ -328,7 +328,7 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
 
       // Emit <div class="...-panels"> containing all sections
       const panelsOpen = state.push("tabs_panels_open", "div", 1);
-      panelsOpen.attrSet("class", `${containerClass}-panels`);
+      panelsOpen.attrSet("class", `${tabsClass}-panels`);
       panelsOpen.block = true;
 
       let panelK = 0;
@@ -350,7 +350,7 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
         // <section>
         const sectionOpen = state.push("tab_panel_open", "section", 1);
         // Its `aria-label`, the label's plain text, is set by the `tabs_ids` core rule.
-        sectionOpen.attrSet("class", `${containerClass}-panel`);
+        sectionOpen.attrSet("class", `${tabsClass}-panel`);
         sectionOpen.block = true;
 
         // Tokenize panel body
@@ -388,7 +388,7 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
 
         // Nested tabs within this panel
         if (children.length > 0) {
-          emitFrames(state, children, targetDepth, containerClass);
+          emitFrames(state, children, targetDepth, tabsClass);
         }
 
         state.push("tab_panel_close", "section", -1);

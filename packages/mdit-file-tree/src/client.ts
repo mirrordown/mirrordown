@@ -79,9 +79,11 @@ const onKey = (tree: HTMLElement, event: KeyboardEvent): void => {
     }
     case `ArrowRight`: {
       if (!folder) return;
-      if (folder.open)
+      if (folder.open) {
         focus(tree, itemOf(folder.querySelector(`:scope > ul > li`)));
-      else folder.open = true;
+      } else {
+        folder.open = true;
+      }
       break;
     }
     case `ArrowLeft`: {
@@ -198,11 +200,12 @@ const upgradeAll = (root: ParentNode): void => {
 upgradeAll(document);
 new MutationObserver((records) => {
   for (const record of records) {
-    for (const node of record.addedNodes)
+    for (const node of record.addedNodes) {
       if (node instanceof HTMLElement) {
         if (node.matches(TREE)) upgrade(node);
         else upgradeAll(node);
       }
+    }
   }
 }).observe(document.documentElement, { childList: true, subtree: true });
 

@@ -187,24 +187,24 @@ function resolveDefList(
   return indexOffset;
 
   function addDescriptionEnter(
-    index: number,
-    events: EventTuple[],
+    at: number,
+    list: EventTuple[],
     loose?: boolean
   ): number {
     defListDescriptionToken = {
       type: tokenTypes.defListDescription,
-      start: clonePoint(events[index + 1][1].start),
-      end: clonePoint(events[index + 1][1].end),
+      start: clonePoint(list[at + 1][1].start),
+      end: clonePoint(list[at + 1][1].end),
       _loose: loose
     };
-    splice(events, index + 1, 0, [["enter", defListDescriptionToken, context]]);
+    splice(list, at + 1, 0, [["enter", defListDescriptionToken, context]]);
     return 1;
   }
 
-  function addDescriptionExit(index: number, events: EventTuple[]): number {
-    defListDescriptionToken!.end = clonePoint(events[index - 1][1].end);
+  function addDescriptionExit(at: number, list: EventTuple[]): number {
+    defListDescriptionToken!.end = clonePoint(list[at - 1][1].end);
 
-    splice(events, index, 0, [["exit", defListDescriptionToken!, context]]);
+    splice(list, at, 0, [["exit", defListDescriptionToken!, context]]);
     return 1;
   }
 }
@@ -532,8 +532,7 @@ function tokenizeDefListContinuation(
   this.containerState!._closeFlow = undefined;
 
   const onBlank = (code: number | null): State | undefined => {
-    this.containerState!.furtherBlankLines =
-      this.containerState!.furtherBlankLines ?? false;
+    this.containerState!.furtherBlankLines ??= false;
     this.containerState!.lastBlankLine = true;
     return factorySpace(
       effects,

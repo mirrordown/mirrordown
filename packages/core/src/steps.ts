@@ -282,9 +282,11 @@ interface SplitQuote {
 const splitBlockquote = (
   bq: Blockquote,
   counters: Map<number, number>,
-  currentDepth: number,
+  startDepth: number,
   sourceLines?: readonly string[]
 ): SplitQuote => {
+  // The depth of the step being read, which each header changes.
+  let currentDepth = startDepth;
   const segments: BQSegment[] = [];
   let currentSegment: BQSegment = { header: null, body: [] };
   // The `>` markers of the step body's own lines.
@@ -358,6 +360,7 @@ const splitBlockquote = (
     if (child.type !== "paragraph") {
       currentSegment.body.push(child);
       if (!sourceLines || base === undefined) continue;
+      // oxlint-disable-next-line no-loop-func -- `takeLazyLines` calls it synchronously, before the iteration ends
       const lazy = takeLazyLines(child, sourceLines, base, (lines, index) => {
         const leaves =
           stepHeader(lines[index]?.segs ?? []) !== null ||
@@ -376,6 +379,7 @@ const splitBlockquote = (
       const lazyProperties = lazyAttributes?.hProperties;
       // The header and the lines after it: the steps they start, and those steps' bodies. The cut paragraph's data goes with its last line: on the step, when that line is a header, else on the paragraph the line ends up in.
       let pending: SourceLine[] = [];
+      // oxlint-disable-next-line no-loop-func -- only called in this iteration
       const flush = (data?: Paragraph["data"]): void => {
         const relative = pending.map((line) => ({
           ...line,
@@ -632,6 +636,7 @@ export const processStepsInChildren = (
         let currentStepIdx = rawSteps.length - 1;
         let currentDepth = lastStep().depth;
 
+        // oxlint-disable-next-line oxc/no-accumulating-spread -- the one spread into `listProperties`, from a quote's attributes, is followed by `break`, so it runs once
         while (rest.length === 0 && j < children.length) {
           const sibling = children[j];
           if (!sibling) break;

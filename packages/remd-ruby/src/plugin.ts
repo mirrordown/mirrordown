@@ -204,6 +204,7 @@ const checkRp = (rp: unknown): void => {
 };
 
 /** remark plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements. */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
   options = {}
 ) {

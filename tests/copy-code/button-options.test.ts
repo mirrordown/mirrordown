@@ -110,10 +110,10 @@ describe("copy-code: button options", () => {
   });
 
   it(`takes the options through each preset`, () => {
-    const copyCode = { text: { copied: `Kopiert!` } };
-    const remark = remarkPreset({ copyCode });
+    const options = { copyCode: { text: { copied: `Kopiert!` } } };
+    const remark = remarkPreset(options);
     const outputs = [
-      new MarkdownIt().use(markdownItPreset, { copyCode }).render(input),
+      new MarkdownIt().use(markdownItPreset, options).render(input),
       String(
         unified()
           .use(remarkParse)
@@ -123,7 +123,7 @@ describe("copy-code: button options", () => {
           .use(rehypeStringify, { allowDangerousHtml: true })
           .processSync(input)
       ),
-      markdownToHtml(input, satteriPreset({ copyCode })).html
+      markdownToHtml(input, satteriPreset(options)).html
     ];
     for (const html of outputs) {
       expect(button(html)).toContain(

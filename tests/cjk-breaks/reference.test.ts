@@ -185,8 +185,8 @@ describe(`cjk-breaks against markdown-it-cjk-breaks`, () => {
       block.children = [before, softbreak, after];
       state.tokens = [block];
       rule(state);
-      const theirs = softbreak.type !== `softbreak`;
-      if (theirs !== cjkBreakRemoved(character, `日`)) {
+      const theyRemoved = softbreak.type !== `softbreak`;
+      if (theyRemoved !== cjkBreakRemoved(character, `日`)) {
         differ.push(codePoint.toString(16));
       }
     }

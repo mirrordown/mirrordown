@@ -3,11 +3,10 @@ export function parseCases(
 ): Array<{ name: string; input: string }> {
   const sections: Array<{ name: string; input: string }> = [];
   const pattern = /<!--\s*@case:\s*(.+?)\s*-->/g;
-  let match: RegExpExecArray | null;
   let lastName = "";
   let lastEnd = 0;
 
-  while ((match = pattern.exec(fixtureMd)) !== null) {
+  for (const match of fixtureMd.matchAll(pattern)) {
     if (lastName) {
       sections.push({
         name: lastName,
@@ -83,11 +82,10 @@ export function parseFixture(
   const split = (content: string): Array<{ name: string; content: string }> => {
     const sections: Array<{ name: string; content: string }> = [];
     const pattern = /<!--\s*@case:\s*(.+?)\s*-->/g;
-    let match: RegExpExecArray | null;
     let lastName = "";
     let lastEnd = 0;
 
-    while ((match = pattern.exec(content)) !== null) {
+    for (const match of content.matchAll(pattern)) {
       if (lastName) {
         sections.push({
           name: lastName,

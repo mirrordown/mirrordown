@@ -15,6 +15,7 @@ import type { TabsOptions, TabsListNode } from "./types.js";
 export type { TabsOptions };
 
 /** remark plugin for tabbed content blocks, rendered via {@link tabsHastHandlers}. */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkTabs: Plugin<[TabsOptions?], Root> = function (
   options = {}
 ) {

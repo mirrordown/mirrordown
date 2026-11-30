@@ -185,11 +185,12 @@ export const satteriRuby =
             if (!swapped) continue;
             piece(match.index);
             out.push(swapped);
-            last = match.index + match[0].length;
+            const after = match.index + match[0].length;
+            last = after;
             // Escaped characters are masked for the read: an escaped `{` opens no block, and a block holding one is text.
             const rest = maskEscaped(
-              value.slice(last),
-              new Set([...escaped].map((at) => at - last))
+              value.slice(after),
+              new Set([...escaped].map((at) => at - after))
             );
             const taken = read && leadingAttributes(rest, read);
             if (!taken) continue;
@@ -434,13 +435,14 @@ export const satteriRuby =
           if (reparsed?.data && `hProperties` in reparsed.data) {
             const again = parseChildren(body + END + definitions)[0];
             const kept = again && `children` in again ? again.children : [];
-            const end = kept.at(-1);
-            const value = end?.type === `text` ? end.value : undefined;
-            if (again && end && value?.endsWith(END)) {
+            const lastKept = kept.at(-1);
+            const value =
+              lastKept?.type === `text` ? lastKept.value : undefined;
+            if (again && lastKept && value?.endsWith(END)) {
               parsed = body + END + definitions;
               reparsed = withChildren(again, [
                 ...kept.slice(0, -1),
-                { ...end, value: value.slice(0, -END.length) }
+                { ...lastKept, value: value.slice(0, -END.length) }
               ]);
             }
           }

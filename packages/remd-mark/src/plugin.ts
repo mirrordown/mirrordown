@@ -25,6 +25,7 @@ export interface Mark extends Parent {
  * remark plugin for highlight syntax (`==text==`), wrapping each match in a
  * {@link Mark} node that renders as a `<mark>` element. A highlight that starts with a marker emoji names a variant in `data-highlight`: a colour emoji is removed (`==🔴text==` renders `<mark data-highlight="red">text</mark>`), a label's is kept (`==🐛 Bug==` renders `<mark data-highlight="bug">🐛 Bug</mark>`). `options.markers` adds, renames and turns off markers.
  */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkMark: Plugin<[MarkOptions?], Root> = function (
   options = {}
 ) {

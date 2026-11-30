@@ -59,8 +59,8 @@ describe("github-alerts: keywords that name Object.prototype members", () => {
     ["hasOwnProperty", "hasownproperty", "Hasownproperty", "HasOwnProperty"],
     ["valueOf", "valueof", "Valueof", "ValueOf"]
   ])("makes `[!%s]` a fallback alert", (keyword, type, title, exactTitle) => {
-    const html = (type: string, title: string): string =>
-      `<div class="markdown-alert" data-alert="${type}"><p class="markdown-alert-title" aria-label="${title}">${title}</p><p>body</p></div>`;
+    const html = (alertType: string, alertTitle: string): string =>
+      `<div class="markdown-alert" data-alert="${alertType}"><p class="markdown-alert-title" aria-label="${alertTitle}">${alertTitle}</p><p>body</p></div>`;
     const src = `> [!${keyword}]\n> body`;
     expect(renderAll(src)).toStrictEqual(inAll(html(type, title)));
     expect(renderAll(src, { matchCaseInsensitive: false })).toStrictEqual(

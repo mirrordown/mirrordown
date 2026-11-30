@@ -41,7 +41,7 @@ export const matchAlertMarker = (text: string): AlertMarker | null => {
 
 /** Whether a source line opens an alert (`> [!NOTE]`), after its `>` markers and indentation, whether or not the alerts plugin reads it: a block that takes the quote after it as more of its content (a step body) leaves an alert be. */
 export const isAlertMarkerLine = (line: string): boolean =>
-  MARKER_RE.test(line.replace(/^[ 	>]*/, ``));
+  MARKER_RE.test(line.replace(/^[ \t>]*/, ``));
 
 const capitalize = (s: string): string =>
   s.charAt(0).toUpperCase() + s.slice(1);

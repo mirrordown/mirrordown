@@ -46,6 +46,7 @@ const div = (
 /**
  * remark plugin that parses each ` ```prompt ` fence's text with the page's own processor, for its preview: the prompt's code block and the parsed markdown wait in a `prompt` node, which `rehypePrompt` turns into the prompt. Register it before the remark plugins whose syntax a preview should show, as they treat the preview as the page; a prompt inside a prompt stays a code block. Its nodes keep their places in the document's source, so plugins that read the source find them.
  */
+// oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkPrompt: Plugin<[], MdastRoot> = function () {
   // oxlint-disable-next-line typescript/no-this-alias -- the transformer parses with the processor the plugin is attached to.
   const processor = this;

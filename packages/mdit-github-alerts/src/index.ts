@@ -201,8 +201,10 @@ export const githubAlerts: PluginWithOptions<AlertOptions> = (
 
       // Nest the new tokens at the blockquote's level, as markdown-it's own would be, so plugins that walk tokens by level read the alert's structure.
       const level = tokens[i].level;
-      containerOpen.level = containerClose.level = level;
-      titleOpen.level = titleClose.level = level + 1;
+      containerOpen.level = level;
+      containerClose.level = level;
+      titleOpen.level = level + 1;
+      titleClose.level = level + 1;
       titleInline.level = level + 2;
 
       tokens.splice(i, 1, containerOpen, titleOpen, titleInline, titleClose);

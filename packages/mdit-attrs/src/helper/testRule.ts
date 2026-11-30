@@ -135,6 +135,7 @@ export const testRule = (
         if (result.range) range = result.range;
       } else {
         // No index: find any matching child
+        // oxlint-disable-next-line no-loop-func -- `some` calls it synchronously, before the iteration ends
         const found = children.some((child) => {
           const result = testChild(child, childTest);
           if (result.range) range = result.range;

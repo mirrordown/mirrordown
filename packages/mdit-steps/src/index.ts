@@ -303,16 +303,16 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
     frames: StepFrame[],
     startLine: number,
     endLine: number,
-    containerClass: string
+    stepsClass: string
   ): void {
-    emitFrames(state, frames, 0, containerClass, startLine, endLine);
+    emitFrames(state, frames, 0, stepsClass, startLine, endLine);
   }
 
   function emitFrames(
     state: StateBlock,
     frames: StepFrame[],
     parentDepth: number,
-    containerClass: string,
+    stepsClass: string,
     mapStart?: number,
     mapEnd?: number
   ): void {
@@ -340,7 +340,7 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
       const olOpen = state.push("steps_list_open", "ol", 1);
       olOpen.attrSet(
         "class",
-        targetDepth === 1 ? containerClass : `${containerClass}-list`
+        targetDepth === 1 ? stepsClass : `${stepsClass}-list`
       );
       // The map ends at the last line of the steps (inclusive: the rule passes `nextLine - 1`), where markdown-it's own tokens end at the line after their last (exclusive). Rules and editors that read the map (scroll sync in a preview) depend on it as it is, so it stays; a reader that needs the exclusive end adds one.
       if (mapStart !== undefined && mapEnd !== undefined) {
@@ -359,7 +359,7 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
         }
 
         const liOpen = state.push("steps_item_open", "li", 1);
-        liOpen.attrSet("class", `${containerClass}-item`);
+        liOpen.attrSet("class", `${stepsClass}-item`);
         liOpen.attrSet("data-step", String(f.number));
         liOpen.block = true;
         liOpen.meta = { attrsRole: "containerItem" };
@@ -367,7 +367,7 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
         // Step title
         if (f.title.trim()) {
           const titleOpen = state.push("steps_title_open", "p", 1);
-          titleOpen.attrSet("class", `${containerClass}-title`);
+          titleOpen.attrSet("class", `${stepsClass}-title`);
           titleOpen.meta = { attrsItemTitle: true };
 
           const titleInline = state.push("inline", "", 0);
@@ -381,7 +381,7 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
         // Blank lines alone (between two headers, or a lone `>`) are not a body.
         if (f.bodyLines.some((line) => line !== null && line.trim() !== "")) {
           const bodyOpen = state.push("steps_body_open", "div", 1);
-          bodyOpen.attrSet("class", `${containerClass}-body`);
+          bodyOpen.attrSet("class", `${stepsClass}-body`);
           bodyOpen.block = true;
 
           const bodyContent = f.bodyLines.map((line) => line ?? "").join("\n");
@@ -421,7 +421,7 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
         const children = group.slice(childStart, childEnd);
 
         if (children.length > 0) {
-          emitFrames(state, children, targetDepth, containerClass);
+          emitFrames(state, children, targetDepth, stepsClass);
         }
 
         state.push("steps_item_close", "li", -1);

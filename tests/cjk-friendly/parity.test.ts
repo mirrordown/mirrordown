@@ -82,12 +82,10 @@ describe.each([
 
 // The three strings pinned above, with the CJK text that lets a run flank replaced by a space or a letter, and no plugin: the engines differ there already. remark builds `==`, `++`, `--` and `||` after micromark has paired `~` and `_`, so a span of ours cannot cross one of micromark's, while markdown-it pairs all of them in one list.
 describe("cjk-friendly parity: spans that cross a micromark construct", () => {
-  const md = markdownIt({ cjk: false });
-  const rm = remark({ cjk: false });
   it.each([` --.a^~++--~`, `) ++))(_++_`, `||a ~_A--(==||~`])(
     "differ without the plugin: %s",
     (input) => {
-      expect(asDel(md(input))).not.toBe(rm(input));
+      expect(asDel(mdOff(input))).not.toBe(rmOff(input));
     }
   );
 });

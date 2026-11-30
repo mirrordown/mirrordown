@@ -125,7 +125,7 @@ const slugify = (text: string): string =>
     .replaceAll(/^-+|-+$/g, "");
 
 // content-based: same label set → same id regardless of page position
-const groupId = (labels: string[]): string => {
+const labelSetId = (labels: string[]): string => {
   const key = [...labels].map(slugify).sort().join("-");
   return djb2(key).toString(16);
 };
@@ -677,7 +677,7 @@ const buildTree = (
     .filter((t) => t.depth === targetDepth)
     .map((t) => stripAttrs(t.labelText));
 
-  const gId = groupId(depthLabels);
+  const gId = labelSetId(depthLabels);
 
   // Absolute index of the first %+ tab at this depth (-1 if none)
   const explicitOpenIdx = rawTabs
@@ -978,12 +978,12 @@ export const processTabsInChildren = (
                       // lines absorbed after it are its body, rebuilt from their markers.
                       // Without, a re-split segment with no body is taken as escaped (its
                       // body was hoisted to the outer BQ as a direct child) at depthOffset.
-                      const markers = innerSeg.markers;
-                      if (markers !== undefined && base !== undefined) {
-                        if (markers < base) {
+                      const innerMarkers = innerSeg.markers;
+                      if (innerMarkers !== undefined && base !== undefined) {
+                        if (innerMarkers < base) {
                           const relative = innerSeg.lines.map((line) => ({
                             ...line,
-                            markers: line.markers - (markers + 1)
+                            markers: line.markers - (innerMarkers + 1)
                           }));
                           innerSeg.header.body.push(
                             ...rebuildLazyLines(relative, 0)

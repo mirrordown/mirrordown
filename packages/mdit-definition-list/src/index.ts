@@ -58,7 +58,8 @@ const withStateIsolation = (
   const savedSCount = state.sCount[ddLine];
   const savedParentType = state.parentType;
 
-  state.blkIndent = state.ddIndent = indent;
+  state.ddIndent = indent;
+  state.blkIndent = indent;
   state.tShift[ddLine] = contentStart - state.bMarks[ddLine];
   state.sCount[ddLine] = offset;
   state.tight = true;
@@ -248,6 +249,7 @@ const dlRule: RuleBlock = (state, startLine, endLine, silent) => {
         offset,
         indent,
         endLine,
+        // oxlint-disable-next-line no-loop-func -- called synchronously, before the iteration ends
         () => {
           // ...or when a blank line separates blocks inside it
           if (!state.tight) loose = true;
@@ -261,7 +263,8 @@ const dlRule: RuleBlock = (state, startLine, endLine, silent) => {
 
       state.push("dd_close", "dd", -1);
 
-      itemLines[1] = nextLine = state.line;
+      nextLine = state.line;
+      itemLines[1] = nextLine;
 
       // oxlint-disable-next-line no-labels
       if (nextLine >= endLine) break OUTER;

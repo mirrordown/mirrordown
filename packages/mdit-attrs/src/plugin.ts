@@ -137,9 +137,7 @@ export const attrs: PluginWithOptions<AttrsOptions> = (
     if (rules.length === 0) return;
 
     for (const token of tokens) {
-      if (token.children) {
-        token.children = joinLiteralBackslashes(token.children);
-      }
+      token.children &&= joinLiteralBackslashes(token.children);
     }
 
     const doc = readDocument(state.src, tokens);

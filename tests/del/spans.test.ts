@@ -110,6 +110,7 @@ describe("del registered twice: the second scan honours the first one's escapes"
 
   it("remark", () => {
     // unified ignores a second `.use` of the same function, so the repeat is wrapped.
+    // oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`, which an arrow function has not
     const again: Plugin<[], Root> = function () {
       return remarkDel.call(this);
     };

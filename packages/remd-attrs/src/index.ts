@@ -187,16 +187,16 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         if (!node.lang) return;
         const start = node.position?.start.offset;
         FENCE_OPENING.lastIndex = start ?? 0;
-        const written =
+        const infoString =
           start === undefined ? null : FENCE_OPENING.exec(source)?.[1];
-        const gap = (written && /^\S+([ \t]+)/.exec(written)?.[1]) ?? " ";
+        const gap = (infoString && /^\S+([ \t]+)/.exec(infoString)?.[1]) ?? " ";
         const value = node.meta ? node.lang + gap + node.meta : node.lang;
         // remark has resolved the info string's escapes and references. A delimiter written as one isn't a delimiter, as in a paragraph, though inside a quoted value it is an ordinary brace: the source tells which characters were, and those stand aside while the block is looked for.
-        const literal = written
+        const literal = infoString
           ? escapedIndices(
               value,
               source,
-              FENCE_OPENING.lastIndex - written.length,
+              FENCE_OPENING.lastIndex - infoString.length,
               FENCE_OPENING.lastIndex
             )
           : new Set<number>();

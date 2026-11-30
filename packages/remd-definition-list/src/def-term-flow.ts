@@ -121,17 +121,21 @@ function getSubtokensForDefTerm(termFlowToken: FlowToken): {
               chunkToken.next = undefined;
             }
           }
-          if (pEnterIndex == null && pExitIndex == null)
+          if (pEnterIndex == null && pExitIndex == null) {
             trailingChildEvents.unshift(tmpEvent);
-          else if (pEnterIndex == null && pExitIndex != null)
+          } else if (pEnterIndex == null && pExitIndex != null) {
             termChildEvents.unshift(tmpEvent);
-          else leadingChildEvents.unshift(tmpEvent);
+          } else {
+            leadingChildEvents.unshift(tmpEvent);
+          }
           removedEventIndexes.push(i);
         } else {
-          if (pEnterIndex == null && pExitIndex != null)
+          if (pEnterIndex == null && pExitIndex != null) {
             paragraphEvents.unshift(tmpEvent);
-          if (contentEnterIndex == null && contentExitIndex != null)
+          }
+          if (contentEnterIndex == null && contentExitIndex != null) {
             contentEvents.unshift(tmpEvent);
+          }
         }
       }
     }

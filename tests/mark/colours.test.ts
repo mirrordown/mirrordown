@@ -119,7 +119,7 @@ describe("highlight colours beside the other span sets: the colour is the highli
 
   describe.each(orders)("%s", (_order, reverse) => {
     const md = inOrder([kbd, del, ins, mark, spoiler], reverse).reduce(
-      (it, plugin) => it.use(plugin),
+      (instance, plugin) => instance.use(plugin),
       new MarkdownIt()
     );
     const remarkPlugins: PluggableList = inOrder(
