@@ -271,7 +271,7 @@ export const processBlockIds = (
       (title && children.slice(0, index).every((c) => c.type === `html`)) ||
       (previous.type === `text` &&
         typeof previous.value === `string` &&
-        isBlank(previous.value.at(-1)));
+        isBlank(previous.value.at(-1) ?? ``));
     const marker = trailingMarker(value, separated);
     if (!marker) continue;
     const { id, start } = marker;

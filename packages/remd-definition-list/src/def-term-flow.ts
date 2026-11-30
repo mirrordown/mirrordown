@@ -141,7 +141,9 @@ function getSubtokensForDefTerm(termFlowToken: FlowToken): {
 
   if (pExitIndex != null) {
     if (paragraphEvents.length >= 1) {
-      flowEvents[pExitIndex][1].end = clonePoint(paragraphEvents.at(-1)[1].end);
+      flowEvents[pExitIndex][1].end = clonePoint(
+        paragraphEvents.at(-1)![1].end
+      );
     } else if (pEnterIndex != null) {
       removedEventIndexes.push(pEnterIndex, pExitIndex);
     }
@@ -150,7 +152,7 @@ function getSubtokensForDefTerm(termFlowToken: FlowToken): {
   if (contentExitIndex != null) {
     if (contentEvents.length >= 1) {
       flowEvents[contentExitIndex][1].end = clonePoint(
-        contentEvents.at(-1)[1].end
+        contentEvents.at(-1)![1].end
       );
     } else if (contentEnterIndex != null) {
       removedEventIndexes.push(contentEnterIndex, contentExitIndex);

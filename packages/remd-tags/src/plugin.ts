@@ -72,9 +72,8 @@ export const remarkTags: Plugin<[TagsOptions?], Root> = (options) => {
       for (const child of node.children) {
         if (child.type === `tag`) {
           const [text] = child.children;
-          if (text?.type === `text`)
-          // The walk meets the tags in document order.
-          {
+          if (text?.type === `text`) {
+            // The walk meets the tags in document order.
             collector.add(text.value.slice(1));
           }
           continue;

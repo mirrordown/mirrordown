@@ -1,7 +1,6 @@
 // Sync jsr.json versions to package.json before `jsr publish`, for every workspace package, not only the one being published (which is among them). Deno reads a workspace dependency linked into node_modules as a JSR package at the version in its own jsr.json, so a dependency that isn't republished in the same release would otherwise be required at the committed `0.0.0` ("unresolvable 'jsr:' dependency: '@mirrordown/mdit-abbr@^0.0.0'"). Only the CI checkout changes; nothing is committed.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 

@@ -239,7 +239,7 @@ describe.each(engines)("kbd edges (%s)", (_engine, render) => {
   it.each([
     ["only openers", "[[".repeat(40_000)],
     ["openers between words", "a [[ ".repeat(30_000)],
-    ["many openers and one closer", `${"[[".repeat(40000)}]]`]
+    ["many openers and one closer", `${"[[".repeat(40_000)}]]`]
   ])("scans a line of %s in linear time", (_name, input) => {
     const started = performance.now();
     render(input);

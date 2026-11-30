@@ -3,8 +3,7 @@
 //
 //   node scripts/generate-obsidian-corpus.mjs <path to remark-obsidian>/test/parity/goldens/obsidian.json <commit>
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const [input, commit] = process.argv.slice(2);
 if (!input || !commit) {

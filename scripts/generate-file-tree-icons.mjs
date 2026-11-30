@@ -3,8 +3,7 @@
 //
 //   node scripts/generate-file-tree-icons.mjs
 import { writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 
 // opentype.js is CommonJS, and Node finds no named exports in it.

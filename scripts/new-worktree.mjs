@@ -2,8 +2,7 @@
 // Creates a git worktree that is safe to run tests in: its own install and its own build. Yarn's node-modules linker makes `node_modules/@mirrordown/core` a link to one checkout's `packages/core`, so a worktree that shares another checkout's `node_modules` silently tests that checkout's core.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 
 const HELP = `Create a worktree with its own install and build.
 

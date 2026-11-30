@@ -10,8 +10,7 @@
 // which now packs lazily.) Runs in the package dir; the working src/ that JSR
 // publishes is untouched.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 

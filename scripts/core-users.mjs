@@ -2,7 +2,6 @@
 // Prints which packages use which `packages/core/src` modules, so a change to a core module can be given to one owner and its dependents tested. Packages import core by name (`@mirrordown/core`), so each imported name is traced to the module that defines it through core's entry files; core modules that import that module are listed with their own packages.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const HELP = `Which packages use which core modules.
 

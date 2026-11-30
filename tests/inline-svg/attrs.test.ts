@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { expect, it, describe } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
 import { unified } from "unified";

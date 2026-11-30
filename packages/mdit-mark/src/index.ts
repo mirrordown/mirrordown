@@ -83,7 +83,7 @@ export function mark(md: MDit, options: MarkOptions = {}): void {
         continue;
       }
 
-      while (around.length && around.at(-1) < i) {
+      while (around.length && around.at(-1)! < i) {
         around.pop();
       }
 

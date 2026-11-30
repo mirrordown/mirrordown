@@ -40,7 +40,7 @@ export const createBlockRule = (options: DelimiterConfig): AttrRule => {
     transform(tokens, index, _position, _range, doc) {
       const inline = tokens[index];
       const children = inline.children!;
-      const lastChild = children.at(-1);
+      const lastChild = children.at(-1)!;
 
       const content = lastChild.content.trimEnd();
       const range = check(content, "end")!;

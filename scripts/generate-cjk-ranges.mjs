@@ -4,8 +4,7 @@
 //   node scripts/generate-cjk-ranges.mjs
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 // The version the specification's ranges.md is computed from.
 const VERSION = `18.0.0`;
@@ -122,7 +121,9 @@ const ambiguous = variants.flatMap((line) => {
     : [];
 });
 
-const point = (cp) => `0x${cp.toString(16)}`;
+// Hex digits in pairs from the right (`0x1_f6_00`), as the linter's numeric-separators-style wants them.
+const point = (cp) =>
+  `0x${cp.toString(16).replaceAll(/\B(?=(?:[\da-f]{2})+$)/g, `_`)}`;
 const table = (pairs) =>
   `[\n${pairs.map(([a, b]) => `  [${point(a)}, ${point(b)}]`).join(`,\n`)}\n]`;
 

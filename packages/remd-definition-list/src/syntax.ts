@@ -170,7 +170,7 @@ function resolveDefList(
       let blank: Token | undefined = events[before][1];
       if (blank.type === "chunkFlow") {
         const flowEvents = (blank as FlowToken)._tokenizer?.events;
-        blank = flowEvents.at(-1)[1];
+        blank = flowEvents?.at(-1)?.[1];
       }
       if (
         blank?.type === "lineEndingBlank" &&
@@ -343,7 +343,9 @@ function innermostContainerContinued(
     else open.pop();
   }
 
-  const types = continuationTypes[open.at(-1)];
+  const innermost = open.at(-1);
+  const types =
+    innermost === undefined ? undefined : continuationTypes[innermost];
   if (types == null) return true;
 
   const needed = open.filter((type) => continuationTypes[type] === types);
@@ -385,7 +387,7 @@ function continuesLineAbove(
 function checkPossibleDefTerm(events: EventTuple[]): boolean {
   if (events.length <= 1) return false;
 
-  const lastEvent = events.at(-1);
+  const lastEvent = events.at(-1)!;
   const lazyLines = (lastEvent[2] as unknown as LazyParser).parser.lazy;
   let flagBlockQuote = false;
   let termFlowStart: EventTuple | undefined;
@@ -579,7 +581,7 @@ function tokenizeIndent(
     const tail = this.events.at(-1);
     if (
       this.events.length > eventsBefore &&
-      tail[1].type === "listItemIndent" &&
+      tail?.[1].type === "listItemIndent" &&
       tail[2].sliceSerialize(tail[1], true).length === this.containerState!.size
     ) {
       tail[1]._defListIndent = true;

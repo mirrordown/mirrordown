@@ -80,10 +80,9 @@ export const placeCutAttributes = (
       data.attrsRole === "containerItem" &&
       "attrsTitle" in data &&
       Array.isArray(data.attrsTitle)
-    )
-    // Recognition's own item nodes, which mdast's types don't name.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    {
+    ) {
+      // Recognition's own item nodes, which mdast's types don't name.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
       items.push(node as unknown as TitledItem);
     }
     if (!("children" in node)) return;

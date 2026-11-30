@@ -6,8 +6,7 @@
 // Usage: node scripts/check-extension-bundles.mjs   (after `vp pack` in the extensions; exits 1 on any fault)
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const repoRoot = join(import.meta.dirname, "..");
 const extensionsDir = join(repoRoot, "extensions");

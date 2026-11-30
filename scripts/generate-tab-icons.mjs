@@ -4,8 +4,7 @@
 //   node scripts/generate-tab-icons.mjs
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { getIconData, iconToHTML, iconToSVG } from "@iconify/utils";
 
 const require = createRequire(import.meta.url);

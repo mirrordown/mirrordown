@@ -78,7 +78,7 @@ export function ins(md: MDit): void {
         continue;
       }
 
-      while (around.length && around.at(-1) < i) {
+      while (around.length && around.at(-1)! < i) {
         around.pop();
       }
 

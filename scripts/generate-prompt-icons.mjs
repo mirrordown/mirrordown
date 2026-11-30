@@ -3,8 +3,7 @@
 //
 //   node scripts/generate-prompt-icons.mjs
 import { writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 const output = join(root, "packages/core/src/prompt/icons.ts");

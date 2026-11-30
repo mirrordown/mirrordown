@@ -49,7 +49,7 @@ export const createSoftbreakRule = (options: DelimiterConfig): AttrRule => {
     transform(tokens, index, _position, _range, doc) {
       const inline = tokens[index];
       const children = inline.children!;
-      const content = children.at(-1).content.trim();
+      const content = children.at(-1)!.content.trim();
       const range = check(content, "only")!;
 
       // The blocks around the inline, innermost first, up to the first that
@@ -126,7 +126,7 @@ export const createSoftbreakRule = (options: DelimiterConfig): AttrRule => {
 
       // Remove the attr text, and a soft break before it; keep a hard break,
       // as markdown-it-attrs does.
-      const isSoft = children.at(-2).type === "softbreak";
+      const isSoft = children.at(-2)!.type === "softbreak";
       children.splice(children.length - (isSoft ? 2 : 1), isSoft ? 2 : 1);
     }
   };

@@ -12,8 +12,7 @@
 //   - add a Styling note for extensions whose plugin ships CSS
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const __dirname = import.meta.dirname;
 const repoRoot = join(__dirname, "..");

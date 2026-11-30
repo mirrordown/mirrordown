@@ -8,15 +8,7 @@ import { mirrordown as satteriPreset } from "../../packages/preset-satteri/src";
 import { mirrordown as remarkPreset } from "../../packages/preset-remark/src";
 import { parseFixture } from "../utils/index.js";
 import { options as mermaidPele } from "../mermaid-pele/options.js";
-import {
-  engines,
-  markdownIt,
-  remark,
-  satteri,
-  type MarkdownItOptions,
-  type RemarkOptions,
-  type SatteriOptions
-} from "./engines.js";
+import { engines, markdownIt, remark, satteri } from "./engines.js";
 import { features } from "./features.js";
 
 // Every feature's shared fixtures, minus inline-svg (not in the presets), engine-specific files, and the GFM and raw-HTML variants whose baselines differ between the engines themselves.
