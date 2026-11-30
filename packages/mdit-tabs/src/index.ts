@@ -209,10 +209,6 @@ function emitTabsTokens(
 export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
   const { containerClass = "markdown-tabs" } = options;
 
-  md.block.ruler.before("blockquote", "tabs", tabsRule, {
-    alt: ["paragraph", "reference"]
-  });
-
   // markdown-it renders every attribute as `name="value"`; emit the boolean
   // `hidden` and `checked` bare, as hast does, so both engines match.
   md.renderer.rules["tab_input"] = (tokens, idx, opts, _env, self): string =>
@@ -402,4 +398,8 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
 
     return true;
   }
+
+  md.block.ruler.before("blockquote", "tabs", tabsRule, {
+    alt: ["paragraph", "reference"]
+  });
 };

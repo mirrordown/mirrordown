@@ -71,6 +71,8 @@ function tokenizeRuby(
   ok: State,
   nok: State
 ): State {
+  // micromark's state-machine style: each state returns the next, written after it, so the states read in the order the input is read.
+  /* oxlint-disable no-use-before-define */
   return start;
 
   function start(code: Code): State | undefined {
@@ -132,6 +134,7 @@ function tokenizeRuby(
     effects.consume(code);
     return reading;
   }
+  /* oxlint-enable no-use-before-define */
 }
 
 const rubyConstruct: Construct = {

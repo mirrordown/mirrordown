@@ -50,13 +50,6 @@ export const satteriTabIcons = (
     defineHastPlugin({
       name: `tab-icons`,
       after(root, ctx) {
-        const walk = (children: readonly HastNode[]): void => {
-          for (const node of children) {
-            if (node.type !== `element`) continue;
-            if (hasClass(node, containerClass)) decorate(node);
-            walk(node.children);
-          }
-        };
         const decorate = (group: Element): void => {
           const [labelsRow] = childrenWithClass(
             group,
@@ -130,6 +123,14 @@ export const satteriTabIcons = (
                 value: tabIconMarkup(icon)
               });
             }
+          }
+        };
+
+        const walk = (children: readonly HastNode[]): void => {
+          for (const node of children) {
+            if (node.type !== `element`) continue;
+            if (hasClass(node, containerClass)) decorate(node);
+            walk(node.children);
           }
         };
         walk(root.children);

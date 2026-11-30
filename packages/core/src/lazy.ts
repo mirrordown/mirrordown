@@ -164,6 +164,26 @@ export const paraToSourceLines = (
 const segsOf = (lines: readonly MarkedLine[]): PhrasingContent[][] =>
   lines.map(({ segs }) => segs);
 
+/** Appends `node` to `children`, merging text into the text before it, as remark keeps a run of text in one node. */
+const pushPhrasing = (
+  children: PhrasingContent[],
+  node: PhrasingContent
+): void => {
+  const last = children.at(-1);
+  if (node.type !== "text" || last?.type !== "text") {
+    children.push(node);
+    return;
+  }
+  // A line ending with no position of its own takes the next line's start.
+  const start =
+    last.position?.start ??
+    (last.value.trim() === "" ? node.position?.start : undefined);
+  const end = node.position?.end ?? last.position?.end;
+  const merged: Text = { type: "text", value: last.value + node.value };
+  if (start && end) merged.position = { start, end };
+  children[children.length - 1] = merged;
+};
+
 /**
  * A header line's content without the hard break that ends it. A header is one line, so nothing breaks after it: the spaces that made the break are trailing spaces, and a backslash is a literal one, as CommonMark reads a backslash that ends a block and as markdown-it reads the header's line. Without the source, which tells the two apart, the break is dropped.
  */
@@ -187,26 +207,6 @@ export const paragraphProperties = (
 ): Properties | undefined => {
   const data: ParagraphAttributes | undefined = para.data;
   return data?.hProperties;
-};
-
-/** Appends `node` to `children`, merging text into the text before it, as remark keeps a run of text in one node. */
-const pushPhrasing = (
-  children: PhrasingContent[],
-  node: PhrasingContent
-): void => {
-  const last = children.at(-1);
-  if (node.type !== "text" || last?.type !== "text") {
-    children.push(node);
-    return;
-  }
-  // A line ending with no position of its own takes the next line's start.
-  const start =
-    last.position?.start ??
-    (last.value.trim() === "" ? node.position?.start : undefined);
-  const end = node.position?.end ?? last.position?.end;
-  const merged: Text = { type: "text", value: last.value + node.value };
-  if (start && end) merged.position = { start, end };
-  children[children.length - 1] = merged;
 };
 
 /** A paragraph from lines of phrasing content, or `null` for none. Lines join with a line ending, except after a hard break, which is one. Pass the source where the paragraph is cut before a line that was part of it: a hard break that would then end the paragraph is read as CommonMark reads one at the end of a block (see `headerLineContent`). */

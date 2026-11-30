@@ -272,10 +272,6 @@ function emitStepsTokens(
 export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
   const { containerClass = "markdown-steps" } = options;
 
-  md.block.ruler.before("blockquote", "steps", stepsRule, {
-    alt: ["paragraph", "reference"]
-  });
-
   md.renderer.rules.steps_title_open = (
     tokens,
     idx,
@@ -437,4 +433,8 @@ export const steps: PluginWithOptions<StepsOptions> = (md, options = {}) => {
 
     return true;
   }
+
+  md.block.ruler.before("blockquote", "steps", stepsRule, {
+    alt: ["paragraph", "reference"]
+  });
 };

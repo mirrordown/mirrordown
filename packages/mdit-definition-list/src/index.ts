@@ -106,6 +106,7 @@ const startsAnotherBlock = (
   let found = false;
 
   for (const rule of state.md.block.ruler.getRules("")) {
+    // oxlint-disable-next-line no-use-before-define -- `dlRule` calls this function, so one of the two comes first; this runs only from inside `dlRule`
     if (rule === dlRule) break;
     if (rule(state, line, endLine, true)) {
       found = true;
