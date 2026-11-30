@@ -24,8 +24,10 @@ for (const line of readFileSync(join(root, ".yarnrc.yml"), "utf8").split(
     inCatalog = true;
   } else if (inCatalog) {
     if (/^\S/.test(line)) break; // next top-level key ends the block
-    const m = line.match(/^\s+"?([^":\s]+)"?:\s*"?([^"\s]+)"?\s*$/);
-    if (m) catalog[m[1]] = m[2];
+    const m = line.match(
+      /^\s+"?(?<name>[^":\s]+)"?:\s*"?(?<range>[^"\s]+)"?\s*$/
+    );
+    if (m) catalog[m.groups.name] = m.groups.range;
   }
 }
 

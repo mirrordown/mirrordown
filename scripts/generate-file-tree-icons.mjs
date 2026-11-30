@@ -115,7 +115,8 @@ const font = parse(
 );
 
 // .icon-set(".ts", "typescript", @blue);  .icon-partial("mix", "hex", @red);
-const line = /^\.icon-(set|partial)\((['"])(.+)\2, \2(.+)\2, @([\w-]+)\);$/;
+const line =
+  /^\.icon-(?<type>set|partial)\((?<quote>['"])(?<identifier>.+)\k<quote>, \k<quote>(?<lang>.+)\k<quote>, @(?<color>[\w-]+)\);$/;
 
 const names = {};
 const extensions = {};
@@ -126,7 +127,7 @@ const colors = new Set([`white`]);
 const entries = mapping
   .split(/\r?\n/)
   .map((text) => line.exec(text.trim()))
-  .filter((match) => match && !ignores.has(match[4]));
+  .filter((match) => match && !ignores.has(match.groups.lang));
 for (const [, type, , identifier, lang, color] of entries) {
   const icon = overrides[lang] ?? lang;
   icons.add(icon);
@@ -169,14 +170,14 @@ const svg = (viewBox, d) =>
 // An icon added after Seti last built its font, read from its SVG, which must be one path, in its own viewBox.
 const fromSvg = async (icon) => {
   const markup = await (await fetchOk(`icons/${icon}.svg`)).text();
-  const d = [...markup.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)];
-  const viewBox = /viewBox="([^"]+)"/.exec(markup)?.[1];
-  if (d.length !== 1 || !viewBox || /<(?!\/?(svg|path)\b)/.test(markup)) {
+  const d = [...markup.matchAll(/<path\b[^>]*\sd="(?<d>[^"]+)"/g)];
+  const viewBox = /viewBox="(?<viewBox>[^"]+)"/.exec(markup)?.groups.viewBox;
+  if (d.length !== 1 || !viewBox || /<(?!\/?(?:svg|path)\b)/.test(markup)) {
     throw new Error(
       `The icon "${icon}" isn't in Seti's font, and its SVG isn't one path`
     );
   }
-  return svg(viewBox, d[0][1]);
+  return svg(viewBox, d[0].groups.d);
 };
 
 // A name the font lacks gives its empty `.notdef` glyph.

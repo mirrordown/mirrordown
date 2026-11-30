@@ -11,7 +11,7 @@ import { join } from "node:path";
 const repoRoot = join(import.meta.dirname, "..");
 const extensionsDir = join(repoRoot, "extensions");
 const ALLOWED = new Set(["vscode"]);
-const REQUIRE = /\brequire\(\s*["'`]([^"'`]+)["'`]\s*\)/g;
+const REQUIRE = /\brequire\(\s*["'`](?<id>[^"'`]+)["'`]\s*\)/g;
 
 /** The faults of one bundle: missing, or requiring something it does not contain. */
 const bundleFaults = (name, bundle) => {
@@ -20,7 +20,9 @@ const bundleFaults = (name, bundle) => {
     return [`${name}: ${bundle} does not exist (was it built?)`];
   }
   const required = new Set(
-    [...readFileSync(path, "utf8").matchAll(REQUIRE)].map((match) => match[1])
+    [...readFileSync(path, "utf8").matchAll(REQUIRE)].map(
+      (match) => match.groups.id
+    )
   );
   return [...required]
     .filter((id) => !ALLOWED.has(id))

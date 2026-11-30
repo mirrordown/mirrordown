@@ -155,13 +155,13 @@ const sets = {
 // An icon's ids, and the `url(#…)` and `href="#…"` references to them, renamed to the prefix and a number. (`replaceIDs` from @iconify/utils takes no prefix: it only keeps ids apart within one run, by a counter that depends on the order icons are read in.)
 const prefixIDs = (body, prefix) => {
   const ids = new Map(
-    [...body.matchAll(/\sid="([^"]+)"/g)].map(([, id], index) => [
+    [...body.matchAll(/\sid="(?<id>[^"]+)"/g)].map(([, id], index) => [
       id,
       `${prefix}${index}`
     ])
   );
   return body.replaceAll(
-    /(\sid="|url\(#|href="#)([^")]+)/g,
+    /(?<lead>\sid="|url\(#|href="#)(?<id>[^")]+)/g,
     (whole, lead, id) => (ids.has(id) ? lead + ids.get(id) : whole)
   );
 };

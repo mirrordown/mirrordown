@@ -39,8 +39,8 @@ const range = (field) => {
 const enumerated = (lines) => {
   const values = Array.from({ length: CODE_POINTS });
   const missing = lines.flatMap((line) => {
-    const match = /^#\s*@missing:\s*(.*)$/.exec(line);
-    return match ? [match[1]] : [];
+    const match = /^#\s*@missing:\s*(?<value>.*)$/.exec(line);
+    return match ? [match.groups.value] : [];
   });
   const listed = lines.map((line) => line.split(`#`)[0].trim());
   for (const line of [...missing, ...listed]) {

@@ -38,7 +38,7 @@ const walk = (dir) =>
     if (statSync(path).isDirectory()) {
       return walk(path);
     }
-    return /\.(ts|mts)$/.test(name) && !name.endsWith(`.d.ts`) ? [path] : [];
+    return /\.(?:ts|mts)$/.test(name) && !name.endsWith(`.d.ts`) ? [path] : [];
   });
 
 // A relative import as written (`./escapes.js`, `../github-alerts/index.js`) to the source file it names, or `null`.
@@ -65,12 +65,13 @@ const names = (clause) =>
     });
 
 const NAMED_FROM =
-  /(import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g;
-const STAR_FROM = /export\s+\*\s+from\s*["']([^"']+)["']/g;
-const LOCAL_EXPORT = /export\s+(?:type\s+)?\{([^}]*)\}(?!\s*from)/g;
+  /(?<keyword>import|export)\s+(?:type\s+)?\{(?<clause>[^}]*)\}\s*from\s*["'](?<specifier>[^"']+)["']/g;
+const STAR_FROM = /export\s+\*\s+from\s*["'](?<specifier>[^"']+)["']/g;
+const LOCAL_EXPORT = /export\s+(?:type\s+)?\{(?<clause>[^}]*)\}(?!\s*from)/g;
 const DECLARED =
-  /export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/g;
-const ANY_FROM = /(?:import|export)\s[^;]*?from\s*["'](\.[^"']+)["']/g;
+  /export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+(?<name>[A-Za-z_$][\w$]*)/g;
+const ANY_FROM =
+  /(?:import|export)\s[^;]*?from\s*["'](?<specifier>\.[^"']+)["']/g;
 
 // For one core file: each exported name mapped to the file that defines it, following re-exports.
 const cache = new Map();
@@ -212,7 +213,7 @@ if (pkgArg !== null) {
     ...matching
       .flatMap((module) => [module, ...importers(module)])
       .flatMap(packagesOf)
-      .map((pkg) => pkg.replace(/^(mdit|remd|sat)-/, ``))
+      .map((pkg) => pkg.replace(/^(?:mdit|remd|sat)-/, ``))
   ]);
   console.log(
     [...sets]

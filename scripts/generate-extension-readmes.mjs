@@ -77,7 +77,7 @@ const parseBlocks = (md) => {
   return blocks;
 };
 
-const isDemoCode = (label) => /^(demo|code)$/i.test(label);
+const isDemoCode = (label) => /^(?:demo|code)$/i.test(label);
 
 // Drop the programmatic part of a guide before parsing: everything from the
 // first "## Usage" / "## Configuration" heading onward (which also removes the

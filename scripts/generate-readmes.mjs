@@ -109,7 +109,7 @@ const parseBlocks = (md) => {
 // README we want only the Code variant (the raw source), since READMEs
 // don't have the demo renderer. Detect Demo/Code pairs at the top level
 // and keep only Code.
-const isDemoCodeLabel = (label) => /^(demo|code)$/i.test(label);
+const isDemoCodeLabel = (label) => /^(?:demo|code)$/i.test(label);
 
 // The guides place a "## Usage" divider just before the family tabs. Because
 // it has no "%"/"%%" marker, it gets absorbed into whatever block precedes the

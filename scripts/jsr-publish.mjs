@@ -8,7 +8,7 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const { name, version } = JSON.parse(readFileSync("package.json", "utf8"));
-const [, scope, pkg] = name.match(/^@([^/]+)\/(.+)$/) ?? [];
+const [, scope, pkg] = name.match(/^@(?<scope>[^/]+)\/(?<pkg>.+)$/) ?? [];
 
 let onRegistry = false;
 try {
