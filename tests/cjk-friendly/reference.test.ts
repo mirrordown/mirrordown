@@ -57,12 +57,9 @@ const remark = (plugins: PluggableList) => {
     normalizeHtml(String(processor.processSync(input)));
 };
 
-// Two ways the reference departs from remark, each of which ours keeps, since a document with no CJK character beside a run must render as it did:
-// 1. It drops micromark's rule that a `*` run flanks beside `_` and a `_` run beside `*` (micromark's own attention markers), so `a*_b_*` changes without any CJK text.
-// 2. Its strikethrough reads the character right before a closing run, not the one a variation selector belongs to, so `~︀~*` cannot close; the specification and markdown-it-cjk-friendly read through the selector.
-// Both read a character outside the Basic Multilingual Plane whole, where micromark alone reads two code units.
+// The one way the reference departs from ours: its strikethrough reads the character right before a closing run, not the one a variation selector belongs to, so `~︀~*` cannot close; the specification and markdown-it-cjk-friendly read through the selector.
+// Both packages read a character outside the Basic Multilingual Plane whole, where micromark alone reads two code units.
 const explain = (input: string): string | undefined => {
-  if (/\*_|_\*/u.test(input)) return `attention markers`;
   if (/[︀-︎]~/u.test(input)) return `strikethrough selector`;
   return undefined;
 };
@@ -102,10 +99,10 @@ describe("cjk-friendly against remark-cjk-friendly", () => {
     ).toStrictEqual([]);
   });
 
-  it("differs from the reference on generated strings only in the two known ways", () => {
+  it("differs from the reference on generated strings only in the known way", () => {
     const found = differences(inputs.generated);
     expect(found.filter(({ why }) => why === undefined)).toStrictEqual([]);
-    // Most strings hold neither, and those agree.
+    // Most strings do not hold it, and those agree.
     expect(found.length).toBeLessThan(inputs.generated.length / 20);
   });
 
@@ -124,9 +121,12 @@ describe("cjk-friendly against remark-cjk-friendly", () => {
     ).toStrictEqual([]);
   });
 
-  // The second departure, alone: no CJK text, and the reference changes what remark renders.
-  it("keeps micromark's attention markers, which the reference drops", () => {
-    expect(ours(`a*_b_*`)).toBe(plain(`a*_b_*`));
-    expect(reference(`a*_b_*`)).not.toBe(plain(`a*_b_*`));
+  // micromark once let a `*` run flank beside `_`, and a `_` run beside `*`, whatever else was there, and rendered `a*_b_*` as nested emphasis; since micromark-core-commonmark 2.0.4 it reads them as CommonMark does. The plugin has its own copy of that rule, so it has to follow: text without a CJK character must render as remark renders it.
+  it("reads `*` and `_` beside each other as remark does without it", () => {
+    for (const input of [`a*_b_*`, `_*b*_a`, `a_*b*_`]) {
+      expect(ours(input)).toBe(plain(input));
+      expect(reference(input)).toBe(plain(input));
+    }
+    expect(ours(`a*_b_*`)).toBe(`<p>a*<em>b</em>*</p>`);
   });
 });

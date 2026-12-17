@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@mirrordown/core": "workspace:^",
-    "micromark-core-commonmark": "^2.0.0",
+    "micromark-core-commonmark": "^2.0.4",
     "micromark-util-types": "catalog:"
   },
   "devDependencies": {
