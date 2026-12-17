@@ -455,6 +455,12 @@ describe("steps + attrs: a block in a paragraph of its own after the steps goes 
       "@1. A\n> body\n\n{.x}\n\nnext",
       `${list(' x"')}<p>next</p>`
     ],
+    // Not all of its paragraph, the block opens the text's paragraph and stays text.
+    [
+      "followed by text on the next line, not the list's",
+      "@1. A\n> body\n\n{.x}\nnext",
+      `${list('"')}<p>{.x}\nnext</p>`
+    ],
     [
       "in a blockquote",
       "> @1. A\n> > body\n>\n> {.x}",

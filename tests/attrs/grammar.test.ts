@@ -504,6 +504,39 @@ describe.each(engines)("attrs/grammar: tables (%s)", (_engine, render) => {
   });
 });
 
+// A block in a paragraph of its own goes on the list, table or rule before it, but only when it is all of the paragraph: followed by text on the next line, the block opens that text's paragraph and stays text, in every engine. markdown-it read the paragraph's first line alone and dropped the rest with the block.
+describe.each(engines)(
+  "attrs/grammar: a block opening a paragraph after a list, table or rule (%s)",
+  (_engine, render) => {
+    it.each([
+      ["a list", "- a\n\n{.k}\nx", "<ul><li>a</li></ul><p>{.k}\nx</p>"],
+      [
+        "a table",
+        "| a |\n|-|\n\n{.k}\nx",
+        "<table><thead><tr><th>a</th></tr></thead></table><p>{.k}\nx</p>"
+      ],
+      ["a rule", "text\n\n---\n\n{.k}\nx", "<p>text</p><hr><p>{.k}\nx</p>"]
+    ])("after %s", (_name, input, expected) => {
+      expect(render(input)).toBe(expected);
+    });
+  }
+);
+
+// An engine limit: a line written straight under a table is another row of it, and a block that is all of a cell goes on that cell with the plugins, as one ending a cell does. Sätteri's parser leaves a cell that is only a block as text. Pinned, so a change in Sätteri is noticed; the guide asks for a blank line before a table's block.
+describe("attrs/grammar: a row under a table holding only a block", () => {
+  const input = "| a |\n| - |\n| b |\n{.k}";
+  const table = (cell: string): string =>
+    `<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr><tr>${cell}</tr></tbody></table>`;
+  const [[, mdit], [, remd], [, sat]] = engines;
+  it("goes on the row's cell with the plugins", () => {
+    expect(mdit(input)).toBe(table('<td class="k"></td>'));
+    expect(remd(input)).toBe(table('<td class="k"></td>'));
+  });
+  it("stays text in the cell on Sätteri", () => {
+    expect(sat(input)).toBe(table("<td>{.k}</td>"));
+  });
+});
+
 const read = (path: string): string =>
   readFileSync(join(import.meta.dirname, path), "utf8");
 

@@ -143,9 +143,15 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
       {
         shift: 0,
         type: "inline",
+        // The paragraph is the block and nothing else: one followed by more text on the next line is that text's paragraph.
         children: [
           {
             index: 0,
+            type: "text",
+            content: (content: string) => check(content.trim(), "only") !== null
+          },
+          {
+            index: -1,
             type: "text",
             content: (content: string) => check(content.trim(), "only") !== null
           }
@@ -204,9 +210,15 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
       {
         shift: 0,
         type: "inline",
+        // The paragraph is the block and nothing else: one followed by more text on the next line is that text's paragraph.
         children: [
           {
             index: 0,
+            type: "text",
+            content: (content: string) => check(content.trim(), "only") !== null
+          },
+          {
+            index: -1,
             type: "text",
             content: (content: string) => check(content.trim(), "only") !== null
           }
@@ -263,9 +275,15 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
       {
         shift: 0,
         type: "inline",
+        // The paragraph is the block and nothing else: one followed by more text on the next line is that text's paragraph.
         children: [
           {
             index: 0,
+            type: "text",
+            content: (content: string) => check(content.trim(), "only") !== null
+          },
+          {
+            index: -1,
             type: "text",
             content: (content: string) => check(content.trim(), "only") !== null
           }
