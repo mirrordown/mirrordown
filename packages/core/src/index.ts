@@ -131,6 +131,7 @@ export {
 } from "./mermaid-pele.js";
 export {
   containersKept,
+  definitionColumn,
   itemColumns,
   type LineContainer
 } from "./line-containers.js";

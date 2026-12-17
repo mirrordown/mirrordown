@@ -54,3 +54,15 @@ export const itemColumns = (line: string): number[] => {
     pos = column;
   }
 };
+
+/**
+ * The column the content of the definition a line opens starts at (`: text` or `~ text`, after any `>` markers and indentation), as a list marker's: up to four spaces after the marker belong to it, more start indented content one column after. `undefined` when the line opens no definition.
+ */
+export const definitionColumn = (line: string): number | undefined => {
+  const marker = /^[ \t>]*[:~](?=[ \t]|$)/.exec(line);
+  if (!marker) return undefined;
+  const end = marker[0].length;
+  let spaces = 0;
+  while (line[end + spaces] === ` ` || line[end + spaces] === `\t`) spaces++;
+  return end + spaces === line.length || spaces > 4 ? end + 1 : end + spaces;
+};

@@ -3,6 +3,7 @@ import type { DelimiterConfig } from "../types.js";
 import {
   addAttrs,
   containersKept,
+  definitionColumn,
   getDelimiterChecker,
   itemColumns
 } from "../helper/index.js";
@@ -93,6 +94,15 @@ export const createSoftbreakRules = (options: DelimiterConfig): AttrRule[] => {
           target: ancestors.at(i + 1) ?? open,
           line: { kind: "item", column }
         });
+      } else if (open.type === "dd_open" && open.map) {
+        // A definition holds the lines indented to its content, as a list item does; a line short of it leaves the definition, and its block is the list's.
+        const column = definitionColumn(lines[open.map[0]] ?? "");
+        if (column === undefined) return;
+        containers.push({
+          open,
+          target: ancestors.at(i + 1) ?? open,
+          line: { kind: "item", column }
+        });
       }
     }
 
@@ -106,8 +116,12 @@ export const createSoftbreakRules = (options: DelimiterConfig): AttrRule[] => {
 
     let target = block;
     if (kept < containers.length) target = containers[kept].target;
-    // A tight list hides its paragraphs, so the item shows the attributes.
-    else if (block.hidden && ancestors[1]?.type === "list_item_open") {
+    // A tight list hides its paragraphs, so the item shows the attributes; a tight definition, the same.
+    else if (
+      block.hidden &&
+      (ancestors[1]?.type === "list_item_open" ||
+        ancestors[1]?.type === "dd_open")
+    ) {
       target = ancestors[1];
     }
     addAttrs(target, content, range, options.allowed);

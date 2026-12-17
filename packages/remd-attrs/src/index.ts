@@ -18,6 +18,7 @@ import type { Properties } from "hast";
 import type { Node, Parent } from "unist";
 import {
   containersKept,
+  definitionColumn,
   escapedIndices,
   itemColumns,
   textEscapes,
@@ -44,6 +45,10 @@ const listLoose = (list: List | undefined): boolean =>
   !list ||
   Boolean(list.spread) ||
   list.children.some((item) => item.spread ?? item.children.length > 1);
+// A definition (remark-definition-list's) that renders its paragraphs without `<p>`, as a tight list item does: the definition shows their attributes.
+const tightDefinition = (node: Node | undefined): boolean =>
+  node?.type === "defListDescription" && !(node as { spread?: boolean }).spread;
+
 type RuleSet = Set<string>;
 
 // A code fence's opening line from its marker on, capturing the info string as written.
@@ -388,6 +393,15 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
               line: { kind: "item", column },
               opens: start.line
             });
+          } else if (ancestor.type === "defListDescription") {
+            if (!start) return;
+            // A definition holds the lines indented to its content, as a list item does; a line short of it leaves the definition, and its block is the list's.
+            const column = definitionColumn(lines[start.line - 1] ?? "");
+            if (column === undefined) return;
+            containers.push({
+              target: ancestors[i - 1] ?? ancestor,
+              line: { kind: "item", column }
+            });
           }
         }
 
@@ -402,10 +416,12 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         const parent = parentMap.get(node);
         let target = node;
         if (kept < containers.length) target = containers[kept].target;
-        // A tight list hides its paragraphs, so the item shows the attributes.
+        // A tight list hides its paragraphs, so the item shows the attributes; a tight definition, the same.
         else if (
-          parent?.type === "listItem" &&
-          !looseList(parentMap.get(parent) as List)
+          parent &&
+          ((parent.type === "listItem" &&
+            !looseList(parentMap.get(parent) as List)) ||
+            tightDefinition(parent))
         ) {
           target = parent;
         }
@@ -552,7 +568,12 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         const content = last.value.trimEnd();
         const range = blockAt(last, content, "end");
         if (!range) return;
-        applyAttrs(node, content, range, allowed);
+        applyAttrs(
+          parent && tightDefinition(parent) ? parent : node,
+          content,
+          range,
+          allowed
+        );
         const attrStart = content.lastIndexOf(left, range[0] - 1);
         last.value = content.slice(0, attrStart).trimEnd();
         if (last.value === "" && node.children.length > 1) node.children.pop();
