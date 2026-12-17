@@ -328,6 +328,52 @@ describe("tabs + attrs: a block on its own line after a group in a blockquote wh
   });
 });
 
+// The document up to the group: the blocks around it, with their attributes.
+const groupOpening = (html: string): string =>
+  html.slice(0, html.indexOf('<div class="markdown-tabs-labels"'));
+
+// A line after a blockquote written without its `>` lazily continues the paragraph there, and a block written on it is the blockquote's (see the attrs guide). Tabs in a blockquote took the place of that paragraph, and the block is still the blockquote's: the outermost the line leaves. A list item it leaves gives it to the list.
+describe("tabs + attrs: a block on the line after tabs in a blockquote, without the `>`", () => {
+  const group = '<div class="markdown-tabs" data-tabs-group="2b606">';
+  const cases: [string, string, string][] = [
+    [
+      "after a tab without a panel",
+      "> % A\n{.x}",
+      `<blockquote class="x">${group}`
+    ],
+    ["after a panel", "> % A\n> > p\n{.x}", `<blockquote class="x">${group}`],
+    [
+      "with CRLF line endings",
+      "> % A\r\n{.x}\r\n",
+      `<blockquote class="x">${group}`
+    ],
+    [
+      "leaving two blockquotes, on the outer",
+      "> > % A\n{.x}",
+      `<blockquote class="x"><blockquote>${group}`
+    ],
+    [
+      "leaving a list item, on its list",
+      "- % A\n{.x}",
+      `<ul class="x"><li>${group}`
+    ],
+    [
+      "after a blank line, not on the blockquote",
+      "> % A\n\n{.x}",
+      `<blockquote>${group}`
+    ]
+  ];
+  it.each(cases)("%s (markdown-it)", (_, input, expected) => {
+    expect(groupOpening(normalizeHtml(md.render(input)))).toBe(expected);
+  });
+  it.each(cases)("%s (remark)", (_, input, expected) => {
+    expect(groupOpening(remd(input))).toBe(expected);
+  });
+  it.each(cases)("%s (sätteri)", (_, input, expected) => {
+    expect(groupOpening(sat(input))).toBe(expected);
+  });
+});
+
 // A block in a paragraph of its own after a blank line goes on the block before it, so after the tabs it is the group's. Sätteri's parser reads such a paragraph as an empty one carrying the attributes, before the tabs exist: the plugin takes them from it, so this holds without the preset.
 describe("tabs + attrs: a block in a paragraph of its own after the tabs goes on the group", () => {
   const cases: [string, string, [string, string]][] = [

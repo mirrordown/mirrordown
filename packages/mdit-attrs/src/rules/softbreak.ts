@@ -30,13 +30,13 @@ export const createSoftbreakRules = (options: DelimiterConfig): AttrRule[] => {
   // some of the blockquotes and list items around it, the outermost of those it
   // leaves (a list item's list). markdown-it-attrs can't tell those levels
   // apart, as the token stream drops the line's indentation; the source keeps it.
-  const place: AttrRule["transform"] = (
-    tokens,
-    index,
-    _position,
-    _range,
-    doc
-  ) => {
+  const place = (
+    ...[tokens, index, _position, _range, doc, leavingOnly = false]: [
+      ...Parameters<AttrRule["transform"]>,
+      /** Place the block only when its line leaves a container around it. */
+      leavingOnly?: boolean
+    ]
+  ): ReturnType<AttrRule["transform"]> => {
     const inline = tokens[index];
     const children = inline.children!;
     const content = children.at(-1)!.content.trim();
@@ -114,6 +114,7 @@ export const createSoftbreakRules = (options: DelimiterConfig): AttrRule[] => {
         )
       : containers.length;
 
+    if (leavingOnly && kept === containers.length) return false;
     let target = block;
     if (kept < containers.length) target = containers[kept].target;
     // A tight list hides its paragraphs, so the item shows the attributes; a tight definition, the same.
@@ -177,6 +178,27 @@ export const createSoftbreakRules = (options: DelimiterConfig): AttrRule[] => {
       transform: (tokens, index, position, range, doc) =>
         tokens[index].children?.length === 1
           ? place(tokens, index, position, range, doc)
+          : false
+    },
+    // A paragraph right after a container that took the place of the paragraph it continued (a group's header, its line the header's next) is on a line of its own too: written outside blocks around it, the block is the outermost of those it leaves. Written inside all of them, it is the container's, which the list rules give it.
+    {
+      name: "after container attributes",
+      tests: [
+        {
+          shift: 0,
+          type: "inline",
+          children: [{ index: 0, type: "text", content: onlyBlock }]
+        },
+        { shift: -1, type: "paragraph_open" },
+        {
+          shift: -2,
+          type: (type: string) => type.endsWith("_close"),
+          meta: (meta) => meta?.attrsRole === "container"
+        }
+      ],
+      transform: (tokens, index, position, range, doc) =>
+        tokens[index].children?.length === 1
+          ? place(tokens, index, position, range, doc, true)
           : false
     }
   ];

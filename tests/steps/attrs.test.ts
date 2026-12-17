@@ -260,6 +260,12 @@ describe("steps + attrs: a block on its own line after the steps goes on the lis
       "@1. A\n@1. B\n{.x}",
       '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li><li class="markdown-steps-item" data-step="2"><p class="markdown-steps-title">B</p></li></ol>'
     ],
+    // remark has resolved the escape, and recognition cut the line's text without the offset of its start: the source's line tells.
+    [
+      "escaped, it stays text",
+      "@1. A\n\\{.x}",
+      '<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li></ol><p>{.x}</p>'
+    ],
     [
       "after a sub-step, on the outer list",
       "@1. A\n@@1. B\n{.x}",
@@ -274,6 +280,80 @@ describe("steps + attrs: a block on its own line after the steps goes on the lis
   });
   it.each(cases)("%s (sätteri)", (_, input, expected) => {
     expect(satAttrs(input)).toBe(expected);
+  });
+});
+
+// The document up to the steps' list: the blocks around it, with their attributes.
+const stepsOpening = (html: string): string =>
+  html.slice(0, html.indexOf("<li", html.indexOf("markdown-steps")));
+
+// A line after a blockquote written without its `>` lazily continues the paragraph there, and a block written on it is the blockquote's (see the attrs guide). Steps in a blockquote took the place of that paragraph, and the block is still the blockquote's: the outermost the line leaves, as for any lazy line. A list item it leaves gives it to the list. markdown-it ended the quote before the line and lost the block on an empty paragraph after it; remark gave it to the steps.
+describe("steps + attrs: a block on the line after steps in a blockquote, without the `>`", () => {
+  const cases: [string, string, string][] = [
+    [
+      "after a title-only step",
+      "> @1. A\n{.x}",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "after a body",
+      "> @1. A\n> > body\n{.x}",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "after a header written without the `>`",
+      "> @1. A\n@1. B\n{.x}",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "with CRLF line endings",
+      "> @1. A\r\n{.x}\r\n",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "leaving two blockquotes, on the outer",
+      "> > @1. A\n{.x}",
+      '<blockquote class="x"><blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "leaving the inner blockquote only",
+      "> > @1. A\n> {.x}",
+      '<blockquote><blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "leaving a list item, on its list",
+      "- @1. A\n{.x}",
+      '<ul class="x"><li><ol class="markdown-steps">'
+    ],
+    [
+      "leaving a list item and a blockquote",
+      "- > @1. A\n{.x}",
+      '<ul class="x"><li><blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "written with the `>`, on the steps",
+      "> @1. A\n> {.x}",
+      '<blockquote><ol class="markdown-steps x">'
+    ],
+    [
+      "after a blank line, not on the blockquote",
+      "> @1. A\n\n{.x}",
+      '<blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "escaped, on nothing",
+      "> @1. A\n\\{.x}",
+      '<blockquote><ol class="markdown-steps">'
+    ]
+  ];
+  it.each(cases)("%s (markdown-it)", (_, input, expected) => {
+    expect(stepsOpening(normalizeHtml(md.render(input)))).toBe(expected);
+  });
+  it.each(cases)("%s (remark)", (_, input, expected) => {
+    expect(stepsOpening(remd(input))).toBe(expected);
+  });
+  it.each(cases)("%s (sätteri)", (_, input, expected) => {
+    expect(stepsOpening(satAttrs(input))).toBe(expected);
   });
 });
 

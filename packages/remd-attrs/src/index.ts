@@ -49,6 +49,11 @@ const listLoose = (list: List | undefined): boolean =>
 const tightDefinition = (node: Node | undefined): boolean =>
   node?.type === "defListDescription" && !(node as { spread?: boolean }).spread;
 
+// A block a plugin built in place of others (steps, tabs, an alert): one after it is its own (see the list rule).
+const isContainer = (node: Node | undefined): boolean =>
+  (node as { data?: { attrsRole?: string } } | undefined)?.data?.attrsRole ===
+  "container";
+
 type RuleSet = Set<string>;
 
 // A code fence's opening line from its marker on, capturing the info string as written.
@@ -95,7 +100,9 @@ const placeSiblingBlocks = (
   tree: Root,
   takes: (prev: Node) => boolean,
   blockAt: BlockReader,
-  allowed: Array<string | RegExp>
+  allowed: Array<string | RegExp>,
+  /** The node the block goes on instead of `prev`, or `undefined` when `prev` takes it as usual. */
+  redirect?: (prev: Node, para: Paragraph) => Node | undefined
 ): void => {
   // Each removed paragraph, with the sibling it gave its block to. The paragraphs leave their parents together after the walk, since removing each on the spot moved every later sibling once per block; until then, a paragraph right after a removed one looks past it to that sibling, as it would have found it.
   const removed = new Map<Node, Node>();
@@ -114,8 +121,10 @@ const placeSiblingBlocks = (
       if (!range) return;
       const before = parent.children[index - 1];
       const prev = before && (removed.get(before) ?? before);
-      if (!prev || !takes(prev)) return;
-      applyAttrs(prev, content, range, allowed);
+      if (!prev) return;
+      const target = redirect?.(prev, para);
+      if (!target && !takes(prev)) return;
+      applyAttrs(target ?? prev, content, range, allowed);
       removed.set(node, prev);
       parents.add(parent);
       return SKIP;
@@ -145,8 +154,16 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
       at: "start" | "end",
       skip = 0
     ): boolean => {
-      const from = node.position?.start.offset;
       const to = node.position?.end.offset;
+      // Text that recognition cut from a paragraph at a line start (the line after a steps or tabs header) knows where it ends but not its start's offset. A block at its end is on its last line, which the source holds from the line's start.
+      const from =
+        node.position?.start.offset ??
+        (at === "end" && to !== undefined
+          ? Math.max(
+              source.lastIndexOf("\n", to - 1),
+              source.lastIndexOf("\r", to - 1)
+            ) + 1
+          : undefined);
       if (from === undefined || to === undefined) {
         const value = (node as { value?: unknown }).value;
         if (typeof value !== "string") return true;
@@ -331,7 +348,7 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
       };
       // Paragraphs a block was all of, once it went elsewhere: they leave their parents after the walk.
       const emptied: Array<{ node: Node; parent: Parent }> = [];
-      visit(tree, (node: Node) => {
+      visit(tree, (node: Node, index, up) => {
         if (node.type !== "paragraph" && node.type !== "heading") return;
         const children = (node as Paragraph).children;
         const last = children.at(-1);
@@ -346,7 +363,12 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
           data !== null &&
           "attrsLineStart" in data &&
           data.attrsLineStart === true;
-        if (!hard && lineStart === -1 && !lineOpens) return;
+        // A paragraph right after a container that took the place of the paragraph it continued (a group's header, its line the header's next) is on a line of its own too: written outside blocks around it, the block is the outermost of those it leaves. Written inside all of them, it is the container's, which the list rule gives it.
+        const afterContainer =
+          children.length === 1 &&
+          index !== undefined &&
+          isContainer(up?.children[index - 1]);
+        if (!hard && lineStart === -1 && !lineOpens && !afterContainer) return;
         const content = last.value.slice(lineStart + 1).trim();
         const range = blockAt(last, content, "only");
         if (!range) return;
@@ -416,6 +438,9 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         const parent = parentMap.get(node);
         let target = node;
         if (kept < containers.length) target = containers[kept].target;
+        else if (afterContainer && !lineOpens && !hard && lineStart === -1) {
+          return;
+        }
         // A tight list hides its paragraphs, so the item shows the attributes; a tight definition, the same.
         else if (
           parent &&
@@ -525,14 +550,25 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
       // â”€â”€ custom container nodes (data.attrsRole === "container") â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       // Third-party plugins opt in by setting data.attrsRole = "container".
       // A standalone attr paragraph after such a node applies to the node itself.
-      placeSiblingBlocks(
-        tree,
-        (prev) =>
-          (prev as { data?: { attrsRole?: string } }).data?.attrsRole ===
-          "container",
-        blockAt,
-        allowed
-      );
+      // A block on the line right after a blockquote that ends in a container, written without the `>`, is the blockquote's: the line leaves the quote, as one lazily continuing a paragraph there does (see the softbreak rule), and the container (steps, tabs) took the place of that paragraph. Recognition leaves such a line after the quote when it continued a paragraph in the container's body; of several quotes there, the line leaves the outermost.
+      let containerLines: string[] | undefined;
+      const leftQuote = (prev: Node, para: Paragraph): Node | undefined => {
+        const start = para.position?.start;
+        if (prev.type !== "blockquote" || !start || start.line < 2) {
+          return undefined;
+        }
+        containerLines ??= String(file.value).split(/\r?\n/);
+        // After a blank line, the quote had ended before the line.
+        if ((containerLines[start.line - 2] ?? "").trim() === "") {
+          return undefined;
+        }
+        let last: Node | undefined = prev;
+        while (last?.type === "blockquote") {
+          last = (last as Parent).children.at(-1);
+        }
+        return isContainer(last) ? prev : undefined;
+      };
+      placeSiblingBlocks(tree, isContainer, blockAt, allowed, leftQuote);
     }
 
     // â”€â”€ table: standalone paragraph after table containing only attrs â”€â”€â”€â”€â”€
