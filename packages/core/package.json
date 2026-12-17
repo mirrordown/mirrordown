@@ -33,6 +33,10 @@
       "development": "./src/prompt/index.ts",
       "types": "./dist/prompt.d.mts",
       "import": "./dist/prompt.mjs"
+    },
+    "./markdown-it": {
+      "development": "./src/markdown-it.ts",
+      "types": "./dist/markdown-it.d.mts"
     }
   },
   "engines": {
@@ -52,5 +56,13 @@
   },
   "devDependencies": {
     "micromark-util-types": "catalog:"
+  },
+  "peerDependencies": {
+    "markdown-it": "^14.0.0 || ^15.0.0"
+  },
+  "peerDependenciesMeta": {
+    "markdown-it": {
+      "optional": true
+    }
   }
 }

@@ -1,8 +1,10 @@
 // Forked and modified from https://github.com/lostandfound/markdown-it-ruby
 
-import type MarkdownIt from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
-import type StateInline from "markdown-it/lib/rules_inline/state_inline.mjs";
+import type {
+  MarkdownIt,
+  StateInline,
+  Token
+} from "@mirrordown/core/markdown-it";
 
 /** Options for the {@link ruby} plugin. */
 export interface RubyOptions {

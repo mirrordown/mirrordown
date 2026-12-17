@@ -1,9 +1,9 @@
-import type MDit from "markdown-it";
 import type {
-  default as StateInline,
-  Delimiter
-} from "markdown-it/lib/rules_inline/state_inline.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+  Delimiter,
+  MarkdownIt as MDit,
+  StateInline,
+  Token
+} from "@mirrordown/core/markdown-it";
 
 // A pair nested deeper than this stays text, as in the remark and Sätteri plugins (the scan in `@mirrordown/core`): Sätteri rejects a document whose content nests deeper than 128 levels, and markdown-it's own `maxNesting` is 100.
 const MAX_DEPTH = 100;
@@ -117,7 +117,6 @@ export function ins(md: MDit): void {
       state.delimiters.push({
         marker,
         length: 0, // disable "rule of 3" length checks meant for emphasis
-        // @ts-expect-error
         jump: i / 2, // 1 delimiter = 2 characters
         token: state.tokens.length - 1,
         end: -1,

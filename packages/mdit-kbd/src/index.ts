@@ -1,5 +1,4 @@
-import type MarkdownIt from "markdown-it";
-import type StateInline from "markdown-it/lib/rules_inline/state_inline.mjs";
+import type { MarkdownIt, StateInline } from "@mirrordown/core/markdown-it";
 
 const MARKER_OPEN = `[`;
 const MARKER_CLOSE = `]`;

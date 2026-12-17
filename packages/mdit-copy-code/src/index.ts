@@ -1,4 +1,6 @@
-import type { PluginWithOptions } from "markdown-it";
+// markdown-it types the values in `env` as unknown; the casts read the key this plugin writes.
+/* oxlint-disable typescript/no-unsafe-type-assertion */
+import type { PluginWithOptions } from "@mirrordown/core/markdown-it";
 import {
   COPY_CODE_ICONS,
   COPY_CODE_TEXT,
@@ -30,7 +32,7 @@ export const copyCode: PluginWithOptions<CopyCodeOptions> = (
   const copyCodeButton = createCopyCodeButton(options);
 
   md.core.ruler.push(`copy_code`, (state) => {
-    const env: CopyCodeEnv = state.env;
+    const env = state.env as CopyCodeEnv;
     env[IDS] = copyCodeIds();
   });
 
@@ -39,9 +41,10 @@ export const copyCode: PluginWithOptions<CopyCodeOptions> = (
       rule: RenderRule | undefined,
       meta: (info: string) => string
     ): RenderRule =>
-    (tokens, idx, opts, env: CopyCodeEnv, self): string => {
+    (tokens, idx, opts, renderEnv, self): string => {
+      const env = renderEnv as CopyCodeEnv;
       const html = rule
-        ? rule(tokens, idx, opts, env, self)
+        ? rule(tokens, idx, opts, renderEnv, self)
         : self.renderToken(tokens, idx, opts);
       const token = tokens[idx];
       if (!token || !html.startsWith(`<pre`)) return html;

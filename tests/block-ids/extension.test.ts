@@ -4,7 +4,9 @@ import { blockIds } from "../../packages/mdit-block-ids/src";
 import { activate } from "../../extensions/markdown-block-ids/src";
 
 // What VS Code's preview does to a markdown-it instance after the contributed plugins are applied, read from its built-in Markdown extension: it wraps the `heading_open` renderer, sets the heading's id to its own slug of the text whatever id the token has, and then calls the renderer that was there before.
-const asVsCodeDoes = (md: MarkdownIt): MarkdownIt => {
+const asVsCodeDoes = (
+  md: InstanceType<typeof MarkdownIt>
+): InstanceType<typeof MarkdownIt> => {
   const previous = md.renderer.rules.heading_open;
   md.renderer.rules.heading_open = (tokens, index, options, env, self) => {
     const text = (tokens[index + 1].children ?? [])

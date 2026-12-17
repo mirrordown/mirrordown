@@ -1,5 +1,10 @@
-import type { PluginWithOptions } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+// markdown-it types the values in `env` as unknown; the casts read the key this plugin writes.
+/* oxlint-disable typescript/no-unsafe-type-assertion */
+import type {
+  PluginWithOptions,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 import {
   createPrompt,
   PROMPT_DEFAULT_SERVICES,
@@ -32,7 +37,11 @@ interface PromptMeta {
 }
 
 // A preview's link reference definitions, by each of its inline tokens: they are the prompt's own, as in remark and Sätteri, where a preview is a document of its own.
-type References = Record<string, unknown> | undefined;
+type References = StateCore["env"]["references"] | undefined;
+// The environment as the rules below put its definitions back: as they were, which may be none.
+interface ReferencesEnv {
+  references?: References;
+}
 const REFERENCES = new WeakMap<Token, References>();
 // The type a preview's inline token carries while markdown-it's `inline` rule runs.
 const HELD = `prompt_inline`;
@@ -48,7 +57,7 @@ export const prompt: PluginWithOptions<PromptOptions> = (md, options = {}) => {
 
   // Right after the blocks are parsed, each prompt's text is parsed too, into the tokens after its fence, so the rest of the core rules (the page's plugins among them) and the inline rules treat its preview as the page. Only the document's own fences are prompts: one inside a prompt stays a code block.
   md.core.ruler.after(`block`, `prompt`, (state) => {
-    const env: PromptEnv = state.env;
+    const env = state.env as PromptEnv;
     env[IDS] = promptIds();
     const tokens: Token[] = [];
     for (const token of state.tokens) {
@@ -62,11 +71,12 @@ export const prompt: PluginWithOptions<PromptOptions> = (md, options = {}) => {
       }
       const preview: Token[] = [];
       // The environment is the page's, so ids stay unique across the page and its previews, but for the link reference definitions: the preview collects its own, and the page's are put back.
-      const page: References = state.env.references;
-      state.env.references = {};
+      const definitions: ReferencesEnv = state.env;
+      const page = definitions.references;
+      definitions.references = {};
       md.block.parse(token.content, md, state.env, preview);
-      const own: References = state.env.references;
-      state.env.references = page;
+      const own = definitions.references;
+      definitions.references = page;
       // Its lines and nesting are the page's: the prompt's text starts the line after its fence.
       const line = (token.map?.[0] ?? 0) + 1;
       for (const child of preview) {
@@ -78,8 +88,7 @@ export const prompt: PluginWithOptions<PromptOptions> = (md, options = {}) => {
       close.block = true;
       close.level = token.level;
       close.meta = { fence: token };
-      const meta: PromptMeta = { [CLOSE]: close };
-      token.meta = meta;
+      token.meta = { [CLOSE]: close } satisfies PromptMeta;
       tokens.push(...preview, close);
     }
     state.tokens = tokens;
@@ -95,21 +104,17 @@ export const prompt: PluginWithOptions<PromptOptions> = (md, options = {}) => {
     for (const token of state.tokens) {
       if (token.type !== HELD) continue;
       token.type = `inline`;
-      const page: References = state.env.references;
-      state.env.references = REFERENCES.get(token);
+      const definitions: ReferencesEnv = state.env;
+      const page = definitions.references;
+      definitions.references = REFERENCES.get(token);
       md.inline.parse(token.content, md, state.env, (token.children ??= []));
-      state.env.references = page;
+      definitions.references = page;
     }
   });
 
   const renderFence = md.renderer.rules.fence;
-  md.renderer.rules.fence = (
-    tokens,
-    idx,
-    opts,
-    env: PromptEnv,
-    self
-  ): string => {
+  md.renderer.rules.fence = (tokens, idx, opts, renderEnv, self): string => {
+    const env = renderEnv as PromptEnv;
     const token = tokens[idx];
     const meta: PromptMeta | null = token?.meta ?? null;
     if (token && meta?.[CLOSE]) {
@@ -122,7 +127,11 @@ export const prompt: PluginWithOptions<PromptOptions> = (md, options = {}) => {
         {
           source: token.content,
           meta: info.slice(PROMPT_LANGUAGE.length).trim(),
-          attributes: token.attrs ?? [],
+          attributes:
+            token.attrs?.map(([name, value]): [string, string] => [
+              name,
+              String(value)
+            ]) ?? [],
           highlighted: highlighted ? promptHighlight(highlighted) : undefined
         },
         env[IDS] ?? promptIds()
@@ -133,12 +142,13 @@ export const prompt: PluginWithOptions<PromptOptions> = (md, options = {}) => {
       }
     }
     return renderFence
-      ? renderFence(tokens, idx, opts, env, self)
+      ? renderFence(tokens, idx, opts, renderEnv, self)
       : self.renderToken(tokens, idx, opts);
   };
 
   md.renderer.rules.prompt_close = (tokens, idx): string => {
-    const fence: Token | undefined = tokens[idx]?.meta?.fence;
+    const closeMeta: { fence?: Token } | null = tokens[idx]?.meta ?? null;
+    const fence = closeMeta?.fence;
     const meta: PromptMeta | null = fence?.meta ?? null;
     return meta?.markup ? `</div>${meta.markup.close}\n` : ``;
   };

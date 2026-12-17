@@ -1,7 +1,9 @@
-import type { PluginSimple } from "markdown-it";
-import type { RuleBlock } from "markdown-it/lib/parser_block.mjs";
-import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginSimple,
+  RuleBlock,
+  StateBlock,
+  Token
+} from "@mirrordown/core/markdown-it";
 
 const COLON = 58;
 const TILDE = 126;
@@ -13,6 +15,10 @@ const TAB_SIZE = 4;
 // Tab stops are absolute columns, so the columns a container prefix (`> `) took from the line count too
 const expandTabStop = (offset: number, containerColumns: number): number =>
   offset + TAB_SIZE - ((offset + containerColumns) % TAB_SIZE);
+
+// The content column of the definition a block state is parsing, -1 outside one: what markdown-it 14 kept on the state as `ddIndent`, which 15 dropped. Each state has its own, as each had its own field, so a nested parse (a tab panel in a definition) starts outside one.
+const ddIndents = new WeakMap<StateBlock, number>();
+const ddIndent = (state: StateBlock): number => ddIndents.get(state) ?? -1;
 
 // Search `[:~][\n ]`, returns next pos after marker on success or -1 on fail.
 const checkAndSkipMarker = (state: StateBlock, line: number): number => {
@@ -52,18 +58,17 @@ const withStateIsolation = (
   body: () => void
 ): void => {
   const savedTight = state.tight;
-  const savedDDIndent = state.ddIndent;
+  const savedDDIndent = ddIndent(state);
   const savedIndent = state.blkIndent;
   const savedTShift = state.tShift[ddLine];
   const savedSCount = state.sCount[ddLine];
   const savedParentType = state.parentType;
 
-  state.ddIndent = indent;
+  ddIndents.set(state, indent);
   state.blkIndent = indent;
   state.tShift[ddLine] = contentStart - state.bMarks[ddLine];
   state.sCount[ddLine] = offset;
   state.tight = true;
-  // @ts-expect-error: This type is not standard
   state.parentType = "dl";
   // @ts-expect-error: An internal param is used
   state.md.block.tokenize(state, ddLine, endLine, true);
@@ -75,7 +80,7 @@ const withStateIsolation = (
   state.tight = savedTight;
   state.parentType = savedParentType;
   state.blkIndent = savedIndent;
-  state.ddIndent = savedDDIndent;
+  ddIndents.set(state, savedDDIndent);
 };
 
 // Hide the paragraphs directly inside the dd opened at `index`, like a tight list item.
@@ -140,12 +145,12 @@ const startsAnotherBlock = (
 const dlRule: RuleBlock = (state, startLine, endLine, silent) => {
   if (silent) {
     // validation mode validates a dd block only, not a whole definition list
-    if (state.ddIndent < 0) return false;
+    if (ddIndent(state) < 0) return false;
 
     // A marker left of the definition's content column starts the term's next definition, and ends a paragraph in this one. Measured from the definition, not the innermost block: a marker under the definition's own content column, inside a list item nested in it, has no definition list to belong to there, so it continues the item's paragraph.
     return (
       checkAndSkipMarker(state, startLine) >= 0 &&
-      state.sCount[startLine] < state.ddIndent
+      state.sCount[startLine] < ddIndent(state)
     );
   }
 

@@ -222,7 +222,7 @@ describe.each([
   });
 });
 
-const render = (md: MarkdownIt, input: string): string =>
+const render = (md: InstanceType<typeof MarkdownIt>, input: string): string =>
   normalizeHtml(md.render(input));
 
 describe(`markdown-it: cjk-breaks runs after`, () => {

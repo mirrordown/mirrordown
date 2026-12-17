@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { imageSize } from "@mirrordown/mdit-image-size";
 
 export const activate = (): {

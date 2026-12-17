@@ -3,8 +3,12 @@
 import { readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import type MarkdownIt from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  MarkdownIt,
+  RenderRule,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 import { type Config, optimize as svgOptimize } from "svgo";
 import { inlineSvgMarkup, svgSpriteId } from "@mirrordown/core";
 import { SvgCache } from "./cache.js";
@@ -31,6 +35,10 @@ const optimizeSvg = (content: string, path: string, config: Config): string =>
     ...config
   }).data;
 
+// `env.currentDocument` is the file URL of the document being rendered, which the host sets.
+const documentDir = (currentDocument: unknown): string =>
+  dirname(fileURLToPath(String(currentDocument)));
+
 const resolveSvgPath = (
   src: string,
   currentDocument: unknown
@@ -50,7 +58,7 @@ const getAlt = (
   token: Token,
   md: MarkdownIt,
   options: MarkdownIt["options"],
-  env: unknown
+  env: StateCore["env"]
 ): string => md.renderer.renderInlineAsText(token.children ?? [], options, env);
 
 /** markdown-it plugin that inlines referenced `.svg` images as `<svg>` elements. */
@@ -65,7 +73,7 @@ export const inlineSvg = (md: MarkdownIt, config?: Partial<Options>): void => {
     if (typeof state.env.currentDocument === `undefined`) return;
 
     const plan = new Map<Token, string | null>();
-    planMap.set(state.env as object, plan);
+    planMap.set(state.env, plan);
 
     // Collect image tokens grouped by resolved path
     const pathGroups = new Map<string, Token[]>();
@@ -74,8 +82,8 @@ export const inlineSvg = (md: MarkdownIt, config?: Partial<Options>): void => {
       if (blockToken.type !== `inline` || !blockToken.children) continue;
       for (const token of blockToken.children) {
         if (token.type !== `image`) continue;
-        const src = token.attrGet(`src`);
-        if (!src || !src.endsWith(`.svg`)) continue;
+        const src = token.attrGet(`src`)?.toString();
+        if (!src?.endsWith(`.svg`)) continue;
         if (isExternalUrl(src)) {
           plan.set(token, null);
           continue;
@@ -122,7 +130,7 @@ export const inlineSvg = (md: MarkdownIt, config?: Partial<Options>): void => {
       }
 
       // The limits, deduplication and markup are shared with the rehype and Sätteri plugins through `@mirrordown/core`.
-      const docDir = dirname(fileURLToPath(String(state.env.currentDocument)));
+      const docDir = documentDir(state.env.currentDocument);
       const markup = inlineSvgMarkup(
         content,
         tokens.map((token) => getAlt(token, md, md.options, state.env)),
@@ -142,8 +150,10 @@ export const inlineSvg = (md: MarkdownIt, config?: Partial<Options>): void => {
     }
   });
 
+  // Unset unless a plugin set it, though markdown-it's types have every rule.
+  const defaultImage = md.renderer.rules.image as RenderRule | undefined;
   const imageRule =
-    md.renderer.rules.image ??
+    defaultImage ??
     ((
       tokens: Token[],
       idx: number,

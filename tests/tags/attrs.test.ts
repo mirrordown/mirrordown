@@ -40,7 +40,7 @@ const satteri =
     );
 
 const mdit =
-  (md: MarkdownIt) =>
+  (md: InstanceType<typeof MarkdownIt>) =>
   (input: string): string =>
     normalizeHtml(md.render(input));
 

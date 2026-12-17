@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { tabs } from "@mirrordown/mdit-tabs";
 
 export const activate = (): {

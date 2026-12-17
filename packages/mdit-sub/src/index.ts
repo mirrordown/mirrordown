@@ -1,9 +1,9 @@
-import type MDit from "markdown-it";
 import type {
-  default as StateInline,
   Delimiter,
-  Scanned
-} from "markdown-it/lib/rules_inline/state_inline.mjs";
+  MarkdownIt as MDit,
+  Scanned,
+  StateInline
+} from "@mirrordown/core/markdown-it";
 
 // balance_pairs pairs delimiters by `marker` alone, and strikethrough pushes `~` delimiters too: a value of our own keeps a `~sub~` delimiter from pairing with a `~~strike~~` one.
 const MARKER = 0x7e + 0x1_00_00;

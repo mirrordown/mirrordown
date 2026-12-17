@@ -110,6 +110,7 @@ describe(`tabs ids: a label's plain text is the text the label shows`, () => {
 // Ids used to be counted in a WeakMap keyed on the env, and `md.parse` (unlike `md.render`) doesn't supply one.
 describe(`tabs ids: markdown-it needs no env`, () => {
   it(`parses a document given no env, as markdown-it itself does`, () => {
+    // @ts-expect-error: markdown-it 15's types ask for an env, which an untyped caller may leave out
     const tokens = md.parse(`% A\n> b`, undefined);
     expect(md.renderer.render(tokens, md.options, {})).toBe(mdit(`% A\n> b`));
   });

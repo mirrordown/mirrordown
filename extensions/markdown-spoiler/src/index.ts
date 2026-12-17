@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { spoiler } from "@mirrordown/mdit-spoiler";
 
 export const activate = (): {

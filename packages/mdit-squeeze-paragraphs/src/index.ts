@@ -1,5 +1,4 @@
-import type Token from "markdown-it/lib/token.mjs";
-import type { PluginSimple } from "markdown-it";
+import type { PluginSimple, Token } from "@mirrordown/core/markdown-it";
 
 // HTML's inter-element whitespace, the same set as `isEmptyParagraph` in `@mirrordown/core` (which the rehype and Sätteri plugins use), so the engines agree on what is empty. Not `trim()`: that also strips no-break and other Unicode spaces, which are content.
 const WHITESPACE = /^[ \t\n\f\r]*$/;
@@ -16,7 +15,7 @@ const isEmpty = (inline: Token, breaks: boolean): boolean =>
 export const squeezeParagraphs: PluginSimple = (md) => {
   md.core.ruler.push("squeeze_paragraphs", (state) => {
     // Read per render: the option can be set after the plugin is added.
-    const breaks = state.md.options.breaks === true;
+    const breaks = state.md.options.breaks;
     let i = 0;
 
     while (i < state.tokens.length) {

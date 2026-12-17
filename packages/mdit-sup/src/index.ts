@@ -1,8 +1,8 @@
-import type MDit from "markdown-it";
 import type {
-  default as StateInline,
-  Delimiter
-} from "markdown-it/lib/rules_inline/state_inline.mjs";
+  Delimiter,
+  MarkdownIt as MDit,
+  StateInline
+} from "@mirrordown/core/markdown-it";
 
 const MARKER = 0x5e; /* ^ */
 
