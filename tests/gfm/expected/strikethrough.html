@@ -1,0 +1,66 @@
+<!-- @case: two tildes on each side -->
+<p><del>gone</del></p>
+
+<!-- @case: inside a sentence -->
+<p>a <del>b</del> c</p>
+
+<!-- @case: around strong emphasis -->
+<p><del><strong>a</strong></del></p>
+
+<!-- @case: inside strong emphasis -->
+<p><strong><del>a</del></strong></p>
+
+<!-- @case: around a link -->
+<p><del><a href="u">a</a></del></p>
+
+<!-- @case: in a heading -->
+<h1><del>a</del></h1>
+
+<!-- @case: in a table cell -->
+<table>
+<thead>
+<tr>
+<th><del>a</del></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b</td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: across a soft line break -->
+<p><del>a
+b</del></p>
+
+<!-- @case: not across paragraphs -->
+<p>~~a</p>
+<p>b~~</p>
+
+<!-- @case: three tildes on each side are text -->
+<p>x ~~~a~~~</p>
+
+<!-- @case: two tildes do not close against three -->
+<p>x ~~a~~~</p>
+
+<!-- @case: three tildes do not close against two -->
+<p>x ~~~a~~</p>
+
+<!-- @case: four tildes inside are text -->
+<p><del>a~~~~b</del></p>
+
+<!-- @case: a single tilde inside is text -->
+<p><del>a~ b</del></p>
+
+<!-- @case: an opening run before a space is not one -->
+<p>~~ a~~</p>
+
+<!-- @case: an escaped tilde breaks the run -->
+<p>~~a~~</p>
+
+<!-- @case: in a code span it is code -->
+<p><code>~~a~~</code></p>
+
+<!-- @case: a run of three inside a word is text -->
+<p>a~~~b~~~c</p>
