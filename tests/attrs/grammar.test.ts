@@ -523,17 +523,18 @@ describe.each(engines)(
 );
 
 // An engine limit: a line written straight under a table is another row of it, and a block that is all of a cell goes on that cell with the plugins, as one ending a cell does. Sätteri's parser leaves a cell that is only a block as text. Pinned, so a change in Sätteri is noticed; the guide asks for a blank line before a table's block.
+const rowUnderTable = (cell: string): string =>
+  `<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr><tr>${cell}</tr></tbody></table>`;
+
 describe("attrs/grammar: a row under a table holding only a block", () => {
   const input = "| a |\n| - |\n| b |\n{.k}";
-  const table = (cell: string): string =>
-    `<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr><tr>${cell}</tr></tbody></table>`;
   const [[, mdit], [, remd], [, sat]] = engines;
   it("goes on the row's cell with the plugins", () => {
-    expect(mdit(input)).toBe(table('<td class="k"></td>'));
-    expect(remd(input)).toBe(table('<td class="k"></td>'));
+    expect(mdit(input)).toBe(rowUnderTable('<td class="k"></td>'));
+    expect(remd(input)).toBe(rowUnderTable('<td class="k"></td>'));
   });
   it("stays text in the cell on Sätteri", () => {
-    expect(sat(input)).toBe(table("<td>{.k}</td>"));
+    expect(sat(input)).toBe(rowUnderTable("<td>{.k}</td>"));
   });
 });
 

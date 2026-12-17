@@ -45,8 +45,15 @@ const fastest = <T>(prepare: () => T, run: (input: T) => void): number => {
   return best;
 };
 
+// Each timer makes, for a document, a function that prepares one run outside the time and returns it.
+type Timer = (input: string) => () => () => void;
+
+const run = (job: () => void): void => {
+  job();
+};
+
 // remark is timed from a parsed tree: remark-definition-list's parser extension takes longer than linear by itself on many lists (seven seconds for 4,000, fifteen times as long as for 1,000), which says nothing of where blocks go.
-const remark = (): ((input: string) => () => void) => {
+const remark = (): Timer => {
   const parser = unified().use(remarkParse).use(remarkPreset().remarkPlugins);
   const transforms = unified().use(remarkPreset().remarkPlugins);
   return (input) => {
@@ -58,7 +65,7 @@ const remark = (): ((input: string) => () => void) => {
   };
 };
 
-const timers: [string, () => (input: string) => () => void][] = [
+const timers: [string, () => Timer][] = [
   [
     "markdown-it",
     () => {
@@ -84,7 +91,7 @@ describe.each(timers)(
     it.each(shapes)("four times as many $name", GROWTH_CHECK, ({ make }) => {
       const small = time(make(500));
       const large = time(make(2000));
-      const run = (job: () => void): void => job();
+      // A first run warms the engine up, so the small document is not timed cold.
       small()();
       expect(fastest(large, run) / fastest(small, run)).toBeLessThan(8);
     });
