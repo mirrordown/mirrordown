@@ -21,6 +21,7 @@
     "./*.css": "./dist/*.css"
   },
   "dependencies": {
+    "@mirrordown/core": "workspace:^",
     "@mirrordown/sat-abbr": "workspace:^",
     "@mirrordown/sat-autolink-headings": "workspace:^",
     "@mirrordown/sat-block-ids": "workspace:^",
