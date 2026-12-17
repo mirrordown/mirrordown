@@ -72,9 +72,24 @@ const PATH_PUNCTUATION = new Set([
 ]);
 
 /** A scan of one text, remembering where a check for trailing punctuation last failed: every check that starts before that point reads the same characters up to it, and fails too, so a run of such characters is read once. */
+/** A domain as {@link Scanner.readDomain} read it. */
+interface DomainRun {
+  start: number;
+  end: number;
+  lastDot: number;
+  /** The dot before the last one. */
+  dotBefore: number;
+  lastUnderscore: number;
+  /** The last underscore before the last dot. */
+  underscoreBeforeLastDot: number;
+  /** The last character that is neither a dot nor an underscore. */
+  lastData: number;
+}
+
 class Scanner {
   failFrom = -1;
   failTo = -1;
+  domainRun: DomainRun | undefined;
   constructor(
     readonly src: string,
     readonly max: number
@@ -131,21 +146,47 @@ class Scanner {
     return false;
   }
 
-  // A domain from `start`: where it ends, or -1. No underscore in its last two segments.
+  // A domain from `start`: where it ends, or -1. No underscore in its last two segments, and something besides dots and underscores.
   domain(start: number): number {
-    let underscoreInLast = false;
-    let underscoreInLastButOne = false;
-    let seen = false;
+    let run = this.domainRun;
+    if (!run || start < run.start || start >= run.end) {
+      run = this.readDomain(start);
+      this.domainRun = run;
+    }
+    if (run.lastData < start) return -1;
+    // The last two segments from `start`: past the last dot, and between the last two, where those are at or after `start`.
+    if (run.lastUnderscore >= Math.max(run.lastDot + 1, start)) return -1;
+    if (
+      run.lastDot >= start &&
+      run.underscoreBeforeLastDot >= Math.max(run.dotBefore + 1, start)
+    ) {
+      return -1;
+    }
+    return run.end;
+  }
+
+  // Where a domain read from `start` stops, and where its dots and underscores are. The stop depends only on the characters, so a read from any later start inside it stops at the same place: the rule tries each `www` of a run like `_www._www._www.`, which would read the rest of the run again each time.
+  readDomain(start: number): DomainRun {
+    const run: DomainRun = {
+      start,
+      end: start,
+      lastDot: -1,
+      dotBefore: -1,
+      lastUnderscore: -1,
+      underscoreBeforeLastDot: -1,
+      lastData: -1
+    };
     let pos = start;
     for (;;) {
       const code = this.code(pos);
       if (code === DOT || code === UNDERSCORE) {
         if (this.trail(pos)) break;
         if (code === UNDERSCORE) {
-          underscoreInLast = true;
+          run.lastUnderscore = pos;
         } else {
-          underscoreInLastButOne = underscoreInLast;
-          underscoreInLast = false;
+          run.dotBefore = run.lastDot;
+          run.lastDot = pos;
+          run.underscoreBeforeLastDot = run.lastUnderscore;
         }
         pos++;
       } else if (
@@ -156,11 +197,12 @@ class Scanner {
       ) {
         break;
       } else {
-        seen = true;
+        run.lastData = pos;
         pos++;
       }
     }
-    return underscoreInLast || underscoreInLastButOne || !seen ? -1 : pos;
+    run.end = pos;
+    return run;
   }
 
   // A path from `start`: where it ends, before trailing punctuation and before a closing parenthesis that has no opening one.
@@ -357,6 +399,7 @@ interface InlineContext {
   rawAnchors: number;
   scannedTokens: number;
   text: InlineRule;
+  scanner: Scanner;
 }
 
 // ---------------------------------------------------------------------------
@@ -623,6 +666,11 @@ const slice = (
   return result;
 };
 
+// One at a time: a spread passes every token as an argument, and a long run of them is more than a call takes.
+const append = (target: Token[], tokens: readonly Token[]): void => {
+  for (const token of tokens) target.push(token);
+};
+
 const linkRun = (TokenClass: StateCore["Token"], run: Token[]): Token[] => {
   const offsets: number[] = [];
   let value = ``;
@@ -637,7 +685,7 @@ const linkRun = (TokenClass: StateCore["Token"], run: Token[]): Token[] => {
   for (const piece of pieces) {
     const tokens = slice(TokenClass, run, offsets, piece.start, piece.end);
     if (piece.href === undefined) {
-      result.push(...tokens);
+      append(result, tokens);
       continue;
     }
     const open = new TokenClass(`link_open`, `a`, 1);
@@ -650,7 +698,9 @@ const linkRun = (TokenClass: StateCore["Token"], run: Token[]): Token[] => {
     close.markup = `linkify`;
     close.info = `auto`;
     close.level = level;
-    result.push(open, ...tokens, close);
+    result.push(open);
+    append(result, tokens);
+    result.push(close);
   }
   return result;
 };
@@ -664,7 +714,7 @@ const transform = (state: StateCore): void => {
     let rawAnchors = 0;
     let run: Token[] = [];
     const flush = (): void => {
-      if (run.length > 0) children.push(...linkRun(state.Token, run));
+      if (run.length > 0) append(children, linkRun(state.Token, run));
       run = [];
     };
     for (const token of block.children) {
@@ -698,7 +748,8 @@ export const autolinks = (md: MarkdownIt): void => {
         brackets: 0,
         rawAnchors: 0,
         scannedTokens: 0,
-        text: textRule(state.md)
+        text: textRule(state.md),
+        scanner: new Scanner(state.src, state.posMax)
       };
       contexts.set(state, found);
     }
@@ -733,9 +784,13 @@ export const autolinks = (md: MarkdownIt): void => {
   // First of the inline rules: a link starts on a character other rules start on too (`_`, `-`, `+`), and takes what it covers away from them (`*`, `~`, `` ` `` inside a URL).
   md.inline.ruler.before(`text`, `gfm_autolink_literal`, (state, silent) => {
     if (silent || state.linkLevel > 0 || depth > 1) return false;
-    const scanner = new Scanner(state.src, state.posMax);
-    const start = state.pos;
     const found = context(state);
+    // One scanner for the text, so what it learned at one place (where a domain ends, where trailing punctuation does not) holds at the next.
+    if (found.scanner.max !== state.posMax) {
+      found.scanner = new Scanner(state.src, state.posMax);
+    }
+    const scanner = found.scanner;
+    const start = state.pos;
     // Where the text rule would stop reading from `from`, as it stands on this instance.
     const runEnd = (from: number): number => {
       state.pos = from;
