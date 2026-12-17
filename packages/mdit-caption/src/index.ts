@@ -1,7 +1,9 @@
-// Token.meta is typed `any` by markdown-it; the reads below check its shape.
-import type { PluginSimple } from "markdown-it";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+// Token.meta holds unknown values in markdown-it's types; the reads below check its shape.
+import type {
+  PluginSimple,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 import {
   CAPTION_CLASS,
   containersKept,
@@ -186,7 +188,7 @@ const onlyImages = (children: readonly Token[]): boolean => {
 const takeAttrs = (token: Token | undefined): Array<[string, string]> => {
   const attrs = token?.attrs ?? [];
   if (token) token.attrs = null;
-  return attrs;
+  return attrs.map(([name, value]) => [name, String(value)]);
 };
 
 /**

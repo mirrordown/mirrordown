@@ -1,6 +1,8 @@
-import Token from "markdown-it/lib/token.mjs";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
-import type { PluginSimple } from "markdown-it";
+import type {
+  PluginSimple,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 
 const HEADING_RANK: Record<string, number> = {
   h1: 1,
@@ -21,15 +23,16 @@ const headingRank = (token: Token): number | null => {
   return HEADING_RANK[token.tag] ?? null;
 };
 
-const openSection = (depth: number): Token => {
-  const token = new Token("section_open", "section", 1);
+// The token class comes from the state, as markdown-it 15 exports no constructor its plugins can import.
+const openSection = (TokenClass: StateCore["Token"], depth: number): Token => {
+  const token = new TokenClass("section_open", "section", 1);
   token.block = true;
   token.attrSet("data-depth", String(depth));
   return token;
 };
 
-const closeSection = (): Token => {
-  const token = new Token("section_close", "section", -1);
+const closeSection = (TokenClass: StateCore["Token"]): Token => {
+  const token = new TokenClass("section_close", "section", -1);
   token.block = true;
   return token;
 };
@@ -39,7 +42,11 @@ const closeSection = (): Token => {
 // section body (whose own heading is at rank == floor) recurses to wrap just
 // its deeper headings — yielding upstream's deepest-first nesting. Content
 // before the first qualifying heading stays unwrapped.
-const sectionizeTokens = (tokens: Token[], floor: number): Token[] => {
+const sectionizeTokens = (
+  TokenClass: StateCore["Token"],
+  tokens: Token[],
+  floor: number
+): Token[] => {
   let minRank = Infinity;
   for (const token of tokens) {
     const rank = headingRank(token);
@@ -56,7 +63,7 @@ const sectionizeTokens = (tokens: Token[], floor: number): Token[] => {
     if (token === undefined || headingRank(token) === minRank) break;
     i++;
   }
-  result.push(...sectionizeTokens(tokens.slice(0, i), minRank));
+  result.push(...sectionizeTokens(TokenClass, tokens.slice(0, i), minRank));
 
   // Each shallowest heading starts a section that runs until the next peer.
   while (i < tokens.length) {
@@ -68,9 +75,11 @@ const sectionizeTokens = (tokens: Token[], floor: number): Token[] => {
       i++;
     }
 
-    result.push(openSection(minRank));
-    result.push(...sectionizeTokens(tokens.slice(start, i), minRank));
-    result.push(closeSection());
+    result.push(openSection(TokenClass, minRank));
+    result.push(
+      ...sectionizeTokens(TokenClass, tokens.slice(start, i), minRank)
+    );
+    result.push(closeSection(TokenClass));
   }
 
   return result;
@@ -79,6 +88,6 @@ const sectionizeTokens = (tokens: Token[], floor: number): Token[] => {
 /** markdown-it plugin that wraps headings and their content in <section> elements. */
 export const sectionize: PluginSimple = (md) => {
   md.core.ruler.push("sectionize", (state: StateCore) => {
-    state.tokens = sectionizeTokens(state.tokens, 0);
+    state.tokens = sectionizeTokens(state.Token, state.tokens, 0);
   });
 };

@@ -1,5 +1,4 @@
-import type { PluginSimple } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type { PluginSimple, Token } from "@mirrordown/core/markdown-it";
 import { codePointBefore, cjkBreakRemoved } from "@mirrordown/core";
 
 // Inline markup that wraps content the reader sees in place, so the character next to a break can be inside it: emphasis, strong, strikethrough and links, and the spans of the Mirrordown sets (mark, ins, del, spoiler, sub, sup, kbd, ruby, abbr; a tag is a link). The same set as the mdast types `removeCjkBreaks` in `@mirrordown/core` reads through.

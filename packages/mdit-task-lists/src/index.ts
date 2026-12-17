@@ -1,6 +1,8 @@
-import type { PluginWithOptions } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
+import type {
+  PluginWithOptions,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 import {
   TASK_MARKERS,
   createTaskResolver,
@@ -23,7 +25,7 @@ const isListClose = (token: Token): boolean =>
 
 // `name` last among the token's classes, where remark and Sätteri put the class GFM gives a task and its list.
 const classLast = (token: Token, name: string): void => {
-  const classes = (token.attrGet(`class`) ?? ``)
+  const classes = String(token.attrGet(`class`) ?? ``)
     .split(` `)
     .filter((value) => value !== `` && value !== name);
   token.attrSet(`class`, [...classes, name].join(` `));

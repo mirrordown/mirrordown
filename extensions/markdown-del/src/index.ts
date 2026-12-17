@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { del } from "@mirrordown/mdit-del";
 
 export const activate = (): {

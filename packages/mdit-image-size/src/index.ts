@@ -1,5 +1,4 @@
-import type { PluginSimple } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type { PluginSimple, Token } from "@mirrordown/core/markdown-it";
 import { parseImageSize, type ImageSize } from "@mirrordown/core";
 
 // A description's text as remark and Sätteri hold an image's alt, which is what the size is read from: its text, escapes, character references and code spans, a line feed for a soft line break and nothing for a hard one. markdown-it's own `renderInlineAsText` drops code spans and the `text_special` tokens an escape or a reference leaves in a description, so `![a\|100](u)` would read as `a100` and `` ![`c`|100](u) `` lose its code.
@@ -27,11 +26,11 @@ const OWN = new Set([`src`, `alt`, `title`]);
 
 // The image's attributes with the size in place: its own, then the width and the height the size gives, each with the value an attribute block wrote if it wrote one, then the rest in their order. That is the order the attrs plugin leaves when it runs after this one, setting a value in its place and adding the rest at the end. Run before this one, it leaves a block's `title` where markdown-it's own would be, so that one title is written before the size.
 const sized = (
-  attrs: ReadonlyArray<[string, string]>,
+  attrs: ReadonlyArray<[string, string | number]>,
   size: ImageSize
-): Array<[string, string]> => {
+): Array<[string, string | number]> => {
   const written = new Map(attrs);
-  const slots: Array<[string, string]> = [
+  const slots: Array<[string, string | number]> = [
     [`width`, written.get(`width`) ?? size.width]
   ];
   if (size.height !== undefined) {

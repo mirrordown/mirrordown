@@ -1,8 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import MarkdownIt from "markdown-it";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
+import MarkdownIt, { type StateCore } from "markdown-it";
 import reference from "markdown-it-cjk-breaks";
 import { cjkBreakRemoved } from "../../packages/core/src";
 import { cjkBreaks } from "../../packages/mdit-cjk-breaks/src";
@@ -78,7 +77,9 @@ theirs.core.ruler.after(`tag_breaks`, `snapshot`, (state) => {
   }
 });
 
-const kept = (tokens: ReturnType<MarkdownIt[`parse`]>): Set<number> => {
+const kept = (
+  tokens: ReturnType<InstanceType<typeof MarkdownIt>[`parse`]>
+): Set<number> => {
   const ids = new Set<number>();
   for (const block of tokens) {
     for (const token of block.children ?? []) {

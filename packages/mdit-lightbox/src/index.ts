@@ -1,9 +1,11 @@
-// Token.meta is typed `any` by markdown-it; the casts below read/write our own
+// Token.meta holds unknown values in markdown-it's types; the casts below read/write our own
 // lightboxId/images entries on it.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import type MarkdownIt from "markdown-it";
-import type { PluginWithOptions } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  MarkdownIt,
+  PluginWithOptions,
+  Token
+} from "@mirrordown/core/markdown-it";
 
 interface ImageMeta {
   lightboxId?: string;
@@ -31,7 +33,9 @@ const figureCaption = (
   const paragraph = tokens[index - 1];
   const figcaption = tokens[index + 3];
   return figure?.type === "figure_open" &&
-    (figure.attrGet("class") ?? "").split(" ").includes("markdown-caption") &&
+    String(figure.attrGet("class") ?? "")
+      .split(" ")
+      .includes("markdown-caption") &&
     paragraph?.type === "paragraph_open" &&
     paragraph.hidden &&
     tokens[index + 2]?.type === "figcaption_open" &&
@@ -118,8 +122,8 @@ export const lightbox: PluginWithOptions<LightboxOptions> = (
           stripped = true;
           opted.push({
             token,
-            src: token.attrGet("src") ?? "",
-            authorId: token.attrGet("id") ?? undefined,
+            src: token.attrGet("src")?.toString() ?? "",
+            authorId: token.attrGet("id")?.toString(),
             caption
           });
         }
@@ -142,7 +146,9 @@ export const lightbox: PluginWithOptions<LightboxOptions> = (
     for (const block of state.tokens) {
       for (const token of [block, ...(block.children ?? [])]) {
         const id = token.attrGet("id");
-        if (id !== null && !optedTokens.has(token)) owner.set(id, undefined);
+        if (id !== null && !optedTokens.has(token)) {
+          owner.set(String(id), undefined);
+        }
       }
     }
     const srcToId = new Map<string, string>();
@@ -174,7 +180,7 @@ export const lightbox: PluginWithOptions<LightboxOptions> = (
 
     const token = new state.Token("lightbox_dialogs", "", 0);
     token.block = true;
-    (token.meta as DialogsMeta) = { images: [...dialogImages.values()] };
+    token.meta = { images: [...dialogImages.values()] } satisfies DialogsMeta;
     state.tokens.push(token);
   });
 

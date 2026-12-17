@@ -91,7 +91,6 @@ The rule is one function in `@mirrordown/core`, which both plugins call:
 
 Each engine keeps its own idea of whitespace and punctuation, and the amendment only adds its CJK clauses to it, but for the one thing above: remark reads a character outside the Basic Multilingual Plane beside a run whole, as markdown-it does. So the other differences the engines have without the plugin stay:
 
-- micromark lets a `*` run flank a `_` and a `_` run flank a `*` (`a*_b_*` is nested emphasis in remark), and keeps doing so. `remark-cjk-friendly` drops that rule.
 - remark builds `==`, `++`, `--` and `||` after micromark has paired emphasis and `~`, so a span of ours that crosses one of those resolves differently from markdown-it, which pairs them all together.
 - A variation selector right after a NUL (`a\0︀**"b"**`) belongs to U+FFFD in markdown-it, which has replaced the NUL in its text, and to nothing in remark, where micromark keeps the NUL apart; the two reference packages differ the same way.
 

@@ -25,7 +25,7 @@ import { satteriTags } from "../../packages/sat-tags/src";
 type List = (input: string) => unknown;
 
 const mdit =
-  (md: MarkdownIt): List =>
+  (md: InstanceType<typeof MarkdownIt>): List =>
   (input) => {
     const env: Record<string, unknown> = {};
     md.render(input, env);
@@ -139,6 +139,7 @@ describe("tags: a document's list of tags", () => {
 
   // markdown-it's `parse` takes no default `env`; without one there is nowhere to keep the list, and the tags still render.
   it("markdown-it: parse without an env still reads tags", () => {
+    // @ts-expect-error: markdown-it 15's types ask for an env, which an untyped caller may leave out
     const tokens = new MarkdownIt().use(tags).parse(`#a`, undefined);
     expect(tokens[1]?.children?.[0]?.attrGet(`href`)).toBe(`#a`);
   });

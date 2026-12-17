@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "@mirrordown/core/markdown-it";
 import { abbr } from "@mirrordown/mdit-abbr";
 import { attrs, type AttrsOptions } from "@mirrordown/mdit-attrs";
 import {

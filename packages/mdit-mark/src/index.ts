@@ -1,9 +1,9 @@
-import type MDit from "markdown-it";
 import type {
-  default as StateInline,
-  Delimiter
-} from "markdown-it/lib/rules_inline/state_inline.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+  Delimiter,
+  MarkdownIt as MDit,
+  StateInline,
+  Token
+} from "@mirrordown/core/markdown-it";
 import { createHighlightMarkers, type MarkOptions } from "@mirrordown/core";
 
 export type { MarkOptions };
@@ -122,7 +122,6 @@ export function mark(md: MDit, options: MarkOptions = {}): void {
       state.delimiters.push({
         marker,
         length: 0, // disable "rule of 3" length checks meant for emphasis
-        // @ts-expect-error
         jump: i / 2, // 1 delimiter = 2 characters
         token: state.tokens.length - 1,
         end: -1,

@@ -1,20 +1,19 @@
-// markdown-it core internals (lib.ucmicro) are typed loose; the regex source casts are reviewed.
+// The `env` casts are reviewed: markdown-it types its values as unknown.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
 // Forked and modified from https://github.com/markdown-it/markdown-it-abbr/blob/master/index.mjs
 
-import type { PluginSimple } from "markdown-it";
-import type { RuleBlock } from "markdown-it/lib/parser_block.mjs";
-import type { RuleCore } from "markdown-it/lib/parser_core.mjs";
-import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginSimple,
+  RuleBlock,
+  RuleCore,
+  StateBlock,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 
-interface AbbrStateBlock extends StateBlock {
-  env: { abbreviations?: Record<string, string> };
-}
-
-interface AbbrStateCore extends StateCore {
-  env: { abbreviations?: Record<string, string> };
+// markdown-it 15 types the values in `env` as unknown; this plugin is the only one that writes `abbreviations`.
+interface AbbrEnv {
+  abbreviations?: Record<string, string>;
 }
 
 const ESCAPE_RE = /\\(?<escaped>.)/g;
@@ -23,7 +22,7 @@ const isText = (token: Token): boolean =>
   token.type === "text" || token.type === "text_special";
 
 const abbrDefinition: RuleBlock = (
-  state: AbbrStateBlock,
+  state: StateBlock,
   startLine,
   _endLine,
   silent
@@ -69,7 +68,7 @@ const abbrDefinition: RuleBlock = (
   if (silent) return true;
 
   // The `:` prefix, as in markdown-it-abbr, keeps a term from naming a member every object inherits: with `_`, the term `_proto__` became the key `__proto__` and was never stored.
-  (state.env.abbreviations ??= {})[`:${label}`] ??= title;
+  ((state.env as AbbrEnv).abbreviations ??= {})[`:${label}`] ??= title;
   state.line = startLine + 1;
 
   return true;
@@ -80,15 +79,13 @@ export const abbr: PluginSimple = (md) => {
   const { escapeRE, lib } = md.utils;
 
   const OTHER_CHARS = " \r\n$+<=>^`|~";
-  // oxlint-disable-next-line typescript/no-unsafe-member-access
-  const UNICODE_PUNCTUATION_REGEXP = (lib.ucmicro.P as RegExp).source;
-  // oxlint-disable-next-line typescript/no-unsafe-member-access
-  const UNICODE_SPACE_REGEXP = (lib.ucmicro.Z as RegExp).source;
+  const UNICODE_PUNCTUATION_REGEXP = lib.ucmicro.P.source;
+  const UNICODE_SPACE_REGEXP = lib.ucmicro.Z.source;
   const WORDING_REGEXP_TEXT = `${UNICODE_PUNCTUATION_REGEXP}|${UNICODE_SPACE_REGEXP}|[${OTHER_CHARS.split("").map(escapeRE).join("")}]`;
 
-  const abbrReplace: RuleCore = (state: AbbrStateCore) => {
+  const abbrReplace: RuleCore = (state: StateCore) => {
     const { tokens } = state;
-    const { abbreviations } = state.env;
+    const { abbreviations } = state.env as AbbrEnv;
 
     // No terms means an empty alternation, which matches the empty string at the same place forever.
     if (!abbreviations || Object.keys(abbreviations).length === 0) return;

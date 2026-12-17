@@ -22,8 +22,8 @@
   },
   "devDependencies": {
     "@mirrordown/mdit-cjk-breaks": "workspace:*",
-    "@types/markdown-it": "catalog:",
-    "@types/vscode": "^1.125.0"
+    "@types/vscode": "^1.125.0",
+    "markdown-it": "catalog:"
   },
   "contributes": {
     "markdown.markdownItPlugins": true

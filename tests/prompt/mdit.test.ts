@@ -4,7 +4,7 @@ import { prompt } from "../../packages/mdit-prompt/src";
 import { fixtures, type Syntax } from "./options.js";
 
 // The page's syntax is what a preview renders: markdown-it's own tables, plus GFM's literal links, or raw HTML.
-const engines: Record<Syntax, MarkdownIt> = {
+const engines: Record<Syntax, InstanceType<typeof MarkdownIt>> = {
   commonmark: new MarkdownIt().use(prompt),
   gfm: new MarkdownIt({ linkify: true }).use(prompt),
   html: new MarkdownIt({ html: true }).use(prompt)

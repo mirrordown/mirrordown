@@ -1,6 +1,6 @@
-// Token.meta is typed `any` by markdown-it; casts bridge to our richer rule-test predicates.
+// Token.meta holds unknown values in markdown-it's types; casts bridge to our richer rule-test predicates.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import type Token from "markdown-it/lib/token.mjs";
+import type { Token } from "@mirrordown/core/markdown-it";
 import type { DelimiterRange } from "../types.js";
 import type { DelimiterChecker } from "./getDelimiterChecker.js";
 
@@ -106,10 +106,7 @@ export const testRule = (
   if (test.content !== undefined && !matches(test.content, token.content)) {
     return { match: false, position: null, range: null };
   }
-  if (
-    test.meta !== undefined &&
-    !test.meta((token.meta as Record<string, unknown> | null) ?? null)
-  ) {
+  if (test.meta !== undefined && !test.meta(token.meta ?? null)) {
     return { match: false, position: null, range: null };
   }
   if (test.attrChecker) {

@@ -15,7 +15,9 @@ export default defineConfig({
       // Remove to preserve subpath imports as written (the new default).
       // https://tsdown.dev/options/dependencies#deps-resolvedepsubpath
       resolveDepSubpath: true,
-      neverBundle: ["markdown-it", "pele"]
+      neverBundle: ["markdown-it", "pele"],
+      // Inline the markdown-it types derived in core, so the declarations import nothing but markdown-it, whichever major the user has.
+      dts: { alwaysBundle: ["@mirrordown/core/markdown-it"] }
     },
     dts: true
   }

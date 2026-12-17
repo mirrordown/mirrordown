@@ -1,8 +1,10 @@
 // markdown-it block state subclassing requires casting state.constructor; no narrower type exists.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import type { PluginWithOptions } from "markdown-it";
-import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginWithOptions,
+  StateBlock,
+  Token
+} from "@mirrordown/core/markdown-it";
 import { isAlertMarkerLine } from "@mirrordown/core";
 import type { StepsOptions } from "./types.js";
 
@@ -212,12 +214,13 @@ function emitFrames(
         bodyOpen.meta = { attrsSource: bodyContent };
 
         // Tokenize the body content by creating a child state. The body's last line ends with a line ending, as every line of a blockquote's content does: a fence the end of the body closes keeps its last line's.
-        const childState = new (state.constructor as typeof StateBlock)(
-          `${bodyContent}\n`,
-          state.md,
-          state.env,
-          state.tokens
-        );
+        const childState =
+          new (state.constructor as typeof state.md.block.State)(
+            `${bodyContent}\n`,
+            state.md,
+            state.env,
+            state.tokens
+          );
         // Body tokens nest inside the list, item and body tokens, so core rules that only act at the top level (such as sectionize) leave them alone.
         childState.level = state.level;
         // A blank line written without the body's `>` ends the blocks before it, as CommonMark ends a blockquote there (the other engines get two blockquotes). So each run of lines between such blank lines is tokenized on its own: a list or a fence doesn't continue across one.

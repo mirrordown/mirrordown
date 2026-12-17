@@ -1,5 +1,4 @@
-import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type { StateBlock, Token } from "@mirrordown/core/markdown-it";
 
 // Matches: %{1,6}+? label text
 // Groups: the % string (depth), the + (open marker, optional), the label text
