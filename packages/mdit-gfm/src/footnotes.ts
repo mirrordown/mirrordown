@@ -186,6 +186,11 @@ const reference = (state: StateInline, silent: boolean): boolean => {
   return true;
 };
 
+// One at a time: a spread passes every token as an argument, and a footnote referenced thousands of times has more back-links than a call takes.
+const append = (target: Token[], tokens: readonly Token[]): void => {
+  for (const token of tokens) target.push(token);
+};
+
 interface Definition {
   open: Token;
   tokens: Token[];
@@ -334,7 +339,7 @@ const footer = (state: StateCore): void => {
     // The content keeps its nesting, under the list item.
     const shift = 3 - (open.level + 1);
     for (const token of tokens) token.level += shift;
-    section.push(...tokens);
+    append(section, tokens);
 
     const count = counts.get(key) ?? 0;
     const last = tokens.at(-1);
@@ -347,9 +352,11 @@ const footer = (state: StateCore): void => {
       // The back-links close the last paragraph, after a space.
       const separator = new TokenClass(`text`, ``, 0);
       separator.content = ` `;
-      (paragraph.children ??= []).push(
-        separator,
-        ...backReferences(TokenClass, id, index, count, ` `)
+      paragraph.children ??= [];
+      paragraph.children.push(separator);
+      append(
+        paragraph.children,
+        backReferences(TokenClass, id, index, count, ` `)
       );
     } else {
       // Otherwise they follow the content, each on a line of its own as hast's line breaks put them.
