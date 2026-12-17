@@ -1959,7 +1959,7 @@ __metadata:
     "@mirrordown/remd-unwrap-images": "workspace:^"
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
-    mdast-util-to-hast: "npm:^13.0.0"
+    mdast-util-to-hast: "npm:^13.2.2"
     remark-gfm: "catalog:"
     unified: "catalog:"
   peerDependencies:
@@ -2118,7 +2118,7 @@ __metadata:
   dependencies:
     "@types/hast": "catalog:"
     mdast-util-from-markdown: "catalog:"
-    mdast-util-to-hast: "npm:^13.0.0"
+    mdast-util-to-hast: "npm:^13.2.2"
     micromark-core-commonmark: "npm:^2.0.0"
     micromark-factory-space: "npm:^2.0.0"
     micromark-util-character: "catalog:"
@@ -2431,7 +2431,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
-    mdast-util-to-hast: "npm:^13.0.0"
+    mdast-util-to-hast: "npm:^13.2.2"
     unified: "catalog:"
     unist-util-visit: "catalog:"
   peerDependencies:
@@ -7737,9 +7737,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mdast-util-to-hast@npm:^13.0.0":
-  version: 13.2.1
-  resolution: "mdast-util-to-hast@npm:13.2.1"
+"mdast-util-to-hast@npm:^13.0.0, mdast-util-to-hast@npm:^13.2.2":
+  version: 13.2.2
+  resolution: "mdast-util-to-hast@npm:13.2.2"
   dependencies:
     "@types/hast": "npm:^3.0.0"
     "@types/mdast": "npm:^4.0.0"
@@ -7750,7 +7750,7 @@ __metadata:
     unist-util-position: "npm:^5.0.0"
     unist-util-visit: "npm:^5.0.0"
     vfile: "npm:^6.0.0"
-  checksum: 10/8fddf5e66ea24dc85c8fe1cc2acd8fbe36e9d4f21b06322e156431fd71385eab9d2d767646f50276ca4ce3684cb967c4e226c60c3fff3428feb687ccb598fa39
+  checksum: 10/760d5706eebfe122f00d608cec54ce6bb60a4340dcc093ee1ddf01121f40a09d38e6aaf329bc3e60893ba49957eeee1e211d6e06f0781975d20aee6f0c82b107
   languageName: node
   linkType: hard
 

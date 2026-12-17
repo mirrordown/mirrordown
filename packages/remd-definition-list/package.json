@@ -22,7 +22,7 @@
   "dependencies": {
     "@types/hast": "catalog:",
     "mdast-util-from-markdown": "catalog:",
-    "mdast-util-to-hast": "^13.0.0",
+    "mdast-util-to-hast": "^13.2.2",
     "micromark-core-commonmark": "^2.0.0",
     "micromark-factory-space": "^2.0.0",
     "micromark-util-character": "catalog:",
