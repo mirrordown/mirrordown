@@ -44,7 +44,7 @@ The content is inline markup, like emphasis: it can hold spaces, other formattin
 A backslash keeps a tilde literal (`H\~2\~O`). Asterisks wrapped tightly around a subscript inside a word (`H**~2~**O`) are emphasis only with GFM, which lets emphasis sit against a `~`; in markdown-it that is the `strikethrough` rule, on by default. A few things differ between the engines:
 
 - Spans have to nest. When a subscript crosses a span another plugin builds (`==a ~b== c~`, `--a ~b-- c~`), each engine resolves it its own way. Crossing emphasis (`~a *b~ c*`) renders the same in all three.
-- Sätteri's subscript takes no attribute block: `x~2~{.s}` sets the class with the markdown-it and remark attrs plugins and keeps the braces as text on Sätteri, where a block at the end of a paragraph, heading or list item (`x~2~{.s}` alone on a line) sets the class on that element instead.
+- With the [`attrs`](/guide/plugins/attrs) plugin, a block right after a subscript, `x~2~{.s}`, goes on the `<sub>`. Sätteri's own subscript does so through the [Sätteri preset](https://github.com/mirrordown/mirrordown/tree/main/packages/preset-satteri); without it, the braces stay text, or at the end of a paragraph, heading or list item set the class on that element.
 
 ## Usage
 
