@@ -33,10 +33,21 @@ export const satteriIns =
       features.attributes === true
         ? createAttributeReader(markdownToMdast)
         : undefined;
-    const transform = createDelimitedTransform<MdastTarget>(`+`, {
-      text: (value) => ({ type: `text`, value }),
-      wrap: (children) => ({ type: `insert`, data: { hName: `ins` }, children })
-    });
+    // Sätteri's `cjkFriendlyEmphasis` feature makes its own `*`, `_`, `~~`, `~` and `^` flank by the CJK-friendly amendment; this span's runs follow the same switch, as the remark plugins follow remd-cjk-friendly.
+    const cjkFriendly = features.cjkFriendlyEmphasis === true;
+    const transform = createDelimitedTransform<MdastTarget>(
+      `+`,
+      {
+        text: (value) => ({ type: `text`, value }),
+        wrap: (children) => ({
+          type: `insert`,
+          data: { hName: `ins` },
+          children
+        })
+      },
+      undefined,
+      () => cjkFriendly
+    );
     const seen = new WeakSet<object>();
     return defineMdastPlugin({
       name: `ins`,

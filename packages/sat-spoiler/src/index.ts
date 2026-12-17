@@ -36,6 +36,8 @@ export const satteriSpoiler =
       features.attributes === true
         ? createAttributeReader(markdownToMdast)
         : undefined;
+    // Sätteri's `cjkFriendlyEmphasis` feature makes its own `*`, `_`, `~~`, `~` and `^` flank by the CJK-friendly amendment; this span's runs follow the same switch, as the remark plugins follow remd-cjk-friendly.
+    const cjkFriendly = features.cjkFriendlyEmphasis === true;
     const transform = createDelimitedTransform<MdastTarget>(
       `|`,
       {
@@ -72,7 +74,8 @@ export const satteriSpoiler =
           ]
         })
       },
-      MAX_DEPTH
+      MAX_DEPTH,
+      () => cjkFriendly
     );
     const seen = new WeakSet<object>();
     return defineMdastPlugin({
