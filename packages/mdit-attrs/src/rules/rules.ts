@@ -6,7 +6,7 @@ import { createFenceRule } from "./fence.js";
 import { createHeadingRule } from "./heading.js";
 import { createHrRule } from "./hr.js";
 import { createListRules } from "./list.js";
-import { createSoftbreakRule } from "./softbreak.js";
+import { createSoftbreakRules } from "./softbreak.js";
 import { createTableRules } from "./table.js";
 
 const ALL_RULE_NAMES: AttrRuleName[] = [
@@ -52,7 +52,7 @@ export const createRules = (
   if (enabled.has("inline")) rules.push(...createInlineRules(options));
   // Before the list rules, so a list item's line of its own is placed before
   // the item reads a block ending its first line.
-  if (enabled.has("softbreak")) rules.push(createSoftbreakRule(options));
+  if (enabled.has("softbreak")) rules.push(...createSoftbreakRules(options));
   if (enabled.has("table")) rules.push(...createTableRules(options));
   if (enabled.has("list")) rules.push(...createListRules(options));
   if (enabled.has("heading")) rules.push(createHeadingRule(options));

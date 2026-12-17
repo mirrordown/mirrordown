@@ -225,6 +225,17 @@ export const splitAlertParagraph = <N extends PhrasingLike>(
   for (let i = 0; i <= marker.length; i++) {
     if (escaped.has(start + i)) return null;
   }
+  // A parser that reads attribute blocks itself (Sätteri) has taken a block that ends the paragraph out of the text, so a marker that ends the paragraph is checked against the source: `[!NOTE]{.k}` is written straight against the bracket, and is no marker. The marker has no escaped character, so it is written as it reads, after nothing but whitespace.
+  const from = first.position?.start.offset;
+  const at =
+    source === undefined ||
+    from === undefined ||
+    marker.length < opening.length ||
+    rest.length > 0
+      ? -1
+      : source.indexOf(opening.slice(0, marker.length), from);
+  const after = at === -1 ? undefined : source?.[at + marker.length];
+  if (after !== undefined && !/[ \t\r\n]/.test(after)) return null;
 
   const line: N[] = [];
   const body: N[] = [];

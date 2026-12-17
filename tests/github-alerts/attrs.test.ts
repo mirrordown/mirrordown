@@ -267,74 +267,174 @@ describe.each(engines)(
   }
 );
 
-// Open question for the plugin's owner: whether a block that ends the title line is supported. Until it is decided the engines differ, and these pin each one so a change shows. markdown-it's attrs plugin gives the block to the title; whatever it leaves, the title keeps text and a label that matches it, where it once lost the title element altogether. remark has no rule for an alert's title, and Sätteri's parser sees a block in the middle of a paragraph, which it leaves as text.
-describe("github-alerts + attrs: a block ending the title line, which the engines read differently", () => {
-  const [[, mdit], [, remark], [, sat]] = engines;
+// The title is the alert's own element, so a block that ends its line is the title's, as a block ending a step's title or a tab's label is the step's or the label's. The label a screen reader announces is the title's text without it. Sätteri's parser sees a block in the middle of a paragraph, which it leaves as text, or one that ends the paragraph, which it gives the paragraph: the alert takes it from either.
+const titled = (
+  title: string,
+  body: string,
+  { label = "Note", properties = "", tag = "p" } = {}
+): string =>
+  `<div class="markdown-alert" data-alert="note"><${tag} class="markdown-alert-title foo" aria-label="${label}"${properties}>${title}</${tag}>${body}</div>`;
 
-  it("after a title", () => {
-    const input = "> [!NOTE] Title {.foo}\n> body";
-    const text = alert(
-      '" data-alert="note"',
-      "Title {.foo}",
-      "<p>body</p>",
-      "Title {.foo}"
-    );
-    expect(mdit(input)).toBe(
-      '<div class="markdown-alert" data-alert="note"><p class="markdown-alert-title foo" aria-label="Title">Title</p><p>body</p></div>'
-    );
-    expect(remark(input)).toBe(text);
-    expect(sat(input)).toBe(text);
-  });
+describe.each(engines)(
+  "github-alerts + attrs: a block ending the title line goes on the title (%s)",
+  (_engine, render) => {
+    it.each([
+      [
+        "after the title, spaced",
+        "> [!NOTE] Title {.foo}\n> body",
+        titled("Title", "<p>body</p>", { label: "Title" })
+      ],
+      [
+        "touching the title",
+        "> [!NOTE] Title{.foo}\n> body",
+        titled("Title", "<p>body</p>", { label: "Title" })
+      ],
+      [
+        "with no body",
+        "> [!NOTE] Title {.foo}",
+        titled("Title", "", { label: "Title" })
+      ],
+      [
+        "after an element that ends the title, with an id",
+        "> [!NOTE] *T*{.a} {#i .foo}\n> body",
+        titled('<em class="a">T</em>', "<p>body</p>", {
+          label: "T",
+          properties: ' id="i"'
+        })
+      ],
+      [
+        "as all of the title, which then shows the default one",
+        "> [!NOTE] {.foo}\n> body",
+        titled("Note", "<p>body</p>")
+      ],
+      [
+        "as all of the title, with no body",
+        "> [!NOTE] {.foo}",
+        titled("Note", "")
+      ],
+      [
+        "while the body's last block keeps its own",
+        "> [!NOTE] T {.foo}\n> body {.b}",
+        titled("T", '<p class="b">body</p>', { label: "T" })
+      ]
+    ])("%s", (_name, input, expected) => {
+      expect(render(input)).toBe(expected);
+    });
 
-  // A block written straight against the marker is text against it, so the quote is no alert, in every engine: this was once a third way the engines differed.
-  it("right after the marker, where no engine reads an alert", () => {
-    const input = "> [!NOTE]{.foo}\n> body";
-    const quote = "<blockquote><p>[!NOTE]{.foo}\nbody</p></blockquote>";
-    expect(mdit(input)).toBe(quote);
-    expect(remark(input)).toBe(quote);
-    expect(sat(input)).toBe(quote);
-  });
-});
-
-// Engine limit (Sätteri). A block after a blank line is the previous block's in markdown-it and remark, which is how an alert is given an id. Sätteri's parser reads a paragraph that is only a block as an empty paragraph carrying the attributes, before any plugin runs, so the alert never sees them.
-describe("github-alerts + attrs, engine limit: a block after a blank line", () => {
-  const [[, mdit], [, remark], [, sat]] = engines;
-  const input = "> [!NOTE]\n> body\n\n{.foo #bar}";
-
-  it.each([
-    ["markdown-it", mdit],
-    ["remark", remark]
-  ] as const)("%s puts it on the alert", (_engine, render) => {
-    expect(render(input)).toBe(
-      alert(' foo" data-alert="note" id="bar"', "Note", "<p>body</p>")
-    );
-  });
-
-  it("sätteri leaves an empty paragraph with the attributes after the alert", () => {
-    expect(sat(input)).toBe(
-      `${alert('" data-alert="note"', "Note", "<p>body</p>")}<p class="foo" id="bar"></p>`
-    );
-  });
-});
-
-// Not an engine limit: an alert with no body, followed by a line without its `>`. Sätteri's parser gives the block to the blockquote, and so to the alert. In markdown-it and remark the line is all that is left of the alert's paragraph once the marker is taken, and it is read as a paragraph of its own inside the alert.
-describe("github-alerts + attrs: a block on the line after a marker with no body, which the engines read differently", () => {
-  const [[, mdit], [, remark], [, sat]] = engines;
-  const input = "> [!NOTE]\n{.foo}";
-
-  it("sätteri puts it on the alert", () => {
-    expect(sat(input)).toBe(alert(' foo" data-alert="note"', "Note", ""));
-  });
-
-  it.each([
-    ["markdown-it", mdit],
-    ["remark", remark]
-  ] as const)(
-    "%s leaves an empty paragraph with the class inside the alert",
-    (_engine, render) => {
-      expect(render(input)).toBe(
-        alert('" data-alert="note"', "Note", '<p class="foo"></p>')
+    it("on a foldable alert, goes on the summary", () => {
+      expect(render("> [!NOTE]- T {.foo}\n> body")).toBe(
+        '<details class="markdown-alert" data-alert="note"><summary class="markdown-alert-title foo" aria-label="T">T</summary><p>body</p></details>'
       );
-    }
-  );
-});
+    });
+
+    it("with its brace escaped, stays text in the title", () => {
+      expect(render("> [!NOTE] T \\{.foo}\n> body")).toBe(
+        alert('" data-alert="note"', "T {.foo}", "<p>body</p>", "T {.foo}")
+      );
+    });
+  }
+);
+
+// A marker must be followed by whitespace or the line's end. A block written straight against it is text against the bracket, so the quote is no alert, and its paragraph takes the block as any paragraph does. Sätteri's parser takes the block off the end of the paragraph, leaving a marker that looks complete: the source tells it was not.
+describe.each(engines)(
+  "github-alerts + attrs: a block touching the marker makes no alert (%s)",
+  (_engine, render) => {
+    it.each([
+      [
+        "with a body",
+        "> [!NOTE]{.foo}\n> body",
+        "<blockquote><p>[!NOTE]{.foo}\nbody</p></blockquote>"
+      ],
+      [
+        "alone",
+        "> [!NOTE]{.foo}",
+        '<blockquote><p class="foo">[!NOTE]</p></blockquote>'
+      ],
+      [
+        "after a fold marker",
+        "> [!NOTE]-{.foo}",
+        '<blockquote><p class="foo">[!NOTE]-</p></blockquote>'
+      ]
+    ])("%s", (_name, input, expected) => {
+      expect(render(input)).toBe(expected);
+    });
+  }
+);
+
+// A block after a blank line is the block before it, which is how an alert is given an id. Sätteri's parser reads a paragraph that is only a block as an empty paragraph carrying the attributes, before the alert exists: the alert takes them from it, so this holds without the preset.
+describe.each(engines)(
+  "github-alerts + attrs: a block in a paragraph of its own after the alert goes on it (%s)",
+  (_engine, render) => {
+    it.each([
+      [
+        "after the body",
+        "> [!NOTE]\n> body\n\n{.foo #bar}",
+        alert(' foo" data-alert="note" id="bar"', "Note", "<p>body</p>")
+      ],
+      [
+        "with text after it",
+        "> [!NOTE]\n> body\n\n{.foo}\n\nnext",
+        `${alert(' foo" data-alert="note"', "Note", "<p>body</p>")}<p>next</p>`
+      ],
+      [
+        "after an alert with no body",
+        "> [!NOTE]\n\n{.foo}",
+        alert(' foo" data-alert="note"', "Note", "")
+      ],
+      [
+        "in a blockquote",
+        "> > [!NOTE]\n> > body\n>\n> {.foo}",
+        `<blockquote>${alert(' foo" data-alert="note"', "Note", "<p>body</p>")}</blockquote>`
+      ],
+      [
+        "in a list item",
+        "- > [!NOTE]\n  > body\n\n  {.foo}",
+        `<ul><li>${alert(' foo" data-alert="note"', "Note", "<p>body</p>")}</li></ul>`
+      ],
+      [
+        "several, joined in order",
+        "> [!NOTE]\n> body\n\n{.a #x}\n\n{.b #y}",
+        alert(' a b" data-alert="note" id="y"', "Note", "<p>body</p>")
+      ],
+      [
+        "after the alert's own, written on the line after it",
+        "> [!NOTE]\n> body\n{.a}\n\n{.b}",
+        alert(' a b" data-alert="note"', "Note", "<p>body</p>")
+      ]
+    ])("%s", (_name, input, expected) => {
+      expect(render(input)).toBe(expected);
+    });
+
+    it("on a foldable alert, goes on the details element", () => {
+      expect(render("> [!TIP]-\n> body\n\n{.foo}")).toBe(
+        '<details class="markdown-alert foo" data-alert="tip"><summary class="markdown-alert-title" aria-label="Tip">Tip</summary><p>body</p></details>'
+      );
+    });
+  }
+);
+
+// An alert with no body, followed by a line without its `>`: the line is written outside the alert, so its block is the alert's, as it is after a body. Sätteri's parser gives the block to the blockquote, and so to the alert. In markdown-it and remark the line is all that is left of the alert's paragraph once the marker is taken, and starts a line of its own.
+describe.each(engines)(
+  "github-alerts + attrs: a block on the line after a marker with no body goes on the alert (%s)",
+  (_engine, render) => {
+    it.each([
+      [
+        "after the marker",
+        "> [!NOTE]\n{.foo}",
+        alert(' foo" data-alert="note"', "Note", "")
+      ],
+      [
+        "after a title, with an id",
+        "> [!NOTE] T\n{#x .foo}",
+        alert(' foo" data-alert="note" id="x"', "T", "", "T")
+      ],
+      [
+        "one `>` short of a nested alert",
+        "> > [!NOTE]\n> {.foo}",
+        `<blockquote>${alert(' foo" data-alert="note"', "Note", "")}</blockquote>`
+      ]
+    ])("%s", (_name, input, expected) => {
+      expect(render(input)).toBe(expected);
+    });
+  }
+);

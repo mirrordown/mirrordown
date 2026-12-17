@@ -324,6 +324,8 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         }
         return value;
       };
+      // Paragraphs a block was all of, once it went elsewhere: they leave their parents after the walk.
+      const emptied: Array<{ node: Node; parent: Parent }> = [];
       visit(tree, (node: Node) => {
         if (node.type !== "paragraph" && node.type !== "heading") return;
         const children = (node as Paragraph).children;
@@ -331,7 +333,15 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         if (last?.type !== "text") return;
         const hard = children.at(-2)?.type === "break";
         const lineStart = last.value.trimEnd().lastIndexOf("\n");
-        if (!hard && lineStart === -1) return;
+        // Content another plugin split off after a line break it took (an alert's body, after its title line) starts a line of its own.
+        const data: unknown = node.data;
+        const lineOpens =
+          children.length === 1 &&
+          typeof data === "object" &&
+          data !== null &&
+          "attrsLineStart" in data &&
+          data.attrsLineStart === true;
+        if (!hard && lineStart === -1 && !lineOpens) return;
         const content = last.value.slice(lineStart + 1).trim();
         const range = blockAt(last, content, "only");
         if (!range) return;
@@ -404,7 +414,14 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
         // Keep a hard break, as markdown-it-attrs does; drop only the attrs.
         if (lineStart === -1) children.pop();
         else last.value = last.value.slice(0, lineStart).trimEnd();
+        // A paragraph that was only the block, which went elsewhere, goes with it.
+        if (children.length === 0 && target !== node && parent) {
+          emptied.push({ node, parent });
+        }
       });
+      for (const { node, parent } of emptied) {
+        parent.children.splice(parent.children.indexOf(node), 1);
+      }
     }
 
     // â”€â”€ heading: attrs at end of heading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

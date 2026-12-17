@@ -137,6 +137,8 @@ export const githubAlerts: PluginWithOptions<AlertOptions> = (
       const body = children.slice(lineEnd + 1);
       if (body.length > 0) {
         firstInline.children = body;
+        // `attrsLineStart` tells mdit-attrs the body starts a line of its own, after the line break taken off with the title: a block that is all of it is on a line of its own, and placed as one.
+        firstInline.meta = { ...firstInline.meta, attrsLineStart: true };
       } else {
         tokens.splice(i + 1, 3);
         closeIdx -= 3;
