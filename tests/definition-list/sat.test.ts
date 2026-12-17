@@ -68,13 +68,6 @@ interface Difference {
 // Where Sätteri's built-in stands alone. It cannot be changed from here, and in each of these it is also at odds with itself or with CommonMark's list-item rules, so the plugins were not moved to it. All three outputs are pinned: a change in any engine has to be noticed, and the decision (follow Sätteri, or keep documenting the difference) is the owner's.
 const satteriDifferences: Difference[] = [
   {
-    name: "a blank line between a bare marker and the next marker ends Sätteri's list",
-    input: "T\n:\n\n: D2",
-    mdit: "<dl><dt>T</dt><dd></dd><dd><p>D2</p></dd></dl>",
-    remd: "<dl><dt>T</dt><dd></dd><dd><p>D2</p></dd></dl>",
-    sat: "<dl><dt>T</dt><dd></dd></dl><p>: D2</p>"
-  },
-  {
     name: "Sätteri takes a line indented one column as the content of a bare marker",
     input: "T\n:\n content",
     mdit: "<dl><dt>T</dt><dd></dd></dl><p>content</p>",
@@ -94,14 +87,6 @@ const satteriDifferences: Difference[] = [
     mdit: "<dl><dt>T</dt><dd><pre><code>content\n</code></pre></dd></dl>",
     remd: "<dl><dt>T</dt><dd><pre><code>content\n</code></pre></dd></dl>",
     sat: "<dl><dt>T</dt><dd><pre><code> content\n</code></pre></dd></dl>"
-  },
-  {
-    // Sätteri renders the same shape loose at the top level, in a list item, and for a later term in the same blockquote
-    name: "Sätteri keeps a first definition in a blockquote tight after a blank line",
-    input: "> Term\n>\n> : Def",
-    mdit: "<blockquote><dl><dt>Term</dt><dd><p>Def</p></dd></dl></blockquote>",
-    remd: "<blockquote><dl><dt>Term</dt><dd><p>Def</p></dd></dl></blockquote>",
-    sat: "<blockquote><dl><dt>Term</dt><dd>Def</dd></dl></blockquote>"
   },
   {
     // Sätteri does render this loose when the block above the blank line is a paragraph or a blockquote

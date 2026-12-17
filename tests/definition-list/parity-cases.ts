@@ -187,6 +187,12 @@ export const parityCases: ParityCase[] = [
     expected:
       "<blockquote><dl><dt>T1</dt><dd>D1</dd><dt>T2</dt><dd><p>D2</p></dd></dl></blockquote>"
   },
+  {
+    name: "a blank line before the first definition's marker in a blockquote makes it loose",
+    input: "> Term\n>\n> : Def",
+    expected:
+      "<blockquote><dl><dt>Term</dt><dd><p>Def</p></dd></dl></blockquote>"
+  },
 
   // An empty definition is not a blank line: the definition after it stays tight unless a real blank line separates the two markers.
   {
@@ -203,6 +209,11 @@ export const parityCases: ParityCase[] = [
     name: "a blank line before a later definition still makes it loose",
     input: "T\n: A\n\n: D",
     expected: "<dl><dt>T</dt><dd>A</dd><dd><p>D</p></dd></dl>"
+  },
+  {
+    name: "a blank line after a bare marker does not end the list",
+    input: "T\n:\n\n: D2",
+    expected: "<dl><dt>T</dt><dd></dd><dd><p>D2</p></dd></dl>"
   },
 
   // A block that starts on a continuation line of a definition measures its own content column from the definition's content column, not from the start of the line: the definition's indent is not the block's.

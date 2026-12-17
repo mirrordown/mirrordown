@@ -23,6 +23,12 @@ const gfmCases = parseFixture(
   read("expected/sub-gfm.html")
 );
 
+// With GFM off, `~~` is not strikethrough in any engine: markdown-it with its strikethrough rule disabled, remark without remark-gfm.
+const noGfmCases = parseFixture(
+  read("fixtures/sub-no-gfm.md"),
+  read("expected/sub-no-gfm.html")
+);
+
 const crossNodeCases = parseFixture(
   read("fixtures/sub-cross-node.md"),
   read("expected/sub-cross-node.html")
@@ -82,6 +88,12 @@ const render = (plugins: PluggableList): string =>
 
 describe("sub/remd", () => {
   it.each(cmCases)("sub (remark): $name", ({ input, expected }) => {
+    expect(normalizeHtml(String(cmProcessor.processSync(input)))).toBe(
+      expected
+    );
+  });
+
+  it.each(noGfmCases)("sub (remark) no GFM: $name", ({ input, expected }) => {
     expect(normalizeHtml(String(cmProcessor.processSync(input)))).toBe(
       expected
     );

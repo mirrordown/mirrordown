@@ -99,7 +99,7 @@ describe("hostile input through attrs", () => {
     }
   );
 
-  // Two of these meet differences the guide lists, so they are held to not throwing and the time limit only: Sätteri reads no block that holds a backtick, and markdown-it and remark have read `__proto__`'s underscores as emphasis before a block is read.
+  // Two of these meet differences the guide lists, so they are held to not throwing and the time limit only: remark and Sätteri write a backtick in a value as `&#x60;`, and markdown-it and remark have read `__proto__`'s underscores as emphasis before a block is read.
   const differ = new Set(["replacement patterns", "__proto__"]);
   it.each(hostileCases((text) => `text {title="${text}"}`, `}`))(
     "in a quoted value: $name",

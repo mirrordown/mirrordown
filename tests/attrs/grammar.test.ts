@@ -121,6 +121,11 @@ const blocks: Case[] = [
   ["a key can't hold a slash", "text {a/b=c}", "<p>text {a/b=c}</p>"],
   ["a key can't open with a digit", "text {1=2}", "<p>text {1=2}</p>"],
   ["a value needs a key", "text {=x}", "<p>text {=x}</p>"],
+  [
+    "a class can hold square brackets, as utility classes do",
+    "text {.w-[10px]}",
+    '<p class="w-[10px]">text</p>'
+  ],
   ["class is one name in any case", "text {CLASS=a}", '<p class="a">text</p>'],
   ["id is one name in any case", "text {ID=a}", '<p id="a">text</p>']
 ];
@@ -202,6 +207,16 @@ const escaped: Case[] = [
     '<p class="e">a &amp; <em class="c">b</em> d</p>'
   ],
   [
+    "a backslash escape before the block doesn't stop it",
+    "\\* text {.a}",
+    '<p class="a">* text</p>'
+  ],
+  [
+    "an escaped backslash right before the block escapes nothing in it",
+    "text \\\\{.a}",
+    '<p class="a">text \\</p>'
+  ],
+  [
     "an escape next to a backslash that escapes nothing",
     String.raw`text {data-path="C:\dir" .a\_b}`,
     String.raw`<p>text {data-path="C:\dir" .a_b}</p>`
@@ -268,19 +283,13 @@ describe.each(engines)("attrs/grammar (%s)", (_engine, render) => {
   );
 });
 
-// Where Sätteri can't follow. Its reader works on one run of plain text, so a character that could start other inline syntax ends the block, and it reads a heading's block before the heading's closing sequence. The forms are documented ones (`.class`, `key=value`), so mdit-attrs and remd-attrs keep them; the guide lists the difference. A change on Sätteri's side shows up here.
+// Where Sätteri can't follow. An angle bracket in a value keeps a block from being read, and Sätteri reads a heading's block before the heading's closing sequence. The forms are documented ones (`.class`, `key=value`), so mdit-attrs and remd-attrs keep them; the guide lists the difference. A change on Sätteri's side shows up here.
 const limits: [why: string, input: string, ours: string, satteri: string][] = [
   [
     "the CSS-module shorthand, which Sätteri reads as a class that starts with a dot",
     "text {..mod}",
     '<p css-module="mod">text</p>',
     '<p class=".mod">text</p>'
-  ],
-  [
-    "a square bracket in a class",
-    "text {.w-[10px]}",
-    '<p class="w-[10px]">text</p>',
-    "<p>text {.w-[10px]}</p>"
   ],
   [
     "an angle bracket in a value",
@@ -305,18 +314,6 @@ const limits: [why: string, input: string, ours: string, satteri: string][] = [
     String.raw`# H {data-path="C:\dir"}`,
     String.raw`<h1 data-path="C:\dir">H</h1>`,
     String.raw`<h1>H {data-path="C:\dir"}</h1>`
-  ],
-  [
-    "a backslash escape earlier in the text",
-    "\\* text {.a}",
-    '<p class="a">* text</p>',
-    "<p>* text {.a}</p>"
-  ],
-  [
-    "an escaped backslash right before the block",
-    "text \\\\{.a}",
-    '<p class="a">text \\</p>',
-    "<p>text \\{.a}</p>"
   ]
 ];
 
