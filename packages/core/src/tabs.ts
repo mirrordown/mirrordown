@@ -532,6 +532,11 @@ const splitBlockquote = (
     if (bodyLines.length > 0) {
       const bodyPara = linesToParagraph(bodyLines);
       if (bodyPara && para?.data) bodyPara.data = para.data;
+      // It ends where the paragraph did, past its text when the parser took an attribute block from a line of its own there: a group nested in the panel reads that line from it.
+      const end = para?.position?.end;
+      if (bodyPara?.position && end) {
+        bodyPara.position = { ...bodyPara.position, end };
+      }
       if (bodyPara) currentSegment.body.push(bodyPara);
     }
   };

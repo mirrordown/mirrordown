@@ -270,6 +270,12 @@ describe("steps + attrs: a block on its own line after the steps goes on the lis
       "after a sub-step, on the outer list",
       "@1. A\n@@1. B\n{.x}",
       '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p><ol class="markdown-steps-list"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">B</p></li></ol></li></ol>'
+    ],
+    // In a body, written with its `>`: the body's paragraph is rebuilt from its lines, and keeps the end of the line the parser took the block from, so the nested group tells it from a block ending its header.
+    [
+      "of steps nested in a body, on the nested list",
+      "@1. e\n> @1. A\n> {.x}",
+      '<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">e</p><div class="markdown-steps-body"><ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li></ol></div></li></ol>'
     ]
   ];
   it.each(cases)("%s (markdown-it)", (_, input, expected) => {
@@ -338,6 +344,11 @@ describe("steps + attrs: a block on the line after steps in a blockquote, withou
     [
       "after a blank line, not on the blockquote",
       "> @1. A\n\n{.x}",
+      '<blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "after a blank line in the blockquote, not on it",
+      "> @1. A\n>\n{.x}",
       '<blockquote><ol class="markdown-steps">'
     ],
     [

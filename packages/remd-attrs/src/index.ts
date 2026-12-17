@@ -558,8 +558,8 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
           return undefined;
         }
         containerLines ??= String(file.value).split(/\r?\n/);
-        // After a blank line, the quote had ended before the line.
-        if ((containerLines[start.line - 2] ?? "").trim() === "") {
+        // After a blank line, in the quote (only its `>` markers) or out of it, the quote had ended before the line.
+        if (/^[ \t>]*$/.test(containerLines[start.line - 2] ?? "")) {
           return undefined;
         }
         let last: Node | undefined = prev;

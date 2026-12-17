@@ -322,9 +322,10 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
           break;
         }
       }
-      // After a blank line, the quote had ended before the line: the block is a paragraph's of its own.
+      // After a blank line, in the quote (only its `>` markers) or out of it, the quote had ended before the line: the block is a paragraph's of its own.
       const line = paragraph.map?.[0];
-      if (!line || (doc.lines(source)[line - 1] ?? "").trim() === "") return;
+      if (!line || /^[ \t>]*\r?$/.test(doc.lines(source)[line - 1] ?? ""))
+        return;
 
       // Past the quotes closing there, the container they end in.
       const quoteClose = doc.back(index, 2);
