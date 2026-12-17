@@ -9030,10 +9030,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pele@npm:^1.12.0":
-  version: 1.12.0
-  resolution: "pele@npm:1.12.0"
-  checksum: 10/14a0b90b02e69b66c805030c466fdd703e6e03390ac1a4e90c6154bbd523556d9433cab38840ceb5614bd4aea745a6224f90ee1e086a9111ad07a30c33e09aa2
+"pele@npm:^1.13.0":
+  version: 1.13.0
+  resolution: "pele@npm:1.13.0"
+  checksum: 10/0bff53b682e6ada96faf960043171a299f30714ebdfbd86d32e18d4b80fe83df9fcdfd3c36f168f7f173f1cfc92a2195ce0ed32a0c693d8ad2a589a7e808a39e
   languageName: node
   linkType: hard
 
