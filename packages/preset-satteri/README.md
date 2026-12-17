@@ -62,41 +62,42 @@ mirrordown({
 });
 ```
 
-| Option              | Syntax                                      | Provided by                          |
-| ------------------- | ------------------------------------------- | ------------------------------------ |
-| `gfm`               | tables, `~~strike~~`, task lists, autolinks | Sätteri's `gfm` feature              |
-| `abbr`              | `*[HTML]: HyperText…`                       | `@mirrordown/sat-abbr`               |
-| `attrs`             | `{.class #id}`                              | Sätteri's `attributes` feature       |
-| `autolinkHeadings`  | anchor links on headings                    | `@mirrordown/sat-autolink-headings`  |
-| `blockIds`          | `^id` at the end of a block                 | `@mirrordown/sat-block-ids`          |
-| `caption`           | `~: caption` after a block                  | `@mirrordown/sat-caption`            |
-| `cjkBreaks`         | line breaks in Chinese and Japanese text    | `@mirrordown/sat-cjk-breaks`         |
-| `copyCode`          | a copy button on code blocks                | `@mirrordown/sat-copy-code`          |
-| `definitionList`    | `Term` / `: Definition`                     | Sätteri's `definitionList` feature   |
-| `del`               | `--deleted--`                               | `@mirrordown/sat-del`                |
-| `fileTree`          | ` ```filetree ` file trees                  | `@mirrordown/sat-file-tree`          |
-| `githubAlerts`      | `> [!NOTE]`                                 | `@mirrordown/sat-github-alerts`      |
-| `imageSize`         | `![alt\|100x145](image.png)`                | `@mirrordown/sat-image-size`         |
-| `ins`               | `++inserted++`                              | `@mirrordown/sat-ins`                |
-| `kbd`               | `[[Ctrl]]`                                  | `@mirrordown/sat-kbd`                |
-| `lightbox`          | `!![alt](image.png)`                        | `@mirrordown/sat-lightbox`           |
-| `mark`              | `==highlight==`, emoji colours and labels   | `@mirrordown/sat-mark`               |
-| `mermaidPele`       | ` ```mermaid ` diagrams, rendered with Pele | `@mirrordown/sat-mermaid-pele`       |
-| `prompt`            | ` ```prompt ` AI prompts                    | `@mirrordown/sat-prompt`             |
-| `ruby`              | `{漢字\|かんじ}`                            | `@mirrordown/sat-ruby`               |
-| `sectionize`        | headings wrapped in `<section>`             | `@mirrordown/sat-sectionize`         |
-| `slug`              | heading ids                                 | `@mirrordown/sat-slug`               |
-| `spoiler`           | `\|\|spoiler\|\|`                           | `@mirrordown/sat-spoiler`            |
-| `squeezeParagraphs` | empty paragraphs removed                    | `@mirrordown/sat-squeeze-paragraphs` |
-| `steps`             | `@1. Step`                                  | `@mirrordown/sat-steps`              |
-| `sub`               | `~subscript~`                               | Sätteri's `subscript` feature        |
-| `sup`               | `^superscript^`                             | Sätteri's `superscript` feature      |
-| `tabs`              | `% Tab`                                     | `@mirrordown/sat-tabs`               |
-| `tags`              | `#tag`                                      | `@mirrordown/sat-tags`               |
-| `tabIcons`          | icons on tab labels, `[!npm]`               | `@mirrordown/sat-tab-icons`          |
-| `taskLists`         | `- [x] done`, `- [?] question`…             | `@mirrordown/sat-task-lists`         |
-| `unwrapImages`      | images not wrapped in `<p>`                 | `@mirrordown/sat-unwrap-images`      |
-| `features`          | any other Sätteri feature                   | merged over the preset's features    |
+| Option              | Syntax                                      | Provided by                             |
+| ------------------- | ------------------------------------------- | --------------------------------------- |
+| `gfm`               | tables, `~~strike~~`, task lists, autolinks | Sätteri's `gfm` feature                 |
+| `abbr`              | `*[HTML]: HyperText…`                       | `@mirrordown/sat-abbr`                  |
+| `attrs`             | `{.class #id}`                              | Sätteri's `attributes` feature          |
+| `autolinkHeadings`  | anchor links on headings                    | `@mirrordown/sat-autolink-headings`     |
+| `blockIds`          | `^id` at the end of a block                 | `@mirrordown/sat-block-ids`             |
+| `caption`           | `~: caption` after a block                  | `@mirrordown/sat-caption`               |
+| `cjkBreaks`         | line breaks in Chinese and Japanese text    | `@mirrordown/sat-cjk-breaks`            |
+| `cjkFriendly`       | `**強調。**` beside CJK punctuation         | Sätteri's `cjkFriendlyEmphasis` feature |
+| `copyCode`          | a copy button on code blocks                | `@mirrordown/sat-copy-code`             |
+| `definitionList`    | `Term` / `: Definition`                     | Sätteri's `definitionList` feature      |
+| `del`               | `--deleted--`                               | `@mirrordown/sat-del`                   |
+| `fileTree`          | ` ```filetree ` file trees                  | `@mirrordown/sat-file-tree`             |
+| `githubAlerts`      | `> [!NOTE]`                                 | `@mirrordown/sat-github-alerts`         |
+| `imageSize`         | `![alt\|100x145](image.png)`                | `@mirrordown/sat-image-size`            |
+| `ins`               | `++inserted++`                              | `@mirrordown/sat-ins`                   |
+| `kbd`               | `[[Ctrl]]`                                  | `@mirrordown/sat-kbd`                   |
+| `lightbox`          | `!![alt](image.png)`                        | `@mirrordown/sat-lightbox`              |
+| `mark`              | `==highlight==`, emoji colours and labels   | `@mirrordown/sat-mark`                  |
+| `mermaidPele`       | ` ```mermaid ` diagrams, rendered with Pele | `@mirrordown/sat-mermaid-pele`          |
+| `prompt`            | ` ```prompt ` AI prompts                    | `@mirrordown/sat-prompt`                |
+| `ruby`              | `{漢字\|かんじ}`                            | `@mirrordown/sat-ruby`                  |
+| `sectionize`        | headings wrapped in `<section>`             | `@mirrordown/sat-sectionize`            |
+| `slug`              | heading ids                                 | `@mirrordown/sat-slug`                  |
+| `spoiler`           | `\|\|spoiler\|\|`                           | `@mirrordown/sat-spoiler`               |
+| `squeezeParagraphs` | empty paragraphs removed                    | `@mirrordown/sat-squeeze-paragraphs`    |
+| `steps`             | `@1. Step`                                  | `@mirrordown/sat-steps`                 |
+| `sub`               | `~subscript~`                               | Sätteri's `subscript` feature           |
+| `sup`               | `^superscript^`                             | Sätteri's `superscript` feature         |
+| `tabs`              | `% Tab`                                     | `@mirrordown/sat-tabs`                  |
+| `tags`              | `#tag`                                      | `@mirrordown/sat-tags`                  |
+| `tabIcons`          | icons on tab labels, `[!npm]`               | `@mirrordown/sat-tab-icons`             |
+| `taskLists`         | `- [x] done`, `- [?] question`…             | `@mirrordown/sat-task-lists`            |
+| `unwrapImages`      | images not wrapped in `<p>`                 | `@mirrordown/sat-unwrap-images`         |
+| `features`          | any other Sätteri feature                   | merged over the preset's features       |
 
 ## Notes
 
