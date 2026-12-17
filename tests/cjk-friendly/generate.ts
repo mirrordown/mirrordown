@@ -1,4 +1,4 @@
-// Generated inputs for the comparisons with the reference packages and between the engines: short strings drawn from a small alphabet that provokes every clause of the flanking rule. The generator is seeded, so a failing string can be replayed, and the same strings can be run through Sätteri when it gains the rule.
+// Generated inputs for the comparisons with the reference packages and between the engines: short strings drawn from a small alphabet that provokes every clause of the flanking rule. The generator is seeded, so a failing string can be replayed, and every engine gets the same strings.
 
 /** mulberry32: a small seeded generator, the same sequence on every platform. */
 const random = (seed: number): (() => number) => {

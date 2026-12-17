@@ -6,11 +6,11 @@ import {
   isIdeographicVariationSelector,
   isNonEmojiVariationSelector
 } from "../../packages/core/src";
-import { markdownIt, remark } from "../presets/engines.js";
+import { markdownIt, remark, satteri } from "../presets/engines.js";
 import { options as mermaidPele } from "../mermaid-pele/options.js";
 import { parseCases } from "../utils/index.js";
 
-// R8 as a sweep: every document the suite already has, every other set's fixtures, the Obsidian corpus and every guide, rendered through each preset that has the plugin, with it on and off. A document with no CJK character beside a delimiter must come out the same, but for one stated exception in remark: with the plugin, a character outside the Basic Multilingual Plane that is punctuation or a symbol beside a `*`, `_` or `~~` run is read as punctuation, where micromark's own emphasis and strikethrough read a letter.
+// R8 as a sweep: every document the suite already has, every other set's fixtures, the Obsidian corpus and every guide, rendered through each preset, with the rule on and off. A document with no CJK character beside a delimiter must come out the same, but for one stated exception in remark: with the plugin, a character outside the Basic Multilingual Plane that is punctuation or a symbol beside a `*`, `_` or `~~` run is read as punctuation, where micromark's own emphasis and strikethrough read a letter.
 
 const root = join(import.meta.dirname, `..`, `..`);
 const tests = join(root, `tests`);
@@ -100,7 +100,8 @@ describe.each([
     `remark`,
     remark,
     (text: string): boolean => cjkBesideDelimiter(text) || astralBesideRun(text)
-  ]
+  ],
+  [`sätteri`, satteri, cjkBesideDelimiter]
 ] as const)("cjk-friendly through the %s preset", (_, render, mayChange) => {
   const on = render({ mermaidPele });
   const off = render({ mermaidPele, cjkFriendly: false });
