@@ -45,16 +45,15 @@ const propertiesOf = (
     typeof data.hProperties === "object" &&
     data.hProperties !== null
     ? // What the parser wrote there: hast properties.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      ({ ...data.hProperties } as Properties)
+      { ...data.hProperties }
     : undefined;
 };
 
 // The title nodes without the attribute block that ends them, and that block's properties. The parser leaves a block in the middle of a paragraph as text, and the title line is followed by the body. An escaped brace opens nothing.
-const titleBlock = (
-  nodes: PhrasingLike[],
+const titleBlock = <N extends PhrasingLike>(
+  nodes: N[],
   source: string
-): { nodes: PhrasingLike[]; properties: Properties } | undefined => {
+): { nodes: N[]; properties: Properties } | undefined => {
   const last = nodes.at(-1);
   if (last?.type !== "text" || last.value === undefined) return undefined;
   const masked = maskEscaped(last.value, textEscapes(last, source));
@@ -65,7 +64,8 @@ const titleBlock = (
       ? readAttributes(block)
       : undefined;
   if (!properties) return undefined;
-  const rest = last.value.slice(0, open).trimEnd();
+  // Masking changes lengths, so the rest is cut from the masked text.
+  const rest = unmaskEscaped(masked.slice(0, open)).trimEnd();
   return {
     nodes: [...nodes.slice(0, -1), ...(rest ? [{ ...last, value: rest }] : [])],
     properties
@@ -173,11 +173,11 @@ export const satteriGithubAlerts =
         const parent = ctx.parent(node);
         const index = ctx.indexOf(node);
         const following =
-          parent && index !== undefined
-            ? takeAttributeParagraphs(parent.children, index, (paragraph) => {
+          index === undefined
+            ? undefined
+            : takeAttributeParagraphs(parent.children, index, (paragraph) => {
                 ctx.removeNode(paragraph);
-              })
-            : undefined;
+              });
         const { className, ...written } = following
           ? mergeProperties(propertiesOf(node), following)
           : (propertiesOf(node) ?? {});

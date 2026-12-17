@@ -332,6 +332,13 @@ describe.each(engines)(
         alert('" data-alert="note"', "T {.foo}", "<p>body</p>", "T {.foo}")
       );
     });
+
+    // Sätteri finds the block in the title's text with its escaped characters masked, which changes the text's length: the title is cut where the block starts in the masked text.
+    it("after escaped characters, leaves the title whole", () => {
+      expect(render("> [!NOTE] a\\*b\\*c {.foo}\n> body")).toBe(
+        titled("a*b*c", "<p>body</p>", { label: "a*b*c" })
+      );
+    });
   }
 );
 

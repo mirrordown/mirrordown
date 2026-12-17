@@ -364,8 +364,8 @@ describe("steps + attrs: a title that is only an attribute block renders no titl
 
 // A block in a paragraph of its own after a blank line goes on the block before it, so after the steps it is the list's. Sätteri's parser reads such a paragraph as an empty one carrying the attributes, before the steps exist: the plugin takes them from it, so this holds without the preset.
 describe("steps + attrs: a block in a paragraph of its own after the steps goes on the list", () => {
-  const body = '<div class="markdown-steps-body"><p>body</p></div>';
-  const list = (properties: string, content = body): string =>
+  const stepBody = '<div class="markdown-steps-body"><p>body</p></div>';
+  const list = (properties: string, content = stepBody): string =>
     `<ol class="markdown-steps${properties}><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p>${content}</li></ol>`;
   const cases: [string, string, string][] = [
     ["after a body", "@1. A\n> body\n\n{.x #y}", list(' x" id="y"')],
