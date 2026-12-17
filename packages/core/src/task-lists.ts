@@ -47,7 +47,7 @@ export interface TaskBoxContext {
   /** The next node is a hard line break. */
   breakAfter: boolean;
   /**
-   * The source right after the box's `]` (two characters are enough), or `undefined` when it cannot be told. The parsed text no longer shows what was written there, and GFM reads the box by it: a hard line break written with a backslash right after the box is not whitespace, so `[x]\` is text; and Sätteri reads `[x]` directly followed by CRLF as text, so every marker does (with whitespace between, the box is a task).
+   * The source right after the box's `]` (two characters are enough), or `undefined` when it cannot be told. The parsed text no longer shows what was written there, and GFM reads the box by it: a hard line break written with a backslash right after the box is not whitespace, so `[x]\` is text; and a box directly followed by CRLF is text for every marker (with whitespace between, the box is a task), as Sätteri's GFM read `[x]` before 0.12. Both GFMs now read `[x]` there as a task, so this rule no longer follows either; it is kept until the owner decides.
    */
   sourceAfter: string | undefined;
 }
