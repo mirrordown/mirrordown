@@ -3,6 +3,7 @@
 import {
   createAttributeReader,
   editableTree,
+  placeAttributeParagraphs,
   placeCutAttributes,
   processTabs,
   stripAttrs,
@@ -191,6 +192,8 @@ export const satteriTabs =
             source.split(/\r?\n/),
             readAttributes
           );
+          // A block in a paragraph of its own after a blank line, which the parser could not give to a group it did not know, is the group's.
+          placeAttributeParagraphs(tree as never, `tabsList`);
         }
         writeBack(tree);
       }

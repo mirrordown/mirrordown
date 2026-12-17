@@ -269,6 +269,17 @@ describe("tabs + attrs: a block on its own line after the tabs", () => {
       "% A\n> a\n% B\n> b\n{.x}",
       ['<div class="markdown-tabs x"', ""]
     ],
+    // Sätteri reads this block off the end of the header's paragraph, as it reads one ending the header's line, which is the label's: the paragraph's end, past its text, tells them apart.
+    [
+      "goes on the group when its last tab has no panel, not on the label",
+      "% A\n{.x}",
+      ['<div class="markdown-tabs x"', ""]
+    ],
+    [
+      "goes on the group after several tabs without panels",
+      "% A\n% B\n{.x}",
+      ['<div class="markdown-tabs x"', ""]
+    ],
     [
       "goes on a blockquote written after a line that ended the tabs",
       "% A\n> a\ntext\n> q\n{.x}",
@@ -299,6 +310,80 @@ describe("tabs + attrs: a block on its own line after the tabs", () => {
   });
   it.each(cases)("%s (sätteri)", (_, input, expected) => {
     expect(shape(sat(input))).toEqual(expected);
+  });
+});
+
+// The same in a blockquote, written with its `>`: the line is in the blockquote, after the group.
+describe("tabs + attrs: a block on its own line after a group in a blockquote whose last tab has no panel", () => {
+  const input = "> % A\n> {.x}";
+  const expected = '<blockquote><div class="markdown-tabs x"';
+  it("markdown-it", () => {
+    expect(normalizeHtml(md.render(input)).startsWith(expected)).toBe(true);
+  });
+  it("remark", () => {
+    expect(remd(input).startsWith(expected)).toBe(true);
+  });
+  it("sätteri", () => {
+    expect(sat(input).startsWith(expected)).toBe(true);
+  });
+});
+
+// A block in a paragraph of its own after a blank line goes on the block before it, so after the tabs it is the group's. Sätteri's parser reads such a paragraph as an empty one carrying the attributes, before the tabs exist: the plugin takes them from it, so this holds without the preset.
+describe("tabs + attrs: a block in a paragraph of its own after the tabs goes on the group", () => {
+  const cases: [string, string, [string, string]][] = [
+    ["after a panel", "% A\n> a\n\n{.x}", ['<div class="markdown-tabs x"', ""]],
+    [
+      "after a tab without a panel",
+      "% A\n\n{.x}",
+      ['<div class="markdown-tabs x"', ""]
+    ],
+    [
+      "with text after it",
+      "% A\n> a\n\n{.x}\n\nnext",
+      ['<div class="markdown-tabs x"', "<p>next</p>"]
+    ],
+    [
+      "several, joined in order",
+      "% A\n> a\n\n{.a}\n\n{.b}",
+      ['<div class="markdown-tabs a b"', ""]
+    ]
+  ];
+  it.each(cases)("%s (markdown-it)", (_, input, expected) => {
+    expect(shape(normalizeHtml(md.render(input)))).toEqual(expected);
+  });
+  it.each(cases)("%s (remark)", (_, input, expected) => {
+    expect(shape(remd(input))).toEqual(expected);
+  });
+  it.each(cases)("%s (sätteri)", (_, input, expected) => {
+    expect(shape(sat(input))).toEqual(expected);
+  });
+
+  // With ids, or in a blockquote or a list item, where the group is not the first thing in the output: `shape` reads only its class.
+  const nested: [string, string, string][] = [
+    [
+      "with ids, the last one kept",
+      "% A\n> a\n\n{#p}\n\n{#q}",
+      '<div class="markdown-tabs" data-tabs-group="2b606" id="q"'
+    ],
+    [
+      "in a blockquote",
+      "> % A\n> > a\n>\n> {.x}",
+      '<blockquote><div class="markdown-tabs x"'
+    ],
+    [
+      "in a list item",
+      "- % A\n  > a\n\n  {.x}",
+      '<ul><li><div class="markdown-tabs x"'
+    ]
+  ];
+  it.each(nested)("%s (markdown-it)", (_, input, expected) => {
+    expect(normalizeHtml(md.render(input)).startsWith(expected)).toBe(true);
+  });
+  it.each(nested)("%s (remark)", (_, input, expected) => {
+    expect(remd(input).startsWith(expected)).toBe(true);
+  });
+  it.each(nested)("%s (sätteri)", (_, input, expected) => {
+    expect(sat(input).startsWith(expected)).toBe(true);
   });
 });
 

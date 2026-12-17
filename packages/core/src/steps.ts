@@ -141,7 +141,7 @@ const extractHeaderPara = (
   const steps: RawStep[] = [];
   let currentDepth = prevDepth;
   // Whether the paragraph goes on past its last line's text: the parser took an attribute block from a line of its own.
-  const lastText = lines.at(-1)?.at(-1)?.position?.end.line;
+  const lastText = para.children.at(-1)?.position?.end.line;
   const ownLine =
     lastText !== undefined && (para.position?.end.line ?? lastText) > lastText;
   const stop = (index: number): HeaderPara | null =>

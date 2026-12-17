@@ -4,6 +4,7 @@ import {
   MARKDOWN_PARAGRAPH,
   createAttributeReader,
   editableTree,
+  placeAttributeParagraphs,
   placeCutAttributes,
   processSteps,
   type StepsItemNode,
@@ -185,6 +186,8 @@ export const satteriSteps =
             source.split(/\r\n|\r|\n/),
             readAttributes
           );
+          // A block in a paragraph of its own after a blank line, which the parser could not give to a group it did not know, is the group's.
+          placeAttributeParagraphs(tree as never, `stepsList`);
         }
         writeBack(tree);
       }

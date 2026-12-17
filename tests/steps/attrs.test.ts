@@ -256,6 +256,11 @@ describe("steps + attrs: a block on its own line after the steps goes on the lis
       '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p><div class="markdown-steps-body"><p>body</p></div></li></ol>'
     ],
     [
+      "after several title-only steps",
+      "@1. A\n@1. B\n{.x}",
+      '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li><li class="markdown-steps-item" data-step="2"><p class="markdown-steps-title">B</p></li></ol>'
+    ],
+    [
       "after a sub-step, on the outer list",
       "@1. A\n@@1. B\n{.x}",
       '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p><ol class="markdown-steps-list"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">B</p></li></ol></li></ol>'
@@ -357,17 +362,43 @@ describe("steps + attrs: a title that is only an attribute block renders no titl
   it("sätteri", () => expect(satAttrs(input)).toBe(expected));
 });
 
-// Known difference, pinned so a change to it is noticed: after a blank line, Sätteri's own attribute syntax makes the block an empty paragraph with the attributes, for any block and not only for steps, where the attrs plugins of the other engines put it on the block before it.
-describe("steps + attrs: a block after a blank line, in Sätteri", () => {
-  const input = "@1. A\n> body\n\n{.x}";
-  it("stays an empty paragraph after the list", () => {
-    expect(satAttrs(input)).toMatch(/<\/ol><p class="x"><\/p>$/);
+// A block in a paragraph of its own after a blank line goes on the block before it, so after the steps it is the list's. Sätteri's parser reads such a paragraph as an empty one carrying the attributes, before the steps exist: the plugin takes them from it, so this holds without the preset.
+describe("steps + attrs: a block in a paragraph of its own after the steps goes on the list", () => {
+  const body = '<div class="markdown-steps-body"><p>body</p></div>';
+  const list = (properties: string, content = body): string =>
+    `<ol class="markdown-steps${properties}><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p>${content}</li></ol>`;
+  const cases: [string, string, string][] = [
+    ["after a body", "@1. A\n> body\n\n{.x #y}", list(' x" id="y"')],
+    ["after a title-only step", "@1. A\n\n{.x}", list(' x"', "")],
+    [
+      "with text after it",
+      "@1. A\n> body\n\n{.x}\n\nnext",
+      `${list(' x"')}<p>next</p>`
+    ],
+    [
+      "in a blockquote",
+      "> @1. A\n> > body\n>\n> {.x}",
+      `<blockquote>${list(' x"')}</blockquote>`
+    ],
+    [
+      "in a list item",
+      "- @1. A\n  > body\n\n  {.x}",
+      `<ul><li>${list(' x"')}</li></ul>`
+    ],
+    [
+      "several, joined in order",
+      "@1. A\n> body\n\n{.a #p}\n\n{.b #q}",
+      list(' a b" id="q"')
+    ]
+  ];
+  it.each(cases)("%s (markdown-it)", (_, input, expected) => {
+    expect(normalizeHtml(md.render(input))).toBe(expected);
   });
-  it("is the list's in markdown-it and remark", () => {
-    expect(normalizeHtml(md.render(input))).toContain(
-      '<ol class="markdown-steps x">'
-    );
-    expect(remd(input)).toContain('<ol class="markdown-steps x">');
+  it.each(cases)("%s (remark)", (_, input, expected) => {
+    expect(remd(input)).toBe(expected);
+  });
+  it.each(cases)("%s (sätteri)", (_, input, expected) => {
+    expect(satAttrs(input)).toBe(expected);
   });
 });
 
