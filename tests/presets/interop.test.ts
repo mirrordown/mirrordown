@@ -372,6 +372,20 @@ describe("presets: the plugins together", () => {
       );
     });
 
+    // A reference is no text of the title or label it is written in: an accessible name and a tab group's id are made from the text around it. markdown-it rendered a tab's label to find its text, and read the reference's number into it. A heading's slug is the exception in every engine: it is made from the heading as rendered, number included.
+    it.each([
+      ["a heading", "# Title[^1]\n\n[^1]: n", 'id="title1"'],
+      ["a tab's label", "% One[^1]\n> a\n\n[^1]: n", 'aria-label="One"'],
+      ["a step's title", "@1. Step[^1]\n> a\n\n[^1]: n", "Step<sup>"],
+      ["an alert's title", "> [!NOTE] T[^1]\n> b\n\n[^1]: n", 'aria-label="T"'],
+      ["a caption", "text\n~: cap[^1]\n\n[^1]: n", "cap<sup>"],
+      ["a term", "Term[^1]\n: d\n\n[^1]: n", "<dt>Term<sup>"]
+    ])("reads a reference in %s alike", (_name, input, holds) => {
+      expect(rm(input)).toBe(md(input));
+      expect(sat(input)).toBe(md(input));
+      expect(md(input)).toContain(holds);
+    });
+
     it("keeps an alert in a note, and a reference in an alert", () => {
       const input = "> [!NOTE]\n> A[^1]\n\n[^1]: n\n\n    > [!TIP]\n    > t";
       expect(rendered(input)).toBe(

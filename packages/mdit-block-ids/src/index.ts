@@ -31,6 +31,8 @@ const NAMELESS = new Set([
   `tab_input`
 ]);
 
+const FOOTNOTE_DEFINITION = `gfm_footnote_definition_open`;
+
 // A key of a token's `meta`, its own only: the keys are other plugins' conventions.
 const metaOf = (token: Token | undefined, key: string): unknown => {
   const meta: unknown = token?.meta;
@@ -138,7 +140,9 @@ export const blockIds: PluginSimple = (md) => {
       if (!before || before.nesting === 1) return undefined;
       const start = before.nesting === -1 ? opens.get(index - 1) : index - 1;
       const block = start === undefined ? undefined : tokens[start];
-      if (!block) return undefined;
+      if (!block || start === undefined) return undefined;
+      // A footnote's definition (mdit-gfm's token) is not in the page where it is written: it moves to the end, so the block before the marker is the one before the definition, as in remark and Sätteri.
+      if (block.type === FOOTNOTE_DEFINITION) return previousBlock(start);
       if (removed.has(block)) return removed.get(block);
       return NAMELESS.has(block.type) || alertTitleOf(block) !== undefined
         ? undefined
