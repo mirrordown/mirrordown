@@ -177,25 +177,33 @@ const lineStartsOf = (source: string): number[] => {
 };
 
 /**
- * The points a paragraph's lines run between in `source`, for {@link cutDefinitionLines}: its own, or its first and last positioned nodes' when it has none (a paragraph another plugin built, such as an alert's body). A point that carries only its line and column (a paragraph a plugin rebuilt from lines, such as the one after a step's header) gets its offset from them, and an end without one is the end of its line. `undefined` when the paragraph has no position or `source` does not hold it (a tree transformed without its file).
+ * The points a paragraph's lines run between in `source`, for {@link cutDefinitionLines}: its own, or its first and last positioned nodes' (a paragraph another plugin built, such as an alert's body, may have none of its own). A point that carries only its line and column (a paragraph a plugin rebuilt from lines, such as the one after a step's header) gets its offset from them, and an end without one is the end of its line. `undefined` when the paragraph has no position or `source` does not hold it (a tree transformed without its file).
  */
 export const paragraphRange = (
   node: LineNode,
   source: string
 ): { start: Point; end: Point } | undefined => {
   const children = node.children ?? [];
+  // Its own start first: an alert's body starts on the marker's line, whose `>` markers tell a lazy line from the body's own. Its end is the later of the two: a paragraph a plugin rebuilt from lines may end at the first column of its last line, where its text ends where it was written (Sätteri gives every point an offset, so the paragraph's own would read as exact), and the paragraph's own end runs past its text over an attribute block Sätteri's parser took.
   const starts = [
     node.position?.start,
     children.find((child) => child.position)?.position?.start
   ];
   const ends = [
-    node.position?.end,
-    children.findLast((child) => child.position)?.position?.end
+    children.findLast((child) => child.position)?.position?.end,
+    node.position?.end
   ];
   const start =
     starts.find((point) => point?.offset !== undefined) ?? starts.find(Boolean);
   const end =
-    ends.find((point) => point?.offset !== undefined) ?? ends.find(Boolean);
+    ends.reduce<Point | undefined>(
+      (later, point) =>
+        point?.offset !== undefined &&
+        (later?.offset === undefined || point.offset > later.offset)
+          ? point
+          : later,
+      undefined
+    ) ?? ends.find(Boolean);
   if (!start || !end) return undefined;
   const lines = lineStartsOf(source);
   const startOffset =

@@ -16,6 +16,12 @@ describe.each(engines)(
   (_engine, make) => {
     const render = make(options);
 
+    it("reads no definition on a lazy line under an alert's marker, as in any quote", () => {
+      expect(render(`> [!NOTE]\n*[L]: r`)).toContain(
+        `</p><p>*[L]: r</p></div>`
+      );
+    });
+
     it("reads a definition line right under an alert's marker", () => {
       expect(render(`> [!NOTE]\n> *[L]: r\n> L`)).toBe(
         `<div class="markdown-alert" data-alert="note"><p class="markdown-alert-title" aria-label="Note">Note</p><p>${L}</p></div>`
@@ -62,6 +68,9 @@ describe.each(engines)(
       );
       expect(render(`@1. A\n*[L]: r\nL`)).toBe(
         `<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li></ol><p>${L}</p>`
+      );
+      expect(render(`% A\n*[L]: r\n\nL`)).toContain(
+        `<section class="markdown-tabs-panel" aria-label="A"></section></div></div><p>${L}</p>`
       );
       expect(render(`> [!NOTE]\n> *[L]: r\n> [[a]] L`)).toContain(
         `</p><p><kbd>a</kbd> ${L}</p></div>`
