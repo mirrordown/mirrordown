@@ -265,7 +265,9 @@ self-contained and idempotent against the host's own ids. The extension's packag
 
 ## Phase 7 — Presets
 
-Add the feature to `preset-markdown-it`, `preset-remark` and `preset-satteri` under one camelCase option key (`boolean | <Name>Options`), in plugin order, plus hast handlers for remark if any, and `@import` its stylesheet in each preset's `styles.css`. Add a sample input and marker to the feature table in `tests/presets/presets.test.ts`. The full-suite test there runs every feature's shared fixtures through all the plugins at once and requires the engines to agree; composition bugs no per-feature test can see turn up here, so fix them rather than exclude the cases. A plugin that needs the filesystem or async processing stays out of the presets (like `inline-svg`).
+Add the feature to `preset-markdown-it`, `preset-remark` and `preset-satteri` under one camelCase option key (`boolean | <Name>Options`), in plugin order, plus hast handlers for remark if any, and `@import` its stylesheet in each preset's `styles.css`. Add a sample input and marker to the feature table in `tests/presets/features.ts`. The full-suite test there runs every feature's shared fixtures through all the plugins at once and requires the engines to agree; composition bugs no per-feature test can see turn up here, so fix them rather than exclude the cases. A plugin that needs the filesystem or async processing stays out of the presets (like `inline-svg`).
+
+Then re-run the benchmark, since the Benchmarks page has a row for every feature in `tests/presets/features.ts`: build the packages, run `node scripts/benchmark.mjs` (about ten minutes, best on a machine doing nothing else), and commit `docs/src/data/benchmarks.json` together with the page it regenerates, `docs/public/guide/introduction/benchmarks.md`. Replace the whole file in that one run; never edit it by hand. `tests/benchmarks/` fails until the new feature has its row. If the new row changes what the page's "Which engine should I pick?" section says, update that prose too.
 
 ## Phase 8 — Publishing
 
@@ -295,6 +297,7 @@ New package names must be claimed on npm and JSR before their first publish. Tel
 
 - Packages built, then `vp check` clean; `vp test` green; `mdit` ≡ `remd` ≡ `sat` on every shared fixture.
 - The feature is in all three presets; the `tests/presets` full-suite test passes.
+- Benchmark re-run after the feature is in the presets and `tests/presets/features.ts`; `docs/src/data/benchmarks.json` and the Benchmarks page committed, `tests/benchmarks` green.
 - Fixtures cover edge cases, GFM vs CommonMark, combinations, and plugin compat;
   invariants are fixture cases.
 - JSR dry-run: no slow types. Strict-flag `tsc` clean per package.

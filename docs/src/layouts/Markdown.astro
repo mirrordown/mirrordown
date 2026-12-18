@@ -7,6 +7,7 @@ import SidebarDrawer from "../components/SidebarDrawer.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import PageNav from "../components/PageNav.astro";
 import { pagePath } from "../utils/pagePath";
+import { byPageOrder } from "../utils/pageOrder";
 
 interface Props {
   title: string;
@@ -32,7 +33,7 @@ type NavSection = { title: string; rootHref?: string; categories: NavCategory[] 
 
 const sectionMap = new Map<string, NavSection>();
 
-for (const entry of entries.sort((a, b) => a.id.localeCompare(b.id))) {
+for (const entry of entries.sort(byPageOrder)) {
   const parts = entry.id.split("/");
   const sectionSlug = parts[0]!;
   const item: NavItem = { label: entry.data.title, href: `/${entry.id}`, root: entry.data.root };
