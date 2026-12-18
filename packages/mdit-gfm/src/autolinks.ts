@@ -390,14 +390,9 @@ const pushLink = (state: StateInline, href: string, content: string): void => {
   close.info = `auto`;
 };
 
-const OPENING_A = /^<a(?=[\s/>])/i;
-const CLOSING_A = /^<\/a\s*>/i;
-
 /** Per inline parse: brackets that may still open a link's text, and raw `<a>` tags still open. */
 interface InlineContext {
   brackets: number;
-  rawAnchors: number;
-  scannedTokens: number;
   text: InlineRule;
   scanner: Scanner;
 }
@@ -705,20 +700,19 @@ const linkRun = (TokenClass: StateCore["Token"], run: Token[]): Token[] => {
   return result;
 };
 
-// remark's pass over the text nodes, outside links (and raw `<a>` tags) and never in an image's description, which is not a text node there.
+// remark's pass over the text nodes, outside links and never in an image's description, which is not a text node there.
 const transform = (state: StateCore): void => {
   for (const block of state.tokens) {
     if (block.type !== `inline` || !block.children) continue;
     const children: Token[] = [];
     let links = 0;
-    let rawAnchors = 0;
     let run: Token[] = [];
     const flush = (): void => {
       if (run.length > 0) append(children, linkRun(state.Token, run));
       run = [];
     };
     for (const token of block.children) {
-      if (isText(token) && links === 0 && rawAnchors === 0) {
+      if (isText(token) && links === 0) {
         run.push(token);
         continue;
       }
@@ -726,10 +720,6 @@ const transform = (state: StateCore): void => {
       children.push(token);
       if (token.type === `link_open`) links++;
       else if (token.type === `link_close` && links > 0) links--;
-      else if (token.type === `html_inline`) {
-        if (OPENING_A.test(token.content)) rawAnchors++;
-        else if (CLOSING_A.test(token.content) && rawAnchors > 0) rawAnchors--;
-      }
     }
     flush();
     block.children = children;
@@ -746,8 +736,6 @@ export const autolinks = (md: MarkdownIt): void => {
     if (!found) {
       found = {
         brackets: 0,
-        rawAnchors: 0,
-        scannedTokens: 0,
         text: textRule(state.md),
         scanner: new Scanner(state.src, state.posMax)
       };
@@ -755,20 +743,6 @@ export const autolinks = (md: MarkdownIt): void => {
     }
     return found;
   };
-  // Inside a raw `<a>`, a link would hold a link.
-  const insideRawAnchor = (state: StateInline): boolean => {
-    const found = context(state);
-    for (; found.scannedTokens < state.tokens.length; found.scannedTokens++) {
-      const token = state.tokens[found.scannedTokens];
-      if (token?.type !== `html_inline`) continue;
-      if (OPENING_A.test(token.content)) found.rawAnchors++;
-      else if (CLOSING_A.test(token.content) && found.rawAnchors > 0) {
-        found.rawAnchors--;
-      }
-    }
-    return found.rawAnchors > 0;
-  };
-
   // An image's description and other text parsed on its own (a ruby's) is parsed inside another parse: micromark links nothing there, and the description is plain text in remark.
   let depth = 0;
   const parse = md.inline.parse.bind(md.inline);
@@ -813,7 +787,7 @@ export const autolinks = (md: MarkdownIt): void => {
       const literal = literalAt(scanner, pos);
       if (!literal) continue;
       // micromark links nothing inside a link's text that is still open, nor does a raw `<a>` hold one.
-      if (found.brackets > 0 || insideRawAnchor(state)) return false;
+      if (found.brackets > 0) return false;
       state.pending += state.src.slice(start, pos);
       pushLink(state, literal.href, state.src.slice(pos, literal.end));
       state.pos = literal.end;

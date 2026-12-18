@@ -9,7 +9,7 @@ import { markdownToHtml } from "satteri";
 import { gfm } from "../../packages/mdit-gfm/src";
 import { normalizeHtml } from "../utils/index.js";
 
-// Where remark-gfm and Sätteri render the same input differently, markdown-it follows one of them, or neither where both nest one link in another. Each case pins all three engines, so a release of either reference that changes its side shows here.
+// Where remark-gfm and Sätteri render the same input differently, markdown-it follows one of them. Each case pins all three engines, so a release of either reference that changes its side shows here.
 
 const engines = (html: boolean) => {
   const md = new MarkdownIt({ html }).use(gfm);
@@ -56,21 +56,6 @@ describe("gfm: where remark and Sätteri differ", () => {
     });
   });
 
-  // Inside a raw `<a>`, with raw HTML on, both references link a bare URL, putting a link inside a link. markdown-it leaves it as text: a browser would close the outer link at the inner one.
-  describe("a bare URL inside a raw <a>", () => {
-    const html = engines(true);
-    const input = `<a href="x">www.a.com</a>`;
-    it("stays text in markdown-it", () => {
-      expect(html.markdownIt(input)).toBe(`<p><a href="x">www.a.com</a></p>`);
-    });
-    it("is a link inside the link in remark and Sätteri", () => {
-      expect(html.remark(input)).toBe(
-        `<p><a href="x"><a href="http://www.a.com">www.a.com</a></a></p>`
-      );
-      expect(html.satteri(input)).toBe(html.remark(input));
-    });
-  });
-
   // Sätteri's `gfm` feature reads a single tilde as strikethrough, as remark-gfm does by default. The presets turn single tildes off for subscript, so markdown-it reads them as remark-gfm with `singleTilde: false` does: as text, for mdit-sub to read.
   describe("a single tilde", () => {
     const input = "~a~";
@@ -97,5 +82,23 @@ describe("gfm: where micromark's reading is a quirk markdown-it does not copy", 
       `<li id="user-content-fn-a"><p>text <a href="#user-content-fnref-a"`
     );
     expect(satteri(input)).toBe(remark(input));
+  });
+});
+
+// With raw HTML allowed, the raw tags are no text, and the text between them is read as anywhere else. A plugin that tracked raw `<a>` tags to avoid a link inside a link would differ from both references here.
+describe("gfm: with raw HTML allowed", () => {
+  const html = engines(true);
+  it.each([
+    [`<a href="x">www.a.com</a>`],
+    [`<b>www.a.com</b> and <span>a@b.co</span>`],
+    [`<a href="x">a[^1]</a>\n\n[^1]: n`]
+  ])("reads %j as remark and Sätteri do", (input) => {
+    expect(html.remark(input)).toBe(html.satteri(input));
+    expect(html.markdownIt(input)).toBe(html.remark(input));
+  });
+  it("links a bare URL inside a raw <a>, as both references do", () => {
+    expect(html.markdownIt(`<a href="x">www.a.com</a>`)).toBe(
+      `<p><a href="x"><a href="http://www.a.com">www.a.com</a></a></p>`
+    );
   });
 });

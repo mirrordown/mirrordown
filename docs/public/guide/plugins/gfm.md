@@ -100,7 +100,6 @@ remark-gfm and Sätteri do not always agree with each other. Where they differ, 
 
 Where both of them do the same thing that markdown-it does not:
 
-- **A bare URL inside a raw `<a>`.** With raw HTML on, remark and Sätteri link it, putting a link inside the link; markdown-it leaves it as text.
 - **A footnote's definition directly inside another.** A line indented four columns after it belongs to the outer note in markdown-it, which reads GFM's rule, and to the inner note in remark and Sätteri.
 - **A span inside a bare URL.** In remark and Sätteri, the `==`, `++`, `--` and `||` spans form inside a bare URL's text (`www.a.com/==x==` shows a highlight in the link); in markdown-it the URL is one piece of text.
 
