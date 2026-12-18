@@ -83,7 +83,7 @@ The preview is part of your page: your markdown engine renders it with the rest,
 > ````
 > `````
 
-Two things in a prompt are looked up by label. Link definitions (`[label]: url`) are kept apart: a prompt's own resolve inside its preview only, and the page's don't reach into it. Footnotes are not: where your page has them (GFM, in remark and Sätteri), a footnote in a prompt joins the page's, so a label the page also uses points at the page's note and the prompt's own is dropped. Give a prompt's footnotes labels of their own.
+Two things in a prompt are looked up by label. Link definitions (`[label]: url`) are kept apart: a prompt's own resolve inside its preview only, and the page's don't reach into it. Footnotes are not: where your page has them (GFM: built into remark and Sätteri, mdit-gfm in markdown-it), a footnote in a prompt joins the page's, so a label the page also uses points at the page's note and the prompt's own is dropped. Give a prompt's footnotes labels of their own.
 
 Ids are counted across the page and its previews together. With a slug plugin, a `# Task` heading in a preview that follows a page heading of the same text gets the id `task-1`, and the next such heading on the page gets `task-2`. A prompt's own ids (those of its view switch and its markdown) come from a hash of its text, with `-2`, `-3` and so on for a repeated prompt. They are unique per document, not per page: the same prompt in two documents rendered into one page has the same ids in both.
 
