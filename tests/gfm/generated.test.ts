@@ -143,10 +143,10 @@ describe("the differences explained are markdown-it's own", () => {
     expect(normalizeHtml(md.render(input))).toBe(`<p>a*~+*</p>`);
   });
 
-  // The one explanation that is micromark's alone: see differences.test.ts.
+  // The one explanation that is micromark's alone: see differences.test.ts. Sätteri reads the line as markdown-it does from 0.12, so the two references differ on this input and it is passed over; the explanation stays for the nested definitions they still read alike.
   it("definition nested in a definition", () => {
     const input = "x[^a]\n\n[^1]: [^A]:\n    text";
     expect(normalizeHtml(md.render(input))).not.toBe(reference.remark(input));
-    expect(reference.satteri(input)).toBe(reference.remark(input));
+    expect(reference.satteri(input)).toBe(normalizeHtml(md.render(input)));
   });
 });
