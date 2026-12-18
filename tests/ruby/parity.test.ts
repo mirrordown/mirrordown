@@ -7,6 +7,7 @@ import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
 import { markdownToHtml } from "satteri";
 import { ruby } from "../../packages/mdit-ruby/src";
+import { gfm } from "../../packages/mdit-gfm/src";
 import { attrs } from "../../packages/mdit-attrs/src";
 import { mark } from "../../packages/mdit-mark/src";
 import { remarkRuby } from "../../packages/remd-ruby/src";
@@ -269,8 +270,13 @@ describe("ruby: a reference in a base or a reading finds the document's definiti
     ]
   ]);
 
-  // markdown-it has no footnotes here, so only the two engines that do are compared.
+  // Footnotes are GFM's: markdown-it reads them with mdit-gfm.
   it.each([
+    [
+      "markdown-it",
+      (src: string, _stack: boolean) =>
+        new MarkdownIt().use(gfm).use(ruby).render(src)
+    ],
     ["remark", engines.remark],
     ["sätteri", engines.sätteri]
   ] as const)("%s: a footnote reference in a reading", (_engine, render) => {

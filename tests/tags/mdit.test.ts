@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
 import { tags } from "../../packages/mdit-tags/src";
+import { gfm } from "../../packages/mdit-gfm/src";
 import { normalizeHtml, parseFixture } from "../utils/index.js";
 
 const dir = import.meta.dirname;
@@ -19,9 +20,8 @@ const gfmCases = parseFixture(
 );
 
 const md = new MarkdownIt().use(tags);
-// markdown-it has tables on by default; `linkify` stands in for GFM's bare URLs, which include `www.` links without a scheme: markdown-it 15 leaves those out unless fuzzy links are turned on.
-const mdGfm = new MarkdownIt({ linkify: true }).use(tags);
-mdGfm.linkify.set({ fuzzyLink: true });
+// markdown-it has tables on by default; mdit-gfm adds GFM's bare URLs, footnotes and strikethrough.
+const mdGfm = new MarkdownIt().use(gfm).use(tags);
 
 describe("tags/mdit", () => {
   it.each(cmCases)("tags (markdown-it): $name", ({ input, expected }) => {

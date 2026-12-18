@@ -25,7 +25,7 @@ describe("cjk-friendly/mdit", () => {
     }
   );
 
-  // The corpus cases the two engines render differently without the plugin too: markdown-it's runs of three or more tildes, and GFM's bare URLs, which this markdown-it has none of.
+  // The corpus cases the two engines render differently without the plugin too: markdown-it's runs of three or more tildes, and GFM's bare URLs, which this markdown-it has none of (it runs without mdit-gfm, as the corpus's markdown-it did).
   it.each(cases(`spec-mdit`))(
     "corpus, markdown-it's own: $name",
     ({ input, expected }) => {
