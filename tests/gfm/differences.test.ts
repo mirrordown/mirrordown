@@ -85,6 +85,27 @@ describe("gfm: where micromark's reading is a quirk markdown-it does not copy", 
   });
 });
 
+// A tab runs to the next tab stop, counted from the start of the line. A definition's content starts after its label, so a tab after a marker in it is measured from that column: one column short and `- \tcode` is a paragraph, not the indented code remark reads.
+describe("gfm: a tab after a marker in a footnote's definition", () => {
+  it.each([
+    ["z[^a]\n\n[^a]: - \tcode\n  y"],
+    ["z[^a]\n\n[^a]: -\tcode"],
+    ["z[^a]\n\n[^a]:\t- \tcode"],
+    ["z[^a]\n\n[^ab]: - \tcode"],
+    ["z[^a]\n\n[^a]: >\tquote\n    > \tcode"],
+    ["z[^a]\n\n[^a]: 1.\tcode"],
+    ["- z[^a]\n\n  [^a]: - \tcode"],
+    ["> z[^a]\n>\n> [^a]: - \tcode"]
+  ])("reads %j as remark does", (input) => {
+    expect(markdownIt(input)).toBe(remark(input));
+  });
+  it("reads indented code in the list item", () => {
+    expect(markdownIt("z[^a]\n\n[^a]: - \tcode")).toContain(
+      `<ul><li><pre><code>code\n</code></pre></li></ul>`
+    );
+  });
+});
+
 // With raw HTML allowed, the raw tags are no text, and the text between them is read as anywhere else. A plugin that tracked raw `<a>` tags to avoid a link inside a link would differ from both references here.
 describe("gfm: with raw HTML allowed", () => {
   const html = engines(true);
