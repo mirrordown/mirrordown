@@ -1,5 +1,12 @@
 // Which blocks a line is written in, by its source prefix: a line that lazily continues a paragraph has fewer `>` markers, or less indentation, than the blocks around that paragraph. The same rule as mdit-attrs' and remd-attrs' own-line attributes, for the plugins in this module's callers.
 
+// What may stand before a block on its line: block quote markers, indentation, and list and definition markers. A task box is not among them: markdown-it reads the box only once its block rules are done, so a line that goes on after one starts no block.
+const BLOCK_LINE_PREFIX = /^(?:[\t >]|[-+*:](?=[\t ])|\d{1,9}[.)](?=[\t ]))*$/;
+
+/** Whether `prefix`, the source of a line before some text, lets that text start a block as markdown-it reads one: only block quote markers, indentation, and list and definition markers stand before it. */
+export const startsBlock = (prefix: string): boolean =>
+  BLOCK_LINE_PREFIX.test(prefix);
+
 /**
  * A block a line can be written in, outermost first: a blockquote (or another block written with `>` markers, such as a tab panel), by how many `>` markers lead up to its own, or a list item (or a definition), by the column its content starts at.
  */

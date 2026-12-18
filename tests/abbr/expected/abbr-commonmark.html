@@ -105,3 +105,62 @@
 
 <!-- @case: link text is scanned, destinations and titles are not -->
 <p><a href="http://example.com/HTML" title="HTML"><abbr title="Hyper Text">HTML</abbr></a> and <a href="http://example.com/HTML">http://example.com/<abbr title="Hyper Text">HTML</abbr></a></p>
+
+<!-- @case: a definition line after a line of text -->
+<p>The <abbr title="Hyper Text">HTML</abbr> spec.</p>
+
+<!-- @case: a definition line before a line of text -->
+<p>The <abbr title="Hyper Text">HTML</abbr> spec.</p>
+
+<!-- @case: a definition line between two lines splits the paragraph -->
+<p>One <abbr title="Hyper Text">HTML</abbr> line.</p>
+<p>Another <abbr title="Hyper Text">HTML</abbr> line.</p>
+
+<!-- @case: two definition lines in a row inside a paragraph -->
+<p>Start.</p>
+<p>Then <abbr title="Alpha">A</abbr> and <abbr title="Beta">B</abbr>.</p>
+
+<!-- @case: a definition line in a blockquote after text -->
+<blockquote>
+<p>text with <abbr title="Hyper Text">HTML</abbr></p>
+</blockquote>
+
+<!-- @case: a blockquote holding only a definition stays, empty -->
+<blockquote></blockquote>
+<p><abbr title="Hyper Text">HTML</abbr></p>
+
+<!-- @case: a definition line in a tight list item, between lines -->
+<ul>
+<li>one <abbr title="Hyper Text">HTML</abbr>two</li>
+<li>three</li>
+</ul>
+
+<!-- @case: a definition line in a loose list item -->
+<ul>
+<li>
+<p>one <abbr title="Hyper Text">HTML</abbr></p>
+<p>two</p>
+</li>
+<li>
+<p>three</p>
+</li>
+</ul>
+
+<!-- @case: a lazy line of a blockquote is text -->
+<blockquote>
+<p>text with HTML
+*[HTML]: Hyper Text</p>
+</blockquote>
+
+<!-- @case: a line indented four columns past the paragraph is text -->
+<p>text with HTML
+*[HTML]: Hyper Text</p>
+
+<!-- @case: a hard break before a definition line is dropped -->
+<p>spaces</p>
+<p>backslash\</p>
+<p><abbr title="Alpha">A</abbr> <abbr title="Beta">B</abbr></p>
+
+<!-- @case: a title holding inline syntax, on a line of a paragraph -->
+<p>Use <abbr title="**Hyper** _Text_">HTML</abbr>.</p>
+<p>Done.</p>

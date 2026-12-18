@@ -1,4 +1,4 @@
-import type { Data } from "unist";
+import type { Data, Position } from "unist";
 import type { PhrasingContent } from "mdast";
 
 // Registers the abbr node type on mdast so consumers get typed trees. JSR
@@ -13,6 +13,7 @@ interface Abbr {
   type: "abbr";
   children: PhrasingContent[];
   data: AbbrData;
+  position?: Position | undefined;
 }
 
 declare module "mdast" {

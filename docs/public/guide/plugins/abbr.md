@@ -32,7 +32,7 @@ Define abbreviations using the `*[ABBR]: Full text` syntax, before or after the 
 > Write HTML and CSS as normal — they are automatically expanded with tooltips.
 > ````
 
-Write definitions in a paragraph of their own, one per line, with a blank line before and after. A definition can come after the places that use its term, and the first definition of a term wins.
+Write each definition on a line of its own. A definition line is read wherever a line starts a block, also directly against other text: it is removed, and the text before and after it stays as paragraphs of their own. A lazy line of a blockquote (one without its `>`) and a line indented four or more spaces past its paragraph are text, and so is a line after a task box (`- [x] *[HTML]: …`). A definition can come after the places that use its term, and the first definition of a term wins.
 
 The title is the rest of the line exactly as written: formatting, character references and backslashes in it are not read. The space around the term and around the title is dropped, and a line that leaves either one blank is ordinary text. A backslash puts a bracket in a term (`*[a\]b]: …`), and a backslash before the asterisk (`\*[HTML]: …`) keeps the whole line as text.
 
@@ -40,7 +40,7 @@ A term is marked where it stands as a word of its own: with the start or end of 
 
 A few things differ between the engines:
 
-- markdown-it also takes a definition line written directly against other text, with no blank line between them: a line of a paragraph, the line before a setext underline or before an own-line attribute block (`{.name}`), the line right under an alert's marker. remark and Sätteri show that line as text.
+- markdown-it reads a definition line before anything else, so it also takes one that remark and Sätteri have already parsed into something larger: the line above a setext underline (`===`), which they make a heading, a line inside a code span that runs across lines, and a line right after a list item without its indentation, which ends the list in markdown-it and stays in the item in remark and Sätteri. Keep such a definition in a paragraph of its own.
 - markdown-it takes its list of punctuation characters from its own tables, and remark and Sätteri take theirs from the JavaScript runtime, so a punctuation character added to Unicode recently can end a word in one and not in the other.
 - The remark plugin reads definitions from the source, so it needs the file: with `processor.runSync(tree)` on a tree alone it reads each paragraph's text instead, where a title holding formatting is not a definition.
 - In remark, list `remarkAbbr` after the ruby, attrs and alerts plugins, and in Sätteri list `satteriAbbr()` after the ruby and alerts plugins, as the presets do. Listed before them, a term is marked inside an attribute block (`{.HTML}` then stays text in remark), an alert whose keyword is a term (`> [!NOTE]` with `*[NOTE]: …`) stays a blockquote, and a ruby loses the abbreviations inside it in remark and is not read at all in Sätteri. In markdown-it the order doesn't matter.

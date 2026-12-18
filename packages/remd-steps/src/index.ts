@@ -7,12 +7,33 @@ import type { State, Handler } from "mdast-util-to-hast";
 import {
   MARKDOWN_PARAGRAPH,
   processSteps,
+  type StepsItemNode,
   type StepsListNode,
   type StepsTitleNode
 } from "@mirrordown/core";
 import type { StepsOptions } from "./types.js";
 
 export type { StepsOptions };
+
+// The data key that says a step was built with a body.
+const BODY = "stepsBody";
+
+// A step's `@@` sub-steps render after its body; a group written in the body stays in it.
+const isSubSteps = (c: { type: string }): boolean =>
+  c.type === "stepsList" && !(c as StepsListNode).inBody;
+
+// Which steps have a body when they are built, before later plugins (abbr, which removes a body's definition lines) can empty it: a step written with a body keeps its body element, as markdown-it's and Sätteri's do.
+const markBodies = (node: { type: string; children?: unknown[] }): void => {
+  if (node.type === "stepsItem") {
+    const item = node as unknown as StepsItemNode;
+    if (item.children.some((c) => c.type !== "stepsTitle" && !isSubSteps(c))) {
+      item.data = { ...item.data, [BODY]: true } as StepsItemNode["data"];
+    }
+  }
+  for (const child of node.children ?? []) {
+    markBodies(child as { type: string; children?: unknown[] });
+  }
+};
 
 /** remark plugin for numbered step sequences, rendering ordered step lists via {@link stepsHastHandlers}. */
 // oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
@@ -24,6 +45,7 @@ export const remarkSteps: Plugin<[StepsOptions?], Root> = function (
   // Recognition is shared with the Sätteri plugin through `@mirrordown/core`; it also finds steps nested inside tab bodies and other block containers.
   return (tree, file) => {
     processSteps(tree, containerClass, String(file));
+    markBodies(tree);
   };
 };
 
@@ -43,10 +65,6 @@ const withAuthorProperties = (
     );
   return { ...own, class: [own.class, ...extra].join(" "), ...rest };
 };
-
-// A step's `@@` sub-steps render after its body; a group written in the body stays in it.
-const isSubSteps = (c: { type: string }): boolean =>
-  c.type === "stepsList" && !(c as StepsListNode).inBody;
 
 const buildListHast = (
   list: StepsListNode,
@@ -86,7 +104,10 @@ const buildListHast = (
       isSubSteps(c)
     ) as unknown as StepsListNode[];
 
-    if (bodyBlocks.length > 0) {
+    if (
+      bodyBlocks.length > 0 ||
+      (item.data as Record<string, unknown> | undefined)?.[BODY] === true
+    ) {
       liChildren.push({
         type: "element",
         tagName: "div",

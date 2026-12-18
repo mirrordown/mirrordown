@@ -170,3 +170,64 @@ HTML
 *[HTML]: Hyper Text
 
 [HTML](http://example.com/HTML "HTML") and <http://example.com/HTML>
+
+<!-- @case: a definition line after a line of text -->
+The HTML spec.
+*[HTML]: Hyper Text
+
+<!-- @case: a definition line before a line of text -->
+*[HTML]: Hyper Text
+The HTML spec.
+
+<!-- @case: a definition line between two lines splits the paragraph -->
+One HTML line.
+*[HTML]: Hyper Text
+Another HTML line.
+
+<!-- @case: two definition lines in a row inside a paragraph -->
+Start.
+*[A]: Alpha
+*[B]: Beta
+Then A and B.
+
+<!-- @case: a definition line in a blockquote after text -->
+> text with HTML
+> *[HTML]: Hyper Text
+
+<!-- @case: a blockquote holding only a definition stays, empty -->
+> *[HTML]: Hyper Text
+
+HTML
+
+<!-- @case: a definition line in a tight list item, between lines -->
+- one HTML
+  *[HTML]: Hyper Text
+  two
+- three
+
+<!-- @case: a definition line in a loose list item -->
+- one HTML
+  *[HTML]: Hyper Text
+  two
+
+- three
+
+<!-- @case: a lazy line of a blockquote is text -->
+> text with HTML
+*[HTML]: Hyper Text
+
+<!-- @case: a line indented four columns past the paragraph is text -->
+text with HTML
+    *[HTML]: Hyper Text
+
+<!-- @case: a hard break before a definition line is dropped -->
+spaces  
+*[A]: Alpha
+backslash\
+*[B]: Beta
+A B
+
+<!-- @case: a title holding inline syntax, on a line of a paragraph -->
+Use HTML.
+*[HTML]: **Hyper** _Text_
+Done.
