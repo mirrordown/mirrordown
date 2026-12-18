@@ -58,6 +58,8 @@ These stay text:
 - A second box: in `- [x] [?] text`, the task is done and `[?]` is its text.
 - A box directly followed by a CRLF line ending, with the text on the next line. With a space before the line ending, it is a task.
 
+The text after a box starts no block of its own: `- [x] @1. Step` and `- [ ] % Tab` are a task whose text is the header, not steps or tabs, and `- [x] *[HTML]: …` is not an abbreviation's definition. Written on the item's next line, indented with its text, a header starts steps or tabs in the task as it does in any list item.
+
 remark-gfm and Sätteri's GFM read `[ ]` and `[x]` themselves, before the plugin runs, and the plugin leaves the items they read alone. In a few corners they read `[x]` differently from each other, and from this plugin: remark-gfm reads a box on the line after an empty list marker (`-` alone on its line), both read a box directly followed by CRLF, and Sätteri reads a box that opens a setext heading. The other markers, and `[x]` with GFM off, follow Sätteri.
 
 ### Attributes

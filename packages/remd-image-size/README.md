@@ -80,7 +80,6 @@ With the [`attrs`](/guide/plugins/attrs) plugin, or Sätteri's `attributes` feat
 - A [lightbox](/guide/plugins/lightbox) image (`!![a|100](…)`) has the size on the page, where it is the thumbnail, and not in the dialog, which shows the image at full size. A host that resizes images from these attributes then makes a small thumbnail and leaves the full-size view alone. Two sizes of one image share a dialog.
 - [Captions](/guide/plugins/caption), [spoilers](/guide/plugins/spoiler) and [unwrap-images](/guide/plugins/unwrap-images) take a sized image like any other.
 - [inline-svg](/guide/plugins/inline-svg) replaces an `.svg` image with the file's own `<svg>`, which keeps the size written in the file: the description's size is lost, and the alt text without it names the SVG.
-- A [spoiler](/guide/plugins/spoiler) written inside a description (`![a ||b|| c|100](…)`) differs by engine, as in any alt text: markdown-it drops its pipes and remark and Sätteri keep them. The size is read in all three.
 - With the [ruby](/guide/plugins/ruby) plugin, a sized image cannot be a ruby's base: the ruby reads the first `|` inside its braces as its separator, so `{![a|100](…)|reading}` splits inside the image. A sized image in a ruby's reading (`{base|![a|100](…)}`) is sized.
 
 Obsidian's embeds, `![[image.png|100]]`, are a different syntax and not part of this plugin.
@@ -93,7 +92,7 @@ The plugin only writes the two attributes: it does not change the `src`, write a
 - **A plain page** uses them to reserve the image's space before it loads, so the text does not jump. When only a width is given, keep `height: auto` in the page's CSS, so the height follows the image's own proportions.
 
 > [!NOTE]
-> In remark and Sätteri, list the plugin after the plugins that make image nodes, a prompt's preview ([prompt](/guide/plugins/prompt)) and a ruby's reading ([ruby](/guide/plugins/ruby)), so it sizes theirs too. In Sätteri, list it before the [alerts](/guide/plugins/github-alerts) plugin, which reads an image's alt into a title's label when it runs. In markdown-it the order does not matter, but for one case: add it before the attrs plugin, or a `title` written in an attribute block comes before the size.
+> In remark and Sätteri, list the plugin after the plugins that make image nodes, a prompt's preview ([prompt](/guide/plugins/prompt)) and a ruby's reading ([ruby](/guide/plugins/ruby)), so it sizes theirs too, and after the [del](/guide/plugins/del), [ins](/guide/plugins/ins), [mark](/guide/plugins/mark), [kbd](/guide/plugins/kbd) and [spoiler](/guide/plugins/spoiler) plugins, as the presets do: their markers are dropped from the alt text before the size is read from it, as in markdown-it (`![||a|100||](…)` is sized). In Sätteri, list it before the [alerts](/guide/plugins/github-alerts) plugin, which reads an image's alt into a title's label when it runs. In markdown-it the order does not matter, but for one case: add it before the attrs plugin, or a `title` written in an attribute block comes before the size.
 
 ## Install
 
