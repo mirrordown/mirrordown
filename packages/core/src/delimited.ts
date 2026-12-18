@@ -3,6 +3,7 @@ import { delimiterFlanking, type Neighbour } from "./flanking.js";
 import type { PhrasingLike } from "./github-alerts/index.js";
 import {
   createSpanTransform,
+  placeByLines,
   type SpanNodes,
   type SpanTransform
 } from "./spans.js";
@@ -77,41 +78,6 @@ type Item<N> = (
   | { kind: `opening` }
   | { kind: `closing` }
 ) & { at?: At };
-
-interface LinePoint {
-  line: number;
-  column: number;
-  offset?: number | undefined;
-}
-
-// A point, where it carries its line (unist's always do).
-const linePoint = (point: object | undefined): LinePoint | undefined =>
-  point &&
-  `line` in point &&
-  typeof point.line === `number` &&
-  `column` in point &&
-  typeof point.column === `number`
-    ? {
-        line: point.line,
-        column: point.column,
-        offset:
-          `offset` in point && typeof point.offset === `number`
-            ? point.offset
-            : undefined
-      }
-    : undefined;
-
-// A node's position, where its points carry their lines.
-const lineSpan = (
-  node: PhrasingLike | undefined
-): { start: LinePoint; end: LinePoint } | undefined => {
-  const start = linePoint(node?.position?.start);
-  const end = linePoint(node?.position?.end);
-  return start && end ? { start, end } : undefined;
-};
-
-const LINE_ENDINGS = /\r\n|\r|\n/g;
-const LEADING_LINE_ENDING = /^(?:\r\n|\r|\n)/;
 
 /**
  * markdown-it's `balance_pairs` for a single marker. Every delimiter has `length: 0`, as in markdown-it-mark, so the emphasis "rule of 3" never applies.
@@ -330,23 +296,13 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
       last: At | undefined,
       raw: string
     ): void => {
-      const from =
-        first?.from === 0 ? lineSpan(children[first.child]) : undefined;
       const lastChild = last ? children[last.child] : undefined;
-      const to =
-        last && last.to === lastChild?.value?.length
-          ? lineSpan(lastChild)
-          : undefined;
-      const endings = raw.match(LINE_ENDINGS)?.length ?? 0;
-      const start =
-        from?.start ??
-        (to && {
-          line: to.end.line - endings + (LEADING_LINE_ENDING.test(raw) ? 1 : 0),
-          column: 1
-        });
-      const end =
-        to?.end ?? (from && { line: from.start.line + endings, column: 1 });
-      if (start && end) node.position = { start, end };
+      placeByLines(
+        node,
+        first?.from === 0 ? children[first.child] : undefined,
+        last && last.to === lastChild?.value?.length ? lastChild : undefined,
+        raw
+      );
     };
 
     // Fold the flat items into nested wrappers, merging adjacent text.

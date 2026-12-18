@@ -17,6 +17,68 @@ import {
 
 // The plumbing shared by core's inline span scans (`delimited.ts`, `kbd.ts`): tracking the nodes a scan builds, and masking escaped characters for engines whose nodes are read-only.
 
+interface LinePoint {
+  line: number;
+  column: number;
+  offset?: number | undefined;
+}
+
+// A point, where it carries its line (unist's always do).
+const linePoint = (point: object | undefined): LinePoint | undefined =>
+  point &&
+  `line` in point &&
+  typeof point.line === `number` &&
+  `column` in point &&
+  typeof point.column === `number`
+    ? {
+        line: point.line,
+        column: point.column,
+        offset:
+          `offset` in point && typeof point.offset === `number`
+            ? point.offset
+            : undefined
+      }
+    : undefined;
+
+// A node's position, where its points carry their lines.
+const lineSpan = (
+  node: PhrasingLike | undefined
+): { start: LinePoint; end: LinePoint } | undefined => {
+  const start = linePoint(node?.position?.start);
+  const end = linePoint(node?.position?.end);
+  return start && end ? { start, end } : undefined;
+};
+
+const LINE_ENDINGS = /\r\n|\r|\n/g;
+const LEADING_LINE_ENDING = /^(?:\r\n|\r|\n)/;
+
+/**
+ * Gives `node`, which a span scan built from a stretch of its parent's children, the lines it is on, which the plugins that read syntax by lines need (steps, tabs, attrs): `from` is the child the stretch starts at the start of, `to` the child it ends at the end of, and `raw` its text. A point a child gives is exact; one it does not is placed by the line endings in `raw`, at the first column and without an offset. A text that starts with a line ending is placed on the line after it.
+ */
+export const placeByLines = (
+  node: PhrasingLike,
+  from: PhrasingLike | undefined,
+  to: PhrasingLike | undefined,
+  raw: string
+): void => {
+  const first = lineSpan(from);
+  const last = lineSpan(to);
+  const endings = raw.match(LINE_ENDINGS)?.length ?? 0;
+  const leading = LEADING_LINE_ENDING.test(raw) ? 1 : 0;
+  const start =
+    first?.start ??
+    (last && { line: last.end.line - endings + leading, column: 1 });
+  // A start at the first column is already past a leading line ending: it was placed by its lines alone, as above, since a parser starts no text with a line ending there.
+  const end =
+    last?.end ??
+    (first && {
+      line:
+        first.start.line + endings - (first.start.column === 1 ? leading : 0),
+      column: 1
+    });
+  if (start && end) node.position = { start, end };
+};
+
 /** How a scanned span becomes nodes. */
 export interface SpanNodes<N extends PhrasingLike> {
   /** A text node with the given value. */

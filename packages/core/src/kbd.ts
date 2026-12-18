@@ -2,6 +2,7 @@ import { maskEscaped, textEscapes } from "./escapes.js";
 import type { PhrasingLike } from "./github-alerts/index.js";
 import {
   createSpanTransform,
+  placeByLines,
   type Positioned,
   type SpanNodes,
   type SpanTransform
@@ -15,8 +16,14 @@ type LinkLike = Positioned & {
   label?: string | null | undefined;
 };
 
-/** One step of the scan: a character of text, or a whole node. The opening bracket of a link laid out as characters carries the link and the number of units it takes up. */
-type Unit<N> = { char: string; link?: { node: N; span: number } } | { node: N };
+/** One step of the scan: a character of text, or a whole node. The opening bracket of a link laid out as characters carries the link and the number of units it takes up. A character of a text child carries where in the child it is. */
+type Unit<N> =
+  | {
+      char: string;
+      link?: { node: N; span: number };
+      at?: { child: number; from: number; to: number };
+    }
+  | { node: N };
 
 // markdown-it's `maxNesting`: a key nested deeper than this stays text.
 const MAX_DEPTH = 100;
@@ -122,13 +129,40 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
     };
 
     const units: Array<Unit<N>> = [];
-    for (const child of children) {
-      const flat =
-        child.type === `text` && child.value !== undefined
-          ? chars<N>(child.value)
-          : (flatten(child, isChar(units.at(-1), `[`)) ?? [{ node: child }]);
+    for (const [index, child] of children.entries()) {
+      if (child.type === `text` && child.value !== undefined) {
+        let from = 0;
+        for (const char of child.value) {
+          const to = from + char.length;
+          units.push({ char, at: { child: index, from, to } });
+          from = to;
+        }
+        continue;
+      }
+      const flat = flatten(child, isChar(units.at(-1), `[`)) ?? [
+        { node: child }
+      ];
       for (const unit of flat) units.push(unit);
     }
+
+    // A built node's lines, read from the text children its first and last characters came from (see `placeByLines`).
+    const place = (
+      node: N,
+      first: Unit<N> | undefined,
+      last: Unit<N> | undefined,
+      raw: string
+    ): N => {
+      const start = first && `char` in first ? first.at : undefined;
+      const end = last && `char` in last ? last.at : undefined;
+      const endChild = end ? children[end.child] : undefined;
+      placeByLines(
+        node,
+        start?.from === 0 ? children[start.child] : undefined,
+        end && end.to === endChild?.value?.length ? endChild : undefined,
+        raw
+      );
+      return node;
+    };
 
     // Scan a stretch of units into nodes; a key's content is scanned again, as markdown-it-kbd tokenizes it.
     const scan = (
@@ -188,9 +222,14 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
       const out: N[] = [];
       let keyed = false;
       let buffer = ``;
+      let bufferFirst: Unit<N> | undefined;
+      let bufferLast: Unit<N> | undefined;
       const flushText = (): void => {
-        if (buffer) out.push(text(buffer));
+        if (buffer) {
+          out.push(place(text(buffer), bufferFirst, bufferLast, buffer));
+        }
         buffer = ``;
+        bufferFirst = undefined;
       };
       for (let i = 0; i < list.length;) {
         const unit = list[i];
@@ -199,7 +238,15 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
         if (end >= 0) {
           keyed = true;
           flushText();
-          out.push(wrap(scan(list.slice(i + 2, end), depth + 1).nodes));
+          // A key ends before a line ending, so it is on one line.
+          out.push(
+            place(
+              wrap(scan(list.slice(i + 2, end), depth + 1).nodes),
+              list[i],
+              list[end + 1],
+              ``
+            )
+          );
           i = end + 2;
         } else if (link) {
           // No key took the link's opening bracket: it is the link it was.
@@ -207,8 +254,11 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
           out.push(link.node);
           i += link.span;
         } else {
-          if (unit && `char` in unit) buffer += unit.char;
-          else if (unit) {
+          if (unit && `char` in unit) {
+            bufferFirst ??= unit;
+            bufferLast = unit;
+            buffer += unit.char;
+          } else if (unit) {
             flushText();
             out.push(unit.node);
           }
