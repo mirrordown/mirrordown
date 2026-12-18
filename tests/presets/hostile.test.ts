@@ -59,3 +59,52 @@ describe.each(sets)("hostile input through $key", ({ key, wrap, marker }) => {
     expect(html).toStrictEqual(html.map(() => html[0]));
   });
 });
+
+// A span around a bare URL makes the URL shorter and reads text for URLs again: what comes out must still be a link the engines agree on, with nothing of the text outside its attribute.
+describe.each(
+  sets.filter(({ key }) =>
+    [`del`, `ins`, `mark`, `spoiler`, `kbd`].includes(key)
+  )
+)("hostile input beside a bare URL through $key", ({ key, wrap, marker }) => {
+  const renderers = engines.map(([, render]) => render());
+  const bare = engines.map(([, render]) => render({ [key]: false }));
+  // A span holds the URL at its end; a key comes before a URL in brackets, which reads as a link's destination the key takes apart.
+  const beside = (text: string): string =>
+    key === `kbd` ? `${wrap(text)}(www.a.com)` : wrap(`${text} www.a.com`);
+  const inUrl = (path: string): string =>
+    key === `kbd`
+      ? `${wrap(`k`)}(www.a.com/${path})`
+      : wrap(`see www.a.com/${path}`);
+
+  it.each([
+    ...hostileCases(beside, marker),
+    {
+      name: `a URL, then a long run of the marker`,
+      input: `${beside(`a`)}${marker.repeat(20_000)}`
+    },
+    {
+      name: `javascript: in place of the URL`,
+      input:
+        key === `kbd`
+          ? `${wrap(`k`)}(javascript:alert(1))`
+          : wrap(`see javascript:alert(1)`)
+    },
+    { name: `quotes in the URL`, input: inUrl(`"onmouseover="alert(1)`) },
+    { name: `a percent sign in the URL`, input: inUrl(`%`) }
+  ])("$name", ({ input }) => {
+    const html: string[] = [];
+    const without = timed(() => {
+      bare.forEach((render) => {
+        render(input);
+      });
+    });
+    const withSet = timed(() =>
+      renderers.forEach((render) => {
+        html.push(comparable(render(input)));
+      })
+    );
+    expect(withSet - without).toBeLessThan(HOSTILE_TIME_LIMIT);
+    expect(html).toStrictEqual(html.map(() => html[0]));
+    expect(html[0]).not.toMatch(/href="javascript:|<a (?!href="[^"]*">)/i);
+  });
+});

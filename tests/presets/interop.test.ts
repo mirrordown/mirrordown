@@ -317,7 +317,7 @@ describe("presets: the plugins together", () => {
     });
 
     it("a URL a key takes out of a link ends where GFM's second pass ends it in remark and Sätteri", () => {
-      // markdown-it reads the text after `[[k]]` with GFM's first pass, which ends a `www.` URL at `<` and lets `[[j` trail it. remark and Sätteri find the URL in the text the kbd plugin took out of the link, after its keys, with the second pass, which keeps the `<` and finds the key first.
+      // markdown-it reads the text after `[[k]]` with GFM's first pass, which ends a `www.` URL at `<`, lets `[[j` trail it and gives a closing `__` back as text. remark and Sätteri find the URL in the text the kbd plugin took out of the link, after its keys, with the second pass, which keeps the `<` and the `__` and finds the key first.
       expect(md("[[k]](www.a.com/a<b)")).toBe(
         '<p><kbd>k</kbd>(<a href="http://www.a.com/a">www.a.com/a</a>&lt;b)</p>'
       );
@@ -332,6 +332,13 @@ describe("presets: the plugins together", () => {
         '<p><kbd>k</kbd>(<a href="http://www.a.com/">www.a.com/</a><kbd>j</kbd>)</p>'
       );
       expect(sat("[[k]](www.a.com/[[j]])")).toBe(rm("[[k]](www.a.com/[[j]])"));
+      expect(md("[[k]](www.a.com/__a__)")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/__a">www.a.com/__a</a>__)</p>'
+      );
+      expect(rm("[[k]](www.a.com/__a__)")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/__a__">www.a.com/__a__</a>)</p>'
+      );
+      expect(sat("[[k]](www.a.com/__a__)")).toBe(rm("[[k]](www.a.com/__a__)"));
     });
 
     it("a key holding a URL, with an attribute block after it, is a key only in markdown-it and Sätteri", () => {
