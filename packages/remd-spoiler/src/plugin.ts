@@ -115,6 +115,18 @@ export const remarkSpoiler: Plugin<[], Root> = function () {
       return 0;
     });
     restoreEscapes();
+    // An image's alt is its description's text, which markdown-it writes without the spans' markers. In a table cell `\|` is the table's way to write a pipe, and so a spoiler's there, not an escape.
+    const images = [`image`, `imageReference`] as const;
+    const inCells = new WeakSet<object>();
+    visit(tree, `tableCell`, (cell) => {
+      visit(cell, images, (node) => {
+        inCells.add(node);
+      });
+    });
+    visit(tree, images, (node) => {
+      const alt = transform.alt(node, source, inCells.has(node));
+      if (alt !== undefined) node.alt = alt;
+    });
   };
 
   return transformer;

@@ -1,9 +1,11 @@
 import type { Properties } from "hast";
 import type { ReadAttributes } from "./cut-attributes.js";
 import {
+  escapedIndices,
   maskEscaped,
   restoreText,
   textEscapes,
+  unmaskEscaped,
   type TextLikeNode
 } from "./escapes.js";
 import type { PhrasingLike } from "./github-alerts/index.js";
@@ -46,6 +48,14 @@ export interface SpanTransform<N extends PhrasingLike> {
     inTableCell?: boolean,
     read?: ReadAttributes
   ) => N[] | undefined;
+  /**
+   * The alt of `image` once the spans this transform makes are taken out of it, or `undefined` when none forms. An image's alt is its description's plain text, and markdown-it writes no span's markers there (`![--a--](x)` has the alt `a`), where remark and Sätteri keep the description's text as it was written. A marker written escaped or as a character reference stays text: which ones were is read from `source`, from the image's `[` on. Pass `inTableCell` for an image inside a table cell, where `\|` is the table's pipe and not an escape.
+   */
+  alt: (
+    image: PhrasingLike,
+    source: string,
+    inTableCell?: boolean
+  ) => string | undefined;
 }
 
 /** A node whose children a span transform scans, in a tree whose nodes are read-only. */
@@ -212,9 +222,40 @@ export const createSpanTransform = <N extends PhrasingLike>(
     return result;
   };
 
+  // The text of `list` as a reader sees it: the value of each text node, and the content of each span.
+  const textOf = (list: readonly N[]): string =>
+    list
+      .map((node) =>
+        node.type === `text`
+          ? (node.value ?? ``)
+          : textOf(contents.get(node) ?? [])
+      )
+      .join(``);
+
+  const alt = (
+    image: PhrasingLike,
+    source: string,
+    inTableCell = false
+  ): string | undefined => {
+    const value = image.alt;
+    if (!value) return undefined;
+    const start = image.position?.start.offset;
+    const end = image.position?.end.offset;
+    // The description starts after the image's `![`.
+    const escaped =
+      start === undefined || end === undefined
+        ? new Set<number>()
+        : escapedIndices(value, source, start + 2, end, inTableCell);
+    const text = tracked.text(maskEscaped(value, escaped));
+    const next = transform([text], `image`);
+    if (next.length === 1 && next[0] === text) return undefined;
+    return unmaskEscaped(textOf(next));
+  };
+
   return Object.assign(transform, {
     built: (node: object) => built.has(node),
     attributes,
-    withSource
+    withSource,
+    alt
   });
 };

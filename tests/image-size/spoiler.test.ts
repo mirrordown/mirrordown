@@ -22,19 +22,16 @@ describe.each(engines)("image-size + spoiler (%s)", (_engine, render) => {
   });
 });
 
-// A spoiler written inside a description is the engines' own difference (the spoiler guide states it): markdown-it reads it as a spoiler and drops its pipes from the alt, remark and Sätteri keep the text as written. The size after it is read in all three.
+// An image's alt is its description's plain text, without a spoiler's pipes, in every engine; the size after it is read from that text. remark and Sätteri run the spoiler plugin before this one, as markdown-it has read the spoiler before its size rule runs, so a size written inside the pipes is read too.
 describe("image-size + spoiler: a spoiler inside the description", () => {
-  const input = "![a ||b|| c|100](u.jpg)";
   const options = only(`imageSize`, `spoiler`);
 
-  it("markdown-it drops the spoiler's pipes from the alt", () => {
-    expect(markdownIt(options)(input)).toBe(
-      '<p><img src="u.jpg" alt="a b c" width="100"></p>'
-    );
-  });
-
-  it("remark and Sätteri keep them", () => {
-    const expected = '<p><img src="u.jpg" alt="a ||b|| c" width="100"></p>';
+  it.each([
+    ["![a ||b|| c|100](u.jpg)", "a b c"],
+    ["![||a|100||](u.jpg)", "a"]
+  ])("%j has the alt %j and the width in every engine", (input, alt) => {
+    const expected = `<p><img src="u.jpg" alt="${alt}" width="100"></p>`;
+    expect(markdownIt(options)(input)).toBe(expected);
     expect(remark(options)(input)).toBe(expected);
     expect(satteri(options)(input)).toBe(expected);
   });

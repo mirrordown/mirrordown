@@ -45,6 +45,11 @@ const transformer: Transformer<Root> = (tree, file) => {
     return 0;
   });
   restoreEscapes();
+  // An image's alt is its description's text, which markdown-it writes without the spans' markers.
+  visit(tree, [`image`, `imageReference`] as const, (node) => {
+    const alt = transform.alt(node, source);
+    if (alt !== undefined) node.alt = alt;
+  });
 };
 
 /**

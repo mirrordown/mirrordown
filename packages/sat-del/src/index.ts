@@ -12,6 +12,8 @@ import {
 } from "satteri";
 
 type TextVisitor = NonNullable<MdastPluginInstance["text"]>;
+type ImageVisitor = NonNullable<MdastPluginInstance["image"]>;
+type ImageReferenceVisitor = NonNullable<MdastPluginInstance["imageReference"]>;
 
 /**
  * The plugin's definition: only the keys it defines, with a synchronous visitor, so `markdownToHtml` returns its result directly.
@@ -20,6 +22,8 @@ export interface DelPlugin {
   name: string;
   options: { position: boolean };
   text: (...args: Parameters<TextVisitor>) => void;
+  image: (...args: Parameters<ImageVisitor>) => void;
+  imageReference: (...args: Parameters<ImageReferenceVisitor>) => void;
 }
 
 /**
@@ -53,6 +57,15 @@ export const satteriDel =
       name: `del`,
       // Positions let the scan tell escaped markers (`\--`) from real ones.
       options: { position: true },
+      // An image's alt is its description's text, which markdown-it writes without the spans' markers.
+      image(node, ctx) {
+        const alt = transform.alt(node, source);
+        if (alt !== undefined) ctx.setField(node, `alt`, alt);
+      },
+      imageReference(node, ctx) {
+        const alt = transform.alt(node, source);
+        if (alt !== undefined) ctx.setField(node, `alt`, alt);
+      },
       text(node, ctx) {
         if (!node.value.includes(`--`)) return;
         const parent = ctx.parent(node);

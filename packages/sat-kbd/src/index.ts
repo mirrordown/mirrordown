@@ -12,6 +12,8 @@ import {
 } from "satteri";
 
 type TextVisitor = NonNullable<MdastPluginInstance["text"]>;
+type ImageVisitor = NonNullable<MdastPluginInstance["image"]>;
+type ImageReferenceVisitor = NonNullable<MdastPluginInstance["imageReference"]>;
 type LinkVisitor = NonNullable<MdastPluginInstance["link"]>;
 type LinkReferenceVisitor = NonNullable<MdastPluginInstance["linkReference"]>;
 
@@ -24,6 +26,8 @@ export interface KbdPlugin {
   text: (...args: Parameters<TextVisitor>) => void;
   link: (...args: Parameters<LinkVisitor>) => void;
   linkReference: (...args: Parameters<LinkReferenceVisitor>) => void;
+  image: (...args: Parameters<ImageVisitor>) => void;
+  imageReference: (...args: Parameters<ImageReferenceVisitor>) => void;
 }
 
 /**
@@ -80,6 +84,15 @@ export const satteriKbd =
       name: `kbd`,
       // Positions let the scan tell escaped markers (`\[[`) from real ones.
       options: { position: true },
+      // An image's alt is its description's text, which markdown-it writes without the spans' markers.
+      image(node, ctx) {
+        const alt = transform.alt(node, source);
+        if (alt !== undefined) ctx.setField(node, `alt`, alt);
+      },
+      imageReference(node, ctx) {
+        const alt = transform.alt(node, source);
+        if (alt !== undefined) ctx.setField(node, `alt`, alt);
+      },
       text(node, ctx) {
         if (node.value.includes(`[[`)) scan(node, ctx);
       },

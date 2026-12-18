@@ -383,18 +383,17 @@ describe("spans that cross: a known difference between the engines", () => {
   });
 });
 
-describe("image alt text: a known difference between the engines", () => {
-  // markdown-it runs inline rules inside an image label and renders the alt from the result, so the markers are gone. In mdast the alt is a string the parser wrote, which no plugin scans. Pinned so that closing the gap, or widening it, is a deliberate change (the guide documents it).
-  const input = "![==a==](x.png)";
-
-  it("markdown-it drops the markers", () => {
-    expect(mdit(input)).toBe('<p><img src="x.png" alt="a"></p>');
-  });
-
+describe("image alt text", () => {
+  // An image's alt is its description's plain text. markdown-it runs its inline rules inside the description and writes the alt from the text they leave, so the markers are gone; remark and Sätteri hold the alt as a string the parser wrote, which the plugin reads the same way. A marker written escaped or as a character reference is text, so it stays in the alt: markdown-it's own alt used to lose the escaped character (`=a==`).
   it.each([
-    ["remark", remd],
-    ["sätteri", sat]
-  ] as const)("%s keeps the alt as written", (_engine, render) => {
-    expect(render(input)).toBe('<p><img src="x.png" alt="==a=="></p>');
+    ["![==a==](x.png)", "a"],
+    ["![\\==a==](x.png)", "==a=="],
+    ["![&#61;=a==](x.png)", "==a=="],
+    ["![==a==][r]\n\n[r]: x.png", "a"]
+  ])("%j has the alt %j in every engine", (input, alt) => {
+    const expected = `<p><img src="x.png" alt="${alt}"></p>`;
+    expect(mdit(input)).toBe(expected);
+    expect(remd(input)).toBe(expected);
+    expect(sat(input)).toBe(expected);
   });
 });
