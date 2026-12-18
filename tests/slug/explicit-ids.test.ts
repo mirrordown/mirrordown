@@ -67,6 +67,11 @@ const cases: [name: string, input: string, expected: string][] = [
     '<h2 id="b-1">B</h2><h2 id="b">Other</h2>'
   ],
   [
+    "an id written by hand further down moves every earlier duplicate along",
+    "## B\n\n## B\n\n## Y {#b-1}\n\n## B\n\n## Other {#b}",
+    '<h2 id="b-2">B</h2><h2 id="b-3">B</h2><h2 id="b-1">Y</h2><h2 id="b-4">B</h2><h2 id="b">Other</h2>'
+  ],
+  [
     "a suffixed id written by hand is skipped over when counting duplicates",
     "## X {#b-1}\n\n## B\n\n## B",
     '<h2 id="b-1">X</h2><h2 id="b">B</h2><h2 id="b-2">B</h2>'
