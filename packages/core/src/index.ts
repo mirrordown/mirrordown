@@ -25,11 +25,15 @@ export {
 } from "./github-alerts/index.js";
 export {
   Scanner,
+  bareLinkText,
   closingRun,
   cutLiteral,
+  gfmAutolinksEnabled,
+  insideLinks,
   literalAt,
   mayStart,
   openingRun,
+  passAt,
   restAddress,
   segments,
   type Literal,
@@ -59,6 +63,7 @@ export { createKbdTransform } from "./kbd.js";
 export {
   scanSpans,
   type Positioned,
+  type ScanContext,
   type SpanHost,
   type SpanNodes,
   type SpanParent,

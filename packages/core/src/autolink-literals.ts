@@ -309,13 +309,13 @@ export interface Literal {
   href: string;
 }
 
-// The link micromark would start at `pos`, if any: an address is tried first, then a `www.` or protocol URL.
+// The link micromark would start at `pos`, if any: an address is tried first, then a `www.` or protocol URL. `previous` is the character before `pos` as the tokenizer saw it, where that is not the one in the scanner's text.
 export const literalAt = (
   scanner: Scanner,
-  pos: number
+  pos: number,
+  previous = pos > 0 ? scanner.src.charCodeAt(pos - 1) : Number.NaN
 ): Literal | undefined => {
   const code = scanner.code(pos);
-  const previous = pos > 0 ? scanner.src.charCodeAt(pos - 1) : Number.NaN;
   const text = (end: number): string => scanner.src.slice(pos, end);
   if (isAtext(code) && previousEmail(previous)) {
     const end = scanner.email(pos);
@@ -646,4 +646,90 @@ export const restAddress = (
   return literal?.end === rest.length && literal.href.startsWith(`mailto:`)
     ? literal
     : undefined;
+};
+
+/** Which pass made a link a span scan built, which the tree no longer tells: a link cut from one keeps its pass, and a link of text read again is pass 2's. */
+export const linkPasses = new WeakMap<object, LiteralPass>();
+
+/** The shape of a node {@link bareLinkText} reads. */
+interface LinkLike {
+  type: string;
+  url?: unknown;
+  value?: unknown;
+  children?: readonly LinkLike[] | undefined;
+  position?:
+    | {
+        start: { offset?: number | undefined };
+        end: { offset?: number | undefined };
+      }
+    | undefined;
+}
+
+/**
+ * The text of `node` when it is a link GFM made of a bare URL, or `undefined`. Such a link holds one text, its URL is that text (after `http://` for a `www.` URL, `mailto:` for an address), and the text is all of it: a link pass 1 made has its text's position, one pass 2 made has none, where a written link's text (`[text](url)`, `<url>`) starts after its bracket.
+ */
+export const bareLinkText = (
+  node: LinkLike | undefined
+): string | undefined => {
+  if (node?.type !== `link` || node.children?.length !== 1) return undefined;
+  const [text] = node.children;
+  const { url } = node;
+  const value = text?.value;
+  if (text?.type !== `text` || typeof value !== `string` || !value) {
+    return undefined;
+  }
+  if (url !== value && url !== `http://${value}` && url !== `mailto:${value}`) {
+    return undefined;
+  }
+  const at = node.position;
+  if (!at) return value;
+  return text.position?.start.offset === at.start.offset &&
+    text.position?.end.offset === at.end.offset
+    ? value
+    : undefined;
+};
+
+/**
+ * Which pass made a positioned bare URL's link `[start, end)` of `source`, read as markdown-it reads it: pass 1 when a literal starts there with `previous` before it and ends where the link does.
+ */
+export const passAt = (
+  source: string,
+  start: number,
+  end: number,
+  previous: number
+): LiteralPass =>
+  literalAt(new Scanner(source, end), start, previous)?.end === end ? 1 : 2;
+
+// remark-gfm's mdast extension for bare URLs, as the processor's data lists it: the one that makes their links.
+const makesLiterals = (entry: unknown): boolean =>
+  Array.isArray(entry)
+    ? entry.some(makesLiterals)
+    : typeof entry === `object` &&
+      entry !== null &&
+      `enter` in entry &&
+      typeof entry.enter === `object` &&
+      entry.enter !== null &&
+      `literalAutolink` in entry.enter;
+
+/** Whether a unified processor's `data` has remark-gfm's bare URLs. Read it when the tree is transformed, so the plugins may be listed in any order. */
+export const gfmAutolinksEnabled = (data: object): boolean =>
+  makesLiterals(Reflect.get(data, `fromMarkdownExtensions`));
+
+/** The nodes of `tree` that are links or inside one, where GFM links no bare URL. */
+export const insideLinks = (tree: LinkLike): WeakSet<object> => {
+  const inside = new WeakSet<object>();
+  const stack: Array<{ node: LinkLike; linked: boolean }> = [
+    { node: tree, linked: false }
+  ];
+  for (let next = stack.pop(); next; next = stack.pop()) {
+    const linked =
+      next.linked ||
+      next.node.type === `link` ||
+      next.node.type === `linkReference`;
+    if (linked) inside.add(next.node);
+    for (const child of next.node.children ?? []) {
+      stack.push({ node: child, linked });
+    }
+  }
+  return inside;
 };

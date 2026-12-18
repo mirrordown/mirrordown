@@ -3,8 +3,11 @@ import type { Plugin, Transformer } from "unified";
 import type { Data, Parent, PhrasingContent, Root } from "mdast";
 import type { Element, ElementContent, Properties } from "hast";
 import {
+  bareLinkText,
   cjkFriendlyEnabled,
   createDelimitedTransform,
+  gfmAutolinksEnabled,
+  insideLinks,
   maskTreeEscapes
 } from "@mirrordown/core";
 
@@ -91,7 +94,10 @@ export const remarkSpoiler: Plugin<[], Root> = function () {
           hName: `span`,
           hProperties: { className: [`markdown-spoiler-content`] }
         }
-      })
+      }),
+      // A link GFM would make of a bare URL; one with a position is pass 1's, which links while it tokenizes.
+      link: (url, children) => ({ type: `link`, url, title: null, children }),
+      pass: (link) => (link.position ? 1 : 2)
     },
     MAX_DEPTH,
     () => cjkFriendlyEnabled(data)
@@ -102,18 +108,37 @@ export const remarkSpoiler: Plugin<[], Root> = function () {
     const source = String(file);
     const restoreEscapes = maskTreeEscapes(tree, source);
     const seen = new WeakSet<Parent>();
-    visit(tree, `text`, (_node, _index, parent: Parent | undefined) => {
-      // Spoilers the scan built have already had their content scanned.
-      if (!parent || seen.has(parent) || transform.built(parent)) return;
-      seen.add(parent);
-      // A text node's parent holds phrasing content.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      const children = parent.children as PhrasingContent[];
-      const next = transform(children, parent.type, source);
-      if (next !== children) parent.children = [...next];
-      // Walk the restructured children from the start; this parent is done.
-      return 0;
-    });
+    // With GFM's bare URLs, the text a span cuts is read for them again, outside links.
+    const autolinks = gfmAutolinksEnabled(data);
+    const linked = autolinks ? insideLinks(tree) : undefined;
+    // A bare URL's link is visited for a run at its edges, which its parent's scan reads.
+    visit(
+      tree,
+      [`text`, `link`],
+      (node, _index, parent: Parent | undefined) => {
+        if (node.type === `link` && bareLinkText(node) === undefined) return;
+        // Spoilers the scan built have already had their content scanned.
+        // A bare URL is one piece of text, as markdown-it reads it: no span starts inside one.
+        if (
+          !parent ||
+          seen.has(parent) ||
+          transform.built(parent) ||
+          bareLinkText(parent) !== undefined
+        ) {
+          return;
+        }
+        seen.add(parent);
+        // A text node's parent holds phrasing content.
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+        const children = parent.children as PhrasingContent[];
+        const next = transform(children, parent.type, source, {
+          autolinks: autolinks && !linked?.has(parent)
+        });
+        if (next !== children) parent.children = [...next];
+        // Walk the restructured children from the start; this parent is done.
+        return 0;
+      }
+    );
     restoreEscapes();
     // An image's alt is its description's text, which markdown-it writes without the spans' markers. In a table cell `\|` is the table's way to write a pipe, and so a spoiler's there, not an escape.
     const images = [`image`, `imageReference`] as const;

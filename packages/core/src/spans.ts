@@ -1,4 +1,10 @@
 import type { Properties } from "hast";
+import {
+  bareLinkText,
+  linkPasses,
+  segments,
+  type LiteralPass
+} from "./autolink-literals.js";
 import type { ReadAttributes } from "./cut-attributes.js";
 import {
   escapedIndices,
@@ -6,6 +12,7 @@ import {
   restoreText,
   textEscapes,
   unmaskEscaped,
+  unmaskedIndices,
   type TextLikeNode
 } from "./escapes.js";
 import type { PhrasingLike } from "./github-alerts/index.js";
@@ -230,6 +237,10 @@ const pointIn = (
   return { type: `text`, position: { start: point, end: point } };
 };
 
+// The node a stretch of a child's characters is placed in: a run read at the edge of a bare URL is in the link's text.
+const placedIn = (child: PhrasingLike | undefined): PhrasingLike | undefined =>
+  child && bareLinkText(child) !== undefined ? child.children?.[0] : child;
+
 /**
  * Places `node`, built by a span scan from `raw`, the characters of `children` from offset `from` in child `first.child` to offset `to` in child `last.child` (see `placeByLines`). A side that falls inside a text child is placed from the child, exactly where `source` shows it and otherwise by the child's lines, so a node built in the middle of one text, as the scans build most, still has the lines recognition reads, and a plugin that reads its source range reads the right one.
  */
@@ -241,8 +252,8 @@ export const placeInChildren = (
   raw: string,
   source?: string
 ): void => {
-  const from = first && children[first.child];
-  const to = last && children[last.child];
+  const from = first && placedIn(children[first.child]);
+  const to = last && placedIn(children[last.child]);
   placeByLines(
     node,
     first && first.from > 0
@@ -262,6 +273,36 @@ export const placeInChildren = (
   );
 };
 
+/**
+ * The pieces of `node`, a text a scan built from (masked) `value`, once it is read for GFM's bare URLs again, as markdown-it's pass over the text runs after its spans are read: the text itself when it has none, or its text and links, each placed in it.
+ */
+export const relinkText = <N extends PhrasingLike>(
+  node: N,
+  value: string,
+  {
+    text,
+    link
+  }: { text: (value: string) => N; link: (url: string, children: N[]) => N },
+  source?: string
+): N[] => {
+  const { plain, at } = unmaskedIndices(value);
+  const pieces = segments(plain);
+  if (!pieces.some(({ href }) => href !== undefined)) return [node];
+  return pieces.map((piece) => {
+    const from = at(piece.start);
+    const to = at(piece.end);
+    const part = value.slice(from, to);
+    const content = text(part);
+    const place = { child: 0, from, to };
+    placeInChildren(content, [node], place, place, part, source);
+    if (piece.href === undefined) return content;
+    const made = link(piece.href, [content]);
+    placeInChildren(made, [node], place, place, part, source);
+    linkPasses.set(made, 2);
+    return made;
+  });
+};
+
 /** How a scanned span becomes nodes. */
 export interface SpanNodes<N extends PhrasingLike> {
   /** A text node with the given value. */
@@ -270,6 +311,16 @@ export interface SpanNodes<N extends PhrasingLike> {
   wrap: (children: N[]) => N;
   /** Gives a wrapper the attributes of the blocks written right after it (see `withSource`). By default they join its `data.hProperties`. */
   attributes?: (wrapper: N, properties: Properties) => void;
+  /** A link to `url` holding `children`. With it, a scan reads GFM's bare URLs as markdown-it reads them before its own pass over the text: a span's run at the edge of one is offered to the scan, and the text a span cuts is read for bare URLs again (see `ScanContext`). */
+  link?: (url: string, children: N[]) => N;
+  /** Which of GFM's passes made a bare URL's `link`, where the tree tells it; otherwise the scan reads it from the source. */
+  pass?: (link: N) => LiteralPass | undefined;
+}
+
+/** What a scan needs to know of where it runs. */
+export interface ScanContext {
+  /** Whether the text the scan cuts is read for GFM's bare URLs again: the document has them, and the parent is not inside a link. */
+  autolinks?: boolean;
 }
 
 /** A node's source range, as unist positions carry it, and the `data` a rebuilt text node keeps its literal characters in. */
@@ -278,7 +329,12 @@ export type Positioned = Pick<TextLikeNode, `position` | `data`>;
 /** A scan over one parent's children, and the nodes it created. */
 export interface SpanTransform<N extends PhrasingLike> {
   /** Scan `children`, the children of a node of type `parentType`. Returns `children` itself when no span forms. Pass the document as `source` when the nodes' positions refer to it: a scan reads there what the tree does not keep, such as how a hard break was written. */
-  (children: readonly N[], parentType?: string, source?: string): readonly N[];
+  (
+    children: readonly N[],
+    parentType?: string,
+    source?: string,
+    context?: ScanContext
+  ): readonly N[];
   /** Whether `node` was built by this transform (a wrapper or a text node). */
   built: (node: object) => boolean;
   /** Gives a wrapper this transform built the attributes of a block written right after it. */
@@ -291,7 +347,8 @@ export interface SpanTransform<N extends PhrasingLike> {
     parentType: string,
     source: string,
     inTableCell?: boolean,
-    read?: ReadAttributes
+    read?: ReadAttributes,
+    context?: ScanContext
   ) => N[] | undefined;
   /**
    * The alt of `image` once the spans this transform makes are taken out of it, or `undefined` when none forms. An image's alt is its description's plain text, and markdown-it writes no span's markers there (`![--a--](x)` has the alt `a`), where remark and Sätteri keep the description's text as it was written. A marker written escaped or as a character reference stays text: which ones were is read from `source`, from the image's `[` on. Pass `inTableCell` for an image inside a table cell, where `\|` is the table's pipe and not an escape.
@@ -315,6 +372,8 @@ export interface SpanHost<N extends PhrasingLike, P extends SpanParent<N>> {
   source: string;
   /** Reads an attribute block as the parser does, when the document has attribute blocks turned on (see `createAttributeReader`). */
   read?: ReadAttributes | undefined;
+  /** Whether the document has GFM's bare URLs (see `ScanContext`). */
+  autolinks?: boolean | undefined;
   /** The parent of a node, or `undefined` at the root. */
   parent: (node: P) => P | undefined;
   /** Replaces a node's children. */
@@ -329,22 +388,34 @@ export interface SpanHost<N extends PhrasingLike, P extends SpanParent<N>> {
 export const scanSpans = <N extends PhrasingLike, P extends SpanParent<N>>(
   transform: SpanTransform<N>,
   parent: P,
-  { source, read, parent: parentOf, setChildren, setData }: SpanHost<N, P>
+  {
+    source,
+    read,
+    autolinks = false,
+    parent: parentOf,
+    setChildren,
+    setData
+  }: SpanHost<N, P>
 ): void => {
+  // A bare URL is one piece of text, as markdown-it reads it: no span starts inside one.
+  if (bareLinkText(parent) !== undefined) return;
   let inTableCell = false;
+  let inLink = false;
   for (
     let ancestor: P | undefined = parent;
-    ancestor && !inTableCell;
+    ancestor;
     ancestor = parentOf(ancestor)
   ) {
-    inTableCell = ancestor.type === `tableCell`;
+    inTableCell ||= ancestor.type === `tableCell`;
+    inLink ||= ancestor.type === `link` || ancestor.type === `linkReference`;
   }
   const children = transform.withSource(
     parent.children,
     parent.type,
     source,
     inTableCell,
-    read
+    read,
+    { autolinks: autolinks && !inLink }
   );
   if (!children) return;
   const last = children.at(-1);
@@ -377,7 +448,8 @@ export type SpanScan<N extends PhrasingLike> = (
   children: readonly N[],
   parentType: string,
   nodes: SpanNodes<N>,
-  source?: string
+  source?: string,
+  context?: ScanContext
 ) => readonly N[];
 
 /** Wrap a scan with built-node tracking and source-based escape masking. */
@@ -386,9 +458,12 @@ export const createSpanTransform = <N extends PhrasingLike>(
   scan: SpanScan<N>
 ): SpanTransform<N> => {
   const built = new WeakSet<object>();
+  // The links a scan built of bare URLs, which are not spans: no attribute block is theirs.
+  const links = new WeakSet<object>();
   const attributes = nodes.attributes ?? addProperties;
   // Each wrapper's content, kept typed for restoring masked escapes.
   const contents = new WeakMap<object, N[]>();
+  const { link } = nodes;
   const tracked: SpanNodes<N> = {
     text: (value) => {
       const node = nodes.text(value);
@@ -400,17 +475,28 @@ export const createSpanTransform = <N extends PhrasingLike>(
       built.add(node);
       contents.set(node, children);
       return node;
-    }
+    },
+    ...(link && {
+      link: (url, children) => {
+        const node = link(url, children);
+        links.add(node);
+        contents.set(node, children);
+        return node;
+      }
+    }),
+    ...(nodes.pass && { pass: nodes.pass })
   };
 
   const transform = (
     children: readonly N[],
     parentType = ``,
-    source?: string
-  ): readonly N[] => scan(children, parentType, tracked, source);
+    source?: string,
+    context?: ScanContext
+  ): readonly N[] => scan(children, parentType, tracked, source, context);
 
   const restore = (list: readonly N[]): void => {
     for (const node of list) {
+      if (links.has(node)) restore(contents.get(node) ?? []);
       if (!built.has(node)) continue;
       if (node.type === `text`) {
         restoreText(node);
@@ -443,23 +529,32 @@ export const createSpanTransform = <N extends PhrasingLike>(
     parentType: string,
     source: string,
     inTableCell = parentType === `tableCell`,
-    read?: ReadAttributes
+    read?: ReadAttributes,
+    context?: ScanContext
   ): N[] | undefined => {
-    const masked = children.map((node): N => {
+    const mask = (node: N & Positioned, type: string, only: boolean): N => {
       if (node.type !== `text` || node.value === undefined) return node;
       const value = maskEscaped(
         node.value,
-        textEscapes(
-          node,
-          source,
-          parentType,
-          children.length === 1,
-          inTableCell
-        )
+        textEscapes(node, source, type, only, inTableCell)
       );
       return value === node.value ? node : tracked.text(value);
+    };
+    const masked = children.map((node): N => {
+      // The text of a bare URL is read for a run at its edges. It is not an autolink's, which is literal throughout, even where a `<` and a `>` stand around it.
+      const [inner] = node.children ?? [];
+      if (link && inner && bareLinkText(node) !== undefined) {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a link's child is phrasing content, like the link
+        const text = mask(inner as N & Positioned, `bare`, true);
+        if (text === inner) return node;
+        const copy = { ...node, children: [text] };
+        contents.set(copy, [text]);
+        links.add(copy);
+        return copy;
+      }
+      return mask(node, parentType, children.length === 1);
     });
-    const next = transform(masked, parentType, source);
+    const next = transform(masked, parentType, source, context);
     if (next === masked) return undefined;
     const result = [...next];
     if (read) takeAttributes(result, read);

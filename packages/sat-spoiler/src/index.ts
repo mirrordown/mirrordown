@@ -1,4 +1,5 @@
 import {
+  bareLinkText,
   createAttributeReader,
   createDelimitedTransform,
   scanSpans
@@ -61,6 +62,8 @@ export const satteriSpoiler =
       `|`,
       {
         text: (value) => ({ type: `text`, value }),
+        // A link GFM would make of a bare URL.
+        link: (url, children) => ({ type: `link`, url, children }),
         // Sätteri has no hast handler hook, so the label, checkbox and span are custom nodes rendering through `hName`. The checkbox precedes the span so CSS's `:checked ~ .content` combinator reaches it.
         // A block written right after a spoiler is read and dropped, as in the other engines, whose renderers build the label without the attributes their attrs plugins leave on the spoiler.
         attributes: () => {},
@@ -112,13 +115,18 @@ export const satteriSpoiler =
       },
       text(node, ctx) {
         if (!node.value.includes(`||`)) return;
-        const parent = ctx.parent(node);
-        if (seen.has(parent)) return;
+        // The text of a bare URL is read by its parent's scan, for a run at its edges.
+        const holder = ctx.parent(node);
+        const parent =
+          bareLinkText(holder) === undefined ? holder : ctx.parent(holder);
+        if (!parent || seen.has(parent)) return;
         seen.add(parent);
         // In a table cell `\|` is the table's way to write a pipe, the only way to write a spoiler there, and not an escape: `scanSpans` looks for the cell however far up it is (`| *\|\|x\|\|* |`).
         scanSpans(transform, parent, {
           source,
           read,
+          // GFM, and with it its bare URLs, is on unless turned off.
+          autolinks: features.gfm !== false,
           parent: (of) => ctx.parent(of),
           setChildren: (of, children) => {
             ctx.setProperty(of, `children`, children);

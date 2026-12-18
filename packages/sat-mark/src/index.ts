@@ -1,4 +1,5 @@
 import {
+  bareLinkText,
   createAttributeReader,
   createDelimitedTransform,
   createHighlightMarkers,
@@ -50,6 +51,8 @@ export const satteriMark = (
       `=`,
       {
         text: (value) => ({ type: `text`, value }),
+        // A link GFM would make of a bare URL.
+        link: (url, children) => ({ type: `link`, url, children }),
         wrap: (children) => {
           // Under the key Sätteri's attribute blocks write, so a `data-highlight` in one replaces it.
           const variant = markers.take(children);
@@ -81,12 +84,17 @@ export const satteriMark = (
       },
       text(node, ctx) {
         if (!node.value.includes(`==`)) return;
-        const parent = ctx.parent(node);
-        if (seen.has(parent)) return;
+        // The text of a bare URL is read by its parent's scan, for a run at its edges.
+        const holder = ctx.parent(node);
+        const parent =
+          bareLinkText(holder) === undefined ? holder : ctx.parent(holder);
+        if (!parent || seen.has(parent)) return;
         seen.add(parent);
         scanSpans(transform, parent, {
           source,
           read,
+          // GFM, and with it its bare URLs, is on unless turned off.
+          autolinks: features.gfm !== false,
           parent: (of) => ctx.parent(of),
           setChildren: (of, children) => {
             ctx.setProperty(of, `children`, children);

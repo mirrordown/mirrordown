@@ -117,6 +117,42 @@ export const unmaskEscaped = (value: string): string =>
     String.fromCharCode(c.codePointAt(0)! - MASK_BASE)
   );
 
+const same = (index: number): number => index;
+
+/** A masked text's plain text (see {@link unmaskEscaped}), with where an index of the plain text is in the masked one (`at`) and back (`of`): a masked character takes two units in the masked text and one in the plain. */
+export const unmaskedIndices = (
+  masked: string
+): {
+  plain: string;
+  at: (index: number) => number;
+  of: (index: number) => number;
+} => {
+  const plain = unmaskEscaped(masked);
+  if (plain.length === masked.length) return { plain, at: same, of: same };
+  const at: number[] = [];
+  const of: number[] = [];
+  let index = 0;
+  for (const char of masked) {
+    if (isMasked(char)) {
+      of.push(at.length, at.length);
+      at.push(index);
+    } else {
+      for (let unit = 0; unit < char.length; unit++) {
+        of.push(at.length);
+        at.push(index + unit);
+      }
+    }
+    index += char.length;
+  }
+  of.push(at.length);
+  at.push(index);
+  return {
+    plain,
+    at: (from) => at[from] ?? index,
+    of: (from) => of[from] ?? plain.length
+  };
+};
+
 /** The shape of a unist text node this module reads and writes. */
 export interface TextLikeNode {
   type: string;
