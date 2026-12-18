@@ -63,12 +63,55 @@ interface Delimiter {
   item: number;
 }
 
-type Item<N> =
+// Where an item's characters are in the text node they were read from: the child's index, and the range of its value.
+interface At {
+  child: number;
+  from: number;
+  to: number;
+}
+
+type Item<N> = (
   | { kind: `text`; value: string }
   | { kind: `node`; node: N }
   | { kind: `delimiter` }
   | { kind: `opening` }
-  | { kind: `closing` };
+  | { kind: `closing` }
+) & { at?: At };
+
+interface LinePoint {
+  line: number;
+  column: number;
+  offset?: number | undefined;
+}
+
+// A point, where it carries its line (unist's always do).
+const linePoint = (point: object | undefined): LinePoint | undefined =>
+  point &&
+  `line` in point &&
+  typeof point.line === `number` &&
+  `column` in point &&
+  typeof point.column === `number`
+    ? {
+        line: point.line,
+        column: point.column,
+        offset:
+          `offset` in point && typeof point.offset === `number`
+            ? point.offset
+            : undefined
+      }
+    : undefined;
+
+// A node's position, where its points carry their lines.
+const lineSpan = (
+  node: PhrasingLike | undefined
+): { start: LinePoint; end: LinePoint } | undefined => {
+  const start = linePoint(node?.position?.start);
+  const end = linePoint(node?.position?.end);
+  return start && end ? { start, end } : undefined;
+};
+
+const LINE_ENDINGS = /\r\n|\r|\n/g;
+const LEADING_LINE_ENDING = /^(?:\r\n|\r|\n)/;
 
 /**
  * markdown-it's `balance_pairs` for a single marker. Every delimiter has `length: 0`, as in markdown-it-mark, so the emphasis "rule of 3" never applies.
@@ -106,6 +149,8 @@ const balancePairs = (delimiters: Delimiter[]): void => {
     if (newMinOpenerIdx !== -1) openersBottom[bottom] = newMinOpenerIdx;
   });
 };
+
+const withAt = (at: At | undefined): { at?: At } => (at ? { at } : {});
 
 const PUNCTUATION_MARKUP: Neighbour = { kind: `punctuation` };
 const WHITESPACE_EDGE: Neighbour = { kind: `whitespace` };
@@ -178,8 +223,16 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
         return;
       }
       let pending = ``;
+      let pendingFrom = 0;
+      const at = (from: number, to: number): At => ({ child: index, from, to });
       const flush = (): void => {
-        if (pending) items.push({ kind: `text`, value: pending });
+        if (pending) {
+          items.push({
+            kind: `text`,
+            value: pending,
+            at: at(pendingFrom, pendingFrom + pending.length)
+          });
+        }
         pending = ``;
       };
       let i = 0;
@@ -187,6 +240,7 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
         let end = i;
         while (value.charAt(end) === marker) end++;
         if (end - i < 2) {
+          if (!pending) pendingFrom = i;
           pending += value.slice(i, Math.max(end, i + 1));
           i = Math.max(end, i + 1);
           continue;
@@ -207,16 +261,22 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
         );
         flush();
         let length = end - i;
+        let from = i;
         if (length % 2) {
-          items.push({ kind: `text`, value: marker });
+          items.push({ kind: `text`, value: marker, at: at(from, from + 1) });
+          from++;
           length--;
         }
-        for (let pair = 0; pair < length; pair += 2) {
+        for (let pair = 0; pair < length; pair += 2, from += 2) {
           if (open || close) {
             delimiters.push({ open, close, end: -1, item: items.length });
-            items.push({ kind: `delimiter` });
+            items.push({ kind: `delimiter`, at: at(from, from + 2) });
           } else {
-            items.push({ kind: `text`, value: marker + marker });
+            items.push({
+              kind: `text`,
+              value: marker + marker,
+              at: at(from, from + 2)
+            });
           }
         }
         i = end;
@@ -238,8 +298,14 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
       // A pair nested too deep stays the markers it was written as (see `MAX_DEPTH`).
       if (around.length >= maxDepth) continue;
       around.push(delimiter.end);
-      items[delimiter.item] = { kind: `opening` };
-      items[closer.item] = { kind: `closing` };
+      items[delimiter.item] = {
+        kind: `opening`,
+        ...withAt(items[delimiter.item]?.at)
+      };
+      items[closer.item] = {
+        kind: `closing`,
+        ...withAt(items[closer.item]?.at)
+      };
       const previous = items[closer.item - 1];
       if (previous?.kind === `text` && previous.value === marker) {
         lone.push(closer.item - 1);
@@ -257,32 +323,75 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
       }
     }
 
+    // A built node's place, read from the text nodes its first and last characters came from: exact where it starts or ends with one of them, and otherwise by its lines, which is what recognition after this reads (the steps and tabs that end at a line written without their `>`). Text that starts with a line ending is placed on the line after it, as a rebuilt paragraph's is.
+    const place = (
+      node: N,
+      first: At | undefined,
+      last: At | undefined,
+      raw: string
+    ): void => {
+      const from =
+        first?.from === 0 ? lineSpan(children[first.child]) : undefined;
+      const lastChild = last ? children[last.child] : undefined;
+      const to =
+        last && last.to === lastChild?.value?.length
+          ? lineSpan(lastChild)
+          : undefined;
+      const endings = raw.match(LINE_ENDINGS)?.length ?? 0;
+      const start =
+        from?.start ??
+        (to && {
+          line: to.end.line - endings + (LEADING_LINE_ENDING.test(raw) ? 1 : 0),
+          column: 1
+        });
+      const end =
+        to?.end ?? (from && { line: from.start.line + endings, column: 1 });
+      if (start && end) node.position = { start, end };
+    };
+
     // Fold the flat items into nested wrappers, merging adjacent text.
     const root: N[] = [];
-    const stack: N[][] = [root];
+    const stack: Array<{ nodes: N[]; first: At | undefined; raw: string }> = [
+      { nodes: root, first: undefined, raw: `` }
+    ];
     let buffer = ``;
+    let bufferFirst: At | undefined;
+    let bufferLast: At | undefined;
     const append = (node: N): void => {
-      (stack.at(-1) ?? root).push(node);
+      (stack.at(-1)?.nodes ?? root).push(node);
+    };
+    const raw = (value: string): void => {
+      for (const level of stack) level.raw += value;
     };
     const flushText = (): void => {
       if (!buffer) return;
-      append(text(buffer));
+      const node = text(buffer);
+      place(node, bufferFirst, bufferLast, buffer);
+      append(node);
       buffer = ``;
+      bufferFirst = undefined;
     };
     for (const item of items) {
-      if (item.kind === `text`) {
-        buffer += item.value;
-      } else if (item.kind === `delimiter`) {
-        buffer += marker + marker;
+      if (item.kind === `text` || item.kind === `delimiter`) {
+        const value = item.kind === `text` ? item.value : marker + marker;
+        if (!buffer) bufferFirst = item.at;
+        bufferLast = item.at;
+        buffer += value;
+        raw(value);
       } else if (item.kind === `node`) {
         flushText();
         append(item.node);
       } else if (item.kind === `opening`) {
         flushText();
-        stack.push([]);
+        raw(marker + marker);
+        stack.push({ nodes: [], first: item.at, raw: marker + marker });
       } else {
         flushText();
-        append(wrap(stack.pop() ?? []));
+        raw(marker + marker);
+        const level = stack.pop();
+        const node = wrap(level?.nodes ?? []);
+        place(node, level?.first, item.at, level?.raw ?? ``);
+        append(node);
       }
     }
     flushText();
