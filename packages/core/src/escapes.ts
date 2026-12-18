@@ -214,9 +214,10 @@ export const textEscapes = (
     parentType === `link` &&
     source.charAt(start - 1) === `<` &&
     source.charAt(end) === `>`;
-  return autolink
-    ? new Set(value.split(``).keys())
-    : escapedIndices(value, source, start, end, inTableCell);
+  if (autolink) return new Set(value.split(``).keys());
+  // A text that is its source as written had nothing resolved: a backslash in it is a backslash, as in the text of a bare URL, which GFM links as it was written.
+  if (source.slice(start, end) === value) return new Set();
+  return escapedIndices(value, source, start, end, inTableCell);
 };
 
 /**
