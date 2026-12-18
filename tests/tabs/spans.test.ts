@@ -37,3 +37,25 @@ describe("a header on the line after a span, against another span", () => {
     for (const [, make] of others) expect(make(options)(input)).toBe(expected);
   });
 });
+
+// A span built inside one text, as most are, is placed by that text's lines: a caption line ending with one is still found when a header on the next line cuts the paragraph it is in.
+describe("a caption ending in a span, then a header on the next line", () => {
+  it.each([
+    [
+      `p\n~: ==a==\n% b`,
+      `<figure class="markdown-caption"><p>p</p><figcaption><mark>a</mark></figcaption></figure><div class="markdown-tabs"`
+    ],
+    [
+      `p\n~: c [[a]]\n@1. b`,
+      `<figure class="markdown-caption"><p>p</p><figcaption>c <kbd>a</kbd></figcaption></figure><ol class="markdown-steps">`
+    ],
+    [
+      `> p\n> ~: ++a++\n> % b`,
+      `<blockquote><figure class="markdown-caption"><p>p</p><figcaption><ins>a</ins></figcaption></figure><div class="markdown-tabs"`
+    ]
+  ])("%j", (input, start) => {
+    const expected = mdit(input);
+    expect(expected.startsWith(start)).toBe(true);
+    for (const [, make] of others) expect(make(options)(input)).toBe(expected);
+  });
+});

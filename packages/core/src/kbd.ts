@@ -2,7 +2,7 @@ import { maskEscaped, textEscapes } from "./escapes.js";
 import type { PhrasingLike } from "./github-alerts/index.js";
 import {
   createSpanTransform,
-  placeByLines,
+  placeInChildren,
   type Positioned,
   type SpanNodes,
   type SpanTransform
@@ -145,7 +145,7 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
       for (const unit of flat) units.push(unit);
     }
 
-    // A built node's lines, read from the text children its first and last characters came from (see `placeByLines`).
+    // A built node's lines, read from the text children its first and last characters came from (see `placeInChildren`).
     const place = (
       node: N,
       first: Unit<N> | undefined,
@@ -154,13 +154,7 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
     ): N => {
       const start = first && `char` in first ? first.at : undefined;
       const end = last && `char` in last ? last.at : undefined;
-      const endChild = end ? children[end.child] : undefined;
-      placeByLines(
-        node,
-        start?.from === 0 ? children[start.child] : undefined,
-        end && end.to === endChild?.value?.length ? endChild : undefined,
-        raw
-      );
+      placeInChildren(node, children, start, end, raw);
       return node;
     };
 

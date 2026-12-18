@@ -79,6 +79,95 @@ export const placeByLines = (
   if (start && end) node.position = { start, end };
 };
 
+// Where each line ending in a text's value ends, read once per text: the scans place many nodes in one text.
+const endingsCache = new WeakMap<object, number[]>();
+const lineEndingEnds = (child: PhrasingLike, value: string): number[] => {
+  let ends = endingsCache.get(child);
+  if (!ends) {
+    ends = Array.from(
+      value.matchAll(LINE_ENDINGS),
+      (m) => m.index + m[0].length
+    );
+    endingsCache.set(child, ends);
+  }
+  return ends;
+};
+
+// How many of the sorted `ends` are at most `index`.
+const countUpTo = (ends: readonly number[], index: number): number => {
+  let low = 0;
+  let high = ends.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (ends[middle]! <= index) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+};
+
+// The point at `index` in a positioned text child, as a node `placeByLines` reads: exact on a one-line child whose source is as long as its value (nothing in it written escaped or as a reference), and otherwise by its lines, at the first column and without an offset. A child placed past a leading line ending (see `placeByLines`) counts its lines from after it.
+const pointIn = (
+  child: PhrasingLike | undefined,
+  index: number
+): PhrasingLike | undefined => {
+  const span = lineSpan(child);
+  const value = child?.value;
+  if (!child || !span || value === undefined) return undefined;
+  const { start, end } = span;
+  const ends = lineEndingEnds(child, value);
+  const point =
+    ends.length === 0 &&
+    start.offset !== undefined &&
+    end.offset !== undefined &&
+    end.offset - start.offset === value.length
+      ? {
+          line: start.line,
+          column: start.column + index,
+          offset: start.offset + index
+        }
+      : {
+          line:
+            start.line +
+            countUpTo(ends, index) -
+            (start.column === 1 &&
+            LEADING_LINE_ENDING.test(value) &&
+            ends[0]! <= index
+              ? 1
+              : 0),
+          column: 1
+        };
+  return { type: `text`, position: { start: point, end: point } };
+};
+
+/**
+ * Places `node`, built by a span scan from `raw`, the characters of `children` from offset `from` in child `first.child` to offset `to` in child `last.child` (see `placeByLines`). A side that falls inside a text child is placed by the child's lines, so a node built in the middle of one text, as the scans build most, still has the lines recognition reads.
+ */
+export const placeInChildren = (
+  node: PhrasingLike,
+  children: readonly PhrasingLike[],
+  first: { child: number; from: number } | undefined,
+  last: { child: number; to: number } | undefined,
+  raw: string
+): void => {
+  const from = first && children[first.child];
+  const to = last && children[last.child];
+  placeByLines(
+    node,
+    first && first.from > 0
+      ? pointIn(
+          from,
+          first.from + (LEADING_LINE_ENDING.exec(raw)?.[0].length ?? 0)
+        )
+      : from,
+    last && to?.value !== undefined
+      ? last.to === to.value.length
+        ? to
+        : pointIn(to, last.to)
+      : undefined,
+    raw
+  );
+};
+
 /** How a scanned span becomes nodes. */
 export interface SpanNodes<N extends PhrasingLike> {
   /** A text node with the given value. */

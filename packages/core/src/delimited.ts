@@ -3,7 +3,7 @@ import { delimiterFlanking, type Neighbour } from "./flanking.js";
 import type { PhrasingLike } from "./github-alerts/index.js";
 import {
   createSpanTransform,
-  placeByLines,
+  placeInChildren,
   type SpanNodes,
   type SpanTransform
 } from "./spans.js";
@@ -289,22 +289,6 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
       }
     }
 
-    // A built node's place, read from the text nodes its first and last characters came from: exact where it starts or ends with one of them, and otherwise by its lines, which is what recognition after this reads (the steps and tabs that end at a line written without their `>`). Text that starts with a line ending is placed on the line after it, as a rebuilt paragraph's is.
-    const place = (
-      node: N,
-      first: At | undefined,
-      last: At | undefined,
-      raw: string
-    ): void => {
-      const lastChild = last ? children[last.child] : undefined;
-      placeByLines(
-        node,
-        first?.from === 0 ? children[first.child] : undefined,
-        last && last.to === lastChild?.value?.length ? lastChild : undefined,
-        raw
-      );
-    };
-
     // Fold the flat items into nested wrappers, merging adjacent text.
     const root: N[] = [];
     const stack: Array<{ nodes: N[]; first: At | undefined; raw: string }> = [
@@ -322,7 +306,8 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
     const flushText = (): void => {
       if (!buffer) return;
       const node = text(buffer);
-      place(node, bufferFirst, bufferLast, buffer);
+      // A built node's place, read from the text nodes its first and last characters came from (see `placeInChildren`): what recognition after this reads, such as the steps and tabs that end at a line written without their `>`.
+      placeInChildren(node, children, bufferFirst, bufferLast, buffer);
       append(node);
       buffer = ``;
       bufferFirst = undefined;
@@ -346,7 +331,13 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
         raw(marker + marker);
         const level = stack.pop();
         const node = wrap(level?.nodes ?? []);
-        place(node, level?.first, item.at, level?.raw ?? ``);
+        placeInChildren(
+          node,
+          children,
+          level?.first,
+          item.at,
+          level?.raw ?? ``
+        );
         append(node);
       }
     }
