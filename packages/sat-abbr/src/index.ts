@@ -26,6 +26,17 @@ export interface AbbrPlugin {
   text: (...args: Parameters<TextVisitor>) => void;
 }
 
+// A definition line's `*[` and `]:`, as the characters themselves, either bracket escaped, or a character reference to any of them. A document without both on one line, in that order, defines nothing, and its tree is not walked. Each line is searched twice, with no pattern that restarts within it.
+const DEFINITION_START =
+  /(?:\*|&(?:ast|midast|#0*42|#x0*2a);?)(?:\\?\[|&(?:lsqb|lbrack|#0*91|#x0*5b);?)/i;
+const DEFINITION_END =
+  /(?:\\?\]|&(?:rsqb|rbrack|#0*93|#x0*5d);?)(?::|&(?:colon|#0*58|#x0*3a);?)/i;
+const mayDefine = (source: string): boolean =>
+  source.split(/\r\n|\r|\n/).some((line) => {
+    const at = line.search(DEFINITION_START);
+    return at !== -1 && DEFINITION_END.test(line.slice(at));
+  });
+
 /**
  * Sätteri plugin for abbreviations: a paragraph of `*[term]: definition` lines defines them (and is removed), and each defined term elsewhere renders as `<abbr title="definition">`. The definition and term rules are shared with the remark plugin through `@mirrordown/core`, and follow the markdown-it plugin's.
  */
@@ -39,6 +50,7 @@ export const satteriAbbr =
       options: { position: true },
       // Definitions can follow their uses, so they are all collected before any text is visited.
       before(root, ctx) {
+        if (!mayDefine(source)) return;
         const abbreviations = new Map<string, string>();
         const define = (definitions: Array<[string, string]>): void => {
           // The first definition of a term wins.
