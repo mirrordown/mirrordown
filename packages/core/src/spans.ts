@@ -105,49 +105,141 @@ const countUpTo = (ends: readonly number[], index: number): number => {
   return low;
 };
 
-// The point at `index` in a positioned text child, as a node `placeByLines` reads: exact on a one-line child whose source is as long as its value (nothing in it written escaped or as a reference), and otherwise by its lines, at the first column and without an offset. A child placed past a leading line ending (see `placeByLines`) counts its lines from after it.
+// The offset each line of a source starts at, kept for the last source asked about: a document's nodes are placed one after another.
+let indexed: { source: string; starts: number[] } | undefined;
+export const lineStartsOf = (source: string): number[] => {
+  if (indexed?.source !== source) {
+    const starts = [0];
+    for (const match of source.matchAll(LINE_ENDINGS)) {
+      starts.push(match.index + match[0].length);
+    }
+    indexed = { source, starts };
+  }
+  return indexed.starts;
+};
+
+// How much of a text child's value the source shows as written, read once per child, since a scan places many nodes in one text: how far its first line runs from its start, and how far each line runs back from that line's end in the source (keyed by that offset).
+interface Written {
+  prefix?: number;
+  suffixes: Map<number, number>;
+}
+const writtenCache = new WeakMap<object, Written>();
+
+// The source offset of `index` in a positioned text child, where the source shows it: read forward from the child's start on its first line, or back from the end of the line `index` is on (the child's end, or the line's last character, as a parser drops the spaces before a line ending). A reading counts only as far as the value and the source agree, so a line holding an escape or a reference, which the value writes differently, gives `undefined` before it.
+const offsetIn = (
+  child: PhrasingLike,
+  value: string,
+  index: number,
+  source: string,
+  line: number
+): number | undefined => {
+  const span = lineSpan(child);
+  if (!span) return undefined;
+  const { start, end } = span;
+  let written = writtenCache.get(child);
+  if (!written) {
+    written = { suffixes: new Map() };
+    writtenCache.set(child, written);
+  }
+  const ends = lineEndingEnds(child, value);
+  const k = countUpTo(ends, index);
+  const lineFrom = k === 0 ? 0 : ends[k - 1]!;
+  const next = ends[k];
+  const lineTo =
+    next === undefined
+      ? value.length
+      : next - (value.slice(next - 2, next) === `\r\n` ? 2 : 1);
+  const past = start.column === 1 && LEADING_LINE_ENDING.test(value);
+  if (k === 0 && !past && start.offset !== undefined) {
+    const from = start.offset;
+    if (written.prefix === undefined) {
+      let n = 0;
+      while (
+        n < value.length &&
+        value.charCodeAt(n) === source.charCodeAt(from + n)
+      ) {
+        n++;
+      }
+      written.prefix = n;
+    }
+    if (index <= written.prefix) return from + index;
+  }
+  const starts = lineStartsOf(source);
+  const lineStart = starts[line - 1];
+  if (lineStart === undefined) return undefined;
+  const backFrom = (lineEnd: number): number | undefined => {
+    let same = written.suffixes.get(lineEnd);
+    if (same === undefined) {
+      same = 0;
+      while (
+        lineTo - same > lineFrom &&
+        lineEnd - same > 0 &&
+        value.charCodeAt(lineTo - same - 1) ===
+          source.charCodeAt(lineEnd - same - 1)
+      ) {
+        same++;
+      }
+      written.suffixes.set(lineEnd, same);
+    }
+    return lineTo - index <= same && lineEnd - (lineTo - lineFrom) >= lineStart
+      ? lineEnd - (lineTo - index)
+      : undefined;
+  };
+  if (next === undefined && end.offset !== undefined && end.line === line) {
+    const at = backFrom(end.offset);
+    if (at !== undefined) return at;
+  }
+  if (next === undefined) return undefined;
+  let lineEnd = (starts[line] ?? source.length + 1) - 1;
+  while (/[\r\n \t]/.test(source.charAt(lineEnd - 1)) && lineEnd > lineStart) {
+    lineEnd--;
+  }
+  return backFrom(lineEnd);
+};
+
+// The point at `index` in a positioned text child, as a node `placeByLines` reads: exact where the source shows it (see `offsetIn`), and otherwise by its lines, at the first column and without an offset. A child placed past a leading line ending (see `placeByLines`) counts its lines from after it. `skip`, the length of a line ending at `index` that the node being placed starts with, moves a point placed by its lines past it, as `placeByLines` places such a text.
 const pointIn = (
   child: PhrasingLike | undefined,
-  index: number
+  index: number,
+  source: string | undefined,
+  skip = 0
 ): PhrasingLike | undefined => {
   const span = lineSpan(child);
   const value = child?.value;
   if (!child || !span || value === undefined) return undefined;
-  const { start, end } = span;
   const ends = lineEndingEnds(child, value);
+  const lineOf = (at: number): number =>
+    span.start.line +
+    countUpTo(ends, at) -
+    (span.start.column === 1 &&
+    LEADING_LINE_ENDING.test(value) &&
+    ends[0]! <= at
+      ? 1
+      : 0);
+  const line = lineOf(index);
+  const offset =
+    source === undefined
+      ? undefined
+      : offsetIn(child, value, index, source, line);
+  const lineStart =
+    source === undefined ? undefined : lineStartsOf(source)[line - 1];
   const point =
-    ends.length === 0 &&
-    start.offset !== undefined &&
-    end.offset !== undefined &&
-    end.offset - start.offset === value.length
-      ? {
-          line: start.line,
-          column: start.column + index,
-          offset: start.offset + index
-        }
-      : {
-          line:
-            start.line +
-            countUpTo(ends, index) -
-            (start.column === 1 &&
-            LEADING_LINE_ENDING.test(value) &&
-            ends[0]! <= index
-              ? 1
-              : 0),
-          column: 1
-        };
+    offset !== undefined && lineStart !== undefined
+      ? { line, column: offset - lineStart + 1, offset }
+      : { line: lineOf(index + skip), column: 1 };
   return { type: `text`, position: { start: point, end: point } };
 };
 
 /**
- * Places `node`, built by a span scan from `raw`, the characters of `children` from offset `from` in child `first.child` to offset `to` in child `last.child` (see `placeByLines`). A side that falls inside a text child is placed by the child's lines, so a node built in the middle of one text, as the scans build most, still has the lines recognition reads.
+ * Places `node`, built by a span scan from `raw`, the characters of `children` from offset `from` in child `first.child` to offset `to` in child `last.child` (see `placeByLines`). A side that falls inside a text child is placed from the child, exactly where `source` shows it and otherwise by the child's lines, so a node built in the middle of one text, as the scans build most, still has the lines recognition reads, and a plugin that reads its source range reads the right one.
  */
 export const placeInChildren = (
   node: PhrasingLike,
   children: readonly PhrasingLike[],
   first: { child: number; from: number } | undefined,
   last: { child: number; to: number } | undefined,
-  raw: string
+  raw: string,
+  source?: string
 ): void => {
   const from = first && children[first.child];
   const to = last && children[last.child];
@@ -156,13 +248,15 @@ export const placeInChildren = (
     first && first.from > 0
       ? pointIn(
           from,
-          first.from + (LEADING_LINE_ENDING.exec(raw)?.[0].length ?? 0)
+          first.from,
+          source,
+          LEADING_LINE_ENDING.exec(raw)?.[0].length ?? 0
         )
       : from,
     last && to?.value !== undefined
       ? last.to === to.value.length
         ? to
-        : pointIn(to, last.to)
+        : pointIn(to, last.to, source)
       : undefined,
     raw
   );

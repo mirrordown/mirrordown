@@ -307,7 +307,7 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
       if (!buffer) return;
       const node = text(buffer);
       // A built node's place, read from the text nodes its first and last characters came from (see `placeInChildren`): what recognition after this reads, such as the steps and tabs that end at a line written without their `>`.
-      placeInChildren(node, children, bufferFirst, bufferLast, buffer);
+      placeInChildren(node, children, bufferFirst, bufferLast, buffer, source);
       append(node);
       buffer = ``;
       bufferFirst = undefined;
@@ -336,7 +336,8 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
           children,
           level?.first,
           item.at,
-          level?.raw ?? ``
+          level?.raw ?? ``,
+          source
         );
         append(node);
       }

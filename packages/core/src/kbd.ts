@@ -154,7 +154,7 @@ export const createKbdTransform = <N extends PhrasingLike & LinkLike>(
     ): N => {
       const start = first && `char` in first ? first.at : undefined;
       const end = last && `char` in last ? last.at : undefined;
-      placeInChildren(node, children, start, end, raw);
+      placeInChildren(node, children, start, end, raw, source);
       return node;
     };
 

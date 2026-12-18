@@ -2,6 +2,7 @@
 
 import { trailingMarker } from "./block-ids.js";
 import { startsBlock } from "./line-containers.js";
+import { lineStartsOf } from "./spans.js";
 
 type Definitions = Array<[term: string, title: string]>;
 type Line = [term: string | undefined, title: string | undefined];
@@ -161,20 +162,6 @@ const lineEndings = (node: LineNode): number =>
   typeof node.value === `string`
     ? (node.value.split(LINE_ENDINGS).length - 1) / 2
     : (node.children ?? []).reduce((sum, child) => sum + lineEndings(child), 0);
-
-// The offset each line of a source starts at, kept for the last source asked about: a document's paragraphs are read one after another.
-let indexed: { source: string; starts: number[] } | undefined;
-const lineStartsOf = (source: string): number[] => {
-  if (indexed?.source !== source) {
-    const starts = [0];
-    const ending = /\r\n|\r|\n/g;
-    for (let match = ending.exec(source); match; match = ending.exec(source)) {
-      starts.push(match.index + match[0].length);
-    }
-    indexed = { source, starts };
-  }
-  return indexed.starts;
-};
 
 /**
  * The points a paragraph's lines run between in `source`, for {@link cutDefinitionLines}: its own, or its first and last positioned nodes' (a paragraph another plugin built, such as an alert's body, may have none of its own). A point that carries only its line and column (a paragraph a plugin rebuilt from lines, such as the one after a step's header) gets its offset from them, and an end without one is the end of its line. `undefined` when the paragraph has no position or `source` does not hold it (a tree transformed without its file).
