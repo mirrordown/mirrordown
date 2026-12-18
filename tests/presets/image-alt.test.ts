@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import MarkdownIt from "markdown-it";
 import { engines } from "./engines.js";
 
 // An image's alt is its description's plain text. markdown-it runs its inline rules inside the description and writes the alt from the text they leave, so no span's markers are in it; remark and Sätteri hold the alt as a string the parser wrote, and each span plugin takes its markers out of it the same way. The plugins that read the alt afterwards (image-size, lightbox) read the same text in all three.
@@ -49,12 +50,15 @@ describe.each(engines)(
   }
 );
 
-// markdown-it writes an alt from its text tokens only, so a code span in a description is left out; remark and Sätteri keep its text. The code span is CommonMark's, not a plugin's: a difference of the engines, pinned so a change in either shows.
-describe("a code span in an image's description (engines differ)", () => {
+// A code span in a description is CommonMark's, not a plugin's. markdown-it 14 writes an alt from its text tokens only and leaves the code span out; markdown-it 15 keeps its text, as remark and Sätteri do. The presets follow the markdown-it they run on, so this reads what the installed one does and pins the rest: our markers are out of the alt either way.
+describe("a code span in an image's description", () => {
   const input = "![a `b` --c--](x.png)";
+  const keepsCode = new MarkdownIt()
+    .render("![`b`](x.png)")
+    .includes(`alt="b"`);
   it.each(engines)("%s", (engine, make) => {
     expect(make(options)(input)).toBe(
-      engine === "markdown-it"
+      engine === "markdown-it" && !keepsCode
         ? `<img src="x.png" alt="a  c">`
         : `<img src="x.png" alt="a b c">`
     );

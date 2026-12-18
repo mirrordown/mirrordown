@@ -109,7 +109,7 @@ Optionally pass `rp`, a pair of parentheses to wrap the reading in `<rp>` elemen
 > npm install @mirrordown/sat-ruby
 > ```
 >
-> It parses each base and reading on its own, with the document's features. List it first among the mdast plugins, since it re-reads its blocks from source: listed after a plugin that has already rebuilt a block, it only finds a ruby that sits whole inside one text node. The Sätteri preset does this for you.
+> It parses each base and reading on its own, with the document's features. List it first among the mdast plugins, since it re-reads its blocks from source: what a plugin listed before it did inside the braces is lost, so `{--a--|b}` then shows the dashes. The Sätteri preset does this for you.
 >
 > With Sätteri's `attributes` feature on, a brace group that ends a block is read as an attribute block before any plugin runs, so a ruby there whose base starts with `.` or `#`, or holds `=`, is lost (`{.NET|ドットネット}` alone on a line). Put text after such a ruby.
 >
