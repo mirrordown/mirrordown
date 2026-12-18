@@ -429,24 +429,30 @@ describe("steps + tabs: a tab group directly after a step group, without a blank
 const afterTabs = (html: string): string =>
   html.slice(html.lastIndexOf("</section></div></div>") + 22);
 
-// Known difference, pinned so a change to it is noticed. A step header directly under a tab group's last panel is a lazy continuation of that panel's paragraph in CommonMark. Steps run before tabs in remark and Sätteri, and it is tabs that move the line out of the panel, after steps have looked: the header stays text. markdown-it's rules read line by line and start the steps. The other order (a tab header under a step's body) reads the same in every engine, and so does this one with a blank line between.
-describe("steps + tabs: a step header directly after a tab group (known difference)", () => {
-  const input = "% Tab\n> t\n@1. A\n> body";
+// A step header directly under a tab group's last panel is a lazy continuation of that panel's paragraph in CommonMark, and markdown-it's rules, reading line by line, end the panel there and start the steps. Steps run before tabs in remark and Sätteri, so steps take the header and the lines after it out of the quote that follows a tab header before tabs build the panel. The other order (a tab header under a step's body) reads the same in every engine, and so does this one with a blank line between.
+describe("steps + tabs: a step header directly after a tab group", () => {
   const stepsList =
     '<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p><div class="markdown-steps-body"><p>body</p></div></li></ol>';
-  const text = "<p>@1. A</p><blockquote><p>body</p></blockquote>";
 
-  it("markdown-it starts the steps", () =>
-    expect(afterTabs(normalizeHtml(md.render(input)))).toBe(stepsList));
-  it("remark leaves the header as text", () =>
-    expect(afterTabs(remd(input))).toBe(text));
-  it("sätteri leaves the header as text", () =>
-    expect(afterTabs(sat(input))).toBe(text));
   it.each([
-    ["markdown-it", (src: string) => normalizeHtml(md.render(src))],
-    ["remark", remd],
-    ["sätteri", sat]
-  ] as const)("%s: after a blank line the header starts steps", (_, render) =>
-    expect(afterTabs(render("% Tab\n> t\n\n@1. A\n> body"))).toBe(stepsList)
-  );
+    "% Tab\n> t\n@1. A\n> body",
+    "% Tab\n> t\n\n@1. A\n> body",
+    "% Tab\n> t\n% Two\n> u\n@1. A\n> body"
+  ])("starts the steps in every engine: %j", (input) => {
+    const expected = normalizeHtml(md.render(input));
+    expect(afterTabs(expected)).toBe(stepsList);
+    expect(remd(input)).toBe(expected);
+    expect(sat(input)).toBe(expected);
+  });
+
+  it.each([
+    ["in a blockquote", "> % Tab\n> > t\n> @1. A\n> > body"],
+    ["in a list item", "- % Tab\n  > t\n  @1. A\n  > body"],
+    ["in a step's body", "@1. S\n> % Tab\n> > t\n> @1. A\n> > body"]
+  ])("starts the steps %s, as in markdown-it", (_, input) => {
+    const expected = normalizeHtml(md.render(input));
+    expect(expected).toContain(stepsList);
+    expect(remd(input)).toBe(expected);
+    expect(sat(input)).toBe(expected);
+  });
 });

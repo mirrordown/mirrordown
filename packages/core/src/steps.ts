@@ -583,6 +583,47 @@ const buildTree = (
   };
 };
 
+// A tab header (`% Label`) as written, on a source line.
+const TAB_HEADER_LINE = /^(?<prefix>[^%]*)%{1,6}\+? /;
+
+/**
+ * A quote right after a tab header is that tab's panel, which markdown-it ends at a line written without the panel's `>` markers, where CommonMark lazily continues the quote: a step header written there starts steps after the tabs. Tabs are recognized after steps (the presets run them in that order), so the header and the lines after it are taken out of the quote here and put after it, as the blocks markdown-it reads them as; the panel, and the tabs, are left for the tabs plugin. `quote` is `children[index]`, and `before` the block right before it.
+ */
+const panelEndsAtStep = (
+  quote: Blockquote,
+  before: { type: string; position?: Paragraph["position"] } | undefined,
+  sourceLines: readonly string[],
+  children: Array<BlockContent | DefinitionContent | Root["children"][number]>,
+  index: number
+): void => {
+  const headerLine = before?.position?.end.line;
+  if (before?.type !== "paragraph" || headerLine === undefined) return;
+  const header = TAB_HEADER_LINE.exec(sourceLines[headerLine - 1] ?? "");
+  if (!header || !startsBlock(header.groups?.prefix ?? "")) return;
+  const base = blockquoteMarkers(quote, sourceLines);
+  if (base === undefined) return;
+  const lazy = takeLazyLines(quote, sourceLines, base, (lines, at) => {
+    const line = lines[at];
+    const first = line ? headerLineContent(line.segs, sourceLines)[0] : null;
+    return (
+      line?.markers === base - 1 &&
+      first?.type === "text" &&
+      writtenHeader(first, sourceLines)?.depth === 1
+    );
+  });
+  if (!lazy) return;
+  const blocks = rebuildLazyLines(
+    lazy.lines.map((line) => ({ ...line, markers: line.markers - base + 1 })),
+    0,
+    { sourceLines, over: base - 1 }
+  );
+  // The cut paragraph's data (attributes the parser read off its end) goes with its last line.
+  let last = blocks.at(-1);
+  while (last?.type === "blockquote") last = last.children.at(-1);
+  if (lazy.data && last?.type === "paragraph") last.data = lazy.data;
+  children.splice(index + 1, 0, ...blocks);
+};
+
 // ── Remark plugin ─────────────────────────────────────────────────────────────
 
 // Process all step groups found in a children array in-place.
@@ -602,6 +643,10 @@ export const processStepsInChildren = (
   while (i < children.length) {
     const node = children[i];
     if (!node) break;
+
+    if (node.type === "blockquote" && sourceLines) {
+      panelEndsAtStep(node, children[i - 1], sourceLines, children, i);
+    }
 
     // A step header interrupts the paragraph before it, as markdown-it's block rule does, when it's written at the paragraph's own level (its `>` markers). In a list item, a header line may instead be one CommonMark lazily continued, written short of the item's content: only one written in the item interrupts. In a definition, where the content's column isn't known, they are left as they are.
     if (
