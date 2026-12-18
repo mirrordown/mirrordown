@@ -52,7 +52,10 @@ describe("the Benchmarks page", () => {
         .filter(([, cell]) => cell !== undefined)
         .map(([id]) => `${key} on ${id}`)
     );
-    expect(recorded.toSorted()).toEqual(expected.toSorted());
+    expect({
+      missing: expected.filter((row) => !recorded.includes(row)),
+      extra: recorded.filter((row) => !expected.includes(row))
+    }).toEqual({ missing: [], extra: [] });
   });
 
   // Timings of one release presented as another's mislead the reader the page is for; a patch release is not expected to move them, a minor or major one may.
