@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { byPageOrder } from "../utils/pageOrder";
 
 interface Props {
   currentPath: string;
@@ -18,7 +19,7 @@ const editUrl = `https://github.com/mirrordown/mirrordown/edit/main/${filePath}`
 const devUrl = `https://github.dev/mirrordown/mirrordown/blob/main/${filePath}`;
 
 const pages = (await getCollection("docs"))
-  .sort((a, b) => a.id.localeCompare(b.id))
+  .sort(byPageOrder)
   .map((entry) => ({ title: entry.data.title, href: `/${entry.id}` }));
 
 const idx = pages.findIndex((p) => p.href === currentPath);
