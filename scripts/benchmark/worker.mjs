@@ -119,6 +119,8 @@ const actsAlone = Object.fromEntries(
 const now = () => performance.now();
 const pages = guidePages();
 const budget = quick ? 100 : 1000;
+// At least this many timed passes in a round: a slow case (remark with the whole preset) otherwise gets three, and its median moves by a sixth between runs.
+const least = quick ? 3 : 5;
 const most = quick ? 3 : 30;
 const cases = {};
 
@@ -140,7 +142,7 @@ const time = (name, inputs, tier) => {
   }
   const passes = [];
   let spent = 0;
-  while (passes.length < 3 || (passes.length < most && spent < budget)) {
+  while (passes.length < least || (passes.length < most && spent < budget)) {
     const t = pass();
     passes.push(t);
     spent += t;
