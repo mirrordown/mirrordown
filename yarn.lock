@@ -1633,7 +1633,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@mirrordown/mdit-gfm@workspace:packages/mdit-gfm":
+"@mirrordown/mdit-gfm@workspace:^, @mirrordown/mdit-gfm@workspace:packages/mdit-gfm":
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-gfm@workspace:packages/mdit-gfm"
   dependencies:
@@ -1905,6 +1905,7 @@ __metadata:
     "@mirrordown/mdit-definition-list": "workspace:^"
     "@mirrordown/mdit-del": "workspace:^"
     "@mirrordown/mdit-file-tree": "workspace:^"
+    "@mirrordown/mdit-gfm": "workspace:^"
     "@mirrordown/mdit-github-alerts": "workspace:^"
     "@mirrordown/mdit-image-size": "workspace:^"
     "@mirrordown/mdit-ins": "workspace:^"

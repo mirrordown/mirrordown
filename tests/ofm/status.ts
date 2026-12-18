@@ -24,7 +24,6 @@ export interface Status {
 const all = (ids: readonly string[], status: Status): Array<[string, Status]> =>
   ids.map((id) => [id, status]);
 
-const GFM_BASE = `The markdown-it preset has no GFM footnotes, task lists or bare-URL links, and renders ~~x~~ as <s>.`;
 const WIKILINKS = `Wikilinks and embeds wait for a revisit of the kbd syntax, which uses the same brackets.`;
 const MATH = `Math needs a renderer decision; Sätteri has a built-in feature for it.`;
 const RAW_HTML = `Raw HTML is the host's setting: markdown-it escapes it, remark-rehype drops it, Sätteri keeps it.`;
@@ -100,25 +99,13 @@ export const status: ReadonlyMap<string, Status> = new Map<string, Status>([
     }
   ],
 
-  ...all([`36`, `36-minimal`, `37`], {
-    state: `deferred`,
-    note: `GFM base for markdown-it (W4).`,
-    differs: GFM_BASE
-  }),
+  // GFM's footnotes and bare URLs, in every engine (mdit-gfm in markdown-it's). The `<br />` in example 36's output is Obsidian's line-break setting, which example 38 is about, not the footnote's.
+  ...all([`36`, `36-minimal`, `37`, `70`], { state: `conforms` }),
   [
     `42`,
     {
-      state: `deferred`,
-      note: `GFM base for markdown-it (W4). "~not struck~" is a subscript here by design.`,
-      differs: GFM_BASE
-    }
-  ],
-  [
-    `70`,
-    {
-      state: `deferred`,
-      note: `GFM base for markdown-it (W4).`,
-      differs: GFM_BASE
+      state: `diverges`,
+      note: `"~not struck~" is a subscript here by design.`
     }
   ],
   [
@@ -144,7 +131,10 @@ export const status: ReadonlyMap<string, Status> = new Map<string, Status>([
   ...all([`9`, `47`, `49`, `50`], { state: `deferred`, note: MATH }),
   [
     `69`,
-    { state: `deferred`, note: `Inline footnotes depend on the GFM base (W4).` }
+    {
+      state: `deferred`,
+      note: `Inline footnotes are not GFM's: no engine reads them yet.`
+    }
   ],
   [
     `38`,

@@ -66,6 +66,7 @@ md.use(mirrordown, {
 | `definitionList`    | `Term` / `: Definition`                     | `@mirrordown/mdit-definition-list`    |
 | `del`               | `--deleted--`                               | `@mirrordown/mdit-del`                |
 | `fileTree`          | ` ```filetree ` file trees                  | `@mirrordown/mdit-file-tree`          |
+| `gfm`               | `[^1]` footnotes, bare URLs, `~~struck~~`   | `@mirrordown/mdit-gfm`                |
 | `githubAlerts`      | `> [!NOTE]`                                 | `@mirrordown/mdit-github-alerts`      |
 | `imageSize`         | `![alt\|100x145](image.png)`                | `@mirrordown/mdit-image-size`         |
 | `ins`               | `++inserted++`                              | `@mirrordown/mdit-ins`                |
@@ -90,8 +91,8 @@ md.use(mirrordown, {
 
 ## Notes
 
-- **GFM is markdown-it's own.** markdown-it renders tables and `~~strikethrough~~` out of the box (as `<s>`, where remark renders `<del>`); `~text~` is subscript either way. The preset doesn't change markdown-it's configuration.
-- **The rest of GFM is not included.** markdown-it has no footnotes or bare-URL links of its own, and the preset adds no dependency for them, so a document that uses them renders differently here than with the remark and Sätteri presets: `[^1]: Note.` is read as a link reference definition and `www.example.com` stays text. Task lists come from the `taskLists` set, which renders them as remark-gfm and Sätteri do. Add a markdown-it plugin for each you need (and `linkify: true` for URLs). Aligned table columns are written as `style="text-align:left"`, where remark writes `align="left"`.
+- **GFM is included.** Tables are markdown-it's own; the `gfm` option adds GFM's footnotes, bare-URL links and `<del>` strikethrough, and the `taskLists` set its task lists, each rendering what remark-gfm and Sätteri do. `~text~` is subscript, and a run of three or more tildes is text. With `gfm` on, markdown-it's `linkify` is turned off: bare URLs are GFM's. Set `gfm: false` to leave all three out, or pass `{ footnotes: false }` and the like to leave out one. Aligned table columns are written as `style="text-align:left"`, where remark writes `align="left"`.
+- **The Footnotes heading is `sr-only`.** As in remark and Sätteri, the notes' heading has the class `sr-only`, which your stylesheet is expected to hide visually.
 - **`tabIcons` follows `tabs`.** With `tabs: { containerClass }` set, tab-icons looks for groups of that class, unless you give it a `containerClass` of its own.
 - **`inline-svg` is not included.** It reads SVG files from disk; add [`@mirrordown/mdit-inline-svg`](https://github.com/mirrordown/mirrordown/tree/main/packages/mdit-inline-svg) yourself where that fits.
 - **Raw HTML is the host's.** The preset doesn't change markdown-it's `html` option. markdown-it escapes raw HTML unless it is created with `html: true`, remark-rehype drops it by default, and Sätteri keeps it, so a document that holds raw HTML renders differently across the presets until the hosts are set alike.
