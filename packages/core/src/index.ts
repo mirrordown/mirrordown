@@ -25,11 +25,17 @@ export {
 } from "./github-alerts/index.js";
 export {
   Scanner,
+  closingRun,
+  cutLiteral,
   literalAt,
   mayStart,
+  openingRun,
+  restAddress,
   segments,
   type Literal,
-  type Segment
+  type LiteralPass,
+  type Segment,
+  type UrlRun
 } from "./autolink-literals.js";
 export { createDelimitedTransform, type DelimiterMarker } from "./delimited.js";
 export {

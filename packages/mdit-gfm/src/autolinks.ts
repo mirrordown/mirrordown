@@ -1,10 +1,21 @@
 import type {
+  Delimiter,
   MarkdownIt,
   StateCore,
   StateInline,
   Token
 } from "@mirrordown/core/markdown-it";
-import { Scanner, literalAt, mayStart, segments } from "@mirrordown/core";
+import {
+  Scanner,
+  closingRun,
+  cutLiteral,
+  literalAt,
+  mayStart,
+  openingRun,
+  restAddress,
+  segments,
+  type Literal
+} from "@mirrordown/core";
 import { normalizeUri } from "./normalize-uri.js";
 
 // GFM's bare URLs as remark-gfm finds them, which Sätteri follows: micromark links a literal while it tokenizes the text (below, `tokenize`), and a later pass over the text nodes (below, `transform`) links what it left. Both passes are read in `@mirrordown/core`, which the span plugins of remark and Sätteri share.
@@ -61,12 +72,78 @@ const pushLink = (state: StateInline, href: string, content: string): void => {
   close.info = `auto`;
 };
 
+/** A run of `=`, `+`, `-` or `|` at an edge of a bare URL, read by the other inline rules as delimiters until markdown-it has paired them: it goes back into the link when it pairs with nothing on its side. */
+interface EdgeRun {
+  /** `close` for a run that ends a URL, `open` for one that starts an address. */
+  side: `close` | `open`;
+  /** The run's delimiters, `[from, to)` of `list`. */
+  list: Delimiter[];
+  from: number;
+  to: number;
+  /** The link's opening and text tokens. */
+  open: Token;
+  text: Token;
+  /** The tokens the run was read into, and, for a run that ends a URL, the text that trailed the shorter link. */
+  drop: Token[];
+  /** An attribute block after a closing run, which starts the text token after the run's. */
+  block: string;
+  /** The link as it was before the run was taken out of it. */
+  content: string;
+  href: string;
+}
+
 /** Per inline parse: brackets that may still open a link's text, and raw `<a>` tags still open. */
 interface InlineContext {
   brackets: number;
   text: InlineRule;
   scanner: Scanner;
+  runs: EdgeRun[];
 }
+
+// Restores the inline state to what it was before a run was offered, so the link can be pushed whole.
+interface Saved {
+  tokens: number;
+  pending: string;
+  level: number;
+  list: Delimiter[];
+  delimiters: number;
+}
+const save = (state: StateInline): Saved => ({
+  tokens: state.tokens.length,
+  pending: state.pending,
+  level: state.level,
+  list: state.delimiters,
+  delimiters: state.delimiters.length
+});
+const restore = (state: StateInline, saved: Saved): void => {
+  state.tokens.length = saved.tokens;
+  state.tokens_meta.length = saved.tokens;
+  state.pending = saved.pending;
+  state.level = saved.level;
+  state.delimiters = saved.list;
+  saved.list.length = saved.delimiters;
+};
+
+/**
+ * Reads `[from, to)` with the other inline rules, once, as markdown-it's tokenizer would from `from`: the rules are asked in order, and the first to take the run reads it. True when one rule read exactly the run as delimiters, which are then `[before, state.delimiters.length)`.
+ */
+const readRun = (
+  state: StateInline,
+  self: InlineRule,
+  from: number,
+  to: number
+): boolean => {
+  const list = state.delimiters;
+  const before = list.length;
+  state.pos = from;
+  for (const rule of state.md.inline.ruler.getRules(``)) {
+    if (rule === self || !rule(state, false)) continue;
+    return (
+      state.pos === to && state.delimiters === list && list.length > before
+    );
+  }
+  return false;
+};
 
 const isText = (token: Token): boolean =>
   token.type === `text` || token.type === `text_special`;
@@ -164,6 +241,86 @@ const transform = (state: StateCore): void => {
   }
 };
 
+// Whether a run paired on its side: a closing run with an opener before it, an opening run with a closer after it. The closers of a list are read once.
+const pairing = (): ((run: EdgeRun) => boolean) => {
+  const closersOf = new Map<Delimiter[], Set<number>>();
+  const closers = (list: Delimiter[]): Set<number> => {
+    let found = closersOf.get(list);
+    if (!found) {
+      found = new Set();
+      for (const delimiter of list) {
+        if (delimiter.end >= 0) found.add(delimiter.end);
+      }
+      closersOf.set(list, found);
+    }
+    return found;
+  };
+  return (run) => {
+    for (let index = run.from; index < run.to; index++) {
+      if (
+        run.side === `close`
+          ? closers(run.list).has(index)
+          : run.list[index]!.end >= 0
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+};
+
+// Puts each run that paired with nothing back into its link, in one pass over the tokens: the tokens it was read into go, and every delimiter's token index follows the token it pointed at. A delimiter of a run put back points at the token before it and has no marker, so no rule's post-processing reads it.
+const restoreRuns = (state: StateInline, runs: EdgeRun[]): void => {
+  const paired = pairing();
+  const gone = new Set<Token>();
+  const blocks: EdgeRun[] = [];
+  for (const run of runs) {
+    if (paired(run)) continue;
+    run.text.content = run.content;
+    run.open.attrSet(`href`, normalizeUri(run.href));
+    for (const token of run.drop) gone.add(token);
+    for (let index = run.from; index < run.to; index++) {
+      run.list[index]!.marker = 0;
+    }
+    if (run.block) blocks.push(run);
+  }
+  if (gone.size === 0) return;
+  const { tokens, tokens_meta: meta } = state;
+  if (blocks.length > 0) {
+    const indexOf = new Map(tokens.map((token, index) => [token, index]));
+    for (const run of blocks) {
+      const next = tokens[(indexOf.get(run.drop.at(-1)!) ?? -2) + 1];
+      if (next?.type === `text` && next.content.startsWith(run.block)) {
+        next.content = next.content.slice(run.block.length);
+        if (!next.content) gone.add(next);
+      }
+    }
+  }
+  const moved: number[] = [];
+  let kept = 0;
+  for (const [index, token] of tokens.entries()) {
+    if (gone.has(token)) {
+      moved.push(Math.max(kept - 1, 0));
+      continue;
+    }
+    moved.push(kept);
+    tokens[kept] = token;
+    meta[kept] = meta[index];
+    kept++;
+  }
+  tokens.length = kept;
+  meta.length = kept;
+  const lists = [state.delimiters];
+  for (const entry of meta) {
+    if (entry?.delimiters) lists.push(entry.delimiters);
+  }
+  for (const list of lists) {
+    for (const delimiter of list) {
+      delimiter.token = moved[delimiter.token] ?? delimiter.token;
+    }
+  }
+};
+
 /**
  * GFM's bare URLs: `www.` and `http://` or `https://` URLs and email addresses (`mailto:` and `xmpp:` included) become links where they stand in the text, as remark-gfm links them.
  */
@@ -175,7 +332,8 @@ export const autolinks = (md: MarkdownIt): void => {
       found = {
         brackets: 0,
         text: textRule(state.md),
-        scanner: new Scanner(state.src, state.posMax)
+        scanner: new Scanner(state.src, state.posMax),
+        runs: []
       };
       contexts.set(state, found);
     }
@@ -193,8 +351,90 @@ export const autolinks = (md: MarkdownIt): void => {
     }
   };
 
+  // A URL that ends in a run of `=`, `+`, `-` or `|`, before at most one attribute block: the link ends before the run, what pass 1 lets trail the shorter URL is text no rule reads (it was the URL's), and the run is read by the other rules. Returns false when the run is no delimiter there, with the state as it was.
+  const offerClosing = (
+    state: StateInline,
+    found: InlineContext,
+    pos: number,
+    literal: Literal,
+    self: InlineRule
+  ): boolean => {
+    const content = state.src.slice(pos, literal.end);
+    const run = closingRun(content);
+    if (!run || literal.href.startsWith(`mailto:`)) return false;
+    const short = cutLiteral(content, run.start, 1);
+    if (!short) return false;
+    const saved = save(state);
+    pushLink(state, short.href, content.slice(0, short.end));
+    const open = state.tokens.at(-3)!;
+    const text = state.tokens.at(-2)!;
+    const after = state.tokens.length;
+    state.pending += content.slice(short.end, run.start);
+    const from = state.delimiters.length;
+    if (!readRun(state, self, pos + run.start, pos + run.end)) {
+      restore(state, saved);
+      return false;
+    }
+    const block = content.slice(run.end);
+    state.pending += block;
+    found.runs.push({
+      side: `close`,
+      list: state.delimiters,
+      from,
+      to: state.delimiters.length,
+      open,
+      text,
+      drop: state.tokens.slice(after),
+      block,
+      content,
+      href: literal.href
+    });
+    state.pos = literal.end;
+    return true;
+  };
+
+  // An address that starts with a run of `+` or `-`, which an address may hold: the run is read by the other rules, and the link starts after it.
+  const offerOpening = (
+    state: StateInline,
+    found: InlineContext,
+    pos: number,
+    literal: Literal,
+    self: InlineRule
+  ): boolean => {
+    const content = state.src.slice(pos, literal.end);
+    const run = openingRun(content);
+    if (!run || !literal.href.startsWith(`mailto:`)) return false;
+    const rest = restAddress(content, run.end, 1);
+    if (!rest) return false;
+    if (state.pending) state.pushPending();
+    const saved = save(state);
+    const from = state.delimiters.length;
+    if (!readRun(state, self, pos, pos + run.end)) {
+      restore(state, saved);
+      return false;
+    }
+    const list = state.delimiters;
+    const to = list.length;
+    const drop = state.tokens.slice(saved.tokens);
+    pushLink(state, rest.href, content.slice(run.end));
+    found.runs.push({
+      side: `open`,
+      list,
+      from,
+      to,
+      open: state.tokens.at(-3)!,
+      text: state.tokens.at(-2)!,
+      drop,
+      block: ``,
+      content,
+      href: literal.href
+    });
+    state.pos = literal.end;
+    return true;
+  };
+
   // First of the inline rules: a link starts on a character other rules start on too (`_`, `-`, `+`), and takes what it covers away from them (`*`, `~`, `` ` `` inside a URL).
-  md.inline.ruler.before(`text`, `gfm_autolink_literal`, (state, silent) => {
+  const rule: InlineRule = (state, silent) => {
     if (silent || state.linkLevel > 0 || depth > 1) return false;
     const found = context(state);
     // One scanner for the text, so what it learned at one place (where a domain ends, where trailing punctuation does not) holds at the next.
@@ -227,11 +467,36 @@ export const autolinks = (md: MarkdownIt): void => {
       // micromark links nothing inside a link's text that is still open, nor does a raw `<a>` hold one.
       if (found.brackets > 0) return false;
       state.pending += state.src.slice(start, pos);
-      pushLink(state, literal.href, state.src.slice(pos, literal.end));
-      state.pos = literal.end;
+      if (
+        !offerClosing(state, found, pos, literal, rule) &&
+        !offerOpening(state, found, pos, literal, rule)
+      ) {
+        pushLink(state, literal.href, state.src.slice(pos, literal.end));
+        state.pos = literal.end;
+      }
       return true;
     }
     return false;
+  };
+  md.inline.ruler.before(`text`, `gfm_autolink_literal`, rule);
+
+  // A run offered at the edge of a URL only closes (or, before an address, only opens): a span may not start inside a URL, nor end inside an address.
+  md.inline.ruler2.before(`balance_pairs`, `gfm_autolink_edges`, (state) => {
+    for (const run of contexts.get(state)?.runs ?? []) {
+      for (let index = run.from; index < run.to; index++) {
+        const delimiter = run.list[index]!;
+        if (run.side === `close`) delimiter.open = false;
+        else delimiter.close = false;
+      }
+    }
+    return true;
+  });
+
+  // Once markdown-it has paired the delimiters, a run that paired with nothing goes back into its link.
+  md.inline.ruler2.after(`balance_pairs`, `gfm_autolink_restore`, (state) => {
+    const runs = contexts.get(state)?.runs ?? [];
+    if (runs.length > 0) restoreRuns(state, runs);
+    return true;
   });
 
   // Last of the inline rules, so a bracket that reaches it is one no other rule took: text, which micromark reads as the start or the end of a link's text that is not one.

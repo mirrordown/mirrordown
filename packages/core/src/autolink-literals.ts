@@ -568,3 +568,82 @@ export const segments = (value: string): Segment[] => {
   if (from < value.length) emails(from, value.length);
   return result;
 };
+
+// ---------------------------------------------------------------------------
+// A span's delimiters at the edges of a bare URL. GFM reads `=`, `+`, `-` and `|` as part of a URL, so a span that ends in one (`==see www.a.com==`) or an email that starts in one (`++a@b.co++`) would lose its delimiter to the link: each engine offers that run to its span rules, and shortens the link when a span takes it.
+
+/** Which of GFM's two passes made a bare URL's link: the literal read while the text was tokenized, or the link made in the text left over. Each has its own rule for what may trail a URL. */
+export type LiteralPass = 1 | 2;
+
+/** A run of one of the span markers at an edge of a bare URL's text: `[start, end)`, and its character. */
+export interface UrlRun {
+  start: number;
+  end: number;
+  marker: string;
+}
+
+const RUN_MARKERS = `=+-|`;
+const BRACE_OPEN = `{`;
+const BRACE_CLOSE = `}`;
+
+/**
+ * The run of `=`, `+`, `-` or `|` that a bare URL's `text` ends in, if any. One attribute block may stand between the run and the end (`www.a.com=={.k}`): it ends the text, or, with `braceAfter`, it ends at the `}` right after the text, which pass 2 leaves outside a URL.
+ */
+export const closingRun = (
+  text: string,
+  braceAfter = false
+): UrlRun | undefined => {
+  let end = text.length;
+  const closed = text.endsWith(BRACE_CLOSE);
+  if (closed || braceAfter) {
+    const open = text.lastIndexOf(BRACE_OPEN);
+    const inner = text.slice(open + 1, closed ? -1 : undefined);
+    if (open > 0 && inner && !inner.includes(BRACE_CLOSE)) end = open;
+    else if (closed) return undefined;
+  }
+  const marker = text.charAt(end - 1);
+  if (!marker || !RUN_MARKERS.includes(marker)) return undefined;
+  let start = end - 1;
+  while (start > 0 && text.charAt(start - 1) === marker) start--;
+  return { start, end, marker };
+};
+
+/** The run of `+` or `-` a bare email's `text` starts with, if any: an address may hold both before its `@`. */
+export const openingRun = (text: string): UrlRun | undefined => {
+  const marker = text.charAt(0);
+  if (marker !== `+` && marker !== `-`) return undefined;
+  let end = 1;
+  while (text.charAt(end) === marker) end++;
+  return { start: 0, end, marker };
+};
+
+/**
+ * The link a bare URL's text `text` still makes when only `[0, cut)` of it is read, by the rule of the pass that made it: where its text ends, leaving what that pass lets trail a URL, and its `href`. `undefined` when what is left is no URL.
+ */
+export const cutLiteral = (
+  text: string,
+  cut: number,
+  pass: LiteralPass
+): Literal | undefined => {
+  if (pass === 1) return literalAt(new Scanner(text, cut), 0);
+  const [first] = segments(text.slice(0, cut));
+  return first?.href !== undefined && first.start === 0
+    ? { end: first.end, href: first.href }
+    : undefined;
+};
+
+/** The address a bare email's text `text` makes from `from` to its end, by the rule of the pass that made it, or `undefined` when that is not a whole address. */
+export const restAddress = (
+  text: string,
+  from: number,
+  pass: LiteralPass
+): Literal | undefined => {
+  const rest = text.slice(from);
+  const literal =
+    pass === 1
+      ? literalAt(new Scanner(rest, rest.length), 0)
+      : cutLiteral(rest, rest.length, 2);
+  return literal?.end === rest.length && literal.href.startsWith(`mailto:`)
+    ? literal
+    : undefined;
+};
