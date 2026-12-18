@@ -432,6 +432,8 @@ export const caption: PluginSimple = (md) => {
         tokens[index - 1]?.type === `list_item_open`
           ? head.shift()
           : undefined;
+      // The item's paragraph shows in a loose list, so the box is drawn in a paragraph of its own there, as remark and Sätteri draw it; in a tight one it is drawn alone.
+      const boxHidden = open.hidden;
       if (box && head[0]?.type === `text`) {
         head[0].content = head[0].content.replace(/^ /, ``);
         if (head[0].content === ``) head.shift();
@@ -458,7 +460,20 @@ export const caption: PluginSimple = (md) => {
         }
         captioned.add(target);
       }
-      if (box) before.set(open, [box, ...(before.get(open) ?? [])]);
+      if (box) {
+        const boxLine = make(`inline`, ``, 0);
+        boxLine.children = [box];
+        const boxOpen = make(`paragraph_open`, `p`, 1);
+        const boxClose = make(`paragraph_close`, `p`, -1);
+        boxOpen.hidden = boxHidden;
+        boxClose.hidden = boxHidden;
+        before.set(open, [
+          boxOpen,
+          boxLine,
+          boxClose,
+          ...(before.get(open) ?? [])
+        ]);
+      }
       inline.children = head;
       inline.content = head.map((c) => c.content).join(``);
     }

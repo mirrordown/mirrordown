@@ -24,6 +24,11 @@ describe.each(engines)("caption in a task item (%s)", (_engine, make) => {
     [
       `- [x] ![a](a.png)\n  ~: cap`,
       `<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled>${FIGURE}<img src="a.png" alt="a"><figcaption>cap</figcaption></figure></li></ul>`
+    ],
+    // In a loose list the item's paragraphs show, and the box is drawn in one of its own.
+    [
+      `- [x] Task\n  ~: cap\n\n  more`,
+      `<ul class="contains-task-list"><li class="task-list-item"><p><input type="checkbox" checked disabled></p>${FIGURE}<p>Task</p><figcaption>cap</figcaption></figure><p>more</p></li></ul>`
     ]
   ])("keeps the box before the figure: %j", (input, expected) => {
     expect(render(input)).toBe(expected);
