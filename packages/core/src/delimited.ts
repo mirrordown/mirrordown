@@ -100,6 +100,8 @@ interface Edge {
   side: `open` | `close`;
   /** Its delimiters, as indices into the scan's list. */
   delimiters: number[];
+  /** Whether an attribute block follows the closing run, which then pairs only when its last delimiter closes. */
+  block?: boolean;
 }
 
 /**
@@ -344,7 +346,12 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
         const short = close && cutLiteral(plain, plainAt(run.start), made);
         if (!short) return;
         const end = at(short.end);
-        const offered = edges.push({ side: `close`, delimiters: [] }) - 1;
+        const offered =
+          edges.push({
+            side: `close`,
+            delimiters: [],
+            block: run.end < value.length
+          }) - 1;
         items.push({
           kind: `node`,
           node,
@@ -429,15 +436,29 @@ export const createDelimitedTransform = <N extends PhrasingLike>(
       balancePairs(delimiters);
       if (!delimiters.some(({ end }) => end >= 0)) return children;
 
-      // A run at a bare URL's edge is read when it paired on its side, whether or not its pair is nested too deep to become a span.
-      const closers = new Set(delimiters.map(({ end }) => end));
-      const paired = edges.map(({ side, delimiters: own }) =>
-        own.some((index) =>
-          side === `close`
-            ? closers.has(index)
-            : (delimiters[index]?.end ?? -1) >= 0
+      // A run at a bare URL's edge is read when it paired on its side, whether or not its pair is nested too deep to become a span. A closing run with an attribute block after it pairs only when its last delimiter closes, as the block then follows the span.
+      const openers = new Map(
+        delimiters.flatMap(({ end }, index) =>
+          end >= 0 ? [[end, index] as const] : []
         )
       );
+      const paired = edges.map(({ side, delimiters: own, block }) =>
+        side === `close` && block
+          ? openers.has(own.at(-1) ?? -1)
+          : own.some((index) =>
+              side === `close`
+                ? openers.has(index)
+                : (delimiters[index]?.end ?? -1) >= 0
+            )
+      );
+      // A closing run that went back into its link closes nothing: an opener it closed opens nothing.
+      for (const [offered, { side, delimiters: own }] of edges.entries()) {
+        if (side !== `close` || paired[offered]) continue;
+        for (const index of own) {
+          const opener = delimiters[openers.get(index) ?? -1];
+          if (opener) opener.end = -1;
+        }
+      }
 
       // markdown-it-mark's postProcess: paired delimiters become tags, and the odd marker of an odd-length closing run moves after the closing tags.
       const lone: number[] = [];

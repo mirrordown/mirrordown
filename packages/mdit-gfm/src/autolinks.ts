@@ -241,41 +241,59 @@ const transform = (state: StateCore): void => {
   }
 };
 
-// Whether a run paired on its side: a closing run with an opener before it, an opening run with a closer after it. The closers of a list are read once.
-const pairing = (): ((run: EdgeRun) => boolean) => {
-  const closersOf = new Map<Delimiter[], Set<number>>();
-  const closers = (list: Delimiter[]): Set<number> => {
-    let found = closersOf.get(list);
+// Whether a run paired on its side: a closing run with an opener before it, an opening run with a closer after it. A closing run with an attribute block after it pairs only when its last delimiter closes, as the block then follows the span. The closers of a list are read once.
+const pairing = (): {
+  paired: (run: EdgeRun) => boolean;
+  unpair: (run: EdgeRun) => void;
+} => {
+  const openersOf = new Map<Delimiter[], Map<number, number>>();
+  const openers = (list: Delimiter[]): Map<number, number> => {
+    let found = openersOf.get(list);
     if (!found) {
-      found = new Set();
-      for (const delimiter of list) {
-        if (delimiter.end >= 0) found.add(delimiter.end);
+      found = new Map();
+      for (const [index, delimiter] of list.entries()) {
+        if (delimiter.end >= 0) found.set(delimiter.end, index);
       }
-      closersOf.set(list, found);
+      openersOf.set(list, found);
     }
     return found;
   };
-  return (run) => {
-    for (let index = run.from; index < run.to; index++) {
-      if (
-        run.side === `close`
-          ? closers(run.list).has(index)
-          : run.list[index]!.end >= 0
-      ) {
-        return true;
+  return {
+    paired: (run) => {
+      if (run.side === `close` && run.block) {
+        return openers(run.list).has(run.to - 1);
+      }
+      for (let index = run.from; index < run.to; index++) {
+        if (
+          run.side === `close`
+            ? openers(run.list).has(index)
+            : run.list[index]!.end >= 0
+        ) {
+          return true;
+        }
+      }
+      return false;
+    },
+    // A closing run put back closes nothing: an opener it closed opens nothing.
+    unpair: (run) => {
+      if (run.side !== `close`) return;
+      const found = openers(run.list);
+      for (let index = run.from; index < run.to; index++) {
+        const opener = found.get(index);
+        if (opener !== undefined) run.list[opener]!.end = -1;
       }
     }
-    return false;
   };
 };
 
 // Puts each run that paired with nothing back into its link, in one pass over the tokens: the tokens it was read into go, and every delimiter's token index follows the token it pointed at. A delimiter of a run put back points at the token before it and has no marker, so no rule's post-processing reads it.
 const restoreRuns = (state: StateInline, runs: EdgeRun[]): void => {
-  const paired = pairing();
+  const { paired, unpair } = pairing();
   const gone = new Set<Token>();
   const blocks: EdgeRun[] = [];
   for (const run of runs) {
     if (paired(run)) continue;
+    unpair(run);
     run.text.content = run.content;
     run.open.attrSet(`href`, normalizeUri(run.href));
     for (const token of run.drop) gone.add(token);
