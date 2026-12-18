@@ -8,6 +8,7 @@ import rehypeStringify from "rehype-stringify";
 import { markdownToHtml } from "satteri";
 import { scanTags, type TagsOptions } from "../../packages/core/src";
 import { tags } from "../../packages/mdit-tags/src";
+import { gfm } from "../../packages/mdit-gfm/src";
 import { remarkTags } from "../../packages/remd-tags/src";
 import { satteriTags } from "../../packages/sat-tags/src";
 import { normalizeHtml } from "../utils/index.js";
@@ -181,10 +182,14 @@ describe("tags: a URL without GFM", () => {
   );
 });
 
-// markdown-it has no footnotes, so this is remark and Sätteri with GFM on. A footnote reference is a link to its note, and its label is never read; the note's own text is.
+// Each engine with GFM on (mdit-gfm in markdown-it). A footnote reference is a link to its note, and its label is never read; the note's own text is.
 describe("tags: a footnote reference is never read", () => {
   const input = `Text[^#x] #tag\n\n[^#x]: The note #in`;
   const footnotes = [
+    [
+      `markdown-it`,
+      (source: string) => new MarkdownIt().use(gfm).use(tags).render(source)
+    ],
     [
       `remark`,
       (source: string) =>

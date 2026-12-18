@@ -57,7 +57,7 @@ describe("sup/sat", () => {
     }
   );
 
-  // markdown-it has no footnotes of its own, so these cases are shared with remark only: a footnote reference is not a superscript delimiter, and superscripts sit beside and around one.
+  // Footnotes are GFM's (mdit-gfm in markdown-it): a footnote reference is not a superscript delimiter, and superscripts sit beside and around one.
   it.each(footnoteCases)(
     "sup (sätteri) footnotes: $name",
     ({ input, expected }) => {

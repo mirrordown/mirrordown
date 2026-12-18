@@ -388,15 +388,15 @@ describe("block-ids with mark, kbd, abbr and sup", () => {
   });
 });
 
-// markdown-it has no footnotes: a GFM footnote is remark's and Sätteri's, so these compare those two presets.
+// GFM footnotes are in every preset (mdit-gfm in markdown-it's).
 describe("block-ids with GFM footnotes", () => {
   const render = renderAll([`blockIds`]);
 
   it("names a footnote definition's paragraph and the paragraph that references it", () => {
-    const [, remark, satteri] = render("text[^1] ^fn\n\n[^1]: note ^blk");
-    expect(remark).toBe(
-      '<p id="^fn">text<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup></p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2><ol><li id="user-content-fn-1"><p id="^blk">note <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li></ol></section>'
+    expect(render("text[^1] ^fn\n\n[^1]: note ^blk")).toStrictEqual(
+      three(
+        '<p id="^fn">text<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup></p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2><ol><li id="user-content-fn-1"><p id="^blk">note <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li></ol></section>'
+      )
     );
-    expect(satteri).toBe(remark);
   });
 });
