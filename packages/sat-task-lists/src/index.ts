@@ -156,9 +156,18 @@ export const satteriTaskLists = (
               }
             }
           };
+          // The box and the space after it stand where the box was written, so recognition by lines (caption, steps, tabs) still finds the paragraph's first line.
+          const boxAt = start
+            ? {
+                position: {
+                  start,
+                  end: startAfterBox(start, value, box.length, source)
+                }
+              }
+            : {};
           ctx.replaceNode(head, [
-            checkbox,
-            { type: `text`, value: ` ` },
+            { ...checkbox, ...boxAt },
+            { type: `text`, value: ` `, ...boxAt },
             ...text
           ]);
           ctx.setField(item, `data`, {

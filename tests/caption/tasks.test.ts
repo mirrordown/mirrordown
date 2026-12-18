@@ -34,6 +34,14 @@ describe.each(engines)("caption in a task item (%s)", (_engine, make) => {
     expect(render(input)).toBe(expected);
   });
 
+  it("captions a list of tasks in a tab's panel, also with a box GFM does not read", () => {
+    for (const box of [`[x]`, `[?]`]) {
+      expect(render(`% A\n> - ${box} Task\n> ~: cap`)).toContain(
+        `<section class="markdown-tabs-panel" aria-label="A">${FIGURE}<ul class="contains-task-list">`
+      );
+    }
+  });
+
   it("keeps the box in the item when the caption is the whole list's", () => {
     expect(render(`- [ ] Task\n~: cap`)).toBe(
       `${FIGURE}<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" disabled> Task</li></ul><figcaption>cap</figcaption></figure>`
