@@ -98,6 +98,8 @@ interface InlineContext {
   text: InlineRule;
   scanner: Scanner;
   runs: EdgeRun[];
+  /** The last run of text the text rule read, `[from, to)` while the text ended at `max`: it reads to the same place from anywhere inside it, so a long run with many URLs in it is read once, not once for each. */
+  textRun: { from: number; to: number; max: number };
 }
 
 // Restores the inline state to what it was before a run was offered, so the link can be pushed whole.
@@ -351,7 +353,8 @@ export const autolinks = (md: MarkdownIt): void => {
         brackets: 0,
         text: textRule(state.md),
         scanner: new Scanner(state.src, state.posMax),
-        runs: []
+        runs: [],
+        textRun: { from: 0, to: 0, max: -1 }
       };
       contexts.set(state, found);
     }
@@ -463,9 +466,14 @@ export const autolinks = (md: MarkdownIt): void => {
     const start = state.pos;
     // Where the text rule would stop reading from `from`, as it stands on this instance.
     const runEnd = (from: number): number => {
+      const known = found.textRun;
+      if (known.max === state.posMax && from >= known.from && from < known.to) {
+        return known.to;
+      }
       state.pos = from;
       const end = found.text(state, true) ? state.pos : from;
       state.pos = start;
+      found.textRun = { from, to: end, max: state.posMax };
       return end;
     };
     // The rule is tried where the text rule would start, so it looks through the run of text that rule would take for a place a link starts. A character no rule reads is a run of its own, and a backslash before a character it does not escape is a backslash that markdown-it's escape rule would take with that character.
