@@ -24,7 +24,7 @@ In short:
 <!-- benchmarks:summary:start -->
 
 |  | markdown-it | remark | Sätteri |
-| --- | ---: | ---: | ---: |
+| --- | --- | --- | --- |
 | Engine alone, GFM, ms | 17.5 (5.3×) | 253 (77×) | 3.29 (1.0×) |
 | Whole preset, ms | 49.9 (1.0×) | 656 (13×) | 399 (8.0×) |
 | Whole preset ÷ engine alone | 2.9× | 2.6× | 121× |

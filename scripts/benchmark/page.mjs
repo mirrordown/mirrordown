@@ -168,7 +168,8 @@ const blocks = {
           `mdast and hast, through visitors`
         ]
       ],
-      engineAlign
+      // Left: this table mixes words with numbers.
+      engineHead(``).map(() => `l`)
     );
   },
   alone: (r) =>
