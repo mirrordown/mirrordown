@@ -71,6 +71,10 @@ Default to surfacing uncertainty, not hiding it.
 
 Do not hard-wrap lines in markdown-format text: markdown files, code comments, and commit/PR messages. Write each paragraph as a single soft-wrapped line and let the editor wrap it. Hard line breaks belong only where they are semantic (list items, headings, code blocks).
 
+# Benchmarks
+
+The Benchmarks page (`docs/public/guide/introduction/benchmarks.md`) shows tables generated from `docs/src/data/benchmarks.json`. Re-run the benchmark when a plugin set is added to or removed from the presets, when an engine's version is raised (markdown-it, the remark packages, Sätteri), and when a change is meant to affect speed: build the packages, then `node scripts/benchmark.mjs`, and commit the results file and the page together. The numbers come from one machine, so the whole file is replaced in one run: never edit it by hand, and never merge two (after a conflict, re-run on the merged branch). `--quick` is for trying a change, not for committing; `--tables` regenerates the page from the committed file without measuring. `tests/benchmarks/` fails when the page is out of date.
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web
