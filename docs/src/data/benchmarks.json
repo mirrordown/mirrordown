@@ -1,0 +1,1190 @@
+{
+  "date": "2026-12-18",
+  "command": "node scripts/benchmark.mjs",
+  "quick": false,
+  "rounds": 3,
+  "passes": {
+    "min": 3,
+    "max": 90
+  },
+  "minutes": 8.109,
+  "machine": {
+    "cpu": "AMD Ryzen Threadripper 3970X 32-Core Processor",
+    "cores": 64,
+    "memoryGB": 128,
+    "os": "Windows 10 Pro 10.0.19045",
+    "platform": "win32-x64",
+    "node": "v26.12.1"
+  },
+  "input": {
+    "pages": 33,
+    "bytes": 279300
+  },
+  "versions": {
+    "markdown-it": {
+      "markdown-it": "14.2.0"
+    },
+    "remark": {
+      "unified": "11.0.5",
+      "remark-parse": "11.0.0",
+      "remark-gfm": "4.0.1",
+      "remark-rehype": "11.1.2",
+      "rehype-stringify": "10.0.1"
+    },
+    "satteri": {
+      "satteri": "0.11.7"
+    }
+  },
+  "mirrordown": {
+    "@mirrordown/preset-markdown-it": "0.6.0",
+    "@mirrordown/mdit-abbr": "0.1.4",
+    "@mirrordown/mdit-attrs": "0.2.4",
+    "@mirrordown/core": "0.3.0",
+    "@mirrordown/mdit-autolink-headings": "0.1.2",
+    "@mirrordown/mdit-block-ids": "0.1.0",
+    "@mirrordown/mdit-caption": "0.1.2",
+    "@mirrordown/mdit-cjk-breaks": "0.0.0",
+    "@mirrordown/mdit-cjk-friendly": "0.0.0",
+    "@mirrordown/mdit-copy-code": "0.1.3",
+    "@mirrordown/mdit-definition-list": "0.2.2",
+    "@mirrordown/mdit-del": "0.1.5",
+    "@mirrordown/mdit-file-tree": "0.1.2",
+    "@mirrordown/mdit-github-alerts": "0.3.0",
+    "@mirrordown/mdit-image-size": "0.1.0",
+    "@mirrordown/mdit-ins": "0.1.4",
+    "@mirrordown/mdit-kbd": "0.1.4",
+    "@mirrordown/mdit-lightbox": "0.2.2",
+    "@mirrordown/mdit-mark": "0.2.0",
+    "@mirrordown/mdit-mermaid-pele": "0.1.2",
+    "@mirrordown/mdit-prompt": "0.1.2",
+    "@mirrordown/mdit-ruby": "0.1.5",
+    "@mirrordown/mdit-sectionize": "0.1.2",
+    "@mirrordown/mdit-slug": "0.1.1",
+    "@mirrordown/mdit-spoiler": "0.1.2",
+    "@mirrordown/mdit-squeeze-paragraphs": "0.1.2",
+    "@mirrordown/mdit-steps": "0.1.7",
+    "@mirrordown/mdit-sub": "0.2.1",
+    "@mirrordown/mdit-sup": "0.2.1",
+    "@mirrordown/mdit-tab-icons": "0.1.2",
+    "@mirrordown/mdit-tabs": "0.2.3",
+    "@mirrordown/mdit-tags": "0.1.0",
+    "@mirrordown/mdit-task-lists": "0.1.0",
+    "@mirrordown/mdit-unwrap-images": "0.2.0",
+    "@mirrordown/preset-remark": "0.6.0",
+    "@mirrordown/remd-abbr": "0.1.6",
+    "@mirrordown/remd-attrs": "0.2.4",
+    "@mirrordown/remd-autolink-headings": "0.1.2",
+    "@mirrordown/remd-block-ids": "0.1.0",
+    "@mirrordown/remd-caption": "0.1.2",
+    "@mirrordown/remd-cjk-breaks": "0.0.0",
+    "@mirrordown/remd-cjk-friendly": "0.0.0",
+    "@mirrordown/remd-copy-code": "0.1.3",
+    "@mirrordown/remd-definition-list": "0.2.2",
+    "@mirrordown/remd-del": "0.1.6",
+    "@mirrordown/remd-file-tree": "0.1.2",
+    "@mirrordown/remd-github-alerts": "0.3.0",
+    "@mirrordown/remd-image-size": "0.1.0",
+    "@mirrordown/remd-ins": "0.1.6",
+    "@mirrordown/remd-kbd": "0.1.6",
+    "@mirrordown/remd-lightbox": "0.2.2",
+    "@mirrordown/remd-mark": "0.2.0",
+    "@mirrordown/remd-mermaid-pele": "0.1.2",
+    "@mirrordown/remd-prompt": "0.1.2",
+    "@mirrordown/remd-ruby": "0.1.5",
+    "@mirrordown/remd-sectionize": "0.1.3",
+    "@mirrordown/remd-slug": "0.1.2",
+    "@mirrordown/remd-spoiler": "0.1.3",
+    "@mirrordown/remd-squeeze-paragraphs": "0.1.3",
+    "@mirrordown/remd-steps": "0.1.7",
+    "@mirrordown/remd-sub": "0.2.2",
+    "@mirrordown/remd-sup": "0.2.2",
+    "@mirrordown/remd-tab-icons": "0.1.2",
+    "@mirrordown/remd-tabs": "0.2.5",
+    "@mirrordown/remd-tags": "0.1.0",
+    "@mirrordown/remd-task-lists": "0.1.0",
+    "@mirrordown/remd-unwrap-images": "0.2.0",
+    "@mirrordown/preset-satteri": "0.7.0",
+    "@mirrordown/sat-abbr": "0.2.2",
+    "@mirrordown/sat-autolink-headings": "0.2.1",
+    "@mirrordown/sat-block-ids": "0.1.0",
+    "@mirrordown/sat-caption": "0.2.2",
+    "@mirrordown/sat-cjk-breaks": "0.0.0",
+    "@mirrordown/sat-copy-code": "0.2.2",
+    "@mirrordown/sat-del": "0.2.2",
+    "@mirrordown/sat-file-tree": "0.2.2",
+    "@mirrordown/sat-github-alerts": "0.3.0",
+    "@mirrordown/sat-image-size": "0.1.0",
+    "@mirrordown/sat-ins": "0.2.2",
+    "@mirrordown/sat-kbd": "0.2.2",
+    "@mirrordown/sat-lightbox": "0.3.2",
+    "@mirrordown/sat-mark": "0.3.0",
+    "@mirrordown/sat-mermaid-pele": "0.2.2",
+    "@mirrordown/sat-prompt": "0.2.2",
+    "@mirrordown/sat-ruby": "0.2.2",
+    "@mirrordown/sat-sectionize": "0.2.2",
+    "@mirrordown/sat-slug": "0.2.1",
+    "@mirrordown/sat-spoiler": "0.2.2",
+    "@mirrordown/sat-squeeze-paragraphs": "0.2.2",
+    "@mirrordown/sat-steps": "0.2.2",
+    "@mirrordown/sat-tab-icons": "0.2.2",
+    "@mirrordown/sat-tabs": "0.2.2",
+    "@mirrordown/sat-tags": "0.1.0",
+    "@mirrordown/sat-task-lists": "0.1.0",
+    "@mirrordown/sat-unwrap-images": "0.3.0"
+  },
+  "install": {
+    "markdown-it": {
+      "packages": 7,
+      "bytes": 1501693,
+      "native": []
+    },
+    "remark": {
+      "packages": 84,
+      "bytes": 2935527,
+      "native": []
+    },
+    "satteri": {
+      "packages": 7,
+      "bytes": 3919108,
+      "native": [
+        {
+          "package": "@bruits/satteri-win32-x64-msvc",
+          "file": "satteri_napi.win32-x64-msvc.node",
+          "bytes": 3465728
+        }
+      ]
+    }
+  },
+  "synchronous": {
+    "markdown-it": true,
+    "remark": true,
+    "satteri": true
+  },
+  "alone": {
+    "commonmark": {
+      "markdown-it": {
+        "median": 14.4,
+        "best": 13.31,
+        "passes": 90,
+        "spread": 0.004547
+      },
+      "remark": {
+        "median": 157.3,
+        "best": 144.1,
+        "passes": 21,
+        "spread": 0.08885
+      },
+      "satteri": {
+        "median": 3.013,
+        "best": 2.595,
+        "passes": 90,
+        "spread": 0.04508
+      }
+    },
+    "gfm": {
+      "markdown-it": {
+        "median": 17.5,
+        "best": 16.3,
+        "passes": 90,
+        "spread": 0.0745
+      },
+      "remark": {
+        "median": 252.5,
+        "best": 230.2,
+        "passes": 13,
+        "spread": 0.1171
+      },
+      "satteri": {
+        "median": 3.295,
+        "best": 3.109,
+        "passes": 90,
+        "spread": 0.05204
+      }
+    }
+  },
+  "suite": {
+    "none": {
+      "markdown-it": {
+        "median": 17.28,
+        "best": 16.33,
+        "passes": 90,
+        "spread": 0.0453
+      },
+      "remark": {
+        "median": 239.1,
+        "best": 225.6,
+        "passes": 15,
+        "spread": 0.02915
+      },
+      "satteri": {
+        "median": 3.379,
+        "best": 3.139,
+        "passes": 90,
+        "spread": 0.08703
+      }
+    },
+    "all": {
+      "markdown-it": {
+        "median": 49.91,
+        "best": 43.11,
+        "passes": 60,
+        "spread": 0.1474
+      },
+      "remark": {
+        "median": 655.6,
+        "best": 640,
+        "passes": 9,
+        "spread": 0.02845
+      },
+      "satteri": {
+        "median": 398.7,
+        "best": 382.4,
+        "passes": 9,
+        "spread": 0.07847
+      }
+    }
+  },
+  "features": {
+    "abbr": {
+      "markdown-it": {
+        "median": 17.34,
+        "best": 16.66,
+        "passes": 90,
+        "spread": 0.02163,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 236.4,
+        "best": 227.8,
+        "passes": 15,
+        "spread": 0.06268,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 30.32,
+        "best": 25.69,
+        "passes": 90,
+        "spread": 0.1289,
+        "actsAlone": true
+      }
+    },
+    "attrs": {
+      "markdown-it": {
+        "median": 23.15,
+        "best": 22.18,
+        "passes": 90,
+        "spread": 0.03714,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 252.3,
+        "best": 244.7,
+        "passes": 13,
+        "spread": 0.05719,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 4.018,
+        "best": 3.822,
+        "passes": 90,
+        "spread": 0.0188,
+        "actsAlone": true
+      }
+    },
+    "autolinkHeadings": {
+      "markdown-it": {
+        "median": 17.6,
+        "best": 16.36,
+        "passes": 90,
+        "spread": 0.1041,
+        "actsAlone": false
+      },
+      "remark": {
+        "median": 242.8,
+        "best": 237.2,
+        "passes": 14,
+        "spread": 0.04159,
+        "actsAlone": false
+      },
+      "satteri": {
+        "median": 5.007,
+        "best": 4.679,
+        "passes": 90,
+        "spread": 0.01966,
+        "actsAlone": false
+      }
+    },
+    "blockIds": {
+      "markdown-it": {
+        "median": 18.18,
+        "best": 17.19,
+        "passes": 90,
+        "spread": 0.04293,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 226.2,
+        "best": 215,
+        "passes": 15,
+        "spread": 0.02166,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 9.856,
+        "best": 8.917,
+        "passes": 90,
+        "spread": 0.05065,
+        "actsAlone": true
+      }
+    },
+    "caption": {
+      "markdown-it": {
+        "median": 17.98,
+        "best": 16.91,
+        "passes": 90,
+        "spread": 0.05623,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 231.5,
+        "best": 221.7,
+        "passes": 15,
+        "spread": 0.04026,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 9.45,
+        "best": 8.186,
+        "passes": 90,
+        "spread": 0.1351,
+        "actsAlone": true
+      }
+    },
+    "cjkBreaks": {
+      "markdown-it": {
+        "median": 17.7,
+        "best": 16.65,
+        "passes": 90,
+        "spread": 0.07128,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 232.2,
+        "best": 220.8,
+        "passes": 15,
+        "spread": 0.05626,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 28.12,
+        "best": 23.7,
+        "passes": 90,
+        "spread": 0.1276,
+        "actsAlone": true
+      }
+    },
+    "cjkFriendly": {
+      "markdown-it": {
+        "median": 18,
+        "best": 16.7,
+        "passes": 90,
+        "spread": 0.05223,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 226.7,
+        "best": 218.7,
+        "passes": 14,
+        "spread": 0.1418,
+        "actsAlone": true
+      }
+    },
+    "copyCode": {
+      "markdown-it": {
+        "median": 19.96,
+        "best": 18.46,
+        "passes": 90,
+        "spread": 0.0454,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 242.5,
+        "best": 234.7,
+        "passes": 14,
+        "spread": 0.05158,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 17.66,
+        "best": 15.73,
+        "passes": 90,
+        "spread": 0.02142,
+        "actsAlone": true
+      }
+    },
+    "definitionList": {
+      "markdown-it": {
+        "median": 17.27,
+        "best": 16.49,
+        "passes": 90,
+        "spread": 0.04297,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 234.9,
+        "best": 227.4,
+        "passes": 15,
+        "spread": 0.07953,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 3.352,
+        "best": 3.196,
+        "passes": 90,
+        "spread": 0.04425,
+        "actsAlone": true
+      }
+    },
+    "del": {
+      "markdown-it": {
+        "median": 17.5,
+        "best": 16.73,
+        "passes": 90,
+        "spread": 0.04375,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 251.8,
+        "best": 245.2,
+        "passes": 12,
+        "spread": 0.004968,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 6.18,
+        "best": 5.699,
+        "passes": 90,
+        "spread": 0.03661,
+        "actsAlone": true
+      }
+    },
+    "fileTree": {
+      "markdown-it": {
+        "median": 17.86,
+        "best": 16.92,
+        "passes": 90,
+        "spread": 0.03094,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 241.3,
+        "best": 229.9,
+        "passes": 15,
+        "spread": 0.0267,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 10.73,
+        "best": 9.868,
+        "passes": 90,
+        "spread": 0.04058,
+        "actsAlone": true
+      }
+    },
+    "githubAlerts": {
+      "markdown-it": {
+        "median": 17.81,
+        "best": 17.1,
+        "passes": 90,
+        "spread": 0.02438,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 232.6,
+        "best": 226.1,
+        "passes": 15,
+        "spread": 0.039,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 11.71,
+        "best": 10.15,
+        "passes": 90,
+        "spread": 0.06549,
+        "actsAlone": true
+      }
+    },
+    "imageSize": {
+      "markdown-it": {
+        "median": 17.18,
+        "best": 16.52,
+        "passes": 90,
+        "spread": 0.0231,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 232.1,
+        "best": 227.4,
+        "passes": 15,
+        "spread": 0.01481,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 4.117,
+        "best": 3.737,
+        "passes": 90,
+        "spread": 0.08066,
+        "actsAlone": true
+      }
+    },
+    "ins": {
+      "markdown-it": {
+        "median": 17.44,
+        "best": 16.72,
+        "passes": 90,
+        "spread": 0.04352,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 253.2,
+        "best": 244.8,
+        "passes": 13,
+        "spread": 0.04587,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 6.323,
+        "best": 5.74,
+        "passes": 90,
+        "spread": 0.06534,
+        "actsAlone": true
+      }
+    },
+    "kbd": {
+      "markdown-it": {
+        "median": 17.15,
+        "best": 16.47,
+        "passes": 90,
+        "spread": 0.01046,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 264.8,
+        "best": 253.9,
+        "passes": 12,
+        "spread": 0.04699,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 6.702,
+        "best": 6.222,
+        "passes": 90,
+        "spread": 0.1135,
+        "actsAlone": true
+      }
+    },
+    "lightbox": {
+      "markdown-it": {
+        "median": 17.22,
+        "best": 16.62,
+        "passes": 90,
+        "spread": 0.006686,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 250.2,
+        "best": 239.3,
+        "passes": 14,
+        "spread": 0.01577,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 43.7,
+        "best": 34.82,
+        "passes": 72,
+        "spread": 0.03564,
+        "actsAlone": true
+      }
+    },
+    "mark": {
+      "markdown-it": {
+        "median": 17.38,
+        "best": 16.86,
+        "passes": 90,
+        "spread": 0.01026,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 251.2,
+        "best": 243.9,
+        "passes": 13,
+        "spread": 0.03443,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 6.62,
+        "best": 6.026,
+        "passes": 90,
+        "spread": 0.0425,
+        "actsAlone": true
+      }
+    },
+    "mermaidPele": {
+      "markdown-it": {
+        "median": 18.48,
+        "best": 17.53,
+        "passes": 90,
+        "spread": 0.04863,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 237.8,
+        "best": 234.7,
+        "passes": 14,
+        "spread": 0.04386,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 13.15,
+        "best": 11.64,
+        "passes": 90,
+        "spread": 0.09711,
+        "actsAlone": true
+      }
+    },
+    "prompt": {
+      "markdown-it": {
+        "median": 17.86,
+        "best": 17.17,
+        "passes": 90,
+        "spread": 0.02874,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 252.2,
+        "best": 247.1,
+        "passes": 12,
+        "spread": 0.04576,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 7.549,
+        "best": 7.076,
+        "passes": 90,
+        "spread": 0.01735,
+        "actsAlone": true
+      }
+    },
+    "ruby": {
+      "markdown-it": {
+        "median": 17.59,
+        "best": 16.74,
+        "passes": 90,
+        "spread": 0.02941,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 256.2,
+        "best": 243.3,
+        "passes": 12,
+        "spread": 0.02756,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 10.05,
+        "best": 9.186,
+        "passes": 90,
+        "spread": 0.02283,
+        "actsAlone": true
+      }
+    },
+    "sectionize": {
+      "markdown-it": {
+        "median": 17.81,
+        "best": 16.66,
+        "passes": 90,
+        "spread": 0.02815,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 231.9,
+        "best": 220.3,
+        "passes": 15,
+        "spread": 0.05592,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 17.56,
+        "best": 16.04,
+        "passes": 90,
+        "spread": 0.08206,
+        "actsAlone": true
+      }
+    },
+    "slug": {
+      "markdown-it": {
+        "median": 17.76,
+        "best": 16.97,
+        "passes": 90,
+        "spread": 0.03191,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 246.5,
+        "best": 241,
+        "passes": 14,
+        "spread": 0.0601,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 44.1,
+        "best": 35.13,
+        "passes": 72,
+        "spread": 0.0133,
+        "actsAlone": true
+      }
+    },
+    "spoiler": {
+      "markdown-it": {
+        "median": 16.17,
+        "best": 15.22,
+        "passes": 90,
+        "spread": 0.01632,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 249.9,
+        "best": 243.3,
+        "passes": 13,
+        "spread": 0.01417,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 6.375,
+        "best": 5.699,
+        "passes": 90,
+        "spread": 0.007404,
+        "actsAlone": true
+      }
+    },
+    "squeezeParagraphs": {
+      "markdown-it": {
+        "median": 17.43,
+        "best": 16.5,
+        "passes": 90,
+        "spread": 0.0467,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 241.1,
+        "best": 233.7,
+        "passes": 14,
+        "spread": 0.07021,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 11.95,
+        "best": 11.33,
+        "passes": 90,
+        "spread": 0.02451,
+        "actsAlone": true
+      }
+    },
+    "steps": {
+      "markdown-it": {
+        "median": 17.68,
+        "best": 17,
+        "passes": 90,
+        "spread": 0.006107,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 238.9,
+        "best": 230.6,
+        "passes": 15,
+        "spread": 0.02239,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 5.889,
+        "best": 5.438,
+        "passes": 90,
+        "spread": 0.02749,
+        "actsAlone": true
+      }
+    },
+    "sub": {
+      "markdown-it": {
+        "median": 17.48,
+        "best": 16.73,
+        "passes": 90,
+        "spread": 0.02225,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 229.2,
+        "best": 223.7,
+        "passes": 15,
+        "spread": 0.03988,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 3.238,
+        "best": 3.112,
+        "passes": 90,
+        "spread": 0.01856,
+        "actsAlone": true
+      }
+    },
+    "sup": {
+      "markdown-it": {
+        "median": 17.33,
+        "best": 16.65,
+        "passes": 90,
+        "spread": 0.04169,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 235.8,
+        "best": 223.2,
+        "passes": 15,
+        "spread": 0.01955,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 3.274,
+        "best": 3.134,
+        "passes": 90,
+        "spread": 0.03004,
+        "actsAlone": true
+      }
+    },
+    "tabs": {
+      "markdown-it": {
+        "median": 21.93,
+        "best": 21.02,
+        "passes": 90,
+        "spread": 0.01806,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 243.3,
+        "best": 240.3,
+        "passes": 15,
+        "spread": 0.007259,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 60.27,
+        "best": 53.52,
+        "passes": 51,
+        "spread": 0.01582,
+        "actsAlone": true
+      }
+    },
+    "tags": {
+      "markdown-it": {
+        "median": 17.74,
+        "best": 16.97,
+        "passes": 90,
+        "spread": 0.02513,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 229.3,
+        "best": 220.5,
+        "passes": 15,
+        "spread": 0.02278,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 29.81,
+        "best": 24.16,
+        "passes": 90,
+        "spread": 0.08975,
+        "actsAlone": true
+      }
+    },
+    "tabIcons": {
+      "markdown-it": {
+        "median": 17.33,
+        "best": 16.73,
+        "passes": 90,
+        "spread": 0.03486,
+        "actsAlone": false
+      },
+      "remark": {
+        "median": 242.9,
+        "best": 231.6,
+        "passes": 15,
+        "spread": 0.04501,
+        "actsAlone": false
+      },
+      "satteri": {
+        "median": 40.74,
+        "best": 32.35,
+        "passes": 78,
+        "spread": 0.02344,
+        "actsAlone": false
+      }
+    },
+    "taskLists": {
+      "markdown-it": {
+        "median": 17.4,
+        "best": 16.68,
+        "passes": 90,
+        "spread": 0.01233,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 236.3,
+        "best": 228.7,
+        "passes": 15,
+        "spread": 0.03876,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 6.03,
+        "best": 5.591,
+        "passes": 90,
+        "spread": 0.01619,
+        "actsAlone": true
+      }
+    },
+    "unwrapImages": {
+      "markdown-it": {
+        "median": 17.23,
+        "best": 16.65,
+        "passes": 90,
+        "spread": 0.01466,
+        "actsAlone": true
+      },
+      "remark": {
+        "median": 239.5,
+        "best": 234.3,
+        "passes": 15,
+        "spread": 0.03432,
+        "actsAlone": true
+      },
+      "satteri": {
+        "median": 12.19,
+        "best": 11.26,
+        "passes": 90,
+        "spread": 0.03499,
+        "actsAlone": true
+      }
+    }
+  },
+  "scaling": {
+    "Paragraphs": {
+      "2500": {
+        "markdown-it": {
+          "median": 18.92,
+          "best": 16.88,
+          "passes": 90,
+          "spread": 0.03083
+        },
+        "remark": {
+          "median": 392,
+          "best": 373.1,
+          "passes": 9,
+          "spread": 0.04682
+        },
+        "satteri": {
+          "median": 2.521,
+          "best": 2.441,
+          "passes": 90,
+          "spread": 0.01745
+        }
+      },
+      "10000": {
+        "markdown-it": {
+          "median": 94.91,
+          "best": 85.63,
+          "passes": 33,
+          "spread": 0.03303
+        },
+        "remark": {
+          "median": 1745,
+          "best": 1665,
+          "passes": 9,
+          "spread": 0.01936
+        },
+        "satteri": {
+          "median": 11.58,
+          "best": 11.16,
+          "passes": 90,
+          "spread": 0.05141
+        }
+      }
+    },
+    "Items of one list": {
+      "2500": {
+        "markdown-it": {
+          "median": 4.636,
+          "best": 4.388,
+          "passes": 90,
+          "spread": 0.02113
+        },
+        "remark": {
+          "median": 187.1,
+          "best": 176.2,
+          "passes": 18,
+          "spread": 0.01476
+        },
+        "satteri": {
+          "median": 0.8489,
+          "best": 0.8215,
+          "passes": 90,
+          "spread": 0.04223
+        }
+      },
+      "10000": {
+        "markdown-it": {
+          "median": 26.09,
+          "best": 19.48,
+          "passes": 90,
+          "spread": 0.04139
+        },
+        "remark": {
+          "median": 1404,
+          "best": 1339,
+          "passes": 9,
+          "spread": 0.03098
+        },
+        "satteri": {
+          "median": 3.76,
+          "best": 3.635,
+          "passes": 90,
+          "spread": 0.04532
+        }
+      }
+    },
+    "Table rows": {
+      "2500": {
+        "markdown-it": {
+          "median": 5.061,
+          "best": 4.566,
+          "passes": 90,
+          "spread": 0.04932
+        },
+        "remark": {
+          "median": 588.5,
+          "best": 562.5,
+          "passes": 9,
+          "spread": 0.02088
+        },
+        "satteri": {
+          "median": 0.6878,
+          "best": 0.6681,
+          "passes": 90,
+          "spread": 0.01621
+        }
+      },
+      "10000": {
+        "markdown-it": {
+          "median": 36.34,
+          "best": 27.18,
+          "passes": 83,
+          "spread": 0.07309
+        },
+        "remark": {
+          "median": 6687,
+          "best": 6636,
+          "passes": 3,
+          "spread": 0.02746
+        },
+        "satteri": {
+          "median": 3.453,
+          "best": 3.287,
+          "passes": 90,
+          "spread": 0.03512
+        }
+      }
+    },
+    "Emphasis runs in one paragraph": {
+      "2500": {
+        "markdown-it": {
+          "median": 8.562,
+          "best": 7.695,
+          "passes": 90,
+          "spread": 0.08833
+        },
+        "remark": {
+          "median": 209.4,
+          "best": 173.3,
+          "passes": 12,
+          "spread": 0.05202
+        },
+        "satteri": {
+          "median": 0.8733,
+          "best": 0.8453,
+          "passes": 90,
+          "spread": 0.00458
+        }
+      },
+      "10000": {
+        "markdown-it": {
+          "median": 43.68,
+          "best": 39.89,
+          "passes": 69,
+          "spread": 0.03246
+        },
+        "remark": {
+          "median": 2827,
+          "best": 2666,
+          "passes": 7,
+          "spread": 0.1247
+        },
+        "satteri": {
+          "median": 4.533,
+          "best": 4.132,
+          "passes": 90,
+          "spread": 0.02552
+        }
+      }
+    },
+    "Bare URLs": {
+      "2500": {
+        "markdown-it": {
+          "median": 54.92,
+          "best": 52.34,
+          "passes": 55,
+          "spread": 0.01811
+        },
+        "remark": {
+          "median": 253,
+          "best": 239,
+          "passes": 13,
+          "spread": 0.07211
+        },
+        "satteri": {
+          "median": 1.935,
+          "best": 1.837,
+          "passes": 90,
+          "spread": 0.01873
+        }
+      },
+      "10000": {
+        "markdown-it": {
+          "median": 228.9,
+          "best": 221.7,
+          "passes": 15,
+          "spread": 0.01105
+        },
+        "remark": {
+          "median": 1123,
+          "best": 1060,
+          "passes": 9,
+          "spread": 0.04354
+        },
+        "satteri": {
+          "median": 9.055,
+          "best": 8.604,
+          "passes": 90,
+          "spread": 0.01928
+        }
+      }
+    }
+  }
+}
