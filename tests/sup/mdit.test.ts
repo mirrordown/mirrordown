@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
 import { sup } from "../../packages/mdit-sup/src";
+import { gfm } from "../../packages/mdit-gfm/src";
 import { normalizeHtml, parseFixture } from "../utils/index.js";
 
 const dir = import.meta.dirname;
@@ -23,6 +24,11 @@ const crossNodeCases = parseFixture(
   read("expected/sup-cross-node.html")
 );
 
+const footnoteCases = parseFixture(
+  read("fixtures/sup-footnotes-gfm.md"),
+  read("expected/sup-footnotes-gfm.html")
+);
+
 const md = new MarkdownIt().use(sup);
 const mdGfm = new MarkdownIt({
   html: false,
@@ -31,6 +37,7 @@ const mdGfm = new MarkdownIt({
 })
   .enable("table")
   .use(sup);
+const mdFootnotes = new MarkdownIt().use(gfm).use(sup);
 
 describe("sup/mdit", () => {
   it.each(cmCases)("sup (markdown-it): $name", ({ input, expected }) => {
@@ -45,6 +52,14 @@ describe("sup/mdit", () => {
     "sup (markdown-it) cross-node: $name",
     ({ input, expected }) => {
       expect(normalizeHtml(md.render(input))).toBe(expected);
+    }
+  );
+
+  // Footnotes come from mdit-gfm: a footnote reference is not a superscript delimiter, and superscripts sit beside and around one, as in remark and Sätteri.
+  it.each(footnoteCases)(
+    "sup (markdown-it) footnotes: $name",
+    ({ input, expected }) => {
+      expect(normalizeHtml(mdFootnotes.render(input))).toBe(expected);
     }
   );
 

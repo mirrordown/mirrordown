@@ -106,6 +106,17 @@ Hidden</p><p>Also hidden</p>
 <!-- @case: example-35 -->
 <ul><li>[] empty</li><li>[ab] two</li></ul>
 
+<!-- @case: example-36 -->
+<p>Simple<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup> and named<sup><a href="#user-content-fn-note" id="user-content-fnref-note" data-footnote-ref aria-describedby="footnote-label">2</a></sup>.</p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2><ol><li id="user-content-fn-1"><p>The first.
+It spans lines. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li><li id="user-content-fn-note"><p>Named footnotes appear as numbers. <a href="#user-content-fnref-note" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p></li></ol></section>
+
+<!-- @case: example-36-minimal -->
+<p>Simple<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup> and named<sup><a href="#user-content-fn-note" id="user-content-fnref-note" data-footnote-ref aria-describedby="footnote-label">2</a></sup>.</p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2><ol><li id="user-content-fn-1"><p>The first.
+It spans lines. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li><li id="user-content-fn-note"><p>Named footnotes appear as numbers. <a href="#user-content-fnref-note" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p></li></ol></section>
+
+<!-- @case: example-37 -->
+<p>Text<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup>.</p><p>Not part of the note.</p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2><ol><li id="user-content-fn-1"><p>First paragraph.</p><p>Second paragraph. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li></ol></section>
+
 <!-- @case: example-38 -->
 <p>line one
 line two</p>
@@ -118,6 +129,9 @@ line two</p>
 
 <!-- @case: example-41 -->
 <p><mark data-highlight="red">Important</mark></p>
+
+<!-- @case: example-42 -->
+<p><del>Striked out text</del> and <sub>not struck</sub></p>
 
 <!-- @case: example-43 -->
 <p>This is an %%inline%% comment.</p><p><strong>Bold %%hidden%% text</strong></p><h1>Heading %%hidden%%</h1>
@@ -203,3 +217,6 @@ lines]]</p>
 
 <!-- @case: example-69 -->
 <p>Text ^[An <em>inline</em> note.].</p>
+
+<!-- @case: example-70 -->
+<p>See <a href="https://example.com/#fragment">https://example.com/#fragment</a> for more.</p>

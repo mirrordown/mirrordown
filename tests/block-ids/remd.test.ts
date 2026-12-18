@@ -45,7 +45,7 @@ describe("block-ids/remd", () => {
     expect(render(input, true)).toBe(expected);
   });
 
-  // markdown-it has no footnotes, task lists or bare-URL links of its own, so these cases are shared with Sätteri only.
+  // Footnotes, task lists and bare-URL links: markdown-it shares these through mdit-gfm and mdit-task-lists, all but a marker alone after a footnote's definition (see its test).
   it.each(extensionCases)(
     "block-ids (remark) gfm extensions: $name",
     ({ input, expected }) => {

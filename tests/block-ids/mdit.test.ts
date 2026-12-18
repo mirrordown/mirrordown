@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
 import { blockIds } from "../../packages/mdit-block-ids/src";
+import { gfm } from "../../packages/mdit-gfm/src";
+import { taskLists } from "../../packages/mdit-task-lists/src";
 import { normalizeHtml, parseFixture } from "../utils/index.js";
 
 const dir = import.meta.dirname;
@@ -17,7 +19,13 @@ const gfmCases = parseFixture(
   read("expected/block-ids-gfm.html")
 );
 
+const extensionCases = parseFixture(
+  read("fixtures/block-ids-extensions-gfm.md"),
+  read("expected/block-ids-extensions-gfm.html")
+);
+
 const md = new MarkdownIt().use(blockIds);
+const mdGfm = new MarkdownIt().use(gfm).use(taskLists).use(blockIds);
 
 describe("block-ids/mdit", () => {
   it.each(cmCases)("block-ids (markdown-it): $name", ({ input, expected }) => {
@@ -31,6 +39,15 @@ describe("block-ids/mdit", () => {
     }
   );
 
+  // Footnotes, bare URLs and strikethrough come from mdit-gfm, task lists from mdit-task-lists.
+  it.each(extensionCases)(
+    "block-ids (markdown-it) gfm extensions: $name",
+    ({ input, expected }) => {
+      expect(normalizeHtml(mdGfm.render(input))).toBe(expected);
+    }
+  );
+
+  // remark and Sätteri skip a footnote's definition when a marker in its own paragraph looks for the block before it, and name the paragraph before the definition. mdit-block-ids still reads the definition's tokens as that block, and the id is lost with them. Pinned so that the fix is noticed.
   // markdown-it renders an indented code block's attributes on its `<pre>`, and a fence's language class after them; the plugin's renderer wrappers keep both where remark and Sätteri put them. A highlighter that writes its own `<pre>` replaces the renderer's output, and the id with it.
   it("puts a code block's id on its <code>, after a fence's language class", () => {
     expect(normalizeHtml(md.render("para\n\n    code\n\n^a"))).toBe(

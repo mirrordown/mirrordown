@@ -85,16 +85,17 @@ describe("prompt/presets", () => {
     expect(engine()(input)).toBe(html);
   });
 
-  // Footnotes, unlike link definitions, are the page's: remark and Sätteri collect a preview's with the document's, by label. The guide says so and tells authors to give a prompt's footnotes labels of their own; this pins that the two engines at least fail the same way (markdown-it's preset has no footnotes).
-  it("a preview's footnote that reuses a label of the page's points at the page's note, in remark and Sätteri alike", () => {
+  // Footnotes, unlike link definitions, are the page's: every engine collects a preview's with the document's, by label. The guide says so and tells authors to give a prompt's footnotes labels of their own; this pins that the three engines at least fail the same way.
+  it("a preview's footnote that reuses a label of the page's points at the page's note, in every engine alike", () => {
     const [[, remark], [, satteri]] = others;
     const footnotes =
       "Doc[^1]\n\n[^1]: doc note\n\n```prompt open\nP[^1]\n\n[^1]: prompt note\n```";
-    const rendered = remark()(footnotes);
+    const rendered = markdownIt()(footnotes);
     expect(rendered).toContain(
       '<p>P<sup><a href="#user-content-fn-1" id="user-content-fnref-1-2"'
     );
     expect(rendered).not.toContain(`<p>prompt note`);
+    expect(remark()(footnotes)).toBe(rendered);
     expect(satteri()(footnotes)).toBe(rendered);
   });
 });

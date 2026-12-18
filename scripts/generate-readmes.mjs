@@ -38,6 +38,7 @@ const slugs = [
   "definition-list",
   "del",
   "file-tree",
+  "gfm",
   "github-alerts",
   "image-size",
   "ins",

@@ -213,13 +213,7 @@
    "obsidian": [
     "b 1: c"
    ],
-   "ours": {
-    "mdit": [
-     "b [^1]: c"
-    ],
-    "remd": [],
-    "sat": []
-   }
+   "ours": []
   },
   "probe/cross/math-highlight": {
    "markdown": "$a==b$c==\n",

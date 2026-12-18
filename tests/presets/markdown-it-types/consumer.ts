@@ -15,6 +15,7 @@ import { copyCode } from "@mirrordown/mdit-copy-code";
 import { dl } from "@mirrordown/mdit-definition-list";
 import { del } from "@mirrordown/mdit-del";
 import { fileTree } from "@mirrordown/mdit-file-tree";
+import { gfm } from "@mirrordown/mdit-gfm";
 import { githubAlerts } from "@mirrordown/mdit-github-alerts";
 import { imageSize } from "@mirrordown/mdit-image-size";
 import { inlineSvg } from "@mirrordown/mdit-inline-svg";
@@ -56,6 +57,7 @@ export const plugins: string = new MarkdownIt()
   .use(dl)
   .use(del)
   .use(fileTree, {})
+  .use(gfm, { strikethrough: false })
   .use(githubAlerts, { icons: false })
   .use(imageSize)
   .use(inlineSvg, { maxImageSize: 1024 })
