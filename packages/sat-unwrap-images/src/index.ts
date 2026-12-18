@@ -5,6 +5,9 @@ import {
   type PluginFactoryContext
 } from "satteri";
 
+// A character no rule counts as whitespace: JavaScript's `\s` holds every character the rules do (the inter-element whitespace of hast), so a text with one of these is never whitespace to them.
+const VISIBLE = /\S/;
+
 type ElementVisitor = Extract<
   NonNullable<HastVisitorInstance["element"]>,
   { filter: string[] }
@@ -31,6 +34,8 @@ export const satteriUnwrapImages =
       element: {
         filter: [`p`],
         visit(node, ctx) {
+          // A paragraph of images holds no text but whitespace, inside its links and buttons too. Its text is read in one call, which settles nearly every paragraph without building its children; the rule decides the rest.
+          if (VISIBLE.test(ctx.textContent(node))) return;
           const content = unwrapImageParagraph(node);
           if (content) ctx.replaceNode(node, content);
         }
