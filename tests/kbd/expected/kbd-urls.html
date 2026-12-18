@@ -1,0 +1,56 @@
+<!-- @case: a URL in brackets after a key is linked -->
+<p><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a>)</p>
+
+<!-- @case: a protocol URL in brackets after a key -->
+<p><kbd>k</kbd>(<a href="http://a.com/x">http://a.com/x</a>)</p>
+
+<!-- @case: an address in brackets after a key -->
+<p><kbd>k</kbd>(<a href="mailto:a@b.co">a@b.co</a>)</p>
+
+<!-- @case: a URL that ends in equals signs keeps them -->
+<p><kbd>k</kbd>(<a href="https://a.com/?t=YWJj==">https://a.com/?t=YWJj==</a>)</p>
+
+<!-- @case: a shortened href is normalized -->
+<p><kbd>k</kbd>(<a href="http://a.com/%25">http://a.com/%</a>)</p>
+
+<!-- @case: a quote ends the URL and stays escaped -->
+<p><kbd>k</kbd>(<a href="http://www.a.com/%22x">www.a.com/"x</a>')</p>
+
+<!-- @case: a title stays text -->
+<p><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a> "t")</p>
+
+<!-- @case: javascript: is not linked -->
+<p><kbd>k</kbd>(javascript:alert(1))</p>
+
+<!-- @case: a URL after a key and a space -->
+<p><kbd>k</kbd> <a href="http://www.a.com">www.a.com</a></p>
+
+<!-- @case: no key starts inside a bare URL -->
+<p><a href="http://www.a.com/%5B%5Bk">www.a.com/[[k</a>]]</p>
+
+<!-- @case: a URL in a key -->
+<p><kbd>see <a href="http://www.a.com">www.a.com</a></kbd></p>
+
+<!-- @case: an escaped bracket is text before the URL -->
+<p>[[k]](<a href="http://www.a.com">www.a.com</a>)</p>
+
+<!-- @case: no URL is linked in the text of a written link -->
+<p><a href="/y">a <kbd>k</kbd> www.b.com</a></p>
+
+<!-- @case: a reference link after a key stays a link -->
+<p><kbd>k</kbd><a href="www.a.com">r</a></p>
+
+<!-- @case: in a heading -->
+<h1><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a>)</h1>
+
+<!-- @case: in a blockquote -->
+<blockquote><p><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a>)</p></blockquote>
+
+<!-- @case: in a list item -->
+<ul><li><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a>)</li></ul>
+
+<!-- @case: in a table cell -->
+<table><thead><tr><th>h</th></tr></thead><tbody><tr><td><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a>)</td></tr></tbody></table>
+
+<!-- @case: in a code span it is code -->
+<p><code>[[k]](www.a.com)</code></p>

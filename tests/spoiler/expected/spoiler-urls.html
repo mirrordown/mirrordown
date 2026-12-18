@@ -1,0 +1,81 @@
+<!-- @case: a closing run ends a www URL -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a></span></label></p>
+
+<!-- @case: a closing run ends a protocol URL -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="https://a.com/x">https://a.com/x</a></span></label></p>
+
+<!-- @case: the URL alone in the span -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content"><a href="http://www.a.com">www.a.com</a></span></label></p>
+
+<!-- @case: the URL at the start of the document, text after -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content"><a href="http://www.a.com">www.a.com</a></span></label> and more</p>
+
+<!-- @case: the URL in a span after a letter -->
+<p>x<label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content"><a href="http://www.a.com">www.a.com</a></span></label></p>
+
+<!-- @case: what GFM lets trail the shorter URL is text in the span -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a>.</span></label></p>
+
+<!-- @case: a quote ends the URL and stays escaped -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com/%22x">www.a.com/"x</a>'</span></label></p>
+
+<!-- @case: a shortened href is normalized -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://a.com/%25">http://a.com/%</a></span></label></p>
+
+<!-- @case: a run that closes nothing stays in the URL -->
+<p>see <a href="https://a.com/?t=YWJj%7C%7C">https://a.com/?t=YWJj||</a></p>
+
+<!-- @case: a span closed earlier leaves the run to the URL -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">a</span></label> see <a href="http://www.a.com%7C%7C">www.a.com||</a></p>
+
+<!-- @case: a run inside the URL is the URL's -->
+<p>||see <a href="http://www.a.com/a%7C%7Cb">www.a.com/a||b</a></p>
+
+<!-- @case: a run with URL text after it is the URL's -->
+<p>||see <a href="http://www.a.com%7C%7Cx">www.a.com||x</a></p>
+
+<!-- @case: only the first URL's run closes the span -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a></span></label> and <a href="http://b.com%7C%7C">http://b.com||</a></p>
+
+<!-- @case: two spans close two runs -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content"><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a></span></label></span></label></p>
+
+<!-- @case: no span starts inside a bare URL -->
+<p>see <a href="http://www.a.com/%7C%7Cx%7C%7C">www.a.com/||x||</a> now</p>
+
+<!-- @case: a link the author wrote takes spans in its text -->
+<p><a href="www.a.com"><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">a</span></label></a></p>
+
+<!-- @case: no URL is linked in the text of a written link -->
+<p><a href="/x"><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see www.a.com</span></label></a></p>
+
+<!-- @case: angle brackets keep the run in the URL -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="https://a.com/?t=YWJj%7C%7C">https://a.com/?t=YWJj||</a></span></label></p>
+
+<!-- @case: a backslash before the run is the URL's, not an escape -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com%5C">www.a.com\</a></span></label></p>
+
+<!-- @case: a character reference is not a run -->
+<p>||see <a href="http://www.a.com&amp;#61;&amp;#61">www.a.com&amp;#61;&amp;#61</a>;</p>
+
+<!-- @case: javascript: is not linked -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see javascript:alert(1)</span></label></p>
+
+<!-- @case: an address in the span -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="mailto:a@b.co">a@b.co</a></span></label></p>
+
+<!-- @case: the span ends a line -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a></span></label>
+next</p>
+
+<!-- @case: in a heading -->
+<h1><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a></span></label></h1>
+
+<!-- @case: in a blockquote -->
+<blockquote><p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a></span></label></p></blockquote>
+
+<!-- @case: in a list item -->
+<ul><li><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://www.a.com">www.a.com</a></span></label></li></ul>
+
+<!-- @case: in a code span the run is code -->
+<p><code>||see www.a.com||</code></p>

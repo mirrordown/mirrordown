@@ -99,3 +99,9 @@
 
 <!-- @case: a run between spaces neither opens nor closes -->
 <p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">a ||| b</span></label></p>
+
+<!-- @case: without GFM: a bare URL in the span stays text -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see www.a.com</span></label></p>
+
+<!-- @case: without GFM: an angle-bracket URL in the span stays a link -->
+<p><label class="markdown-spoiler"><input type="checkbox" class="markdown-spoiler-toggle" aria-label="spoiler"><span class="markdown-spoiler-content">see <a href="http://a.com">http://a.com</a></span></label></p>

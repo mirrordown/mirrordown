@@ -126,3 +126,11 @@ foo ||bar
 <!-- @case: a run between spaces neither opens nor closes -->
 
 ||a ||| b||
+
+<!-- @case: without GFM: a bare URL in the span stays text -->
+
+||see www.a.com||
+
+<!-- @case: without GFM: an angle-bracket URL in the span stays a link -->
+
+||see <http://a.com>||

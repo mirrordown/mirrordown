@@ -99,3 +99,11 @@ b]]
 <!-- @case: an extra opening bracket stays outside the key -->
 
 [[[a]]
+
+<!-- @case: without GFM: a URL in brackets after a key stays text -->
+
+[[k]](www.a.com)
+
+<!-- @case: without GFM: an angle-bracket URL after a key -->
+
+[[k]] <http://a.com>

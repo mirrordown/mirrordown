@@ -261,3 +261,9 @@ text</mark></p>
 
 <!-- @case: label: nested highlights each take their own variant -->
 <p><mark data-highlight="bug">🐛a <mark data-highlight="warning">⚠️b</mark> c</mark></p>
+
+<!-- @case: without GFM: a bare URL in the span stays text -->
+<p><mark>see www.a.com</mark></p>
+
+<!-- @case: without GFM: an angle-bracket URL in the span stays a link -->
+<p><mark>see <a href="http://a.com">http://a.com</a></mark></p>

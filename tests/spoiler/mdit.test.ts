@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
+import { gfm } from "../../packages/mdit-gfm/src";
 import { spoiler } from "../../packages/mdit-spoiler/src";
 import { normalizeHtml, parseFixture } from "../utils/index.js";
 
@@ -66,5 +67,19 @@ describe("spoiler/mdit: the replaced text rule stops where markdown-it's own doe
   it("stops at a pipe, which the built-in rule runs through", () => {
     expect(stops(new MarkdownIt(), "a|b")).toEqual([]);
     expect(stops(new MarkdownIt().use(spoiler), "a|b")).toEqual([1]);
+  });
+});
+
+// GFM reads a bare URL greedily, so a span's closing run written right after a URL would be the URL's and the span would never close. A run that closes a span opened before the URL ends the URL instead, no span opens inside a URL's text, and text the span cuts is read for URLs again, so an author gets the same span and the same link in the three engines.
+const urlCases = parseFixture(
+  read("fixtures/spoiler-urls.md"),
+  read("expected/spoiler-urls.html")
+);
+
+const withUrls = new MarkdownIt().use(gfm).use(spoiler);
+
+describe("spoiler/mdit beside a bare URL", () => {
+  it.each(urlCases)("$name", ({ input, expected }) => {
+    expect(normalizeHtml(withUrls.render(input))).toBe(expected);
   });
 });
