@@ -208,6 +208,8 @@ function emitTabsTokens(
   emitFrames(state, frames, 0, tabsClass, startLine, endLine);
 }
 
+const FOOTNOTE_REF = `gfm_footnote_ref`;
+
 /** markdown-it plugin for tabbed content blocks. */
 export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
   const { containerClass = "markdown-tabs" } = options;
@@ -226,7 +228,12 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
   ): string =>
     stripAttrs(
       md.renderer
-        .renderInline(label?.children ?? [], md.options, env)
+        // A footnote reference (mdit-gfm's token) renders its number, which is no text of the label: remark and Sätteri have a node without text there.
+        .renderInline(
+          (label?.children ?? []).filter(({ type }) => type !== FOOTNOTE_REF),
+          md.options,
+          env
+        )
         .replaceAll(/<[^>]+>/g, "")
         .replaceAll("&quot;", '"')
         .replaceAll("&lt;", "<")
