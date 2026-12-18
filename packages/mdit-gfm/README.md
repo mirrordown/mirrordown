@@ -62,6 +62,8 @@ Visit www.example.com, read https://example.com/docs, or write to contact@exampl
 
 GFM decides where a URL ends: punctuation at its end (`.`, `,`, `:`, `;`, `!`, `?`, quotes, `*`, `_`, `~`) is not part of it, a `)` is only if it closes a `(` in the URL, and `<` ends it. A URL is not linked after a letter or a digit, inside a link, or in code.
 
+The span plugins end a URL sooner. A run of `==`, `++`, `--` or `||` at a URL's end that closes a [highlight](/guide/plugins/mark), [insertion](/guide/plugins/ins), [deletion](/guide/plugins/del) or [spoiler](/guide/plugins/spoiler) opened before the URL is not part of it (`==see www.a.com==`), and a `++` or `--` before an email address that opens a span that closes is not part of the address (`++a@b.co++`). What GFM lets trail a URL is then taken off the shorter one (`==see www.a.com.==` links `www.a.com`). No span opens inside a URL; a URL in `<…>` keeps every character.
+
 ### Strikethrough
 
 Two tildes on each side strike text through, as `<del>`.
@@ -79,10 +81,6 @@ remark-gfm and Sätteri do not always agree with each other. Where they differ, 
 - **A footnote reference inside a link's text.** `[a[^1]](/x)` is no link in markdown-it and Sätteri; remark makes a link that holds the reference's link, which a browser cannot nest.
 - **A footnote's definition directly inside another.** A line indented four columns after it belongs to the outer note in markdown-it and Sätteri, which read GFM's rule, and to the inner note in remark.
 - **A single tilde.** `~a~` is text in markdown-it, and in remark with the presets' `singleTilde: false`; Sätteri's `gfm` feature strikes it through unless its `subscript` feature is on, which reads it as a subscript.
-
-Where both of them do the same thing that markdown-it does not:
-
-- **A span inside a bare URL.** In remark and Sätteri, the `==`, `++`, `--` and `||` spans form inside a bare URL's text (`www.a.com/==x==` shows a highlight in the link); in markdown-it the URL is one piece of text.
 
 ## Configuration
 
