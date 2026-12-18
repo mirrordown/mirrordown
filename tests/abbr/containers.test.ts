@@ -43,6 +43,15 @@ describe.each(engines)(
       );
     });
 
+    // The definition line ends the paragraph in markdown-it, so what follows it is read as it is after a blank line: a block id standing alone names the paragraph before it, an attribute block standing alone after a paragraph names nothing.
+    it("reads a block id or an attribute block after a definition line as after a blank line", () => {
+      expect(render(`a\n*[L]: r\n^d`)).toBe(`<p id="^d">a</p>`);
+      expect(render(`> a\n> *[L]: r\n> ^d`)).toBe(
+        `<blockquote id="^d"><p>a</p></blockquote>`
+      );
+      expect(render(`a\n*[L]: r\n{.k}`)).toBe(`<p>a</p>`);
+    });
+
     it("reads no definition after a task box, and reads one on the item's next line", () => {
       expect(render(`- [x] *[L]: r\n\nL`)).toBe(
         `<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> *[L]: r</li></ul><p>L</p>`
@@ -72,5 +81,20 @@ describe("abbr: a title that is only an attribute block or a block id (engines d
     expect(mdit(input)).toBe(lineBased);
     expect(remd(input)).toBe(taken);
     expect(sat(input)).toBe(taken);
+  });
+});
+
+// KNOWN DIFFERENCE, pinned so it can't drift unnoticed, not a contract. An attribute block or a block id on the line before a definition line: markdown-it reads the definition first, so the block stands alone in its paragraph and names nothing at the start of the document. Sätteri's parser reads attribute blocks before any plugin runs, and the attrs and block-ids plugins of remark and Sätteri run before abbr in the presets, so there the block is text of a longer paragraph.
+describe("abbr: a block on the line before a definition (engines differ)", () => {
+  const [[, mditMake], [, remdMake], [, satMake]] = engines;
+  const mdit = mditMake(options);
+  const remd = remdMake(options);
+  const sat = satMake(options);
+
+  it.each([`{.k}\n*[L]: r`, `^d\n*[L]: r`])("%j", (input) => {
+    const text = `<p>${input.split(`\n`)[0]}</p>`;
+    expect(mdit(input)).toBe(``);
+    expect(remd(input)).toBe(text);
+    expect(sat(input)).toBe(text);
   });
 });

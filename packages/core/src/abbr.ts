@@ -1,5 +1,6 @@
 // Abbreviation rules shared by the remark and Sätteri plugins: which paragraphs define abbreviations, and how a text value splits around the defined terms.
 
+import { trailingMarker } from "./block-ids.js";
 import { startsBlock } from "./line-containers.js";
 
 type Definitions = Array<[term: string, title: string]>;
@@ -165,7 +166,7 @@ export interface DefinitionCut<N> {
   definitions: Definitions;
   /** The inline content of the paragraphs left around the definition lines, none of them empty. */
   parts: N[][];
-  /** Whether the last part ends the paragraph, with no definition line after it: what an attribute block at the paragraph's end gave it is then the last part's. */
+  /** Whether what the paragraph's end gave it is the last part's: the part ends the paragraph, with no definition line after it, or only a block identifier (`^id`) follows the last definition line, which markdown-it, where the definition ends the paragraph, reads as a marker standing alone after the part. */
   keepsEnd: boolean;
 }
 
@@ -259,9 +260,11 @@ export const cutDefinitionLines = <N extends LineNode>(
   const read = new Set<number>();
   // Whether a definition line was cut since the last node kept, so the next one starts a new part.
   let cutSince = false;
+  let lastCut = start.line;
   // `value` is the line as the parser left it, when one text node holds all of it: the terms smart punctuation rewrote are read from it.
   const readLine = (line: number, value?: string): void => {
     cutSince = true;
+    lastCut = Math.max(lastCut, line);
     if (read.has(line)) return;
     read.add(line);
     definitions.push(
@@ -364,9 +367,16 @@ export const cutDefinitionLines = <N extends LineNode>(
       );
     }
   }
+  // Read once the lines are cut: see `keepsEnd`.
+  const keepsEnd = (): boolean =>
+    !cutSince ||
+    (lastCut < end.line &&
+      lineSources
+        .slice(lastCut + 1 - start.line)
+        .every((line) => trailingMarker(line.trim(), true)?.start === 0));
   return {
     definitions,
     parts: parts.filter((part) => part.length > 0),
-    keepsEnd: !cutSince
+    keepsEnd: keepsEnd()
   };
 };
