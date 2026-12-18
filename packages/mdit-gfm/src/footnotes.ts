@@ -140,12 +140,20 @@ const definition: RuleBlock = (state, startLine, endLine, silent) => {
   const oldBMark = state.bMarks[startLine]!;
   const oldTShift = state.tShift[startLine]!;
   const oldSCount = state.sCount[startLine]!;
+  const oldBsCount = state.bsCount[startLine]!;
+  // The column the content starts at, which a tab after a marker in it (`[^a]: -\tcode`) is measured from.
+  let column = oldBsCount;
+  for (let pos = oldBMark; pos < contentStart; pos++) {
+    column += src.charCodeAt(pos) === 0x09 ? 4 - (column % 4) : 1;
+  }
   const oldParentType = state.parentType;
   // The content goes on with lines indented four columns past the definition's container, or lazily, as a list item's does.
   state.blkIndent += 4;
   state.bMarks[startLine] = contentStart;
   state.tShift[startLine] = 0;
   state.sCount[startLine] = state.blkIndent;
+  // The line counts as indented `blkIndent` columns, wherever its content starts. The rules that read a marker on it add `bsCount` to that to find a tab's stop, so it holds what is left of the real column.
+  state.bsCount[startLine] = (((column - state.blkIndent) % 4) + 4) % 4;
   state.parentType = `footnote`;
 
   state.md.block.tokenize(state, startLine, endLine);
@@ -155,6 +163,7 @@ const definition: RuleBlock = (state, startLine, endLine, silent) => {
   state.bMarks[startLine] = oldBMark;
   state.tShift[startLine] = oldTShift;
   state.sCount[startLine] = oldSCount;
+  state.bsCount[startLine] = oldBsCount;
 
   open.map[1] = state.line;
   const close = state.push(CLOSE, ``, -1);
