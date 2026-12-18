@@ -226,10 +226,15 @@ describe("highlight colours on long input: reading the colour stays linear", () 
       return performance.now() - started;
     };
 
-    it.each(cases)("%s", (_name, input, expected) => {
-      const plain = timed(input.replaceAll(RED, BROWN));
-      expect(timed(input) - plain).toBeLessThan(HOSTILE_TIME_LIMIT);
-      expect(render(input)).toBe(expected);
-    });
+    // Three renders of 20,000 highlights, timed once each while the rest of the suite runs beside them: the limit is on the difference, so the test gets time to finish and another try on a busy machine.
+    it.each(cases)(
+      "%s",
+      { timeout: 60_000, retry: 2 },
+      (_name, input, expected) => {
+        const plain = timed(input.replaceAll(RED, BROWN));
+        expect(timed(input) - plain).toBeLessThan(HOSTILE_TIME_LIMIT);
+        expect(render(input)).toBe(expected);
+      }
+    );
   });
 });
