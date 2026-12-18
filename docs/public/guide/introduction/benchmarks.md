@@ -25,9 +25,9 @@ In short:
 
 |  | markdown-it | remark | Sätteri |
 | --- | --- | --- | --- |
-| Engine alone, GFM, ms | 17.5 (5.3×) | 253 (77×) | 3.29 (1.0×) |
-| Whole preset, ms | 49.9 (1.0×) | 656 (13×) | 399 (8.0×) |
-| Whole preset ÷ engine alone | 2.9× | 2.6× | 121× |
+| Engine alone, GFM, ms | 17.8 (5.4×) | 239 (73×) | 3.28 (1.0×) |
+| Whole preset, ms | 47.6 (1.0×) | 672 (14×) | 389 (8.2×) |
+| Whole preset ÷ engine alone | 2.7× | 2.8× | 119× |
 | Installed size, engine alone | 1.5 MB | 2.9 MB | 3.9 MB |
 | Native binary | No, JavaScript only | No, JavaScript only | Yes, 3.5 MB on win32-x64 |
 | Returns HTML synchronously | Yes | Yes | Yes |
@@ -54,8 +54,8 @@ The ratio is how many times the fastest engine in the row each one is.
 
 | Guide pages | markdown-it | remark | Sätteri |
 | --- | ---: | ---: | ---: |
-| CommonMark | 14.4 (4.8×) | 157 (52×) | 3.01 (1.0×) |
-| GFM | 17.5 (5.3×) | 253 (77×) | 3.29 (1.0×) |
+| CommonMark | 14.6 (5.2×) | 153 (54×) | 2.83 (1.0×) |
+| GFM | 17.8 (5.4×) | 239 (73×) | 3.28 (1.0×) |
 
 <!-- benchmarks:alone:end -->
 
@@ -69,9 +69,9 @@ The ratio is how many times the same engine alone, with GFM, each row is. "Every
 
 | Guide pages | markdown-it | remark | Sätteri |
 | --- | ---: | ---: | ---: |
-| Engine alone, GFM | 17.5 (1.0×) | 253 (1.0×) | 3.29 (1.0×) |
-| Preset, every feature off | 17.3 (1.0×) | 239 (0.9×) | 3.38 (1.0×) |
-| Whole preset, diagrams off | 49.9 (2.9×) | 656 (2.6×) | 399 (121×) |
+| Engine alone, GFM | 17.8 (1.0×) | 239 (1.0×) | 3.28 (1.0×) |
+| Preset, every feature off | 17.4 (1.0×) | 239 (1.0×) | 3.25 (1.0×) |
+| Whole preset, diagrams off | 47.6 (2.7×) | 672 (2.8×) | 389 (119×) |
 
 <!-- benchmarks:suite:end -->
 
@@ -83,38 +83,38 @@ The preset with every feature off but one. Each cell is the time that feature ad
 
 | Feature | markdown-it | remark | Sätteri |
 | --- | ---: | ---: | ---: |
-| [abbr](/guide/plugins/abbr) | +0.06 (1.0×) | −2.70 (1.0×) | +26.9 (9.0×) |
-| [attrs](/guide/plugins/attrs) | +5.87 (1.3×) | +13.2 (1.1×) | +0.64 (1.2×) |
-| [autolinkHeadings](/guide/plugins/autolink-headings) | +0.32 (1.0×) ¹ | +3.70 (1.0×) ¹ | +1.63 (1.5×) ¹ |
-| [blockIds](/guide/plugins/block-ids) | +0.90 (1.1×) | −12.9 (0.9×) | +6.48 (2.9×) |
-| [caption](/guide/plugins/caption) | +0.70 (1.0×) | −7.60 (1.0×) | +6.07 (2.8×) |
-| [cjkBreaks](/guide/plugins/cjk-breaks) | +0.42 (1.0×) | −6.90 (1.0×) | +24.7 (8.3×) |
-| [cjkFriendly](/guide/plugins/cjk-friendly) | +0.72 (1.0×) | −12.4 (0.9×) | not in the preset |
-| [copyCode](/guide/plugins/copy-code) | +2.68 (1.2×) | +3.40 (1.0×) | +14.3 (5.2×) |
-| [definitionList](/guide/plugins/definition-list) | −0.01 (1.0×) | −4.20 (1.0×) | −0.03 (1.0×) |
-| [del](/guide/plugins/del) | +0.22 (1.0×) | +12.7 (1.1×) | +2.80 (1.8×) |
-| [fileTree](/guide/plugins/file-tree) | +0.58 (1.0×) | +2.20 (1.0×) | +7.35 (3.2×) |
-| [githubAlerts](/guide/plugins/github-alerts) | +0.53 (1.0×) | −6.50 (1.0×) | +8.33 (3.5×) |
-| [imageSize](/guide/plugins/image-size) | −0.10 (1.0×) | −7.00 (1.0×) | +0.74 (1.2×) |
-| [ins](/guide/plugins/ins) | +0.16 (1.0×) | +14.1 (1.1×) | +2.94 (1.9×) |
-| [kbd](/guide/plugins/kbd) | −0.13 (1.0×) | +25.7 (1.1×) | +3.32 (2.0×) |
-| [lightbox](/guide/plugins/lightbox) | −0.06 (1.0×) | +11.1 (1.0×) | +40.3 (13×) |
-| [mark](/guide/plugins/mark) | +0.10 (1.0×) | +12.1 (1.1×) | +3.24 (2.0×) |
-| [mermaidPele](/guide/plugins/mermaid-pele) | +1.20 (1.1×) | −1.30 (1.0×) | +9.77 (3.9×) |
-| [prompt](/guide/plugins/prompt) | +0.58 (1.0×) | +13.1 (1.1×) | +4.17 (2.2×) |
-| [ruby](/guide/plugins/ruby) | +0.31 (1.0×) | +17.1 (1.1×) | +6.67 (3.0×) |
-| [sectionize](/guide/plugins/sectionize) | +0.53 (1.0×) | −7.20 (1.0×) | +14.2 (5.2×) |
-| [slug](/guide/plugins/slug) | +0.48 (1.0×) | +7.40 (1.0×) | +40.7 (13×) |
-| [spoiler](/guide/plugins/spoiler) | −1.11 (0.9×) | +10.8 (1.0×) | +3.00 (1.9×) |
-| [squeezeParagraphs](/guide/plugins/squeeze-paragraphs) | +0.15 (1.0×) | +2.00 (1.0×) | +8.57 (3.5×) |
-| [steps](/guide/plugins/steps) | +0.40 (1.0×) | −0.20 (1.0×) | +2.51 (1.7×) |
-| [sub](/guide/plugins/sub) | +0.20 (1.0×) | −9.90 (1.0×) | −0.14 (1.0×) |
-| [sup](/guide/plugins/sup) | +0.05 (1.0×) | −3.30 (1.0×) | −0.10 (1.0×) |
-| [tabs](/guide/plugins/tabs) | +4.65 (1.3×) | +4.20 (1.0×) | +56.9 (18×) |
-| [tags](/guide/plugins/tags) | +0.46 (1.0×) | −9.80 (1.0×) | +26.4 (8.8×) |
-| [tabIcons](/guide/plugins/tab-icons) | +0.05 (1.0×) ¹ | +3.80 (1.0×) ¹ | +37.4 (12×) ¹ |
-| [taskLists](/guide/plugins/task-lists) | +0.12 (1.0×) | −2.80 (1.0×) | +2.65 (1.8×) |
-| [unwrapImages](/guide/plugins/unwrap-images) | −0.05 (1.0×) | +0.40 (1.0×) | +8.81 (3.6×) |
+| [abbr](/guide/plugins/abbr) | +0.15 (1.0×) | +5.10 (1.0×) | +28.3 (9.7×) |
+| [attrs](/guide/plugins/attrs) | +6.11 (1.4×) | +10.3 (1.0×) | +0.66 (1.2×) |
+| [autolinkHeadings](/guide/plugins/autolink-headings) | −0.16 (1.0×) ¹ | −1.00 (1.0×) ¹ | +1.67 (1.5×) ¹ |
+| [blockIds](/guide/plugins/block-ids) | +0.63 (1.0×) | −13.7 (0.9×) | +6.44 (3.0×) |
+| [caption](/guide/plugins/caption) | +0.91 (1.1×) | −11.5 (1.0×) | +5.95 (2.8×) |
+| [cjkBreaks](/guide/plugins/cjk-breaks) | +0.10 (1.0×) | −5.70 (1.0×) | +23.2 (8.2×) |
+| [cjkFriendly](/guide/plugins/cjk-friendly) | +0.28 (1.0×) | −11.3 (1.0×) | not in the preset |
+| [copyCode](/guide/plugins/copy-code) | +2.78 (1.2×) | +4.30 (1.0×) | +14.1 (5.4×) |
+| [definitionList](/guide/plugins/definition-list) | +0.33 (1.0×) | −11.8 (1.0×) | +0.06 (1.0×) |
+| [del](/guide/plugins/del) | +0.36 (1.0×) | +12.1 (1.1×) | +2.95 (1.9×) |
+| [fileTree](/guide/plugins/file-tree) | +0.52 (1.0×) | −0.50 (1.0×) | +7.44 (3.3×) |
+| [githubAlerts](/guide/plugins/github-alerts) | +0.97 (1.1×) | −2.50 (1.0×) | +7.47 (3.3×) |
+| [imageSize](/guide/plugins/image-size) | +0.73 (1.0×) | −4.20 (1.0×) | +0.77 (1.2×) |
+| [ins](/guide/plugins/ins) | +0.19 (1.0×) | +8.20 (1.0×) | +3.02 (1.9×) |
+| [kbd](/guide/plugins/kbd) | −0.10 (1.0×) | +21.1 (1.1×) | +3.38 (2.0×) |
+| [lightbox](/guide/plugins/lightbox) | +0.80 (1.0×) | +12.3 (1.1×) | +40.9 (14×) |
+| [mark](/guide/plugins/mark) | +0.81 (1.0×) | +13.1 (1.1×) | +3.46 (2.1×) |
+| [mermaidPele](/guide/plugins/mermaid-pele) | +1.39 (1.1×) | +0.80 (1.0×) | +9.74 (4.0×) |
+| [prompt](/guide/plugins/prompt) | +0.71 (1.0×) | +8.10 (1.0×) | +4.50 (2.4×) |
+| [ruby](/guide/plugins/ruby) | +0.73 (1.0×) | +13.2 (1.1×) | +6.66 (3.1×) |
+| [sectionize](/guide/plugins/sectionize) | +0.57 (1.0×) | −13.1 (0.9×) | +14.2 (5.4×) |
+| [slug](/guide/plugins/slug) | +0.39 (1.0×) | +13.2 (1.1×) | +40.5 (13×) |
+| [spoiler](/guide/plugins/spoiler) | −1.30 (0.9×) | +12.3 (1.1×) | +3.32 (2.0×) |
+| [squeezeParagraphs](/guide/plugins/squeeze-paragraphs) | +0.35 (1.0×) | +0.60 (1.0×) | +8.77 (3.7×) |
+| [steps](/guide/plugins/steps) | +0.42 (1.0×) | −2.00 (1.0×) | +2.62 (1.8×) |
+| [sub](/guide/plugins/sub) | +0.00 (1.0×) | −13.1 (0.9×) | −0.03 (1.0×) |
+| [sup](/guide/plugins/sup) | −0.31 (1.0×) | −13.3 (0.9×) | −0.00 (1.0×) |
+| [tabs](/guide/plugins/tabs) | +4.22 (1.2×) | +10.6 (1.0×) | +57.8 (19×) |
+| [tags](/guide/plugins/tags) | +0.43 (1.0×) | −9.90 (1.0×) | +26.9 (9.3×) |
+| [tabIcons](/guide/plugins/tab-icons) | −0.46 (1.0×) ¹ | +3.40 (1.0×) ¹ | +37.4 (13×) ¹ |
+| [taskLists](/guide/plugins/task-lists) | −0.30 (1.0×) | −7.70 (1.0×) | +2.80 (1.9×) |
+| [unwrapImages](/guide/plugins/unwrap-images) | −0.28 (1.0×) | −2.30 (1.0×) | +9.11 (3.8×) |
 
 <!-- benchmarks:features:end -->
 
@@ -130,11 +130,11 @@ One shape repeated 2,500 times and then 10,000 times, in one document, with the 
 
 | Shape | markdown-it | remark | Sätteri |
 | --- | ---: | ---: | ---: |
-| Paragraphs | 18.9 → 94.9 (5.0×) | 392 → 1,745 (4.5×) | 2.52 → 11.6 (4.6×) |
-| Items of one list | 4.64 → 26.1 (5.6×) | 187 → 1,404 (7.5×) | 0.85 → 3.76 (4.4×) |
-| Table rows | 5.06 → 36.3 (7.2×) | 589 → 6,687 (11×) | 0.69 → 3.45 (5.0×) |
-| Emphasis runs in one paragraph | 8.56 → 43.7 (5.1×) | 209 → 2,827 (14×) | 0.87 → 4.53 (5.2×) |
-| Bare URLs | 54.9 → 229 (4.2×) | 253 → 1,123 (4.4×) | 1.94 → 9.05 (4.7×) |
+| Paragraphs | 19.0 → 93.8 (4.9×) | 398 → 1,688 (4.2×) | 2.54 → 11.3 (4.5×) |
+| Items of one list | 4.73 → 26.1 (5.5×) | 187 → 1,356 (7.2×) | 0.84 → 3.77 (4.5×) |
+| Table rows | 5.13 → 34.5 (6.7×) | 592 → 6,638 (11×) | 0.70 → 3.50 (5.0×) |
+| Emphasis runs in one paragraph | 8.24 → 43.4 (5.3×) | 189 → 2,827 (15×) | 0.88 → 4.36 (5.0×) |
+| Bare URLs | 55.6 → 229 (4.1×) | 250 → 1,120 (4.5×) | 1.95 → 8.93 (4.6×) |
 
 <!-- benchmarks:scaling:end -->
 
@@ -161,7 +161,7 @@ The packages each engine needs to turn Markdown into HTML, with everything they 
 - Measured on 2026-12-18 with `node scripts/benchmark.mjs`.
 - AMD Ryzen Threadripper 3970X 32-Core Processor, 64 logical cores, 128 GB; Windows 10 Pro 10.0.19045; Node v26.12.1.
 - Input: 33 guide pages, 279 kB in all. Scaling shapes are generated by the script.
-- 3 rounds; each cell is the median of 3 to 90 timed passes. Between rounds, the medians of the engine-alone and whole-preset rows moved by up to 15%.
+- 3 rounds; each cell is the median of 3 to 90 timed passes. Between rounds, the medians of the engine-alone and whole-preset rows moved by up to 9%.
 - markdown-it: markdown-it 14.2.0; preset `@mirrordown/preset-markdown-it` 0.6.0.
 - remark: unified 11.0.5, remark-parse 11.0.0, remark-gfm 4.0.1, remark-rehype 11.1.2, rehype-stringify 10.0.1; preset `@mirrordown/preset-remark` 0.6.0.
 - Sätteri: satteri 0.11.7; preset `@mirrordown/preset-satteri` 0.7.0.
