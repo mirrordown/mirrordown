@@ -83,7 +83,7 @@ describe.each(
       input: `${beside(`a`)}${marker.repeat(20_000)}`
     },
     {
-      name: `javascript: in place of the URL`,
+      name: `a script URL in place of the URL`,
       input:
         key === `kbd`
           ? `${wrap(`k`)}(javascript:alert(1))`

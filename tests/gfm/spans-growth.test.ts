@@ -76,7 +76,7 @@ const cost: [string, (input: string) => number][] = [
       Math.min(
         ...[1, 2, 3].map(() => {
           const file = new VFile(input);
-          const tree = parser.runSync(parser.parse(file), file);
+          const tree = parser.parse(file);
           return timed(() => transform.runSync(tree, file));
         })
       )
