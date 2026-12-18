@@ -23,6 +23,14 @@ export {
   type AlertType,
   type PhrasingLike
 } from "./github-alerts/index.js";
+export {
+  Scanner,
+  literalAt,
+  mayStart,
+  segments,
+  type Literal,
+  type Segment
+} from "./autolink-literals.js";
 export { createDelimitedTransform, type DelimiterMarker } from "./delimited.js";
 export {
   cjkFriendlyEnabled,
