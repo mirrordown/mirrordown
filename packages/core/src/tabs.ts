@@ -30,6 +30,7 @@ import {
   rebuildLazyLines,
   type MarkedLine
 } from "./lazy.js";
+import { startsBlock } from "./line-containers.js";
 
 // ── MDAST node types ──────────────────────────────────────────────────────────
 
@@ -99,8 +100,10 @@ const writtenTabHeader = (
   const header = parseTabHeader(text.value);
   const start = text.position?.start;
   if (!header || !sourceLines || !start) return header;
-  const source = (sourceLines[start.line - 1] ?? "").slice(start.column - 1);
-  return SOURCE_HEADER_RE.test(source) ? header : null;
+  const line = sourceLines[start.line - 1] ?? "";
+  // After a task box on its line, as anywhere a block cannot start, it is text, as markdown-it reads it.
+  if (!startsBlock(line.slice(0, start.column - 1))) return null;
+  return SOURCE_HEADER_RE.test(line.slice(start.column - 1)) ? header : null;
 };
 
 // djb2 hash — returns an unsigned 32-bit integer
@@ -1146,7 +1149,7 @@ export const processTabs = (
       sourceLines,
       inner,
       node.type,
-      itemContentColumn(node)
+      itemContentColumn(node, sourceLines)
     );
     for (const child of node.children) walk(child as Container, inner);
   };

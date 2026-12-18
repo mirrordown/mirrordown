@@ -317,17 +317,30 @@ export const INDENTED_BLOCKS: ReadonlySet<string> = new Set([
   `descriptionDetails`
 ]);
 
+// A task box and the whitespace after it, ending the text before an item's first paragraph.
+const TASK_BOX_BEFORE = /\[[^\]\r\n]\][\t ]+$/;
+
 /** The column a list item's content starts at (counted from 0, a tab as one column, as `containersKept` counts), from where its first block is written; `undefined` for any other block, or when that isn't known. */
-export const itemContentColumn = (node: {
-  type?: string;
-  children?: unknown[];
-}): number | undefined => {
+export const itemContentColumn = (
+  node: {
+    type?: string;
+    children?: unknown[];
+  },
+  sourceLines?: readonly string[]
+): number | undefined => {
   if (node.type !== `listItem`) return undefined;
   // The item's first block, in the loose node shape the passes walk.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const first = node.children?.[0] as GroupTreeNode | undefined;
-  const column = first?.position?.start.column;
-  return column === undefined ? undefined : column - 1;
+  const start = first?.position?.start;
+  if (start?.column === undefined) return undefined;
+  // A task item's first paragraph starts after its box, which is written in the item's content: the content starts at the box.
+  const before = (sourceLines?.[start.line - 1] ?? ``).slice(
+    0,
+    start.column - 1
+  );
+  const box = TASK_BOX_BEFORE.exec(before);
+  return box ? box.index : start.column - 1;
 };
 
 // How far a source line is indented past the block it's written in: past its `quotes`-th `>` marker and the space after it, or past the `column` a list item's content starts at, whichever is further in. Negative for a line written outside that item.

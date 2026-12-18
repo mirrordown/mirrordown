@@ -32,6 +32,7 @@ import {
   type SourceLine
 } from "./lazy.js";
 import { isAlertMarkerLine } from "./github-alerts/index.js";
+import { startsBlock } from "./line-containers.js";
 
 // Groups: the @ string (depth), the number, the rest of the line (may be empty or title text)
 const STEP_HEADER_RE = /^(?<hashes>@{1,6})(?<digits>\d+)\. ?(?<rest>.*)/s;
@@ -97,8 +98,10 @@ const writtenHeader = (
   const header = parseHeaderPrefix(text.value);
   const start = text.position?.start;
   if (!header || !sourceLines || !start) return header;
-  const source = (sourceLines[start.line - 1] ?? "").slice(start.column - 1);
-  return SOURCE_HEADER_RE.test(source) ? header : null;
+  const line = sourceLines[start.line - 1] ?? "";
+  // After a task box on its line, as anywhere a block cannot start, it is text, as markdown-it reads it.
+  if (!startsBlock(line.slice(0, start.column - 1))) return null;
+  return SOURCE_HEADER_RE.test(line.slice(start.column - 1)) ? header : null;
 };
 
 // ── Raw step types ────────────────────────────────────────────────────────────
@@ -776,7 +779,7 @@ export const processSteps = (
       sourceLines,
       inner,
       node.type,
-      itemContentColumn(node)
+      itemContentColumn(node, sourceLines)
     );
     for (const child of node.children) walk(child as Container, inner);
   };
