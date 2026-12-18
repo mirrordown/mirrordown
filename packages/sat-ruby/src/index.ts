@@ -127,6 +127,12 @@ const withChildren = (node: MdastTarget, children: MdastTarget[]): Custom =>
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   ({ ...node, children }) as Custom;
 
+const withoutPosition = (node: MdastTarget): MdastTarget => {
+  const copy = { ...node };
+  Reflect.deleteProperty(copy, `position`);
+  return copy;
+};
+
 const custom = (type: string, children: MdastTarget[]): Custom => ({
   type,
   data: { hName: type },
@@ -217,10 +223,12 @@ export const satteriRuby =
           piece(value.length);
           return out;
         }
+        // A link's position is the fragment's, which a plugin that runs later would read as the document's. Without it, a link GFM made of a bare URL is still told as one, by its text, which has none either.
+        const kept = node.type === `link` ? withoutPosition(node) : node;
         return `children` in node && !skip?.has(node.type)
           ? [
               withChildren(
-                node,
+                kept,
                 rebuild(
                   node.children,
                   parsed,
