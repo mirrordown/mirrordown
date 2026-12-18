@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vite-plus/test";
+import { engines } from "../presets/engines.js";
+
+// A task's box is the item's, not the paragraph's: remark draws it from the item and Sätteri from GFM's `checked`, before the item's blocks. When a caption makes the task's paragraph a figure, the box stays before the figure, also where the box is drawn in the paragraph (markdown-it's task-lists, and Sätteri's for the markers GFM does not read).
+const options = {
+  slug: false,
+  autolinkHeadings: false,
+  sectionize: false
+} as const;
+const FIGURE = `<figure class="markdown-caption">`;
+
+describe.each(engines)("caption in a task item (%s)", (_engine, make) => {
+  const render = make(options);
+
+  it.each([
+    [
+      `- [ ] Task\n  ~: cap`,
+      `<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" disabled>${FIGURE}<p>Task</p><figcaption>cap</figcaption></figure></li></ul>`
+    ],
+    [
+      `> - [?] Task\n>   more\n>   ~: cap`,
+      `<blockquote><ul class="contains-task-list"><li class="task-list-item" data-task="?"><input type="checkbox" disabled aria-label="Question">${FIGURE}<p>Task\nmore</p><figcaption>cap</figcaption></figure></li></ul></blockquote>`
+    ],
+    [
+      `- [x] ![a](a.png)\n  ~: cap`,
+      `<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled>${FIGURE}<img src="a.png" alt="a"><figcaption>cap</figcaption></figure></li></ul>`
+    ]
+  ])("keeps the box before the figure: %j", (input, expected) => {
+    expect(render(input)).toBe(expected);
+  });
+
+  it("keeps the box in the item when the caption is the whole list's", () => {
+    expect(render(`- [ ] Task\n~: cap`)).toBe(
+      `${FIGURE}<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" disabled> Task</li></ul><figcaption>cap</figcaption></figure>`
+    );
+  });
+});

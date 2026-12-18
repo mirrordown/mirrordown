@@ -425,6 +425,17 @@ export const caption: PluginSimple = (md) => {
       // The break before the caption ends the paragraph instead.
       if (BREAKS.has(head.at(-1)?.type ?? ``)) head.pop();
       const author = takeAttrs(open);
+      // A task's box (mdit-task-lists puts it at the start of the task's paragraph) stays the item's, before the figure, where remark and Sätteri draw it.
+      const box =
+        segments[0]!.target === open &&
+        head[0]?.type === `task_list_item_checkbox` &&
+        tokens[index - 1]?.type === `list_item_open`
+          ? head.shift()
+          : undefined;
+      if (box && head[0]?.type === `text`) {
+        head[0].content = head[0].content.replace(/^ /, ``);
+        if (head[0].content === ``) head.shift();
+      }
       for (const [i, segment] of segments.entries()) {
         const children = captionChildren(
           paraLines.slice(segment.line, segments[i + 1]?.line)
@@ -447,6 +458,7 @@ export const caption: PluginSimple = (md) => {
         }
         captioned.add(target);
       }
+      if (box) before.set(open, [box, ...(before.get(open) ?? [])]);
       inline.children = head;
       inline.content = head.map((c) => c.content).join(``);
     }
