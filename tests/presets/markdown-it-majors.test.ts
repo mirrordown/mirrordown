@@ -26,13 +26,8 @@ const inputs = readdirSync(testsDir, { withFileTypes: true })
     );
   });
 
-// Where markdown-it's own output differs between the majors, by configuration and input, with the reason. An entry stays only while the difference does: the test fails when a listed input renders the same.
-const differences = new Map<string, string>([
-  [
-    `raw HTML and links › tags/tags-gfm.md › a bare url with a fragment is never a tag`,
-    "linkify-it 6, which markdown-it 15 uses, links a www. address without a scheme only when fuzzy links are turned on"
-  ]
-]);
+// Where markdown-it's own output differs between the majors, by configuration and input, with the reason. An entry stays only while the difference does: the test fails when a listed input renders the same. (linkify-it 6, which markdown-it 15 uses, linked fewer `www.` addresses than linkify-it 5; the preset's GFM reads bare URLs itself and turns linkify off, so that difference is gone.)
+const differences = new Map<string, string>();
 
 const configs = [
   ["markdown-it's defaults", {}],

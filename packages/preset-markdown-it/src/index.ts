@@ -13,6 +13,7 @@ import { copyCode, type CopyCodeOptions } from "@mirrordown/mdit-copy-code";
 import { dl } from "@mirrordown/mdit-definition-list";
 import { del } from "@mirrordown/mdit-del";
 import { fileTree, type FileTreeOptions } from "@mirrordown/mdit-file-tree";
+import { gfm, type GfmOptions } from "@mirrordown/mdit-gfm";
 import { prompt, type PromptOptions } from "@mirrordown/mdit-prompt";
 import {
   githubAlerts,
@@ -54,6 +55,8 @@ export interface MirrordownOptions {
   definitionList?: boolean;
   del?: boolean;
   fileTree?: boolean | FileTreeOptions;
+  /** GitHub Flavored Markdown's footnotes, bare URLs and `<del>` strikethrough, which markdown-it lacks or renders otherwise; its tables are markdown-it's own. */
+  gfm?: boolean | GfmOptions;
   githubAlerts?: boolean | AlertOptions;
   imageSize?: boolean;
   ins?: boolean;
@@ -139,6 +142,8 @@ export const mirrordown = (
   on(options.blockIds, blockIds);
   // After the containers, whose blocks it captions.
   on(options.caption, caption);
+  // Its footnotes are written at the end of the core chain, after caption's rule (a caption in a footnote is its last block, so the back-links follow it) and before the rules below, which change the page's markup where remark's rehype plugins do, footnotes included: sectionize, slug and autolink-headings treat the footnotes' heading as the other presets do. Its other rules sit where they need to wherever it is added: bare URLs are linked right after inline parsing, before tags, abbr and block-ids read the text, and footnote references are read before links.
+  configured(options.gfm, gfm);
   configured(options.mermaidPele, mermaidPele);
   configured(options.fileTree, fileTree);
   configured(options.prompt, prompt);

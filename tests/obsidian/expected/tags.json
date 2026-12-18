@@ -1,5 +1,5 @@
 {
- "agree": 3451,
+ "agree": 3452,
  "differ": {
   "html/passthrough": {
    "markdown": "<div>\n**not bold**\n[[not a wikilink]]\n#not-a-tag\n</div>\n",
@@ -7,17 +7,6 @@
    "ours": {
     "mdit": [
      "not-a-tag"
-    ],
-    "remd": [],
-    "sat": []
-   }
-  },
-  "fuzz/footnote/12": {
-   "markdown": "[^1]: - [ ] `code`\t#a/b[[a|b]]\n",
-   "obsidian": [],
-   "ours": {
-    "mdit": [
-     "a/b"
     ],
     "remd": [],
     "sat": []

@@ -35,6 +35,7 @@
     "@mirrordown/mdit-definition-list": "workspace:^",
     "@mirrordown/mdit-del": "workspace:^",
     "@mirrordown/mdit-file-tree": "workspace:^",
+    "@mirrordown/mdit-gfm": "workspace:^",
     "@mirrordown/mdit-github-alerts": "workspace:^",
     "@mirrordown/mdit-image-size": "workspace:^",
     "@mirrordown/mdit-ins": "workspace:^",
