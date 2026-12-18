@@ -48,3 +48,15 @@ describe.each(engines)(
     });
   }
 );
+
+// markdown-it writes an alt from its text tokens only, so a code span in a description is left out; remark and Sätteri keep its text. The code span is CommonMark's, not a plugin's: a difference of the engines, pinned so a change in either shows.
+describe("a code span in an image's description (engines differ)", () => {
+  const input = "![a `b` --c--](x.png)";
+  it.each(engines)("%s", (engine, make) => {
+    expect(make(options)(input)).toBe(
+      engine === "markdown-it"
+        ? `<img src="x.png" alt="a  c">`
+        : `<img src="x.png" alt="a b c">`
+    );
+  });
+});
