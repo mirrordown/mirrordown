@@ -14,6 +14,10 @@ export type { TabIcon, TabIconsOptions } from "@mirrordown/core/tab-icons";
 type AfterHook = NonNullable<HastVisitorInstance["after"]>;
 type HastNode = Parameters<AfterHook>[0]["children"][number];
 type Element = Extract<HastNode, { type: "element" }>;
+type ElementVisitor = Extract<
+  NonNullable<HastVisitorInstance["element"]>,
+  { filter: string[] }
+>;
 
 /**
  * The plugin's definition: only the keys it defines, with a synchronous hook, so `markdownToHtml` returns its result directly.
@@ -21,6 +25,10 @@ type Element = Extract<HastNode, { type: "element" }>;
 export interface TabIconsPlugin {
   name: string;
   after: (...args: Parameters<AfterHook>) => void;
+  element: {
+    filter: string[];
+    visit: (...args: Parameters<ElementVisitor["visit"]>) => void;
+  };
 }
 
 const hasClass = (node: HastNode | undefined, name: string): boolean => {
@@ -46,11 +54,17 @@ export const satteriTabIcons = (
 ): ((ctx: PluginFactoryContext) => TabIconsPlugin) => {
   const resolve = createTabIconResolver(options);
   const { containerClass = `markdown-tabs` } = options;
-  return () =>
+  return ({ source }) =>
     defineHastPlugin({
       name: `tab-icons`,
-      after(root, ctx) {
-        const decorate = (group: Element): void => {
+      // Kept because `TabIconsPlugin` names it: the groups are found by the visitor now.
+      // oxlint-disable-next-line no-empty-function -- see above
+      after() {},
+      // The tabs plugin renders a group as a `div`. Only an attribute block names the class on another element, so with the class in the source every element is read, as the walk of the whole tree this replaces read them.
+      element: {
+        filter: source.includes(containerClass) ? [] : [`div`],
+        visit(group, ctx) {
+          if (!hasClass(group, containerClass)) return;
           const [labelsRow] = childrenWithClass(
             group,
             `${containerClass}-labels`
@@ -124,16 +138,7 @@ export const satteriTabIcons = (
               });
             }
           }
-        };
-
-        const walk = (children: readonly HastNode[]): void => {
-          for (const node of children) {
-            if (node.type !== `element`) continue;
-            if (hasClass(node, containerClass)) decorate(node);
-            walk(node.children);
-          }
-        };
-        walk(root.children);
+        }
       }
     });
 };
