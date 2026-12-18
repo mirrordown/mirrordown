@@ -44,7 +44,9 @@ export const satteriKbd =
     const transform = createKbdTransform<MdastTarget>(
       {
         text: (value) => ({ type: `text`, value }),
-        wrap: (children) => ({ type: `kbd`, data: { hName: `kbd` }, children })
+        wrap: (children) => ({ type: `kbd`, data: { hName: `kbd` }, children }),
+        // A link GFM would make of a bare URL.
+        link: (url, children) => ({ type: `link`, url, children })
       },
       source,
       true
@@ -57,6 +59,8 @@ export const satteriKbd =
       scanSpans(transform, parent, {
         source,
         read,
+        // GFM, and with it its bare URLs, is on unless turned off.
+        autolinks: features.gfm !== false,
         parent: (of) => ctx.parent(of),
         setChildren: (of, children) => {
           ctx.setProperty(of, `children`, children);
