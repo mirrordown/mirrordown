@@ -154,11 +154,64 @@ const indentAfterQuotes = (prefix: string): number => {
 };
 const quoteMarkers = (prefix: string): number => prefix.split(`>`).length - 1;
 
+const LEADING_LINE_ENDING = /^(?:\r\n|\r|\n)/;
+
 // How many line endings the text inside a node holds.
 const lineEndings = (node: LineNode): number =>
   typeof node.value === `string`
     ? (node.value.split(LINE_ENDINGS).length - 1) / 2
     : (node.children ?? []).reduce((sum, child) => sum + lineEndings(child), 0);
+
+// The offset each line of a source starts at, kept for the last source asked about: a document's paragraphs are read one after another.
+let indexed: { source: string; starts: number[] } | undefined;
+const lineStartsOf = (source: string): number[] => {
+  if (indexed?.source !== source) {
+    const starts = [0];
+    const ending = /\r\n|\r|\n/g;
+    for (let match = ending.exec(source); match; match = ending.exec(source)) {
+      starts.push(match.index + match[0].length);
+    }
+    indexed = { source, starts };
+  }
+  return indexed.starts;
+};
+
+/**
+ * The points a paragraph's lines run between in `source`, for {@link cutDefinitionLines}: its own, or its first and last positioned nodes' when it has none (a paragraph another plugin built, such as an alert's body). A point that carries only its line and column (a paragraph a plugin rebuilt from lines, such as the one after a step's header) gets its offset from them, and an end without one is the end of its line. `undefined` when the paragraph has no position or `source` does not hold it (a tree transformed without its file).
+ */
+export const paragraphRange = (
+  node: LineNode,
+  source: string
+): { start: Point; end: Point } | undefined => {
+  const children = node.children ?? [];
+  const starts = [
+    node.position?.start,
+    children.find((child) => child.position)?.position?.start
+  ];
+  const ends = [
+    node.position?.end,
+    children.findLast((child) => child.position)?.position?.end
+  ];
+  const start =
+    starts.find((point) => point?.offset !== undefined) ?? starts.find(Boolean);
+  const end =
+    ends.find((point) => point?.offset !== undefined) ?? ends.find(Boolean);
+  if (!start || !end) return undefined;
+  const lines = lineStartsOf(source);
+  const startOffset =
+    start.offset ?? (lines[start.line - 1] ?? Infinity) + start.column - 1;
+  const endOffset =
+    end.offset ??
+    (end.line < lines.length
+      ? lines[end.line]! -
+        (source.startsWith(`\r\n`, lines[end.line]! - 2) ? 2 : 1)
+      : source.length);
+  if (endOffset > source.length || startOffset > endOffset) return undefined;
+  return {
+    start: { ...start, offset: startOffset },
+    end: { ...end, offset: endOffset }
+  };
+};
 
 /** What {@link cutDefinitionLines} found in a paragraph. */
 export interface DefinitionCut<N> {
@@ -228,11 +281,13 @@ export const cutDefinitionLines = <N extends LineNode>(
   }
   if (definitionAt.size === 0) return undefined;
 
-  // The lines each child is on. A hard break ends its line, though its position runs into the next one; a node without a position starts where the one before it ended.
+  // The lines each child is on. A hard break ends its line, though its position runs into the next one; a node without a position starts where the one before it ended. A text a plugin rebuilt that starts with a line ending is placed at the first column of the line after it (see `placeByLines`), so its first piece is on the line before.
   let cursor = start.line;
   const lines = children.map((child): [number, number] => {
     const at = child.position;
-    const first = at?.start.line ?? cursor;
+    const placedPast =
+      at?.start.column === 1 && LEADING_LINE_ENDING.test(child.value ?? ``);
+    const first = at ? at.start.line - (placedPast ? 1 : 0) : cursor;
     const last =
       child.type === `break`
         ? first

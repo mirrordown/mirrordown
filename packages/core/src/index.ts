@@ -75,6 +75,7 @@ export {
 export {
   createAbbreviationScan,
   cutDefinitionLines,
+  paragraphRange,
   parseAbbreviations,
   type AbbreviationPart,
   type DefinitionCut

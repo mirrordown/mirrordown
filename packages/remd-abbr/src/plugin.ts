@@ -9,6 +9,7 @@ import {
   carryEscapes,
   createAbbreviationScan,
   cutDefinitionLines,
+  paragraphRange,
   parseAbbreviations,
   textEscapes
 } from "@mirrordown/core";
@@ -34,18 +35,9 @@ const transformer: Transformer<Root> = (tree, file) => {
   visit(tree, "paragraph", (node, index, parent): VisitorResult => {
     /* v8 ignore next */
     if (!parent || typeof index === "undefined") return;
-    // A paragraph another plugin built (an alert's body) may have no position of its own, where its nodes have theirs.
-    const start =
-      node.position?.start ??
-      node.children.find((child) => child.position)?.position?.start;
-    const end =
-      node.position?.end ??
-      node.children.findLast((child) => child.position)?.position?.end;
-    if (
-      start?.offset === undefined ||
-      end?.offset === undefined ||
-      end.offset > source.length
-    ) {
+    // A paragraph another plugin built (an alert's body, the paragraph after a step's header) may have only its nodes' positions, or only lines.
+    const range = paragraphRange(node, source);
+    if (!range) {
       // A tree transformed without its file has no source: there a paragraph of definition lines only is read from its text.
       const [only] = node.children;
       const definitions = parseAbbreviations(
@@ -72,8 +64,8 @@ const transformer: Transformer<Root> = (tree, file) => {
     const cut = cutDefinitionLines(
       node.children,
       source,
-      start,
-      end,
+      range.start,
+      range.end,
       (piece): Text => {
         const text: Text = {
           type: "text",

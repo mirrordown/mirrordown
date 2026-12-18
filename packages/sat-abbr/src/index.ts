@@ -2,6 +2,7 @@ import {
   carryEscapes,
   createAbbreviationScan,
   cutDefinitionLines,
+  paragraphRange,
   parseAbbreviations,
   textEscapes
 } from "@mirrordown/core";
@@ -49,14 +50,9 @@ export const satteriAbbr =
           if (!(`children` in node)) return;
           if (node.type === `paragraph`) {
             const children = node.children as readonly MdastTarget[];
-            // A paragraph another plugin built (an alert's body) may have no position of its own, where its nodes have theirs.
-            const start =
-              node.position?.start ??
-              children.find((child) => child.position)?.position?.start;
-            const end =
-              node.position?.end ??
-              children.findLast((child) => child.position)?.position?.end;
-            if (start?.offset === undefined || end?.offset === undefined) {
+            // A paragraph another plugin built (an alert's body, the paragraph after a step's header) may have only its nodes' positions, or only lines.
+            const range = paragraphRange(node, source);
+            if (!range) {
               // Without a position there is no source: a paragraph of definition lines only is read from its text.
               const [only] = children;
               const definitions = parseAbbreviations(
@@ -86,8 +82,8 @@ export const satteriAbbr =
             const cut = cutDefinitionLines(
               children,
               source,
-              start,
-              end,
+              range.start,
+              range.end,
               (piece): MdastTarget => {
                 const text = {
                   type: `text` as const,
@@ -105,13 +101,23 @@ export const satteriAbbr =
               ctx.replaceNode(
                 node,
                 // What an attribute block gave the paragraph goes with the part that ends it, where the block was written.
-                cut.parts.map((part, at): MdastTarget => ({
-                  type: `paragraph`,
-                  ...(at === cut.parts.length - 1 && cut.keepsEnd && node.data
-                    ? { data: node.data }
-                    : {}),
-                  children: part
-                }))
+                // Each part is placed from its first line to its last, as recognition by lines (caption) reads it.
+                cut.parts.map((part, at): MdastTarget => {
+                  const from = part.find((child) => child.position)?.position
+                    ?.start;
+                  const to = part.findLast((child) => child.position)?.position
+                    ?.end;
+                  return {
+                    type: `paragraph`,
+                    ...(at === cut.parts.length - 1 && cut.keepsEnd && node.data
+                      ? { data: node.data }
+                      : {}),
+                    ...(from && to
+                      ? { position: { start: from, end: to } }
+                      : {}),
+                    children: part
+                  };
+                })
               );
             }
             return;

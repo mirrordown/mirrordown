@@ -52,6 +52,28 @@ describe.each(engines)(
       expect(render(`a\n*[L]: r\n{.k}`)).toBe(`<p>a</p>`);
     });
 
+    // The plugins before abbr rebuild the paragraphs they touch: a span plugin, an alert's body, the paragraph after a step's header. The lines of what they build are still read.
+    it("reads a definition line in a paragraph another plugin rebuilt", () => {
+      expect(render(`[[a]]\n*[L]: r\nL`)).toBe(
+        `<p><kbd>a</kbd></p><p>${L}</p>`
+      );
+      expect(render(`==a==\n*[L]: r\nL ==b==`)).toBe(
+        `<p><mark>a</mark></p><p>${L} <mark>b</mark></p>`
+      );
+      expect(render(`@1. A\n*[L]: r\nL`)).toBe(
+        `<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li></ol><p>${L}</p>`
+      );
+      expect(render(`> [!NOTE]\n> *[L]: r\n> [[a]] L`)).toContain(
+        `</p><p><kbd>a</kbd> ${L}</p></div>`
+      );
+    });
+
+    it("keeps the caption of a paragraph a definition line follows", () => {
+      expect(render(`a\n~: cap\n*[L]: r`)).toBe(
+        `<figure class="markdown-caption"><p>a</p><figcaption>cap</figcaption></figure>`
+      );
+    });
+
     it("reads no definition after a task box, and reads one on the item's next line", () => {
       expect(render(`- [x] *[L]: r\n\nL`)).toBe(
         `<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> *[L]: r</li></ul><p>L</p>`

@@ -223,7 +223,11 @@ const bodyStart = <N extends PhrasingLike>(
   const lineStart = ending.index + ending[0].length;
   LINE_PREFIX.lastIndex = lineStart;
   const offset = lineStart + (LINE_PREFIX.exec(source)?.[0].length ?? 0);
-  if (offset > (to.offset ?? -1)) return copy;
+  // A text a span plugin rebuilt may end where only its line is known (see `placeByLines`).
+  const endLine = `line` in to && typeof to.line === `number` ? to.line : 0;
+  if (to.offset === undefined ? endLine <= startLine : offset > to.offset) {
+    return copy;
+  }
   return {
     ...copy,
     position: {
