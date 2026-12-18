@@ -35,7 +35,7 @@ In short:
 
 <!-- benchmarks:summary:end -->
 
-The milliseconds are the median time to render all the guide pages once; the ratio beside each is how many times the fastest engine in that row it is. "The preset's cost" is the whole preset's time divided by the same engine's time alone. Plugin models are from each engine's documentation, linked above; every other row is measured by the benchmark script.
+The milliseconds are the median time to render all the guide pages once; the ratio beside each is how many times the fastest engine in that row it is. "Whole preset ÷ engine alone" is the whole preset's time divided by the same engine's time alone. Plugin models are from each engine's documentation, linked above; every other row is measured by the benchmark script.
 
 ## Results
 
