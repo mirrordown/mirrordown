@@ -26,7 +26,7 @@ describe(`the labels option`, () => {
 });
 
 // Reading a node's children from JavaScript makes Sätteri build them, so a document that cannot hold an arrow gets no plugin at all and costs nothing. A `&` could start a character reference spelling one, so it counts.
-describe(`Sätteri's plugin for a document`, () => {
+describe(`the Sätteri plugin for a document`, () => {
   const factory = satteriDataTables();
   const context = (source: string) =>
     ({ source }) as Parameters<typeof factory>[0];

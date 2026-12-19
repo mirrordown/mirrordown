@@ -57,7 +57,13 @@ export const rehypeDataTables: Plugin<[DataTablesOptions?], Root> = (
   const labels = dataTablesLabels(options);
 
   // The arrow's text node becomes the text before it, the wrapped arrow, and the text after it, without leaving an empty text node on either side.
-  const wrapArrow = ({ parent, text, index, length, arrow }: FoundArrow) => {
+  const wrapArrow = ({
+    parent,
+    text,
+    index,
+    length,
+    arrow
+  }: FoundArrow): void => {
     const before = text.value.slice(0, index);
     const after = text.value.slice(index + length);
     const span: Element = {

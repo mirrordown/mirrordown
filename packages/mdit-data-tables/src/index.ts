@@ -9,7 +9,6 @@ import {
   dataTablesLabels,
   findDataArrow,
   readDataTable,
-  type DataArrow,
   type DataArrowMatch,
   type DataTablesLabels,
   type DataTablesOptions
@@ -100,13 +99,10 @@ export const dataTables: PluginWithOptions<DataTablesOptions> = (
     ) {
       return false;
     }
-    const direction = (
-      found: DataArrowMatch | undefined
-    ): DataArrow | undefined => found?.arrow;
     const read = readDataTable({
-      head: headArrows.map(direction),
+      head: headArrows.map((found) => found?.arrow),
       body: body.map((row, index) => ({
-        arrow: direction(bodyArrows[index]),
+        arrow: bodyArrows[index]?.arrow,
         cells: row.map((cell) => cellText(cell.inline))
       }))
     });
@@ -156,39 +152,46 @@ export const dataTables: PluginWithOptions<DataTablesOptions> = (
     let cell: Cell | undefined;
     for (const token of state.tokens) {
       switch (token.type) {
-        case `table_open`:
+        case `table_open`: {
           table = token;
           head = [];
           body = [];
           break;
-        case `tr_open`:
+        }
+        case `tr_open`: {
           row = [];
           break;
+        }
         case `th_open`:
-        case `td_open`:
+        case `td_open`: {
           cell = { open: token, inline: undefined };
           break;
-        case `inline`:
+        }
+        case `inline`: {
           if (cell) cell.inline = token;
           break;
+        }
         case `th_close`:
-        case `td_close`:
+        case `td_close`: {
           if (cell) row?.push(cell);
           cell = undefined;
           break;
-        case `tr_close`:
+        }
+        case `tr_close`: {
           if (row && table) {
             if (row.some((each) => each.open.type === `th_open`)) head = row;
             else body.push(row);
           }
           row = undefined;
           break;
-        case `table_close`:
+        }
+        case `table_close`: {
           if (table && annotate(head, body, state)) {
             table.attrJoin(`class`, DATA_TABLE_CLASS);
           }
           table = undefined;
           break;
+        }
         default:
       }
     }
