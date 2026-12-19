@@ -1562,6 +1562,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables":
+  version: 0.0.0-use.local
+  resolution: "@mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables"
+  dependencies:
+    "@mirrordown/core": "workspace:^"
+    "@types/markdown-it": "catalog:"
+    markdown-it: "catalog:"
+  peerDependencies:
+    markdown-it: ^14.0.0
+  languageName: unknown
+  linkType: soft
+
 "@mirrordown/mdit-definition-list@workspace:*, @mirrordown/mdit-definition-list@workspace:^, @mirrordown/mdit-definition-list@workspace:packages/mdit-definition-list":
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-definition-list@workspace:packages/mdit-definition-list"
@@ -2084,6 +2096,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@mirrordown/remd-data-tables@workspace:packages/remd-data-tables":
+  version: 0.0.0-use.local
+  resolution: "@mirrordown/remd-data-tables@workspace:packages/remd-data-tables"
+  dependencies:
+    "@mirrordown/core": "workspace:^"
+    "@types/hast": "catalog:"
+    unified: "catalog:"
+    unist-util-visit: "catalog:"
+  peerDependencies:
+    unified: ^11.0.0
+  languageName: unknown
+  linkType: soft
+
 "@mirrordown/remd-definition-list@workspace:^, @mirrordown/remd-definition-list@workspace:packages/remd-definition-list":
   version: 0.0.0-use.local
   resolution: "@mirrordown/remd-definition-list@workspace:packages/remd-definition-list"
@@ -2470,6 +2495,17 @@ __metadata:
     satteri: "catalog:"
   peerDependencies:
     satteri: ^0.11.3 || ^0.12.0
+  languageName: unknown
+  linkType: soft
+
+"@mirrordown/sat-data-tables@workspace:packages/sat-data-tables":
+  version: 0.0.0-use.local
+  resolution: "@mirrordown/sat-data-tables@workspace:packages/sat-data-tables"
+  dependencies:
+    "@mirrordown/core": "workspace:^"
+    satteri: "catalog:"
+  peerDependencies:
+    satteri: ^0.11.3
   languageName: unknown
   linkType: soft
 
