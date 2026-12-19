@@ -70,6 +70,13 @@
 | two ↕️ | 2 | 2 | 4 |
 | three | 3 | 3 | 3 |
 
+<!-- @case: a column in another unit takes no part in the table's scale -->
+
+| Bundle ⬇️ | cold | warm | Size ⬇️ |
+| --- | --- | --- | --- |
+| one | 1s | 2s | 5 MB |
+| two | 2s | 1s | 3 MB |
+
 <!-- @case: every arrow form -->
 
 | Name | ⬆️ | ⬆ | ↑ | ⬇️ | ⬇ | ↓ | ↕️ | ↕ |

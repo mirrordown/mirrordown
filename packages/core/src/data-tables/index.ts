@@ -96,7 +96,9 @@ const UNITS = new Map<string, readonly [DataFamily, number]>([
   [`×`, [`ratio`, 1]],
   [`%`, [`percent`, 1]],
   [`ns`, [`time`, 1e-9]],
-  [`µs`, [`time`, 1e-6]],
+  // The micro sign (U+00B5) and the Greek letter mu (U+03BC) look alike, and keyboards and text normalization produce either.
+  [`\u00B5s`, [`time`, 1e-6]],
+  [`\u03BCs`, [`time`, 1e-6]],
   [`us`, [`time`, 1e-6]],
   [`ms`, [`time`, 1e-3]],
   [`s`, [`time`, 1]],
@@ -111,7 +113,7 @@ const UNITS = new Map<string, readonly [DataFamily, number]>([
 
 // An optional sign (+, - or the minus sign U+2212), digits with `,` between groups of three and an optional decimal part, and an optional unit, spaces allowed after the sign and before the unit. Units are case-sensitive.
 const NUMBER =
-  /^(?<sign>[+\-−]?)\s*(?<digits>\d{1,3}(?:,\d{3})+|\d+)(?<fraction>\.\d+)?\s*(?<unit>×|x|%|ns|µs|us|ms|s|B|kB|KB|MB|GB|K|M)?$/u;
+  /^(?<sign>[+\-−]?)\s*(?<digits>\d{1,3}(?:,\d{3})+|\d+)(?<fraction>\.\d+)?\s*(?<unit>×|x|%|ns|\u00B5s|\u03BCs|us|ms|s|B|kB|KB|MB|GB|K|M)?$/u;
 
 /**
  * A cell's text read as a number, or nothing when it is text: `1,234`, `−12%`, `0.39s`, `4.2 MB`, `2.5x`, `11.7M`. The text is trimmed first. Missing-value marks (`—`, `–`, `-`, `n/a`, an empty cell) are text.
@@ -272,7 +274,7 @@ const readScope = (scope: Scope): Array<DataCell | undefined> => {
 /**
  * Reads a table's arrows and numbers and decides each cell's color, or returns nothing when no cell is colored (the table is then left as it was).
  *
- * An arrow in the corner covers the whole table but its first column, one in another header cell its column, and one in a body row's first cell the rest of that row. A cell in several scopes takes the narrowest (a column's, then a row's, then the table's), even when that scope colors nothing; each scope reads all of its own cells. A scope colors its cells only when it has a number and all its numbers are of one family, then by the first rule that fits: ratios all above zero diverge around 1× on a log scale; a sign or a negative value diverges around 0; a whole-table scope with ⬆️ or ⬇️ of times or sizes compares each with the first number of its row, on a log scale; anything else is sequential, over the scope's range or 0 to 100 for percentages. A sequential scope with ⬆️ or ⬇️ and at least two different numbers marks its best value. An arrow is wrapped when a cell takes its color from that arrow's scope.
+ * An arrow in the corner covers the whole table but its first column, one in another header cell its column, and one in a body row's first cell the rest of that row. A cell covered by several arrows belongs to the narrowest scope alone (a column's, then a row's, then the table's), and a scope is read from the cells that belong to it: a column with its own arrow takes no part in its row's or the table's scale, whatever its unit. A scope colors its cells only when it has a number and all its numbers are of one family, then by the first rule that fits: ratios all above zero diverge around 1× on a log scale; a sign or a negative value diverges around 0; a whole-table scope with ⬆️ or ⬇️ of times or sizes compares each with the first number of its row, on a log scale; anything else is sequential, over the scope's range or 0 to 100 for percentages. A sequential scope with ⬆️ or ⬇️ and at least two different numbers marks its best value. An arrow is wrapped when its scope colors a cell.
  */
 export const readDataTable = (
   input: DataTableInput
@@ -285,73 +287,52 @@ export const readDataTable = (
       number: column === 0 ? undefined : readDataNumber(text)
     }))
   );
-  const inScope = (cell: ScopeCell): boolean => cell.column > 0;
 
+  // Each cell goes to one scope: its column's, else its row's, else the table's.
   const columns = new Map<number, Scope>();
   input.head.forEach((arrow, column) => {
     if (arrow === undefined || column === 0) return;
-    columns.set(column, {
-      arrow,
-      table: false,
-      cells: cells.flatMap((row) => {
-        const cell = row[column];
-        return cell ? [cell] : [];
-      })
-    });
+    columns.set(column, { arrow, table: false, cells: [] });
   });
   const rows = new Map<number, Scope>();
   input.body.forEach(({ arrow }, row) => {
-    if (arrow === undefined) return;
-    rows.set(row, {
-      arrow,
-      table: false,
-      cells: (cells[row] ?? []).filter(inScope)
-    });
+    if (arrow !== undefined) rows.set(row, { arrow, table: false, cells: [] });
   });
   const [corner] = input.head;
   const table: Scope | undefined =
     corner === undefined
       ? undefined
-      : { arrow: corner, table: true, cells: cells.flat().filter(inScope) };
+      : { arrow: corner, table: true, cells: [] };
   if (columns.size === 0 && rows.size === 0 && !table) return undefined;
+  for (const cell of cells.flat()) {
+    if (cell.column === 0) continue;
+    (columns.get(cell.column) ?? rows.get(cell.row) ?? table)?.cells.push(cell);
+  }
 
-  // Each scope's colors, by cell.
-  const colors = new Map<Scope, Map<ScopeCell, DataCell>>();
+  const colors = new Map<ScopeCell, DataCell>();
+  const used = new Set<Scope>();
   for (const scope of [...columns.values(), ...rows.values(), table]) {
     if (!scope) continue;
-    const read = readScope(scope);
-    const byCell = new Map<ScopeCell, DataCell>();
-    scope.cells.forEach((cell, index) => {
-      const color = read[index];
-      if (color) byCell.set(cell, color);
-    });
-    colors.set(scope, byCell);
-  }
-
-  // Each cell takes its narrowest scope's color; a scope's arrow is wrapped once a cell takes it.
-  const used = new Set<Scope>();
-  const body = cells.map((row, rowIndex) => ({
-    arrow: false,
-    cells: row.map((cell) => {
-      if (!inScope(cell)) return undefined;
-      const scope = columns.get(cell.column) ?? rows.get(rowIndex) ?? table;
-      const color = scope && colors.get(scope)?.get(cell);
-      if (!scope || !color) return undefined;
+    readScope(scope).forEach((color, index) => {
+      const cell = scope.cells[index];
+      if (!color || !cell) return;
+      colors.set(cell, color);
       used.add(scope);
-      return color;
-    })
-  }));
+    });
+  }
   if (used.size === 0) return undefined;
 
-  for (const [row, scope] of rows) {
-    const annotations = body[row];
-    if (annotations) annotations.arrow = used.has(scope);
-  }
   return {
     head: input.head.map((_, column) => {
       const scope = column === 0 ? table : columns.get(column);
       return scope !== undefined && used.has(scope);
     }),
-    body
+    body: cells.map((row, rowIndex) => {
+      const scope = rows.get(rowIndex);
+      return {
+        arrow: scope !== undefined && used.has(scope),
+        cells: row.map((cell) => colors.get(cell))
+      };
+    })
   };
 };
