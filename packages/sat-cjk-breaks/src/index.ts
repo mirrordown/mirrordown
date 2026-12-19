@@ -27,7 +27,7 @@ const holdsJoining = (value: string): boolean => {
   return false;
 };
 
-// Blocks of mdast. The characters beside a break are read through inline markup, never past the block the break is in, so a document's breaks can be removed one top-level block at a time.
+// Blocks of mdast. The characters beside a break are read through inline markup, never past the block the break is in, so a document's breaks can be removed one block at a time.
 const BLOCKS = new Set([
   `blockquote`,
   `code`,
@@ -63,15 +63,15 @@ export const satteriCjkBreaks =
   ({ source }) => {
     // The parts of the tree already read.
     const done = new Set<object>();
-    // Remove the breaks of the top-level block `node` is in. A block of a type that is not one of mdast's, which a plugin built, could be inline markup the characters are read through, so then the whole tree is read, as before.
+    // Remove the breaks of the outermost block of mdast's that `node` is in, below the root. A node of a type that is not one of mdast's, which a plugin built, could be inline markup the characters are read through, so one above that block is not a bound: a tabs group or a step list holds blocks of mdast's, and only those are read. Without such a block the whole tree is read, as for any node a plugin built above the blocks.
     const remove = (node: MdastTarget, ctx: Context): void => {
-      let top: Readonly<MdastTarget> | Parent = node;
+      let outermost: Parent | undefined;
       let root = ctx.parent(node);
       for (let up = root && ctx.parent(root); up; up = ctx.parent(up)) {
-        top = root!;
+        if (BLOCKS.has(root!.type)) outermost = root;
         root = up;
       }
-      const part = root && !BLOCKS.has(top.type) ? root : top;
+      const part = outermost ?? root ?? node;
       if (done.has(part) || done.has(root ?? part)) return;
       done.add(part);
       removeCjkBreaks(part, source, {
