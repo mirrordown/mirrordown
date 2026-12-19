@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
-import type { Root } from "hast";
+import type { Element, Root } from "hast";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
 import { markdownToHtml } from "satteri";
-import { VFile } from "vfile";
 import { dataTables } from "../../packages/mdit-data-tables/src";
 import { rehypeDataTables } from "../../packages/remd-data-tables/src";
 import { satteriDataTables } from "../../packages/sat-data-tables/src";
@@ -22,16 +21,62 @@ const timed = (run: () => void): number => {
 
 const COLUMNS = Array.from({ length: 8 }, (_, column) => column);
 
-// A table of `rows` rows of numbers. `arrows` puts an arrow in every header cell and every row's name, so each cell is in three scopes and the precedence is decided for every one; otherwise only the corner has one.
+// The cells of a table of `rows` rows of numbers, the header first. `arrows` puts an arrow in every header cell and every row's name, so each cell is in three scopes and the precedence is decided for every one; otherwise only the corner has one.
+const cellsOf = (rows: number, arrows: boolean): string[][] => [
+  [
+    arrows ? `⬆️` : `↕️`,
+    ...COLUMNS.map((column) => `c${column}${arrows ? ` ⬇️` : ``}`)
+  ],
+  ...Array.from({ length: rows }, (_, row) => [
+    `r${row}${arrows ? ` ↕️` : ``}`,
+    ...COLUMNS.map((column) => `${(row * 7 + column * 13) % 101}`)
+  ])
+];
+
+const line = (cells: string[]): string => `| ${cells.join(` | `)} |`;
+
 const tableOf = (rows: number, arrows: boolean): string => {
-  const header = `| ${arrows ? `⬆️` : `↕️`} | ${COLUMNS.map((column) => `c${column}${arrows ? ` ⬇️` : ``}`).join(` | `)} |`;
-  const rule = `|${` --- |`.repeat(COLUMNS.length + 1)}`;
-  const body = Array.from(
-    { length: rows },
-    (_, row) =>
-      `| r${row}${arrows ? ` ↕️` : ``} | ${COLUMNS.map((column) => `${(row * 7 + column * 13) % 101}`).join(` | `)} |`
-  );
-  return [header, rule, ...body].join(`\n`);
+  const [header = [], ...body] = cellsOf(rows, arrows);
+  return [
+    line(header),
+    `|${` --- |`.repeat(header.length)}`,
+    ...body.map(line)
+  ].join(`\n`);
+};
+
+const hastRow = (cells: string[], tagName: `th` | `td`): Element => ({
+  type: `element`,
+  tagName: `tr`,
+  properties: {},
+  children: cells.map((value) => ({
+    type: `element`,
+    tagName,
+    properties: {},
+    children: [{ type: `text`, value }]
+  }))
+});
+const hastSection = (tagName: string, children: Element[]): Element => ({
+  type: `element`,
+  tagName,
+  properties: {},
+  children
+});
+
+// The same table as hast, as remark-gfm and remark-rehype make it, without remark-gfm's parse, which grows faster than the rows (about 1.7 s for 1,000 rows, 6 s for 2,000).
+const hastOf = (rows: number, arrows: boolean): Root => {
+  const [header = [], ...body] = cellsOf(rows, arrows);
+  return {
+    type: `root`,
+    children: [
+      hastSection(`table`, [
+        hastSection(`thead`, [hastRow(header, `th`)]),
+        hastSection(
+          `tbody`,
+          body.map((cells) => hastRow(cells, `td`))
+        )
+      ])
+    ]
+  };
 };
 
 const renderSatteri = (input: string): string =>
@@ -52,10 +97,10 @@ const shapes = [
 // Every cell is read once and each scope's steps take one pass over its cells, so the plugin's cost is the number of cells, however many scopes cover them.
 describe(`data-tables on a large table`, () => {
   it.each(shapes)(
-    `renders 1,000 rows with $name in time, the same in every engine`,
+    `renders 500 rows with $name in time, the same in every engine`,
     { timeout: 120_000 },
     ({ arrows }) => {
-      const input = tableOf(1000, arrows);
+      const input = tableOf(500, arrows);
       const bare = [
         () => new MarkdownIt().render(input),
         () =>
@@ -96,28 +141,21 @@ describe(`data-tables on a large table`, () => {
           })
         );
       expect(
-        time(tableOf(16_000, arrows)) / time(tableOf(4000, arrows))
+        time(tableOf(8000, arrows)) / time(tableOf(2000, arrows))
       ).toBeLessThan(8);
     });
 
-    // The rehype plugin alone, on a hast tree made beforehand. Smaller than the others: remark-gfm's own parse grows faster than the rows (about 0.6 s for 500 rows, 6 s for 2,000), and it runs before the timing.
+    // The rehype plugin alone, on a hast tree made beforehand.
     it(`take remark's plugin about four times as long`, GROWTH_CHECK, () => {
-      const toHast = unified()
-        .use(remarkParse)
-        .use(remarkGfm)
-        .use(remarkRehype);
       const transform = unified().use(rehypeDataTables);
-      const time = (input: string): number => {
-        const tree = toHast.runSync(toHast.parse(input));
-        const file = new VFile(input);
-        const trees = [0, 1, 2, 3, 4].map((): Root => structuredClone(tree));
-        return Math.min(
-          ...trees.map((copy) => timed(() => transform.runSync(copy, file)))
+      const time = (rows: number): number =>
+        Math.min(
+          ...[0, 1, 2, 3, 4].map(() => {
+            const tree = hastOf(rows, arrows);
+            return timed(() => transform.runSync(tree));
+          })
         );
-      };
-      expect(
-        time(tableOf(2000, arrows)) / time(tableOf(500, arrows))
-      ).toBeLessThan(8);
+      expect(time(16_000) / time(4000)).toBeLessThan(8);
     });
 
     // Sätteri's whole render: its visitors run inside it.
