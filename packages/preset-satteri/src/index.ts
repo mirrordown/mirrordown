@@ -15,6 +15,11 @@ import {
   type CopyCodePlugin
 } from "@mirrordown/sat-copy-code";
 import {
+  satteriDataTables,
+  type DataTablesOptions,
+  type DataTablesPlugin
+} from "@mirrordown/sat-data-tables";
+import {
   satteriFileTree,
   type FileTreeOptions,
   type FileTreePlugin
@@ -119,6 +124,7 @@ export interface MirrordownOptions {
   caption?: boolean;
   cjkBreaks?: boolean;
   copyCode?: boolean | CopyCodeOptions;
+  dataTables?: boolean | DataTablesOptions;
   /** Sätteri's built-in `definitionList` feature. */
   definitionList?: boolean;
   del?: boolean;
@@ -181,6 +187,7 @@ export interface MirrordownPreset {
   hastPlugins: Array<
     | Factory<AutolinkHeadingsPlugin>
     | Factory<CopyCodePlugin>
+    | Factory<DataTablesPlugin | null>
     | Factory<FileTreePlugin>
     | Factory<LightboxPlugin>
     | Factory<MermaidPelePlugin>
@@ -258,7 +265,7 @@ export const mirrordown = (
       // Last: the plugins before it find their syntax by the lines of a text node (tabs, steps, alerts, tags, abbr, caption) or build the spans it reads through (kbd, mark, ruby and the rest), as markdown-it has parsed all of them before its rule runs.
       ...(options.cjkBreaks === false ? [] : [satteriCjkBreaks()])
     ],
-    // In plugin order: mermaid-pele first (the plugins after it see the diagrams' <svg>, and copy-code no longer sees them as code blocks), then file-tree and prompt (copy-code no longer sees the trees or prompts as code blocks either), sectionize before slug and autolink-headings (they still find the nested headings), lightbox before unwrap-images (it drops the text its marker empties), squeeze-paragraphs last (it removes the residue of the others).
+    // In plugin order: mermaid-pele first (the plugins after it see the diagrams' <svg>, and copy-code no longer sees them as code blocks), then file-tree and prompt (copy-code no longer sees the trees or prompts as code blocks either), data-tables (anywhere among them: it reads only tables, which every mdast plugin, attribute blocks and captions included, has finished with), sectionize before slug and autolink-headings (they still find the nested headings), lightbox before unwrap-images (it drops the text its marker empties), squeeze-paragraphs last (it removes the residue of the others).
     hastPlugins: [
       ...(options.mermaidPele === false
         ? []
@@ -275,6 +282,9 @@ export const mirrordown = (
       ...(tabIconsSetting === false
         ? []
         : [satteriTabIcons(settings(tabIconsSetting))]),
+      ...(options.dataTables === false
+        ? []
+        : [satteriDataTables(settings(options.dataTables))]),
       ...(options.sectionize === false ? [] : [satteriSectionize()]),
       ...(options.slug === false ? [] : [satteriSlug(settings(options.slug))]),
       ...(options.autolinkHeadings === false
