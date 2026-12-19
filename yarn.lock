@@ -1600,6 +1600,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@mirrordown/mdit-data-tables@workspace:*, @mirrordown/mdit-data-tables@workspace:^, @mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables":
+  version: 0.0.0-use.local
+  resolution: "@mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables"
+  dependencies:
+    "@mirrordown/core": "workspace:^"
+    "@types/markdown-it": "catalog:"
+    markdown-it: "catalog:"
+  peerDependencies:
+    markdown-it: ^14.0.0
+  languageName: unknown
+  linkType: soft
+
 "@mirrordown/mdit-definition-list@workspace:*, @mirrordown/mdit-definition-list@workspace:^, @mirrordown/mdit-definition-list@workspace:packages/mdit-definition-list":
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-definition-list@workspace:packages/mdit-definition-list"
@@ -1901,6 +1913,7 @@ __metadata:
     "@mirrordown/mdit-cjk-breaks": "workspace:^"
     "@mirrordown/mdit-cjk-friendly": "workspace:^"
     "@mirrordown/mdit-copy-code": "workspace:^"
+    "@mirrordown/mdit-data-tables": "workspace:^"
     "@mirrordown/mdit-definition-list": "workspace:^"
     "@mirrordown/mdit-del": "workspace:^"
     "@mirrordown/mdit-file-tree": "workspace:^"
@@ -1944,6 +1957,7 @@ __metadata:
     "@mirrordown/remd-cjk-breaks": "workspace:^"
     "@mirrordown/remd-cjk-friendly": "workspace:^"
     "@mirrordown/remd-copy-code": "workspace:^"
+    "@mirrordown/remd-data-tables": "workspace:^"
     "@mirrordown/remd-definition-list": "workspace:^"
     "@mirrordown/remd-del": "workspace:^"
     "@mirrordown/remd-file-tree": "workspace:^"
@@ -1988,6 +2002,7 @@ __metadata:
     "@mirrordown/sat-caption": "workspace:^"
     "@mirrordown/sat-cjk-breaks": "workspace:^"
     "@mirrordown/sat-copy-code": "workspace:^"
+    "@mirrordown/sat-data-tables": "workspace:^"
     "@mirrordown/sat-del": "workspace:^"
     "@mirrordown/sat-file-tree": "workspace:^"
     "@mirrordown/sat-github-alerts": "workspace:^"
@@ -2113,6 +2128,19 @@ __metadata:
 "@mirrordown/remd-copy-code@workspace:^, @mirrordown/remd-copy-code@workspace:packages/remd-copy-code":
   version: 0.0.0-use.local
   resolution: "@mirrordown/remd-copy-code@workspace:packages/remd-copy-code"
+  dependencies:
+    "@mirrordown/core": "workspace:^"
+    "@types/hast": "catalog:"
+    unified: "catalog:"
+    unist-util-visit: "catalog:"
+  peerDependencies:
+    unified: ^11.0.0
+  languageName: unknown
+  linkType: soft
+
+"@mirrordown/remd-data-tables@workspace:^, @mirrordown/remd-data-tables@workspace:packages/remd-data-tables":
+  version: 0.0.0-use.local
+  resolution: "@mirrordown/remd-data-tables@workspace:packages/remd-data-tables"
   dependencies:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
@@ -2520,6 +2548,17 @@ __metadata:
 "@mirrordown/sat-copy-code@workspace:*, @mirrordown/sat-copy-code@workspace:^, @mirrordown/sat-copy-code@workspace:packages/sat-copy-code":
   version: 0.0.0-use.local
   resolution: "@mirrordown/sat-copy-code@workspace:packages/sat-copy-code"
+  dependencies:
+    "@mirrordown/core": "workspace:^"
+    satteri: "catalog:"
+  peerDependencies:
+    satteri: ^0.11.3
+  languageName: unknown
+  linkType: soft
+
+"@mirrordown/sat-data-tables@workspace:^, @mirrordown/sat-data-tables@workspace:packages/sat-data-tables":
+  version: 0.0.0-use.local
+  resolution: "@mirrordown/sat-data-tables@workspace:packages/sat-data-tables"
   dependencies:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
@@ -7191,6 +7230,16 @@ __metadata:
   resolution: "markdown-cjk-friendly@workspace:extensions/markdown-cjk-friendly"
   dependencies:
     "@mirrordown/mdit-cjk-friendly": "workspace:*"
+    "@types/markdown-it": "catalog:"
+    "@types/vscode": "npm:^1.125.0"
+  languageName: unknown
+  linkType: soft
+
+"markdown-data-tables@workspace:extensions/markdown-data-tables":
+  version: 0.0.0-use.local
+  resolution: "markdown-data-tables@workspace:extensions/markdown-data-tables"
+  dependencies:
+    "@mirrordown/mdit-data-tables": "workspace:*"
     "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
   languageName: unknown

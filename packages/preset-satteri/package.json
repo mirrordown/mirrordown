@@ -27,6 +27,7 @@
     "@mirrordown/sat-caption": "workspace:^",
     "@mirrordown/sat-cjk-breaks": "workspace:^",
     "@mirrordown/sat-copy-code": "workspace:^",
+    "@mirrordown/sat-data-tables": "workspace:^",
     "@mirrordown/sat-del": "workspace:^",
     "@mirrordown/sat-file-tree": "workspace:^",
     "@mirrordown/sat-github-alerts": "workspace:^",

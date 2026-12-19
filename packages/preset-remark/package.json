@@ -29,6 +29,7 @@
     "@mirrordown/remd-cjk-breaks": "workspace:^",
     "@mirrordown/remd-cjk-friendly": "workspace:^",
     "@mirrordown/remd-copy-code": "workspace:^",
+    "@mirrordown/remd-data-tables": "workspace:^",
     "@mirrordown/remd-definition-list": "workspace:^",
     "@mirrordown/remd-del": "workspace:^",
     "@mirrordown/remd-file-tree": "workspace:^",
