@@ -1,0 +1,663 @@
+/*
+  Data tables — default stylesheet
+  --------------------------------
+  Its rules live inside @layer markdown-data-tables, so any unlayered consumer
+  CSS overrides them without needing !important.
+
+  A table whose header holds a direction arrow is a <table
+  class="markdown-data-table">, and each of its colored cells a <td> with
+  data-scale="sequential" (steps 0, lightest, to 15, darkest) or
+  data-scale="diverging" (steps 0, the worst end, to 14, the best, with 7 in
+  the middle) and data-step. The HTML holds no color: this stylesheet maps
+  each step to a color, and a page can map them to others.
+
+  The palettes are Spectrum's data visualization palettes: cerulean for the
+  sequential steps and red-blue for the diverging ones. Each step's color and
+  the color of the text on it are public tokens, set on the table or any
+  ancestor:
+
+    --markdown-data-tables-sequential-<0-15>
+    --markdown-data-tables-sequential-<0-15>-text
+    --markdown-data-tables-diverging-<0-14>
+    --markdown-data-tables-diverging-<0-14>-text
+
+  Any CSS color notation works, and each color falls back to its default on
+  its own: a partial override keeps the rest, and an invalid value is ignored.
+  The default text is black or white, whichever reaches 4.5:1 on the step, in
+  light and dark.
+
+  On a dark page (color-scheme: dark), each fill is mixed 28% of the way
+  toward the canvas, so the lightest steps do not glare; the steps keep their
+  order.
+*/
+
+/*
+  How an invalid value falls back: each step's fill is a registered color
+  property whose initial value is its default, and the table reads the public
+  token into it; a registered color property given something that isn't a
+  color, or nothing, inherits instead, so it keeps the default. The text
+  colors' defaults depend on the color scheme, which an initial value cannot,
+  so the table holds them and each cell reads the public token into them
+  again. The registrations are global, so they're named after the plugin.
+*/
+@property --_data-tables-sequential-0 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(98.08% 0.0286 156.66);
+}
+@property --_data-tables-sequential-0-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(92.62% 0.045 173.6);
+}
+@property --_data-tables-sequential-1-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(87.16% 0.0632 181.03);
+}
+@property --_data-tables-sequential-2-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(80.93% 0.0958 186.18);
+}
+@property --_data-tables-sequential-3-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(76.67% 0.0862 190.78);
+}
+@property --_data-tables-sequential-4-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-5 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(71.59% 0.0876 200.13);
+}
+@property --_data-tables-sequential-5-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-6 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(66.23% 0.0901 209.56);
+}
+@property --_data-tables-sequential-6-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-7 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(61.17% 0.0949 218.66);
+}
+@property --_data-tables-sequential-7-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-8 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(56.29% 0.0943 226.81);
+}
+@property --_data-tables-sequential-8-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-9 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(51.19% 0.0951 236.87);
+}
+@property --_data-tables-sequential-9-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-10 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(46.26% 0.0966 245.46);
+}
+@property --_data-tables-sequential-10-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-11 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(41.31% 0.1023 253.76);
+}
+@property --_data-tables-sequential-11-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-12 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(36.48% 0.1093 261.97);
+}
+@property --_data-tables-sequential-12-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-13 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(31.57% 0.1191 269.43);
+}
+@property --_data-tables-sequential-13-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-14 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(26.81% 0.1277 275.76);
+}
+@property --_data-tables-sequential-14-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-sequential-15 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(22.14% 0.1327 281.28);
+}
+@property --_data-tables-sequential-15-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-0 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(26.29% 0.1025 4.97);
+}
+@property --_data-tables-diverging-0-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(36.8% 0.1272 8.15);
+}
+@property --_data-tables-diverging-1-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(47.45% 0.1507 11.42);
+}
+@property --_data-tables-diverging-2-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(57.92% 0.1705 13.36);
+}
+@property --_data-tables-diverging-3-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(67.67% 0.1397 8.46);
+}
+@property --_data-tables-diverging-4-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-5 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(77.57% 0.0998 2.78);
+}
+@property --_data-tables-diverging-5-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-6 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(87.12% 0.0638 351.91);
+}
+@property --_data-tables-diverging-6-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-7 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(96.72% 0.0225 314.71);
+}
+@property --_data-tables-diverging-7-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-8 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(86.32% 0.0457 271.7);
+}
+@property --_data-tables-diverging-8-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-9 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(75.8% 0.0702 255.38);
+}
+@property --_data-tables-diverging-9-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-10 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(65.41% 0.0965 249.05);
+}
+@property --_data-tables-diverging-10-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-11 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(55.08% 0.1144 248.15);
+}
+@property --_data-tables-diverging-11-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-12 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(44.39% 0.1096 257.61);
+}
+@property --_data-tables-diverging-12-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-13 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(34.99% 0.1027 260.46);
+}
+@property --_data-tables-diverging-13-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-diverging-14 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(24.45% 0.0914 266.35);
+}
+@property --_data-tables-diverging-14-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer markdown-data-tables {
+  .markdown-data-table {
+    --_data-tables-sequential-0: var(--markdown-data-tables-sequential-0);
+    --_data-tables-sequential-1: var(--markdown-data-tables-sequential-1);
+    --_data-tables-sequential-2: var(--markdown-data-tables-sequential-2);
+    --_data-tables-sequential-3: var(--markdown-data-tables-sequential-3);
+    --_data-tables-sequential-4: var(--markdown-data-tables-sequential-4);
+    --_data-tables-sequential-5: var(--markdown-data-tables-sequential-5);
+    --_data-tables-sequential-6: var(--markdown-data-tables-sequential-6);
+    --_data-tables-sequential-7: var(--markdown-data-tables-sequential-7);
+    --_data-tables-sequential-8: var(--markdown-data-tables-sequential-8);
+    --_data-tables-sequential-9: var(--markdown-data-tables-sequential-9);
+    --_data-tables-sequential-10: var(--markdown-data-tables-sequential-10);
+    --_data-tables-sequential-11: var(--markdown-data-tables-sequential-11);
+    --_data-tables-sequential-12: var(--markdown-data-tables-sequential-12);
+    --_data-tables-sequential-13: var(--markdown-data-tables-sequential-13);
+    --_data-tables-sequential-14: var(--markdown-data-tables-sequential-14);
+    --_data-tables-sequential-15: var(--markdown-data-tables-sequential-15);
+    --_data-tables-diverging-0: var(--markdown-data-tables-diverging-0);
+    --_data-tables-diverging-1: var(--markdown-data-tables-diverging-1);
+    --_data-tables-diverging-2: var(--markdown-data-tables-diverging-2);
+    --_data-tables-diverging-3: var(--markdown-data-tables-diverging-3);
+    --_data-tables-diverging-4: var(--markdown-data-tables-diverging-4);
+    --_data-tables-diverging-5: var(--markdown-data-tables-diverging-5);
+    --_data-tables-diverging-6: var(--markdown-data-tables-diverging-6);
+    --_data-tables-diverging-7: var(--markdown-data-tables-diverging-7);
+    --_data-tables-diverging-8: var(--markdown-data-tables-diverging-8);
+    --_data-tables-diverging-9: var(--markdown-data-tables-diverging-9);
+    --_data-tables-diverging-10: var(--markdown-data-tables-diverging-10);
+    --_data-tables-diverging-11: var(--markdown-data-tables-diverging-11);
+    --_data-tables-diverging-12: var(--markdown-data-tables-diverging-12);
+    --_data-tables-diverging-13: var(--markdown-data-tables-diverging-13);
+    --_data-tables-diverging-14: var(--markdown-data-tables-diverging-14);
+    --_data-tables-sequential-0-text: #000;
+    --_data-tables-sequential-1-text: #000;
+    --_data-tables-sequential-2-text: #000;
+    --_data-tables-sequential-3-text: #000;
+    --_data-tables-sequential-4-text: #000;
+    --_data-tables-sequential-5-text: #000;
+    --_data-tables-sequential-6-text: light-dark(#000, #fff);
+    --_data-tables-sequential-7-text: light-dark(#000, #fff);
+    --_data-tables-sequential-8-text: light-dark(#000, #fff);
+    --_data-tables-sequential-9-text: #fff;
+    --_data-tables-sequential-10-text: #fff;
+    --_data-tables-sequential-11-text: #fff;
+    --_data-tables-sequential-12-text: #fff;
+    --_data-tables-sequential-13-text: #fff;
+    --_data-tables-sequential-14-text: #fff;
+    --_data-tables-sequential-15-text: #fff;
+    --_data-tables-diverging-0-text: #fff;
+    --_data-tables-diverging-1-text: #fff;
+    --_data-tables-diverging-2-text: #fff;
+    --_data-tables-diverging-3-text: #fff;
+    --_data-tables-diverging-4-text: light-dark(#000, #fff);
+    --_data-tables-diverging-5-text: #000;
+    --_data-tables-diverging-6-text: #000;
+    --_data-tables-diverging-7-text: #000;
+    --_data-tables-diverging-8-text: #000;
+    --_data-tables-diverging-9-text: #000;
+    --_data-tables-diverging-10-text: light-dark(#000, #fff);
+    --_data-tables-diverging-11-text: #fff;
+    --_data-tables-diverging-12-text: #fff;
+    --_data-tables-diverging-13-text: #fff;
+    --_data-tables-diverging-14-text: #fff;
+  }
+
+  .markdown-data-table td {
+    --_data-tables-sequential-0-text: var(
+      --markdown-data-tables-sequential-0-text
+    );
+    --_data-tables-sequential-1-text: var(
+      --markdown-data-tables-sequential-1-text
+    );
+    --_data-tables-sequential-2-text: var(
+      --markdown-data-tables-sequential-2-text
+    );
+    --_data-tables-sequential-3-text: var(
+      --markdown-data-tables-sequential-3-text
+    );
+    --_data-tables-sequential-4-text: var(
+      --markdown-data-tables-sequential-4-text
+    );
+    --_data-tables-sequential-5-text: var(
+      --markdown-data-tables-sequential-5-text
+    );
+    --_data-tables-sequential-6-text: var(
+      --markdown-data-tables-sequential-6-text
+    );
+    --_data-tables-sequential-7-text: var(
+      --markdown-data-tables-sequential-7-text
+    );
+    --_data-tables-sequential-8-text: var(
+      --markdown-data-tables-sequential-8-text
+    );
+    --_data-tables-sequential-9-text: var(
+      --markdown-data-tables-sequential-9-text
+    );
+    --_data-tables-sequential-10-text: var(
+      --markdown-data-tables-sequential-10-text
+    );
+    --_data-tables-sequential-11-text: var(
+      --markdown-data-tables-sequential-11-text
+    );
+    --_data-tables-sequential-12-text: var(
+      --markdown-data-tables-sequential-12-text
+    );
+    --_data-tables-sequential-13-text: var(
+      --markdown-data-tables-sequential-13-text
+    );
+    --_data-tables-sequential-14-text: var(
+      --markdown-data-tables-sequential-14-text
+    );
+    --_data-tables-sequential-15-text: var(
+      --markdown-data-tables-sequential-15-text
+    );
+    --_data-tables-diverging-0-text: var(
+      --markdown-data-tables-diverging-0-text
+    );
+    --_data-tables-diverging-1-text: var(
+      --markdown-data-tables-diverging-1-text
+    );
+    --_data-tables-diverging-2-text: var(
+      --markdown-data-tables-diverging-2-text
+    );
+    --_data-tables-diverging-3-text: var(
+      --markdown-data-tables-diverging-3-text
+    );
+    --_data-tables-diverging-4-text: var(
+      --markdown-data-tables-diverging-4-text
+    );
+    --_data-tables-diverging-5-text: var(
+      --markdown-data-tables-diverging-5-text
+    );
+    --_data-tables-diverging-6-text: var(
+      --markdown-data-tables-diverging-6-text
+    );
+    --_data-tables-diverging-7-text: var(
+      --markdown-data-tables-diverging-7-text
+    );
+    --_data-tables-diverging-8-text: var(
+      --markdown-data-tables-diverging-8-text
+    );
+    --_data-tables-diverging-9-text: var(
+      --markdown-data-tables-diverging-9-text
+    );
+    --_data-tables-diverging-10-text: var(
+      --markdown-data-tables-diverging-10-text
+    );
+    --_data-tables-diverging-11-text: var(
+      --markdown-data-tables-diverging-11-text
+    );
+    --_data-tables-diverging-12-text: var(
+      --markdown-data-tables-diverging-12-text
+    );
+    --_data-tables-diverging-13-text: var(
+      --markdown-data-tables-diverging-13-text
+    );
+    --_data-tables-diverging-14-text: var(
+      --markdown-data-tables-diverging-14-text
+    );
+  }
+
+  .markdown-data-table td[data-scale="sequential"][data-step="0"] {
+    --_data-tables-fill: var(--_data-tables-sequential-0);
+    --_data-tables-text: var(--_data-tables-sequential-0-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="1"] {
+    --_data-tables-fill: var(--_data-tables-sequential-1);
+    --_data-tables-text: var(--_data-tables-sequential-1-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="2"] {
+    --_data-tables-fill: var(--_data-tables-sequential-2);
+    --_data-tables-text: var(--_data-tables-sequential-2-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="3"] {
+    --_data-tables-fill: var(--_data-tables-sequential-3);
+    --_data-tables-text: var(--_data-tables-sequential-3-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="4"] {
+    --_data-tables-fill: var(--_data-tables-sequential-4);
+    --_data-tables-text: var(--_data-tables-sequential-4-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="5"] {
+    --_data-tables-fill: var(--_data-tables-sequential-5);
+    --_data-tables-text: var(--_data-tables-sequential-5-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="6"] {
+    --_data-tables-fill: var(--_data-tables-sequential-6);
+    --_data-tables-text: var(--_data-tables-sequential-6-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="7"] {
+    --_data-tables-fill: var(--_data-tables-sequential-7);
+    --_data-tables-text: var(--_data-tables-sequential-7-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="8"] {
+    --_data-tables-fill: var(--_data-tables-sequential-8);
+    --_data-tables-text: var(--_data-tables-sequential-8-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="9"] {
+    --_data-tables-fill: var(--_data-tables-sequential-9);
+    --_data-tables-text: var(--_data-tables-sequential-9-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="10"] {
+    --_data-tables-fill: var(--_data-tables-sequential-10);
+    --_data-tables-text: var(--_data-tables-sequential-10-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="11"] {
+    --_data-tables-fill: var(--_data-tables-sequential-11);
+    --_data-tables-text: var(--_data-tables-sequential-11-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="12"] {
+    --_data-tables-fill: var(--_data-tables-sequential-12);
+    --_data-tables-text: var(--_data-tables-sequential-12-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="13"] {
+    --_data-tables-fill: var(--_data-tables-sequential-13);
+    --_data-tables-text: var(--_data-tables-sequential-13-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="14"] {
+    --_data-tables-fill: var(--_data-tables-sequential-14);
+    --_data-tables-text: var(--_data-tables-sequential-14-text);
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="15"] {
+    --_data-tables-fill: var(--_data-tables-sequential-15);
+    --_data-tables-text: var(--_data-tables-sequential-15-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="0"] {
+    --_data-tables-fill: var(--_data-tables-diverging-0);
+    --_data-tables-text: var(--_data-tables-diverging-0-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="1"] {
+    --_data-tables-fill: var(--_data-tables-diverging-1);
+    --_data-tables-text: var(--_data-tables-diverging-1-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="2"] {
+    --_data-tables-fill: var(--_data-tables-diverging-2);
+    --_data-tables-text: var(--_data-tables-diverging-2-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="3"] {
+    --_data-tables-fill: var(--_data-tables-diverging-3);
+    --_data-tables-text: var(--_data-tables-diverging-3-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="4"] {
+    --_data-tables-fill: var(--_data-tables-diverging-4);
+    --_data-tables-text: var(--_data-tables-diverging-4-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="5"] {
+    --_data-tables-fill: var(--_data-tables-diverging-5);
+    --_data-tables-text: var(--_data-tables-diverging-5-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="6"] {
+    --_data-tables-fill: var(--_data-tables-diverging-6);
+    --_data-tables-text: var(--_data-tables-diverging-6-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="7"] {
+    --_data-tables-fill: var(--_data-tables-diverging-7);
+    --_data-tables-text: var(--_data-tables-diverging-7-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="8"] {
+    --_data-tables-fill: var(--_data-tables-diverging-8);
+    --_data-tables-text: var(--_data-tables-diverging-8-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="9"] {
+    --_data-tables-fill: var(--_data-tables-diverging-9);
+    --_data-tables-text: var(--_data-tables-diverging-9-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="10"] {
+    --_data-tables-fill: var(--_data-tables-diverging-10);
+    --_data-tables-text: var(--_data-tables-diverging-10-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="11"] {
+    --_data-tables-fill: var(--_data-tables-diverging-11);
+    --_data-tables-text: var(--_data-tables-diverging-11-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="12"] {
+    --_data-tables-fill: var(--_data-tables-diverging-12);
+    --_data-tables-text: var(--_data-tables-diverging-12-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="13"] {
+    --_data-tables-fill: var(--_data-tables-diverging-13);
+    --_data-tables-text: var(--_data-tables-diverging-13-text);
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="14"] {
+    --_data-tables-fill: var(--_data-tables-diverging-14);
+    --_data-tables-text: var(--_data-tables-diverging-14-text);
+  }
+
+  .markdown-data-table td[data-step] {
+    background-color: light-dark(
+      var(--_data-tables-fill),
+      color-mix(in oklch, var(--_data-tables-fill) 72%, Canvas)
+    );
+    color: var(--_data-tables-text);
+  }
+
+  /* The best value: bold and outlined in the text's color, so the mark is not color alone; its cell also ends with a visually hidden "(best)". */
+  .markdown-data-table td[data-best] {
+    font-weight: 700;
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+
+  .markdown-data-best {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: clip;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
