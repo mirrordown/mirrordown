@@ -63,6 +63,12 @@ To use the whole suite, install one preset instead of each plugin: every feature
 | standalone `![]()`   | unwrapped `<img>`                                                                         | [mdit-unwrap-images](packages/mdit-unwrap-images) | [remd-unwrap-images](packages/remd-unwrap-images) | [sat-unwrap-images](packages/sat-unwrap-images) | [markdown-unwrap-images](extensions/markdown-unwrap-images) |
 | `![alt\|100x145](…)` | `width` and `height` on the `<img>`                                                       | [mdit-image-size](packages/mdit-image-size)       | [remd-image-size](packages/remd-image-size)       | [sat-image-size](packages/sat-image-size)       | [markdown-image-size](extensions/markdown-image-size)       |
 
+### Tables
+
+| Syntax                             | HTML                                            | markdown-it                                   | remark                                        | Sätteri                                     | VSCode                                                  |
+| ---------------------------------- | ----------------------------------------------- | --------------------------------------------- | --------------------------------------------- | ------------------------------------------- | ------------------------------------------------------- |
+| `\| Score ⬆️ \|` in a table header | numbers colored by scale, the best value marked | [mdit-data-tables](packages/mdit-data-tables) | [remd-data-tables](packages/remd-data-tables) | [sat-data-tables](packages/sat-data-tables) | [markdown-data-tables](extensions/markdown-data-tables) |
+
 ### Diagrams
 
 | Syntax         | HTML                   | markdown-it                                     | remark                                          | Sätteri                                       | VSCode                                                    |
@@ -152,6 +158,8 @@ The plugins in this collection are forked and modernized from the following upst
 - [rehype-mermaid](https://github.com/remcohaszing/rehype-mermaid) — the API and test cases `mermaid-pele` follows; [Pele](https://pele.run) renders the diagrams
 - [Vocs](https://vocs.dev/writing/markdown-extensions#file-tree) — the File Tree `file-tree` ports, as a fence rather than a directive; its icons are [Seti UI](https://github.com/jesseweed/seti-ui)'s, and its design and Shiki theme support follow [Pierre's Trees](https://trees.software/)
 - [Vocs](https://vocs.dev/writing/markdown-extensions#prompts) — the Prompts `prompt` ports, as a fence rather than a directive; its service icons are [Lobe Icons](https://github.com/lobehub/lobe-icons)
+- [Vocs](https://vocs.dev/writing/markdown-extensions#benchmarks) — the Benchmarks tables `data-tables` grew from, read from the table itself instead of a directive: its ratio and per-row time comparisons are two of the scales
+- [Spectrum](https://spectrum.adobe.com/page/color-for-data-visualization/) — the color rules `data-tables` follows and its palettes, cerulean and red-blue by default, with values from [react-spectrum-charts](https://github.com/adobe/react-spectrum-charts/blob/main/packages/themes/src/spectrumColors.ts)
 - [Obsidian](https://obsidian.md/help/tags) — the `#tag` syntax `tags` reads, following the rules in [Gordon Brander's Obsidian Flavored Markdown spec](https://github.com/gordonbrander/obsidian-markdown)
 - [Obsidian](https://obsidian.md/help/syntax#External+images) — the image size syntax `image-size` reads
 - [Obsidian Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) and the themes whose status markers it documents — the six task markers `task-lists` reads beyond GFM's; their icons are [Lucide](https://lucide.dev)'s
