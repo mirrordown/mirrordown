@@ -71,13 +71,12 @@ export interface DataArrowMatch {
 export const findDataArrow = (text: string): DataArrowMatch | undefined => {
   const match = ARROW.exec(text);
   if (!match) return undefined;
-  const code = match[0].charCodeAt(0);
-  const arrow: DataArrow =
-    code === 0x2b06 || code === 0x2191
-      ? `up`
-      : code === 0x2b07 || code === 0x2193
-        ? `down`
-        : `neutral`;
+  const [symbol = ``] = match[0];
+  const arrow: DataArrow = `⬆↑`.includes(symbol)
+    ? `up`
+    : `⬇↓`.includes(symbol)
+      ? `down`
+      : `neutral`;
   return { index: match.index, length: match[0].length, arrow };
 };
 
@@ -139,17 +138,17 @@ export interface DataCell {
 
 /** A table as an engine reads it: the arrow in each header cell (the first is the corner), and each body row's arrow (in its first cell) and the text of all its cells. */
 export interface DataTableInput {
-  head: readonly (DataArrow | undefined)[];
-  body: readonly {
+  head: ReadonlyArray<DataArrow | undefined>;
+  body: ReadonlyArray<{
     arrow: DataArrow | undefined;
     cells: readonly string[];
-  }[];
+  }>;
 }
 
 /** What to write back: whether each header cell's arrow is wrapped, and for each body row whether its arrow is wrapped and each cell's color, if it has one. */
 export interface DataTableAnnotations {
   head: boolean[];
-  body: { arrow: boolean; cells: (DataCell | undefined)[] }[];
+  body: Array<{ arrow: boolean; cells: Array<DataCell | undefined> }>;
 }
 
 const SEQUENTIAL_STEPS = 15;
@@ -171,8 +170,8 @@ interface Scope {
 // Steps on a diverging scale for the values given (already centred on 0), the largest magnitude at an end: 0 the worst, 14 the best, 7 the middle. A lopsided scope uses only part of one arm.
 const diverging = (
   arrow: DataArrow,
-  values: readonly (number | undefined)[]
-): (DataCell | undefined)[] => {
+  values: ReadonlyArray<number | undefined>
+): Array<DataCell | undefined> => {
   let largest = 0;
   for (const value of values) {
     if (value !== undefined) largest = Math.max(largest, Math.abs(value));
@@ -191,7 +190,7 @@ const diverging = (
 };
 
 // Each cell's color from its scope alone, in the order of the scope's cells; a scope that colors nothing gives none.
-const readScope = (scope: Scope): (DataCell | undefined)[] => {
+const readScope = (scope: Scope): Array<DataCell | undefined> => {
   const numbers = scope.cells.flatMap((cell) =>
     cell.number ? [cell.number] : []
   );

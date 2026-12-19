@@ -5,6 +5,7 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
+import rehypeStringify from "rehype-stringify";
 import { markdownToHtml } from "satteri";
 import { VFile } from "vfile";
 import { dataTables } from "../../packages/mdit-data-tables/src";
@@ -19,19 +20,29 @@ const timed = (run: () => void): number => {
   return performance.now() - started;
 };
 
-const COLUMNS = 8;
+const COLUMNS = Array.from({ length: 8 }, (_, column) => column);
 
 // A table of `rows` rows of numbers. `arrows` puts an arrow in every header cell and every row's name, so each cell is in three scopes and the precedence is decided for every one; otherwise only the corner has one.
 const tableOf = (rows: number, arrows: boolean): string => {
-  const header = `| ${arrows ? `⬆️` : `↕️`} | ${Array.from({ length: COLUMNS }, (_, column) => `c${column}${arrows ? ` ⬇️` : ``}`).join(` | `)} |`;
-  const rule = `|${` --- |`.repeat(COLUMNS + 1)}`;
+  const header = `| ${arrows ? `⬆️` : `↕️`} | ${COLUMNS.map((column) => `c${column}${arrows ? ` ⬇️` : ``}`).join(` | `)} |`;
+  const rule = `|${` --- |`.repeat(COLUMNS.length + 1)}`;
   const body = Array.from(
     { length: rows },
     (_, row) =>
-      `| r${row}${arrows ? ` ↕️` : ``} | ${Array.from({ length: COLUMNS }, (_, column) => `${(row * 7 + column * 13) % 101}`).join(` | `)} |`
+      `| r${row}${arrows ? ` ↕️` : ``} | ${COLUMNS.map((column) => `${(row * 7 + column * 13) % 101}`).join(` | `)} |`
   );
   return [header, rule, ...body].join(`\n`);
 };
+
+const renderSatteri = (input: string): string =>
+  markdownToHtml(input, {
+    features: { gfm: true },
+    hastPlugins: [satteriDataTables()]
+  }).html;
+
+// The fastest of three renders.
+const fastestSatteri = (input: string): number =>
+  Math.min(...[0, 1, 2].map(() => timed(() => renderSatteri(input))));
 
 const shapes = [
   { name: `one arrow in the corner`, arrows: false },
@@ -53,7 +64,8 @@ describe(`data-tables on a large table`, () => {
               .use(remarkParse)
               .use(remarkGfm)
               .use(remarkRehype)
-              .runSync(unified().use(remarkParse).use(remarkGfm).parse(input))
+              .use(rehypeStringify)
+              .processSync(input)
           ),
         () => markdownToHtml(input, { features: { gfm: true } }).html
       ];
@@ -96,7 +108,7 @@ describe(`data-tables on a large table`, () => {
         .use(remarkRehype);
       const transform = unified().use(rehypeDataTables);
       const time = (input: string): number => {
-        const tree = toHast.runSync(toHast.parse(input)) as Root;
+        const tree = toHast.runSync(toHast.parse(input));
         const file = new VFile(input);
         const trees = [0, 1, 2, 3, 4].map((): Root => structuredClone(tree));
         return Math.min(
@@ -110,15 +122,9 @@ describe(`data-tables on a large table`, () => {
 
     // Sätteri's whole render: its visitors run inside it.
     it(`take Sätteri about four times as long`, GROWTH_CHECK, () => {
-      const render = (input: string) =>
-        markdownToHtml(input, {
-          features: { gfm: true },
-          hastPlugins: [satteriDataTables()]
-        }).html;
-      const fastest = (input: string): number =>
-        Math.min(...[0, 1, 2].map(() => timed(() => render(input))));
       expect(
-        fastest(tableOf(8000, arrows)) / fastest(tableOf(2000, arrows))
+        fastestSatteri(tableOf(8000, arrows)) /
+          fastestSatteri(tableOf(2000, arrows))
       ).toBeLessThan(8);
     });
   });
