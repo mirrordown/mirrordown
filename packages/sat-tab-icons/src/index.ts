@@ -118,32 +118,50 @@ export const satteriTabIcons = (
     }
   };
 
-  // Only an attribute block names the class on an element the tabs plugin didn't render, so with the class in the source every element is read, and each group's rows and their children are found by class, as the walk of the whole tree this replaced found them.
+  // Each label of a group and the panel at its index, the rows and their children found by class, as the walk of the whole tree this replaced found them.
+  const iconGroup = (
+    group: Element,
+    ctx: Parameters<ElementVisitor["visit"]>[1]
+  ): void => {
+    if (!hasClass(group, containerClass)) return;
+    const [labelsRow] = childrenWithClass(group, `${containerClass}-labels`);
+    const [panelsRow] = childrenWithClass(group, `${containerClass}-panels`);
+    const panels = childrenWithClass(panelsRow, `${containerClass}-panel`);
+    for (const [index, label] of childrenWithClass(
+      labelsRow,
+      `${containerClass}-label`
+    ).entries()) {
+      iconLabel(label, panels[index], ctx);
+    }
+  };
+
+  // Only an attribute block names the class on an element the tabs plugin didn't render, so with the class in the source every element is read.
   const anyElement: TabIconsPlugin[`element`] = {
     filter: [],
-    visit(group, ctx) {
-      if (!hasClass(group, containerClass)) return;
-      const [labelsRow] = childrenWithClass(group, `${containerClass}-labels`);
-      const [panelsRow] = childrenWithClass(group, `${containerClass}-panels`);
-      const panels = childrenWithClass(panelsRow, `${containerClass}-panel`);
-      for (const [index, label] of childrenWithClass(
-        labelsRow,
-        `${containerClass}-label`
-      ).entries()) {
-        iconLabel(label, panels[index], ctx);
-      }
-    }
+    visit: iconGroup
   };
 
   return ({ source }) => {
     // Without the class in the source, the labels and panels are the tabs plugin's: a group `div` holds a row of `<input>`s and `<label>`s, then a row of `<section>` panels, one for each label in order, and a nested group sits in a panel. Visited in document order, a group's labels come before its panels, and a panel comes before the groups nested in it, so each panel is paired with the label at its index in the innermost group still waiting for panels. Visiting the labels and panels themselves gives their class and `aria-label` without building any node.
-    const groups: Array<{ labels: Element[]; panels: number }> = [];
+    const groups: Array<{ labels: Element[]; panels: number; read?: true }> =
+      [];
     const ownGroups: TabIconsPlugin[`element`] = {
       filter: [`div`, `label`, `section`],
       visit(node, ctx) {
         if (node.tagName === `div`) {
-          if (hasClass(node, containerClass)) {
+          if (!hasClass(node, containerClass)) return;
+          // A group the tabs plugin rendered has its class first and two rows. A block the class reached otherwise (an attribute block's `{class="markdown&#45;tabs"}`, which the source doesn't spell, decoded by a plugin that reads attributes from text) is read as the walk of the whole tree read it, and waits for the labels and panels in it as a group would, so that none of them is paired with an outer group's.
+          const [labelsRow, panelsRow, ...rest] = node.children;
+          if (
+            node.properties.className?.[0] === containerClass &&
+            labelsRow?.type === `element` &&
+            panelsRow?.type === `element` &&
+            rest.length === 0
+          ) {
             groups.push({ labels: [], panels: 0 });
+          } else {
+            iconGroup(node, ctx);
+            groups.push({ labels: [], panels: 0, read: true });
           }
           return;
         }
@@ -162,7 +180,7 @@ export const satteriTabIcons = (
         }
         if (!group) return;
         const label = group.labels[group.panels++];
-        if (label) iconLabel(label, node, ctx);
+        if (label && !group.read) iconLabel(label, node, ctx);
       }
     };
     return defineHastPlugin({

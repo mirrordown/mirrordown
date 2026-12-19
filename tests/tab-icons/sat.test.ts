@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import { markdownToHtml } from "satteri";
+import {
+  markdownToHtml,
+  type HastContent,
+  type HastVisitorInstance
+} from "satteri";
 import { satteriGithubAlerts } from "../../packages/sat-github-alerts/src";
 import { satteriTabs } from "../../packages/sat-tabs/src";
 import {
@@ -9,6 +13,59 @@ import {
 import { satteriTabIcons } from "../../packages/sat-tab-icons/src";
 import { normalizeHtml } from "../utils/index.js";
 import { fixture } from "./options.js";
+
+// A hast plugin listed before tab-icons, putting a group of its own in place of the paragraph `group`: an element the tabs plugin didn't render, with the group's class and rows of its own elements, as an attribute block decoded from text can give a block the class without the source spelling it.
+type ElementVisit = Extract<
+  NonNullable<HastVisitorInstance[`element`]>,
+  { filter: string[] }
+>[`visit`];
+
+const el = (
+  tagName: string,
+  className: string[],
+  children: HastContent[],
+  properties: Record<string, unknown> = {}
+): HastContent =>
+  ({
+    type: `element`,
+    tagName,
+    properties: { className, ...properties },
+    children
+  }) as HastContent;
+
+const craft =
+  (className: string[], lead: HastContent[], [label, panel]: string[]) =>
+  () => ({
+    name: `craft`,
+    element: {
+      filter: [`p`],
+      visit(...[p, ctx]: Parameters<ElementVisit>): void {
+        if (ctx.textContent(p) !== `group`) return;
+        ctx.replaceNode(
+          p,
+          el(`div`, className, [
+            ...lead,
+            el(
+              `div`,
+              [`markdown-tabs-labels`],
+              [
+                el(
+                  label,
+                  [`markdown-tabs-label`],
+                  [{ type: `text`, value: `npm` }]
+                )
+              ]
+            ),
+            el(
+              `div`,
+              [`markdown-tabs-panels`],
+              [el(panel, [`markdown-tabs-panel`], [], { ariaLabel: `npm` })]
+            )
+          ])
+        );
+      }
+    }
+  });
 
 describe("tab-icons/sat", () => {
   it.each(fixture.cases())(
@@ -77,4 +134,38 @@ describe("tab-icons/sat", () => {
       );
     }
   });
+
+  // A group the tabs plugin didn't render is read as the walk of the whole tree read every group: its rows and their children by class, whatever their elements. Only the tabs plugin's own groups are paired as they are visited, known by their class coming first and their two rows; anything else with the class is read the old way, or its labels would lose their icons.
+  it.each([
+    {
+      shape: `its class not first`,
+      className: [`note`, `markdown-tabs`],
+      lead: [],
+      tags: [`span`, `div`]
+    },
+    {
+      shape: `a third child`,
+      className: [`markdown-tabs`],
+      lead: [el(`p`, [], [{ type: `text`, value: `Note` }])],
+      tags: [`span`, `div`]
+    },
+    // Its labels and panels are visited as the tabs plugin's are: read with the group, they must not be given a second icon.
+    {
+      shape: `a <label> and a <section> of its own`,
+      className: [`note`, `markdown-tabs`],
+      lead: [],
+      tags: [`label`, `section`]
+    }
+  ])(
+    "gives icons to a group the tabs plugin didn't render: $shape",
+    ({ className, lead, tags }) => {
+      const { html } = markdownToHtml(`group\n`, {
+        hastPlugins: [craft(className, lead, tags), satteriTabIcons()]
+      });
+      const [label = ``] = tags;
+      expect(html).toContain(
+        `<${label} class="markdown-tabs-label">${tabIconMarkup(BUILTIN_TAB_ICONS.npm)}npm</${label}>`
+      );
+    }
+  );
 });
