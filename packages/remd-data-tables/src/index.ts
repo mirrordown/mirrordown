@@ -130,11 +130,16 @@ export const rehypeDataTables: Plugin<[DataTablesOptions?], Root> = (
         });
       });
     });
-    const className = table.properties.className;
-    table.properties.className = [
-      ...(Array.isArray(className) ? className : []),
-      DATA_TABLE_CLASS
-    ];
+    // After the table's own classes, where they are: hast's `className` list, or the `class` string remark's attrs plugin writes, which stays one attribute in its place.
+    const { className, class: written } = table.properties;
+    if (className === undefined && typeof written === `string`) {
+      table.properties.class = `${written} ${DATA_TABLE_CLASS}`;
+    } else {
+      table.properties.className = [
+        ...(Array.isArray(className) ? className : []),
+        DATA_TABLE_CLASS
+      ];
+    }
   };
 
   return (tree) => {
