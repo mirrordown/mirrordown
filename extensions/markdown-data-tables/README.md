@@ -60,9 +60,9 @@ Where you put the arrow decides which cells it covers:
 - **In any other header cell**: that column.
 - **In the first cell of a body row**: that row, except its first cell.
 
-The first column holds the rows' names and is never colored. A cell covered by more than one arrow takes the narrowest: a column's over a row's, a row's over the table's. Each arrow's scale is still read from all the cells it covers, so a column with its own arrow still counts toward the table's range.
+The first column holds the rows' names and is never colored. A cell covered by more than one arrow belongs to the narrowest alone: a column's over a row's, a row's over the table's. Each arrow's scale is read only from the cells that belong to it, so a column with its own arrow takes no part in the table's scale and can hold another unit: a table of build times can end with a `Size ⬇️` column.
 
-If the cells an arrow covers hold no number, or numbers of different kinds (sizes and times, say), that arrow colors nothing and stays as you wrote it. A table whose arrows color nothing is left exactly as it was.
+If the cells that belong to an arrow hold no number, or numbers of different kinds (sizes and times, say), that arrow colors nothing and stays as you wrote it. A table whose arrows color nothing is left exactly as it was.
 
 ## How the cells are read
 
@@ -72,7 +72,7 @@ A cell is a number when its text, trimmed, is an optional sign (`+`, `-` or `−
 | --- | --- |
 | ratio | `x`, `×` |
 | percent | `%` |
-| time | `ns`, `µs` or `us`, `ms`, `s` |
+| time | `ns`, `µs` (the micro sign or the Greek letter mu) or `us`, `ms`, `s` |
 | size | `B`, `kB` or `KB`, `MB`, `GB` |
 | number | no unit, `K` (thousands), `M` (millions) |
 

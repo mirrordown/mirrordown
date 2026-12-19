@@ -275,9 +275,36 @@
 </tr>
 <tr>
 <td>three</td>
-<td data-scale="sequential" data-step="10">3</td>
+<td data-scale="sequential" data-step="15" data-best="">3<span class="markdown-data-best"> (best)</span></td>
 <td data-scale="sequential" data-step="0">3</td>
-<td data-scale="sequential" data-step="10">3</td>
+<td data-scale="sequential" data-step="15" data-best="">3<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: a column in another unit takes no part in the table's scale -->
+
+<table class="markdown-data-table">
+<thead>
+<tr>
+<th>Bundle <span class="markdown-data-arrow" role="img" aria-label="lower is better">⬇️</span></th>
+<th>cold</th>
+<th>warm</th>
+<th>Size <span class="markdown-data-arrow" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one</td>
+<td data-scale="diverging" data-step="7">1s</td>
+<td data-scale="diverging" data-step="0">2s</td>
+<td data-scale="sequential" data-step="0">5 MB</td>
+</tr>
+<tr>
+<td>two</td>
+<td data-scale="diverging" data-step="7">2s</td>
+<td data-scale="diverging" data-step="14">1s</td>
+<td data-scale="sequential" data-step="15" data-best="">3 MB<span class="markdown-data-best"> (best)</span></td>
 </tr>
 </tbody>
 </table>

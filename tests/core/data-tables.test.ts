@@ -73,6 +73,8 @@ describe(`readDataNumber`, () => {
     [`120ms`, 0.12, `time`, false],
     [`5 µs`, 5e-6, `time`, false],
     [`5us`, 5e-6, `time`, false],
+    // The Greek letter mu, which looks the same as the micro sign and is what text normalization turns it into.
+    [`5 \u03BCs`, 5e-6, `time`, false],
     [`30ns`, 30e-9, `time`, false],
     [`0.39s`, 0.39, `time`, false],
     [`4.2 MB`, 4_200_000, `size`, false],
@@ -322,23 +324,24 @@ describe(`readDataTable`, () => {
       ).toBeUndefined();
     });
 
-    // A column's arrow beats the row's, and a row's beats the table's, even where the narrower scope colors nothing; each scope still reads all of its own cells, so the table's range includes the column it lost.
-    it(`a cell takes its narrowest scope`, () => {
+    // Each cell belongs to one scope, the narrowest whose arrow covers it: its column's, else its row's, else the table's. Each scope is read from its own cells alone, so the three scales here don't bend one another.
+    it(`a cell belongs to its narrowest scope`, () => {
       const read = readDataTable(
         table(
-          [`up`, undefined, `down`],
-          [undefined, `a`, `0`, `5`],
-          [`neutral`, `b`, `5`, `9`],
-          [undefined, `c`, `10`, `10`]
+          [`up`, undefined, undefined, `down`],
+          [undefined, `a`, `0`, `4`, `5`],
+          [`neutral`, `b`, `5`, `7`, `9`],
+          [undefined, `c`, `10`, `6`, `10`]
         )
       );
       expect(
         read?.body.map((row) =>
-          row.cells.map((cell) => (cell ? cell.step : `-`)).join(` `)
+          row.cells
+            .map((cell) => (cell ? `${cell.step}${cell.best ? `*` : ``}` : `-`))
+            .join(` `)
         )
-      ).toStrictEqual([`- 0 15`, `- 0 3`, `- 15 0`]);
-      // The row's ↕️ colored its first number, so it is wrapped; all three arrows colored something.
-      expect(read?.head).toStrictEqual([true, false, true]);
+      ).toStrictEqual([`- 0 6 15*`, `- 0 15 3`, `- 15* 9 0`]);
+      expect(read?.head).toStrictEqual([true, false, false, true]);
       expect(read?.body.map((row) => row.arrow)).toStrictEqual([
         false,
         true,
@@ -346,7 +349,20 @@ describe(`readDataTable`, () => {
       ]);
     });
 
-    // The author gave the column its own direction, so the table's colors would contradict it: a column whose values are all equal stays uncolored rather than taking the table's. The table's range still runs over that column (to 5), so the other column sits low on it and its best is in a cell the column took.
+    // A benchmark table with one column in another unit: the column's own arrow takes it out of the table's scope, so the times are still compared with one another. Were the table to read every cell it covers, the mixed units would leave all of it uncolored.
+    it(`a column with its own arrow takes no part in the table's scale`, () => {
+      expect(
+        steps(
+          table(
+            [`down`, undefined, undefined, `down`],
+            [undefined, `a`, `1s`, `2s`, `5 MB`],
+            [undefined, `b`, `2s`, `1s`, `3 MB`]
+          )
+        )
+      ).toStrictEqual([`- d7 d0 s0`, `- d7 d14 s15*`]);
+    });
+
+    // The author gave the column its own direction, so the table's colors would contradict it: a column whose values are all equal stays uncolored rather than taking the table's. The table's best is the best of the cells it does color, never a value hidden in the column.
     it(`a narrower scope that colors nothing still takes its cells`, () => {
       expect(
         steps(
@@ -356,7 +372,7 @@ describe(`readDataTable`, () => {
             [undefined, `b`, `5`, `2`]
           )
         )
-      ).toStrictEqual([`- - s0`, `- - s4`]);
+      ).toStrictEqual([`- - s0`, `- - s15*`]);
     });
 
     // An arrow is wrapped only when its scope colored a cell, so its label never claims a scale the page doesn't show.
