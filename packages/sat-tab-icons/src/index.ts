@@ -54,6 +54,18 @@ export const satteriTabIcons = (
 ): ((ctx: PluginFactoryContext) => TabIconsPlugin) => {
   const resolve = createTabIconResolver(options);
   const { containerClass = `markdown-tabs` } = options;
+  // The markup a label matched by its name alone gets, by name, kept across documents: matching tries every keyword and extension, and a site's labels repeat (`npm`, `pnpm`, `vite.config.ts`). The names are the authors', so the cache is emptied when it grows large.
+  const markupByName = new Map<string, string>();
+  const markupOf = (name: string): string => {
+    let markup = markupByName.get(name);
+    if (markup === undefined) {
+      const { icon } = resolve(name, ``);
+      markup = icon ? tabIconMarkup(icon) : ``;
+      if (markupByName.size >= 512) markupByName.clear();
+      markupByName.set(name, markup);
+    }
+    return markup;
+  };
 
   // One label and the panel at its index in the group.
   const iconLabel = (
@@ -65,10 +77,8 @@ export const satteriTabIcons = (
     const name = typeof plain === `string` ? plain : ``;
     // The resolver takes a marker only when the text the label's markup starts with starts with it, and a marker starts with `[!`. A label whose text doesn't start so is matched by its name alone, without reading its children: reading a child's fields builds the child in JavaScript, which is this plugin's cost.
     if (!ctx.textContent(label).startsWith(`[!`)) {
-      const { icon } = resolve(name, ``);
-      if (icon) {
-        ctx.prependChild(label, { type: `raw`, value: tabIconMarkup(icon) });
-      }
+      const markup = markupOf(name);
+      if (markup) ctx.prependChild(label, { type: `raw`, value: markup });
       return;
     }
     const first =

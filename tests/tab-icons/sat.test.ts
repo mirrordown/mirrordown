@@ -67,6 +67,13 @@ const craft =
     }
   });
 
+// A group of tabs labelled `npm`, rendered with the plugin given.
+const render = (plugin: ReturnType<typeof satteriTabIcons>): string =>
+  markdownToHtml(`% npm\n> a\n`, {
+    mdastPlugins: [satteriTabs()],
+    hastPlugins: [plugin]
+  }).html;
+
 describe("tab-icons/sat", () => {
   it.each(fixture.cases())(
     "tab-icons (sätteri): $name",
@@ -168,4 +175,15 @@ describe("tab-icons/sat", () => {
       );
     }
   );
+
+  // A label matched by its name alone keeps its markup by name, across documents, for the plugin instance that matched it: an instance given its own icon for the name must not get another instance's.
+  it("keeps the icons of each plugin instance its own", () => {
+    const custom = `<svg viewBox="0 0 1 1"><path d="M0 0h1v1H0z"/></svg>`;
+    const builtin = satteriTabIcons();
+    const mine = satteriTabIcons({ icons: { npm: custom } });
+    const npm = `${tabIconMarkup(BUILTIN_TAB_ICONS.npm)}npm</label>`;
+    expect(render(builtin)).toContain(npm);
+    expect(render(mine)).toContain(`${tabIconMarkup(custom)}npm</label>`);
+    expect(render(builtin)).toContain(npm);
+  });
 });
