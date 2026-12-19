@@ -1,0 +1,16 @@
+@import "../../../packages/mdit-data-tables/src/data-tables.css";
+
+/*
+  VSCode-specific overrides
+  -------------------------
+  The preview marks its theme with a class on <body> rather than setting color-scheme, so set it on the tables from that class: the stylesheet picks each step's text color, and mixes the fills toward the canvas on a dark page, by it.
+*/
+.vscode-light .markdown-data-table,
+.vscode-high-contrast-light .markdown-data-table {
+  color-scheme: light;
+}
+
+.vscode-dark .markdown-data-table,
+.vscode-high-contrast:not(.vscode-high-contrast-light) .markdown-data-table {
+  color-scheme: dark;
+}
