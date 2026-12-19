@@ -12,6 +12,8 @@ const sets: readonly {
   key: (typeof features)[number][`key`];
   wrap: (text: string) => string;
   marker: string;
+  // Milliseconds for each case, where the engines themselves take longer than the default allows.
+  timeout?: number;
 }[] = [
   { key: `del`, wrap: (text) => `--${text}--`, marker: `-` },
   { key: `ins`, wrap: (text) => `++${text}++`, marker: `+` },
@@ -19,6 +21,14 @@ const sets: readonly {
   { key: `mark`, wrap: (text) => `==${text}==`, marker: `=` },
   { key: `spoiler`, wrap: (text) => `||${text}||`, marker: `|` },
   { key: `tags`, wrap: (text) => `#${text} `, marker: `#` },
+  // Not a pair of delimiters: a table with an arrow over a column, the content in one of its cells beside a number, and runs of the pipes that make cells. remark by itself takes about eight seconds on "many in a row", whose 2,000 copies run on into one table of 8,000 rows (measured without the plugin), past the default timeout.
+  {
+    key: `dataTables`,
+    wrap: (text) =>
+      `| Name | Value ⬆️ |\n| --- | --- |\n| a | ${text} |\n| b | 2 |`,
+    marker: `|`,
+    timeout: 60_000
+  },
   // Not a pair of delimiters: a soft break between two wide characters on each side of the content, and runs of line endings.
   { key: `cjkBreaks`, wrap: (text) => `日本\n${text}\n語`, marker: `\n` }
 ];
@@ -30,35 +40,42 @@ const timed = (run: () => void): number => {
 };
 
 // Input an author would never write on purpose still arrives: pasted logs, generated files, text from another system. None of it may throw, hang, or make the engines disagree.
-describe.each(sets)("hostile input through $key", ({ key, wrap, marker }) => {
-  // Only the set under test is on, so a failure names it.
-  const options = Object.fromEntries(
-    features
-      .filter((feature) => feature.key !== key)
-      .map((feature) => [feature.key, false])
-  );
-  const renderers = engines.map(([, render]) => render(options));
-  // The same pipelines with the set off too: what the engines take by themselves.
-  const bare = engines.map(([, render]) =>
-    render({ ...options, [key]: false })
-  );
-
-  it.each(hostileCases(wrap, marker))("$name", ({ input }) => {
-    const html: string[] = [];
-    const without = timed(() => {
-      bare.forEach((render) => {
-        render(input);
-      });
-    });
-    const withSet = timed(() =>
-      renderers.forEach((render) => {
-        html.push(comparable(render(input)));
-      })
+describe.each(sets)(
+  "hostile input through $key",
+  ({ key, wrap, marker, timeout }) => {
+    // Only the set under test is on, so a failure names it.
+    const options = Object.fromEntries(
+      features
+        .filter((feature) => feature.key !== key)
+        .map((feature) => [feature.key, false])
     );
-    expect(withSet - without).toBeLessThan(HOSTILE_TIME_LIMIT);
-    expect(html).toStrictEqual(html.map(() => html[0]));
-  });
-});
+    const renderers = engines.map(([, render]) => render(options));
+    // The same pipelines with the set off too: what the engines take by themselves.
+    const bare = engines.map(([, render]) =>
+      render({ ...options, [key]: false })
+    );
+
+    it.each(hostileCases(wrap, marker))(
+      "$name",
+      ({ input }) => {
+        const html: string[] = [];
+        const without = timed(() => {
+          bare.forEach((render) => {
+            render(input);
+          });
+        });
+        const withSet = timed(() =>
+          renderers.forEach((render) => {
+            html.push(comparable(render(input)));
+          })
+        );
+        expect(withSet - without).toBeLessThan(HOSTILE_TIME_LIMIT);
+        expect(html).toStrictEqual(html.map(() => html[0]));
+      },
+      timeout
+    );
+  }
+);
 
 // A span around a bare URL makes the URL shorter and reads text for URLs again: what comes out must still be a link the engines agree on, with nothing of the text outside its attribute.
 describe.each(

@@ -41,6 +41,11 @@ export const features: ReadonlyArray<{
     input: "```sh\nnpm test\n```",
     marker: 'class="markdown-copy-code"'
   },
+  {
+    key: "dataTables",
+    input: "| Name | Score ⬆️ |\n| --- | --- |\n| a | 1 |\n| b | 2 |",
+    marker: 'data-step="15"'
+  },
   { key: "definitionList", input: "Term\n: Definition", marker: "<dl>" },
   { key: "del", input: "a --gone-- b", marker: "<del>" },
   {

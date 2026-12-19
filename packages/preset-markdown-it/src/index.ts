@@ -10,6 +10,10 @@ import { caption } from "@mirrordown/mdit-caption";
 import { cjkBreaks } from "@mirrordown/mdit-cjk-breaks";
 import { cjkFriendly } from "@mirrordown/mdit-cjk-friendly";
 import { copyCode, type CopyCodeOptions } from "@mirrordown/mdit-copy-code";
+import {
+  dataTables,
+  type DataTablesOptions
+} from "@mirrordown/mdit-data-tables";
 import { dl } from "@mirrordown/mdit-definition-list";
 import { del } from "@mirrordown/mdit-del";
 import { fileTree, type FileTreeOptions } from "@mirrordown/mdit-file-tree";
@@ -52,6 +56,7 @@ export interface MirrordownOptions {
   cjkBreaks?: boolean;
   cjkFriendly?: boolean;
   copyCode?: boolean | CopyCodeOptions;
+  dataTables?: boolean | DataTablesOptions;
   definitionList?: boolean;
   del?: boolean;
   fileTree?: boolean | FileTreeOptions;
@@ -148,6 +153,8 @@ export const mirrordown = (
   configured(options.fileTree, fileTree);
   configured(options.prompt, prompt);
   configured(options.copyCode, copyCode);
+  // Its rule goes at the end of the core chain, so after attrs, whose blocks leave the cells and put their classes on the table, and after the inline plugins whose text it reads, as remark and Sätteri run it after all their mdast plugins. With copy-code, as the other presets list it among their tree plugins; it reads only tables, which the rules after it leave alone.
+  configured(options.dataTables, dataTables);
   on(options.sectionize, sectionize);
   // Before autolink-headings, which links to the ids slug sets.
   configured(options.slug, slug);

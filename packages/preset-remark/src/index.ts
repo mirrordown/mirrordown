@@ -30,6 +30,10 @@ import {
   remarkDefinitionList,
   defListHastHandlers
 } from "@mirrordown/remd-definition-list";
+import {
+  rehypeDataTables,
+  type DataTablesOptions
+} from "@mirrordown/remd-data-tables";
 import { remarkDel } from "@mirrordown/remd-del";
 import {
   remarkGithubAlerts,
@@ -89,6 +93,8 @@ export interface MirrordownOptions {
   cjkBreaks?: boolean;
   cjkFriendly?: boolean;
   copyCode?: boolean | CopyCodeOptions;
+  /** Reads the tables `remark-gfm` makes, so it does nothing with `gfm: false`. */
+  dataTables?: boolean | DataTablesOptions;
   definitionList?: boolean;
   del?: boolean;
   fileTree?: boolean | FileTreeOptions;
@@ -223,6 +229,8 @@ export const mirrordown = (
       // After mermaid-pele, file-tree and prompt: a diagram, a tree or a prompt is no longer a code block.
       ...configured(options.copyCode, rehypeCopyCode),
       ...configured(tabIconsSetting, rehypeTabIcons),
+      // A rehype plugin, so after every remark plugin whatever its place here: attribute blocks have left the cells and put their classes on the table, and captions have put it in its figure. It reads only tables, which no other rehype plugin here changes.
+      ...configured(options.dataTables, rehypeDataTables),
       ...on(options.sectionize, rehypeSectionize),
       ...configured(options.slug, rehypeSlug),
       ...configured(options.autolinkHeadings, rehypeAutolinkHeadings),
