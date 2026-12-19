@@ -35,6 +35,7 @@ const slugs = [
   "cjk-breaks",
   "cjk-friendly",
   "copy-code",
+  "data-tables",
   "definition-list",
   "del",
   "file-tree",
