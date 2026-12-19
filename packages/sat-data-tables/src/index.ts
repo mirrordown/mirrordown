@@ -101,6 +101,8 @@ export const satteriDataTables = (
     element: {
       filter: [`table`],
       visit(table, ctx) {
+        // One native call, before any of the table is built in JavaScript: a table whose text holds no arrow has none to find. The document's `&` or another table's arrow is what brought the visitor here.
+        if (!findDataArrow(ctx.textContent(table))) return;
         const rows = elements(table).flatMap((section) =>
           elements(section).map((row) => ({
             head: section.tagName === `thead`,
@@ -110,7 +112,12 @@ export const satteriDataTables = (
         const head = rows.find((row) => row.head)?.cells ?? [];
         const body = rows.filter((row) => !row.head).map((row) => row.cells);
         const headArrows = head.map(cellArrow);
-        const bodyArrows = body.map((row) => cellArrow(row[0]));
+        // A row's first cell is built only when its text holds an arrow, which most rows' names do not.
+        const bodyArrows = body.map(([first]) =>
+          first && findDataArrow(ctx.textContent(first))
+            ? cellArrow(first)
+            : undefined
+        );
         if (
           !headArrows.some((found) => found !== undefined) &&
           !bodyArrows.some((found) => found !== undefined)
