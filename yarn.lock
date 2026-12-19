@@ -1562,7 +1562,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@mirrordown/mdit-data-tables@workspace:^, @mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables":
+"@mirrordown/mdit-data-tables@workspace:*, @mirrordown/mdit-data-tables@workspace:^, @mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables":
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables"
   dependencies:
@@ -7200,6 +7200,16 @@ __metadata:
     "@mirrordown/mdit-cjk-friendly": "workspace:*"
     "@types/vscode": "npm:^1.125.0"
     markdown-it: "catalog:"
+  languageName: unknown
+  linkType: soft
+
+"markdown-data-tables@workspace:extensions/markdown-data-tables":
+  version: 0.0.0-use.local
+  resolution: "markdown-data-tables@workspace:extensions/markdown-data-tables"
+  dependencies:
+    "@mirrordown/mdit-data-tables": "workspace:*"
+    "@types/markdown-it": "catalog:"
+    "@types/vscode": "npm:^1.125.0"
   languageName: unknown
   linkType: soft
 
