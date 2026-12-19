@@ -24,6 +24,6 @@ describe("squeeze-paragraphs is the last plugin each preset runs", () => {
 
   it("sätteri: the last hast plugin", () => {
     const last = satteriPreset().hastPlugins.at(-1);
-    expect(last?.({} as never).name).toBe(`squeeze-paragraphs`);
+    expect(last?.({} as never)?.name).toBe(`squeeze-paragraphs`);
   });
 });
