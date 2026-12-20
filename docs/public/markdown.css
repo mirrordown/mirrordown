@@ -181,7 +181,8 @@
 
   /* ── Table ─────────────────────────────────────────────────── */
 
-  table {
+  /* Data tables bring their own frame inside a cascade layer, which these unlayered rules would beat, so they leave them be. */
+  table:not(.markdown-data-table *) {
     width: stretch;
     border-collapse: collapse;
     margin-block-end: 1rem;
@@ -190,14 +191,13 @@
     line-height: var(--lh-body-sm, 1.6);
   }
 
-  th,
-  td {
+  :is(th, td):not(.markdown-data-table *) {
     text-align: left;
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--color-border, #e5e7eb);
   }
 
-  th {
+  th:not(.markdown-data-table *) {
     font-weight: var(--fw-semibold, 600);
     background-color: var(--color-code-bg, #f3f4f6);
   }
