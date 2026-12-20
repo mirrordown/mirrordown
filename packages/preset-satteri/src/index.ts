@@ -194,7 +194,7 @@ export interface MirrordownPreset {
   hastPlugins: Array<
     | Factory<AutolinkHeadingsPlugin>
     | Factory<CopyCodePlugin>
-    | Factory<DataTablesPlugin | null>
+    | Factory<[DataTablesPlugin, DataTablesPlugin] | null>
     | Factory<FileTreePlugin>
     | Factory<LightboxPlugin>
     | Factory<MermaidPelePlugin>

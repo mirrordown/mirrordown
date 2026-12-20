@@ -23,7 +23,10 @@ describe("squeeze-paragraphs is the last plugin each preset runs", () => {
   });
 
   it("sätteri: the last hast plugin", () => {
-    const last = satteriPreset().hastPlugins.at(-1);
-    expect(last?.({} as never)?.name).toBe(`squeeze-paragraphs`);
+    const last = satteriPreset().hastPlugins.at(-1)?.({} as never);
+    // A factory can also return several passes (data-tables' does); squeeze-paragraphs' is one plugin.
+    expect(Array.isArray(last) ? undefined : last?.name).toBe(
+      `squeeze-paragraphs`
+    );
   });
 });
