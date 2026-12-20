@@ -94,27 +94,23 @@ const ms = (value) =>
 const times = (ratio) =>
   `${ratio >= 10 ? Math.round(ratio).toLocaleString(`en-US`) : ratio.toFixed(1)}×`;
 
-const signed = (value) => `${value < 0 ? `−` : `+`}${ms(Math.abs(value))}`;
+// The tables are data tables: a cell holds one number with its unit and nothing else, so the data-tables plugin can read it, color it and sort by it. The arrow (lower is better throughout) says which cells are compared: in the corner header the whole table, in a column's header that column, in a row's first cell that row.
+const LOWER = `⬇️`;
+
+const milliseconds = (value) => (value === undefined ? `—` : `${ms(value)} ms`);
 
 const megabytes = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;
 
-const table = (head, rows, align) =>
+// No column is aligned by hand: the plugin right-aligns the columns of numbers, and leaves one the author aligned alone.
+const table = (head, rows) =>
   [
     `| ${head.join(` | `)} |`,
-    `| ${align.map((a) => (a === `r` ? `---:` : `---`)).join(` | `)} |`,
+    `| ${head.map(() => `---`).join(` | `)} |`,
     ...rows.map((row) => `| ${row.join(` | `)} |`)
   ].join(`\n`);
 
 const ids = engines.map(({ id }) => id);
 const engineHead = (first) => [first, ...ids.map(label)];
-const engineAlign = [`l`, ...ids.map(() => `r`)];
-
-// A cell with the time and, beside it, how many times the reference that is.
-const withRatio = (value, reference) =>
-  value === undefined ? `—` : `${ms(value)} (${times(value / reference)})`;
-
-const fastest = (cells) =>
-  Math.min(...ids.map((id) => cells[id]?.median ?? Infinity));
 
 const kebab = (key) => key.replaceAll(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -125,116 +121,124 @@ const featureName = (key) =>
     ? `[${key}](/guide/plugins/${kebab(key)})`
     : key;
 
+// A scaling shape's two sizes, smaller first: integer keys keep their numeric order.
+const sizes = (cells) => Object.keys(cells);
+
 const blocks = {
+  // A row with an arrow is compared along the row. The rows of words have none.
   summary: (r) => {
     const alone = r.alone.gfm;
     const all = r.suite.all;
-    const aloneBest = fastest(alone);
-    const allBest = fastest(all);
     const native = (id) => {
       const files = r.install[id].native;
       return files.length === 0
         ? `No, JavaScript only`
         : `Yes, ${files.map((f) => megabytes(f.bytes)).join(` + `)} on ${r.machine.platform}`;
     };
-    return table(
-      engineHead(``),
+    return table(engineHead(``), [
       [
-        [
-          `Engine alone, GFM, ms`,
-          ...ids.map((id) => withRatio(alone[id].median, aloneBest))
-        ],
-        [
-          `Whole preset, ms`,
-          ...ids.map((id) => withRatio(all[id].median, allBest))
-        ],
-        [
-          `Whole preset ÷ engine alone`,
-          ...ids.map((id) => times(all[id].median / alone[id].median))
-        ],
-        [
-          `Installed size, engine alone`,
-          ...ids.map((id) => megabytes(r.install[id].bytes))
-        ],
-        [`Native binary`, ...ids.map(native)],
-        [
-          `Returns HTML synchronously`,
-          ...ids.map((id) => (r.synchronous[id] ? `Yes` : `No`))
-        ],
-        [
-          `Plugins work on`,
-          `Tokens, through parser rules`,
-          `mdast, then hast (syntax trees)`,
-          `mdast and hast, through visitors`
-        ]
+        `Engine alone, GFM ${LOWER}`,
+        ...ids.map((id) => milliseconds(alone[id].median))
       ],
-      // Left: this table mixes words with numbers.
-      engineHead(``).map(() => `l`)
-    );
+      [
+        `Whole preset ${LOWER}`,
+        ...ids.map((id) => milliseconds(all[id].median))
+      ],
+      [
+        `Whole preset ÷ engine alone ${LOWER}`,
+        ...ids.map((id) => times(all[id].median / alone[id].median))
+      ],
+      [
+        `Installed size, engine alone ${LOWER}`,
+        ...ids.map((id) => megabytes(r.install[id].bytes))
+      ],
+      [`Native binary`, ...ids.map(native)],
+      [
+        `Returns HTML synchronously`,
+        ...ids.map((id) => (r.synchronous[id] ? `Yes` : `No`))
+      ],
+      [
+        `Plugins work on`,
+        `Tokens, through parser rules`,
+        `mdast, then hast (syntax trees)`,
+        `mdast and hast, through visitors`
+      ]
+    ]);
   },
+  // Times under a corner arrow are compared with the first of their row: the first engine.
   alone: (r) =>
     table(
-      engineHead(`Guide pages`),
+      engineHead(`Guide pages ${LOWER}`),
       [
         [`CommonMark`, r.alone.commonmark],
         [`GFM`, r.alone.gfm]
       ].map(([name, cells]) => [
         name,
-        ...ids.map((id) => withRatio(cells[id].median, fastest(cells)))
-      ]),
-      engineAlign
+        ...ids.map((id) => milliseconds(cells[id].median))
+      ])
     ),
+  // One row an engine, so that the first of each row, which the others are compared with, is that engine alone.
   suite: (r) =>
     table(
-      engineHead(`Guide pages`),
       [
-        [`Engine alone, GFM`, r.alone.gfm],
-        [`Preset, every feature off`, r.suite.none],
-        [`Whole preset, diagrams off`, r.suite.all]
-      ].map(([name, cells]) => [
-        name,
-        ...ids.map((id) => withRatio(cells[id].median, r.alone.gfm[id].median))
-      ]),
-      engineAlign
+        `Engine ${LOWER}`,
+        `Engine alone, GFM`,
+        `Preset, every feature off`,
+        `Whole preset, diagrams off`
+      ],
+      ids.map((id) => [
+        label(id),
+        ...[r.alone.gfm, r.suite.none, r.suite.all].map((cells) =>
+          milliseconds(cells[id].median)
+        )
+      ])
     ),
-  // Against the preset with every feature off, not the engine alone: that run is set up exactly as each feature's run is, and is timed beside them.
+  // Against the preset with every feature off, not the engine alone: that run is set up exactly as each feature's run is, and is timed beside them. As a ratio and not the milliseconds added, because the engines' base times are far apart: remark's run-to-run noise is more milliseconds than a feature costs markdown-it, and would be colored as if it were a cost. As ratios it is 1.0×, the middle of the scale, on every engine.
   features: (r) =>
     table(
-      engineHead(`Feature`),
+      engineHead(`Feature ${LOWER}`),
       Object.entries(r.features).map(([key, cells]) => [
-        featureName(key),
+        `${featureName(key)}${ids.some((id) => cells[id] && !cells[id].actsAlone) ? ` ¹` : ``}`,
         ...ids.map((id) =>
           cells[id] === undefined
-            ? `not in the preset`
-            : `${signed(cells[id].median - r.suite.none[id].median)} (${times(cells[id].median / r.suite.none[id].median)})${cells[id].actsAlone ? `` : ` ¹`}`
+            ? `—`
+            : times(cells[id].median / r.suite.none[id].median)
         )
-      ]),
-      engineAlign
+      ])
     ),
+  // How many times faster the time grew than the input did, so that growth in step with the input is 1×, where the plugin's scale for ratios has its middle.
   scaling: (r) =>
     table(
-      engineHead(`Shape`),
-      // Integer keys keep their numeric order: the smaller size first.
+      engineHead(`Shape ${LOWER}`),
       Object.entries(r.scaling).map(([shape, cells]) => {
-        const [small, large] = Object.keys(cells);
+        const [small, large] = sizes(cells);
+        const input = Number(large) / Number(small);
         return [
           shape,
-          ...ids.map((id) => {
-            const a = cells[small][id].median;
-            const b = cells[large][id].median;
-            return `${ms(a)} → ${ms(b)} (${times(b / a)})`;
-          })
+          ...ids.map((id) =>
+            times(cells[large][id].median / cells[small][id].median / input)
+          )
         ];
-      }),
-      engineAlign
+      })
+    ),
+  scalingTimes: (r) =>
+    table(
+      engineHead(`Shape ${LOWER}`),
+      Object.entries(r.scaling).map(([shape, cells]) => {
+        const [, large] = sizes(cells);
+        return [
+          shape,
+          ...ids.map((id) => milliseconds(cells[large][id].median))
+        ];
+      })
     ),
   install: (r) =>
     table(
       [
         `Engine`,
         `Packages you add`,
-        `Packages installed`,
-        `Size on disk`,
+        `Packages installed ${LOWER}`,
+        `Size on disk ${LOWER}`,
         `Native code`
       ],
       ids.map((id) => {
@@ -252,8 +256,7 @@ const blocks = {
                 .map((f) => `\`${f.package}\`, ${megabytes(f.bytes)}`)
                 .join(`; `)
         ];
-      }),
-      [`l`, `l`, `r`, `r`, `l`]
+      })
     ),
   method: (r) => {
     const spread = Math.max(
