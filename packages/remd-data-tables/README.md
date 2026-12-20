@@ -6,36 +6,41 @@ A remark/rehype (unified) plugin for the `data-tables` syntax extension.
 
 ## Overview
 
-The `data-tables` plugin colors the numbers of an ordinary GFM table when you put a direction arrow in a header cell: `⬆️` when higher is better, `⬇️` when lower is better, `↕️` when neither is. There is no other syntax. The cells themselves say what kind of scale they're on: ratios such as `2.5x` diverge around 1×, signed changes such as `−12%` diverge around 0, and plain magnitudes such as `120ms` or `85%` run from light to dark.
+The `data-tables` plugin colors the numbers of an ordinary GFM table when you put a direction arrow in a header cell: `⬆️` when higher is better, `⬇️` when lower is better, `↕️` when neither is. There is no other syntax. The cells themselves say what kind of scale they're on: ratios such as `2.5x` diverge around 1×, signed changes such as `−12%` diverge around 0, and plain magnitudes such as `120ms` or `85%` run from light to dark. The table gets a frame it scrolls inside when it's too wide, and a legend under it that says what the colors mean. An optional script sorts the rows by any column.
 
 ````markdown
 | Weights | Acc@1 ⬆️ | Params ⬇️ |
-| --- | ---: | ---: |
+| --- | --- | --- |
 | ResNet18 V1 | 69.758 | 11.7M |
 | ResNet50 V2 | 80.858 | 25.6M |
 | ConvNeXt Tiny V1 | 82.52 | 28.6M |
 ````
 
-The HTML carries no colors. Each colored cell gets the scale it is on and its step, and the stylesheet maps the steps to colors, so a page can restyle them. The arrow is wrapped so screen readers say what it means, and the best value is outlined and named:
+The HTML carries no colors. Each colored cell gets the kind of scale it is on and its step, and the stylesheet makes the colors from them, so a page can restyle them. A column of numbers is marked so its numbers line up, each number carries its value for sorting, the arrow is wrapped so screen readers say what it means, and the best value is outlined and named:
 
 ```html
-<table class="markdown-data-table">
-  <thead>
-    <tr>
-      <th>Weights</th>
-      <th>Acc@1 <span class="markdown-data-arrow" role="img" aria-label="higher is better">⬆️</span></th>
-      …
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>ResNet18 V1</td>
-      <td data-scale="sequential" data-step="0">69.758</td>
-      <td data-scale="sequential" data-step="15" data-best="">11.7M<span class="markdown-data-best"> (best)</span></td>
-    </tr>
-    …
-  </tbody>
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th data-numeric="">Acc@1 <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+<th data-numeric="">Params <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ResNet18 V1</td>
+<td data-numeric="" data-value="69.758" data-scale="sequential" data-step="0">69.758</td>
+<td data-numeric="" data-value="11700000" data-scale="sequential" data-step="15" data-best="">11.7M<span class="markdown-data-best"> (best)</span></td>
+</tr>
+…
+</tbody>
 </table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
 ```
 
 Where the plugin isn't installed, such as on GitHub, the table is an ordinary table with arrows in its header, which still says which way is better. A table with no arrow is left exactly as it was, byte for byte.
@@ -87,9 +92,22 @@ The numbers an arrow covers are colored only when they are all of one family. Th
 3. **A whole-table arrow `⬆️` or `⬇️` over times or sizes** compares each cell with the first number of its own row, on a log scale. The first column of numbers lands in the middle, and every other cell shows how much faster or slower it is. A zero, or a row whose first number is zero, is left uncolored.
 4. **Anything else** is sequential, from the smallest value to the largest. Percentages without a sign run from 0 to 100% instead, since a share is read against the whole. When every value is the same (outside percentages), nothing is colored.
 
-**Diverging scales** have 15 steps, from the worst end (0) to the best (14), with "no change" in the middle (7). The largest difference from the middle reaches an end, and the steps are spaced evenly from there, so data that only improves uses only the good half: the palette is cropped, never stretched. With `↕️`, the higher side is the blue one.
+**Diverging scales** have 15 steps, from the worst end (0) to the best (14), with "no change" in the middle (7). The largest difference from the middle reaches an end, and the steps are spaced evenly from there, so data that only improves uses only the good half: the palette is cropped, never stretched. With `↕️`, step 14 is the higher side. A value right in the middle gets no fill: it is drawn with a dashed outline, as the baseline.
 
-**Sequential scales** have 16 steps, from the lightest (0) to the darkest (15). With `⬇️` the ramp is flipped, so darker always means better when there is a direction; with `↕️`, darker means larger. In a sequential scale with `⬆️` or `⬇️`, every cell holding the best value is marked best: bold, outlined, and named for screen readers. Ties are all best. Diverging scales mark no best: the side already says it.
+**Sequential scales** have 16 steps, from the faintest (0) to the strongest (15). With `⬇️` the ramp is flipped, so a stronger color always means better when there is a direction; with `↕️`, it means larger. In a sequential scale with `⬆️` or `⬇️`, every cell holding the best value is marked best: bold, outlined, and named for screen readers. Ties are all best. Diverging scales mark no best: the side already says it.
+
+The arrow decides between two kinds of each, so there are four, each with a palette of its own:
+
+| Kind | `data-scale` | Arrow | Default palette |
+| --- | --- | --- | --- |
+| A range with a better end | `sequential` | `⬆️` or `⬇️` | cerulean |
+| A range from low to high | `sequential-neutral` | `↕️` | viridis |
+| Better or worse than a baseline | `diverging` | `⬆️` or `⬇️` | red-blue |
+| Either side of a midpoint | `diverging-neutral` | `↕️` | orange-yellow-seafoam |
+
+### Columns of numbers
+
+A column after the first is a column of numbers when its body cells hold at least one number and otherwise only marks for a missing value. Its header and cells are marked `data-numeric`, and the stylesheet right-aligns them in tabular figures that don't wrap. A missing value in it is marked `data-missing` and drawn as a hatched gap. A column you gave an alignment (`:---`, `:-:`, `---:`) keeps yours: it isn't marked `data-numeric`, though its gaps are still drawn. Every number in a data table carries its value in `data-value`, in the unit's base (`2 s` is `2`, `5 ms` is `0.005`), which is what the client script sorts by.
 
 ## Examples
 
@@ -99,7 +117,7 @@ The numbers an arrow covers are colored only when they are all of one family. Th
 
 ````markdown
 | Bundle time ⬇️ | esbuild | parcel 2 | rollup 4 + terser | webpack 5 |
-| --- | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- |
 | 10 × three.js | 0.39s | 14.91s | 34.10s | 41.21s |
 ````
 
@@ -124,7 +142,7 @@ As published, unsigned percentages are shares: a sequential scale from 0 to 100%
 
 ````markdown
 | Scenario | Relative to TS 4.9 ⬇️ |
-| --- | ---: |
+| --- | --- |
 | material-ui build time | 90% |
 | TypeScript Compiler startup time | 89% |
 | Playwright build time | 88% |
@@ -138,7 +156,7 @@ As ratios, they diverge around 1×. Every value is an improvement, so only the g
 
 ````markdown
 | Scenario | Relative to TS 4.9 ⬇️ |
-| --- | ---: |
+| --- | --- |
 | material-ui build time | 0.90x |
 | TypeScript Compiler startup time | 0.89x |
 | Playwright build time | 0.88x |
@@ -152,7 +170,7 @@ As signed changes, they diverge around 0, again on the good side only.
 
 ````markdown
 | Scenario | Change from TS 4.9 ⬇️ |
-| --- | ---: |
+| --- | --- |
 | material-ui build time | −10% |
 | TypeScript Compiler startup time | −11% |
 | Playwright build time | −12% |
@@ -168,7 +186,7 @@ torchvision's ImageNet-1K classification weights, single crop, from its [models 
 
 ````markdown
 | Weights | Acc@1 ⬆️ | Acc@5 ⬆️ | Params ⬇️ | GFLOPS ⬇️ |
-| --- | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- |
 | ResNet18 V1 | 69.758 | 89.078 | 11.7M | 1.81 |
 | ResNet50 V2 | 80.858 | 95.434 | 25.6M | 4.09 |
 | MobileNet V3 Large V2 | 75.274 | 92.566 | 5.5M | 0.22 |
@@ -185,7 +203,7 @@ Pearson correlation between the four measurements of Fisher's Iris dataset (150 
 
 ````markdown
 | ↕️ | Sepal length | Sepal width | Petal length | Petal width |
-| --- | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- |
 | Sepal length | 1.00 | −0.12 | 0.87 | 0.82 |
 | Sepal width | −0.12 | 1.00 | −0.43 | −0.37 |
 | Petal length | 0.87 | −0.43 | 1.00 | 0.96 |
@@ -200,7 +218,7 @@ In the corner, one scale covers the whole table and compares the bundlers. Vite'
 
 ````markdown
 | 2025 ↕️ | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | vite | 80.4M | 85.4M | 97.7M | 112.9M | 118.8M | 128.5M | 142.9M | 473.0M | 161.9M | 168.6M | 162.6M | 168.2M |
 | webpack | 112.9M | 116.5M | 124.8M | 127.6M | 131.6M | 150.6M | 152.7M | 131.7M | 139.0M | 153.0M | 141.0M | 134.9M |
 | rollup | 115.9M | 122.7M | 135.2M | 150.2M | 160.2M | 182.6M | 192.4M | 194.2M | 203.5M | 220.3M | 215.0M | 216.2M |
@@ -213,7 +231,7 @@ In each row's first cell, each row gets a scale of its own and shows that packag
 
 ````markdown
 | 2025 | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | vite ↕️ | 80.4M | 85.4M | 97.7M | 112.9M | 118.8M | 128.5M | 142.9M | 473.0M | 161.9M | 168.6M | 162.6M | 168.2M |
 | webpack ↕️ | 112.9M | 116.5M | 124.8M | 127.6M | 131.6M | 150.6M | 152.7M | 131.7M | 139.0M | 153.0M | 141.0M | 134.9M |
 | rollup ↕️ | 115.9M | 122.7M | 135.2M | 150.2M | 160.2M | 182.6M | 192.4M | 194.2M | 203.5M | 220.3M | 215.0M | 216.2M |
@@ -230,17 +248,51 @@ The plugin reads arrows and numbers, nothing else:
 - **Targets and bands** (a 5 kB budget, Lighthouse's 50 and 90) can't be said in a cell, so a scale always runs over the data, or 0 to 100% for percentages.
 - **A table without an arrow** is left exactly as it was, byte for byte, and so is one whose arrows color nothing.
 
-Alignment is yours: the plugin doesn't right-align numbers, so write `---:` under a column of them as usual.
+## The frame and the legend
+
+A data table sits in a frame with its own border, corners and background. When it is wider than the page, it scrolls inside the frame and its first column stays put, so each row keeps its name. The scrolling part is a region labeled "Data table" that takes the keyboard's focus, so it can be scrolled without a mouse, and shows a ring when it has it.
+
+Under the table, the legend has one key for each thing the table shows, in this order: a diverging ramp with its ends (`Better` and `Worse`, or `Faster` and `Slower` for times where lower is better), a diverging ramp without a better side (`Lower` and `Higher`), a sequential ramp with a better end (`Worse` and `Better`), a sequential ramp without one (`Lower` and `Higher`), the dashed `baseline`, the outlined `best` and the hatched `no data`. It is hidden from screen readers, which hear the same things from the arrows' labels and the best values' hidden text.
+
+The arrows in the header are drawn as icons by the stylesheet, over the emoji, which stays in the HTML.
+
+## The client script
+
+Without it, a data table keeps the order it was written in, and nothing on it looks clickable. Everything else, the colors, the legend, the frame, scrolling and the first column staying put, is the HTML and the stylesheet, and holds without it. Import it once per page, from the package for your engine (a second copy leaves the tables the first one set up as they are), and each header becomes a button that sorts the rows by its column: ascending, then descending, then back to the order you wrote.
+
+```ts
+import "@mirrordown/remd-data-tables/client";
+```
+
+A column of numbers sorts by each number's value, so `5 ms` comes before `2 s`, and its missing values stay last whichever way it is sorted. Any other column sorts as text in the page's language, with the numbers in it compared as numbers. The sorted header gets `aria-sort`, and a polite live region announces each change. Tables that client-side navigation swaps in are set up too.
 
 ## Accessibility
 
-The colors never carry meaning alone. The arrow stays in the header, as an image whose label says what it means (`higher is better`), and the numbers stay in their cells. The best values are bold and outlined, and each ends with a visually hidden ` (best)`, so a screen reader announces it. The text on every step of the default palettes reaches a contrast of at least 4.5:1, in light and dark.
+The colors never carry meaning alone. The arrow stays in the header, as an image whose label says what it means (`higher is better`), and the numbers stay in their cells. The best values are bold and outlined, and each ends with a visually hidden ` (best)`, so a screen reader announces it. The scroll region is labeled and focusable, and the sort buttons are real buttons. The live region's announcements are in English.
+
+The stylesheet checks its colors with [APCA](https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell). For any palette, gray included, in light and dark: a number on its fill reaches Lc 75 in light and Lc 68 in dark, the palest fill stands at least Lc 15 off the table's background, a best value's outline stands at least Lc 45 off its fill, and every color stays inside sRGB. These hold on two assumptions: the table's background is the default one (`--markdown-data-tables-surface`), and its numbers are about 16px, as body text usually is. A table set smaller needs more contrast than these.
+
+In forced colors, the fills are gone and the emoji arrows come back in place of the icons. The best value keeps its bold text and a solid outline, and a missing value its hatching, in the system's colors. In a browser without relative color syntax, the stylesheet draws no fills: the numbers keep the page's text color, a best value stays bold and outlined, and the legend leaves its ramps out.
 
 ## Options
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `labels` | `{ up?, down?, neutral?, best? }` | `higher is better`, `lower is better`, `no better or worse`, ` (best)` | What screen readers hear for each arrow, and the hidden text ending a best cell (leading space included), for sites in another language. Each falls back to its default on its own. |
+| `labels` | `{ up?, down?, neutral?, best?, table?, better?, worse?, faster?, slower?, lower?, higher?, baseline?, bestKey?, missing? }` | see below | The words the plugin writes, for sites in another language. Each falls back to its default on its own. |
+
+| Label | Default | Where |
+| --- | --- | --- |
+| `up` | `higher is better` | What screen readers hear for `⬆️` |
+| `down` | `lower is better` | What screen readers hear for `⬇️` |
+| `neutral` | `no better or worse` | What screen readers hear for `↕️` |
+| `best` | ` (best)` | The hidden text ending a best cell, leading space included |
+| `table` | `Data table` | The scroll region's label |
+| `better`, `worse` | `Better`, `Worse` | The legend's ends of a ramp with a better end |
+| `faster`, `slower` | `Faster`, `Slower` | The legend's ends of a diverging ramp of times where lower is better |
+| `lower`, `higher` | `Lower`, `Higher` | The legend's ends of a ramp with no better end |
+| `baseline` | `baseline` | The legend's word for the dashed middle of a diverging scale |
+| `bestKey` | `best` | The legend's word for the outlined best value |
+| `missing` | `no data` | The legend's word for a hatched missing value |
 
 ```ts
 dataTables({
@@ -249,41 +301,59 @@ dataTables({
     down: "plus bas, mieux c'est",
     neutral: "ni mieux ni pire",
     best: " (le meilleur)",
+    table: "Tableau de données",
+    better: "Mieux",
+    worse: "Moins bien",
+    bestKey: "le meilleur",
+    missing: "pas de données",
   },
 });
 ```
 
 ## Customization
 
-The stylesheet keeps its rules in `@layer markdown-data-tables`, so any unlayered CSS you write overrides them. Each step's color, and the color of the text on it, is a custom property you can set on the table or any ancestor:
+The stylesheet keeps its rules in `@layer markdown-data-tables`, so any unlayered CSS you write overrides them. Each step of each kind's palette is a custom property you can set on the table or any ancestor:
 
 ```css
 .content {
-  /* Sequential steps, 0 (lightest) to 15 (darkest) */
+  /* 0 (faintest) to 15 (strongest) */
   --markdown-data-tables-sequential-0: oklch(98.08% 0.0286 156.66);
-  --markdown-data-tables-sequential-0-text: #000;
-  /* Diverging steps, 0 (worst) to 14 (best), 7 in the middle */
+  --markdown-data-tables-sequential-neutral-15: oklch(28.50% 0.1366 318.11);
+  /* 0 (worst, or lowest) to 14 (best, or highest), 7 in the middle */
   --markdown-data-tables-diverging-14: oklch(24.45% 0.0914 266.35);
-  --markdown-data-tables-diverging-14-text: #fff;
+  --markdown-data-tables-diverging-neutral-0: oklch(28.91% 0.1186 29.23);
 }
 ```
 
-Any CSS color notation works, and each color falls back to its default on its own: set some steps and the others keep theirs, and an invalid value is ignored. The defaults are Spectrum's cerulean for sequential steps and red-blue for diverging ones. The text is black or white, whichever reaches 4.5:1 on the step.
+The stylesheet takes only each step's hue, and whether it is gray, and makes the fill, the number on it and the best value's outline from that hue, at lightnesses that keep the contrast above for any hue. So a palette sets the hues and their order, and the steps' own lightness doesn't matter. Step 7 of a diverging palette is never drawn, but a palette keeps it so it pastes whole.
 
-On a dark page (`color-scheme: dark`), each fill is mixed 28% of the way toward the page's canvas color, so the lightest steps don't glare; the steps keep their order. The default text colors account for it.
+The frame's own colors are custom properties too, with defaults close to GitHub's in light and dark:
 
-The best cells are styled with `td[data-best]`, and the cells of each scale with `td[data-scale="sequential"]` and `td[data-scale="diverging"]`:
+| Property | What it colors |
+| --- | --- |
+| `--markdown-data-tables-surface` | The table's background |
+| `--markdown-data-tables-header` | The header row's background |
+| `--markdown-data-tables-hover` | A hovered row's background |
+| `--markdown-data-tables-border` | The frame's border and the lines between rows |
+| `--markdown-data-tables-muted` | The legend's text, a baseline's and a missing value's |
+| `--markdown-data-tables-focus` | The scroll region's focus ring |
+
+Any CSS color notation works, and each color falls back to its default on its own: set some and the others keep theirs, and an invalid value is ignored. The colors follow the page's `color-scheme`, so set it to `dark` on a dark page.
+
+The best cells are styled with `td[data-best]`, the cells of each kind with `td[data-scale="sequential"]` and its three siblings, the baseline with `td[data-step="7"]`, and the gaps with `td[data-missing]`:
 
 ```css
 .markdown-data-table td[data-best] {
-  box-shadow: none;
+  font-weight: inherit;
   text-decoration: underline;
 }
 ```
 
 ### Other palettes
 
-Spectrum has more palettes. Each block below sets one, with the text colors that differ from the defaults' so every step keeps 4.5:1 in light and dark. Spectrum's rose has a stray purple at rose-700 (`#8967b4`), step 6 here; the block uses `#ed66b4`, between its neighbors.
+Spectrum has more palettes. Each block below sets one for one kind; to use it for the other kind of the same shape, swap `sequential` for `sequential-neutral`, or `diverging` for `diverging-neutral`, in its names. Spectrum's rose has a stray purple at rose-700 (`#8967b4`), step 6 here; the block uses `#ed66b4`, between its neighbors.
+
+For a range with a better end (`sequential`, cerulean by default):
 
 ```css
 /* viridis */
@@ -324,9 +394,6 @@ Spectrum has more palettes. Each block below sets one, with the text colors that
   --markdown-data-tables-sequential-13: oklch(24.07% 0.1007 288.27);
   --markdown-data-tables-sequential-14: oklch(16.24% 0.0543 281.88);
   --markdown-data-tables-sequential-15: oklch(4.82% 0.0334 264.05);
-  --markdown-data-tables-sequential-5-text: light-dark(#000, #fff);
-  --markdown-data-tables-sequential-7-text: #fff;
-  --markdown-data-tables-sequential-8-text: #fff;
 }
 
 /* rose */
@@ -367,10 +434,36 @@ Spectrum has more palettes. Each block below sets one, with the text colors that
   --markdown-data-tables-sequential-13: oklch(37.86% 0.0644 176.57);
   --markdown-data-tables-sequential-14: oklch(33.41% 0.0538 193.01);
   --markdown-data-tables-sequential-15: oklch(28.79% 0.0506 213.85);
-  --markdown-data-tables-sequential-6-text: #000;
-  --markdown-data-tables-sequential-9-text: light-dark(#000, #fff);
 }
+```
 
+For a range from low to high (`sequential-neutral`, viridis by default), the blocks above with `sequential-neutral` in their names, or cerulean:
+
+```css
+/* cerulean */
+.markdown-data-table {
+  --markdown-data-tables-sequential-neutral-0: oklch(98.08% 0.0286 156.66);
+  --markdown-data-tables-sequential-neutral-1: oklch(92.62% 0.045 173.6);
+  --markdown-data-tables-sequential-neutral-2: oklch(87.16% 0.0632 181.03);
+  --markdown-data-tables-sequential-neutral-3: oklch(80.93% 0.0958 186.18);
+  --markdown-data-tables-sequential-neutral-4: oklch(76.67% 0.0862 190.78);
+  --markdown-data-tables-sequential-neutral-5: oklch(71.59% 0.0876 200.13);
+  --markdown-data-tables-sequential-neutral-6: oklch(66.23% 0.0901 209.56);
+  --markdown-data-tables-sequential-neutral-7: oklch(61.17% 0.0949 218.66);
+  --markdown-data-tables-sequential-neutral-8: oklch(56.29% 0.0943 226.81);
+  --markdown-data-tables-sequential-neutral-9: oklch(51.19% 0.0951 236.87);
+  --markdown-data-tables-sequential-neutral-10: oklch(46.26% 0.0966 245.46);
+  --markdown-data-tables-sequential-neutral-11: oklch(41.31% 0.1023 253.76);
+  --markdown-data-tables-sequential-neutral-12: oklch(36.48% 0.1093 261.97);
+  --markdown-data-tables-sequential-neutral-13: oklch(31.57% 0.1191 269.43);
+  --markdown-data-tables-sequential-neutral-14: oklch(26.81% 0.1277 275.76);
+  --markdown-data-tables-sequential-neutral-15: oklch(22.14% 0.1327 281.28);
+}
+```
+
+For better or worse than a baseline (`diverging`, red-blue by default):
+
+```css
 /* red-yellow-blue */
 .markdown-data-table {
   --markdown-data-tables-diverging-0: oklch(26.29% 0.1025 4.97);
@@ -388,7 +481,6 @@ Spectrum has more palettes. Each block below sets one, with the text colors that
   --markdown-data-tables-diverging-12: oklch(45.81% 0.1128 252.32);
   --markdown-data-tables-diverging-13: oklch(35.30% 0.1029 260.05);
   --markdown-data-tables-diverging-14: oklch(24.82% 0.0913 269.71);
-  --markdown-data-tables-diverging-3-text: light-dark(#000, #fff);
 }
 
 /* orange-yellow-seafoam */
@@ -408,8 +500,29 @@ Spectrum has more palettes. Each block below sets one, with the text colors that
   --markdown-data-tables-diverging-12: oklch(46.68% 0.0777 197.21);
   --markdown-data-tables-diverging-13: oklch(36.79% 0.0626 197.93);
   --markdown-data-tables-diverging-14: oklch(26.59% 0.0452 197.14);
-  --markdown-data-tables-diverging-3-text: light-dark(#000, #fff);
-  --markdown-data-tables-diverging-11-text: light-dark(#000, #fff);
+}
+```
+
+For either side of a midpoint (`diverging-neutral`, orange-yellow-seafoam by default), the blocks above with `diverging-neutral` in their names, or red-blue:
+
+```css
+/* red-blue */
+.markdown-data-table {
+  --markdown-data-tables-diverging-neutral-0: oklch(26.29% 0.1025 4.97);
+  --markdown-data-tables-diverging-neutral-1: oklch(36.8% 0.1272 8.15);
+  --markdown-data-tables-diverging-neutral-2: oklch(47.45% 0.1507 11.42);
+  --markdown-data-tables-diverging-neutral-3: oklch(57.92% 0.1705 13.36);
+  --markdown-data-tables-diverging-neutral-4: oklch(67.67% 0.1397 8.46);
+  --markdown-data-tables-diverging-neutral-5: oklch(77.57% 0.0998 2.78);
+  --markdown-data-tables-diverging-neutral-6: oklch(87.12% 0.0638 351.91);
+  --markdown-data-tables-diverging-neutral-7: oklch(96.72% 0.0225 314.71);
+  --markdown-data-tables-diverging-neutral-8: oklch(86.32% 0.0457 271.7);
+  --markdown-data-tables-diverging-neutral-9: oklch(75.8% 0.0702 255.38);
+  --markdown-data-tables-diverging-neutral-10: oklch(65.41% 0.0965 249.05);
+  --markdown-data-tables-diverging-neutral-11: oklch(55.08% 0.1144 248.15);
+  --markdown-data-tables-diverging-neutral-12: oklch(44.39% 0.1096 257.61);
+  --markdown-data-tables-diverging-neutral-13: oklch(34.99% 0.1027 260.46);
+  --markdown-data-tables-diverging-neutral-14: oklch(24.45% 0.0914 266.35);
 }
 ```
 
@@ -430,7 +543,6 @@ import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
 import { rehypeDataTables } from "@mirrordown/remd-data-tables";
-import "@mirrordown/remd-data-tables/data-tables.css";
 
 const processor = unified()
   .use(remarkParse)
@@ -438,6 +550,10 @@ const processor = unified()
   .use(remarkRehype)
   .use(rehypeDataTables)
   .use(rehypeStringify);
+
+// In the page:
+import "@mirrordown/remd-data-tables/data-tables.css";
+import "@mirrordown/remd-data-tables/client";
 ```
 
 ### Astro
@@ -452,9 +568,17 @@ export default defineConfig({
     rehypePlugins: [rehypeDataTables],
   },
 });
+```
 
+```astro
+---
 // In your layout:
 import "@mirrordown/remd-data-tables/data-tables.css";
+---
+
+<script>
+  import "@mirrordown/remd-data-tables/client";
+</script>
 ```
 
 ## Documentation
