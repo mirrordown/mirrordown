@@ -77,6 +77,31 @@
 | one | 1s | 2s | 5 MB |
 | two | 2s | 1s | 3 MB |
 
+<!-- @case: every legend key a table can use, in order -->
+
+| Name | Ratio ⬇️ | Change ↕️ | Score ⬆️ | Count ↕️ |
+| --- | --- | --- | --- | --- |
+| a | 1x | +1 | 1 | 10 |
+| b | 2x | −1 | 2 | 20 |
+| c | — | 0 | 3 | 30 |
+
+<!-- @case: a column of numbers and missing marks is numeric, sorted by value -->
+
+| Name | Time ⬇️ | Notes |
+| --- | --- | --- |
+| a | 5 ms | fast |
+| b | 2 s | — |
+| c | N/A | slow |
+| d | – | |
+| e | - | n/a |
+
+<!-- @case: a column of numbers without an arrow is numeric too, and the first column never is -->
+
+| Year | Score ⬆️ | Runs |
+| --- | --- | --- |
+| 2024 | 1 | 1,024 |
+| 2025 | 2 | 12 |
+
 <!-- @case: every arrow form -->
 
 | Name | ⬆️ | ⬆ | ↑ | ⬇️ | ⬇ | ↓ | ↕️ | ↕ |

@@ -18,20 +18,21 @@ const withOnly = (...keys: string[]) =>
 const TABLE = `| Name | Score ⬆️ |\n| --- | --- |\n| a | 1 |\n| b | 2 |`;
 const ARROW = `<span class="markdown-data-arrow" role="img" aria-label="higher is better">⬆️</span>`;
 const BEST = `<span class="markdown-data-best"> (best)</span>`;
+const LEGEND = `<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>`;
 const table = (
-  open: string,
-  b = `<td data-scale="sequential" data-step="15" data-best="">2${BEST}</td>`
+  open = `<table>`,
+  b = `<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2${BEST}</td>`
 ) =>
-  `${open}<thead><tr><th>Name</th><th>Score ${ARROW}</th></tr></thead><tbody><tr><td>a</td><td data-scale="sequential" data-step="0">1</td></tr><tr><td>b</td>${b}</tr></tbody></table>`;
+  `<div class="markdown-data-table"><div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">${open}<thead><tr><th>Name</th><th data-numeric="">Score ${ARROW}</th></tr></thead><tbody><tr><td>a</td><td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td></tr><tr><td>b</td>${b}</tr></tbody></table></div>${LEGEND}</div>`;
 
-// Attribute blocks are read before the table is: a block's class comes first and the table's class joins it in one attribute, and a block on a cell leaves the cell's text, so the cell is still a number.
+// Attribute blocks are read before the table is: a block's class and id stay on the <table>, inside the frame, and a block on a cell leaves the cell's text, so the cell is still a number.
 describe(`data-tables + attrs`, () => {
   const rendered = withOnly(`attrs`);
   it.each(rendered)(
-    `$engine: the table's class follows the block's`,
+    `$engine: the table keeps the block's attributes inside the frame`,
     ({ render }) => {
       expect(render(`${TABLE}\n\n{.wide #scores}`)).toBe(
-        table(`<table class="wide markdown-data-table" id="scores">`)
+        table(`<table class="wide" id="scores">`)
       );
     }
   );
@@ -41,19 +42,19 @@ describe(`data-tables + attrs`, () => {
     ({ render }) => {
       expect(render(TABLE.replace(`| b | 2 |`, `| b | 2 {.x} |`))).toBe(
         table(
-          `<table class="markdown-data-table">`,
-          `<td class="x" data-scale="sequential" data-step="15" data-best="">2${BEST}</td>`
+          `<table>`,
+          `<td class="x" data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2${BEST}</td>`
         )
       );
     }
   );
 });
 
-// A caption puts the table in a figure; the table itself is read as ever.
+// A caption puts the table in a figure; the frame goes inside it, around the table alone, so the caption stays the figure's.
 describe(`data-tables + caption`, () => {
   it.each(withOnly(`caption`))(`$engine`, ({ render }) => {
     expect(render(`${TABLE}\n~: Scores`)).toBe(
-      `<figure class="markdown-caption">${table(`<table class="markdown-data-table">`)}<figcaption>Scores</figcaption></figure>`
+      `<figure class="markdown-caption">${table()}<figcaption>Scores</figcaption></figure>`
     );
   });
 });
@@ -63,7 +64,7 @@ describe(`data-tables + tabs`, () => {
   it.each(withOnly(`tabs`))(`$engine`, ({ render }) => {
     const html = render(`% One\n${TABLE.replaceAll(/^/gm, `> `)}\n% Two\n> b`);
     expect(html).toContain(
-      `<section class="markdown-tabs-panel" aria-label="One">${table(`<table class="markdown-data-table">`)}</section>`
+      `<section class="markdown-tabs-panel" aria-label="One">${table()}</section>`
     );
   });
 });
