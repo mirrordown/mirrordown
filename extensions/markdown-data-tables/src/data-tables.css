@@ -3,7 +3,7 @@
 /*
   VSCode-specific overrides
   -------------------------
-  The preview marks its theme with a class on <body> rather than setting color-scheme, so set it on the tables from that class: the stylesheet picks each step's text color, and mixes the fills toward the canvas on a dark page, by it.
+  The preview marks its theme with a class on <body> rather than setting color-scheme, so set it on the tables from that class: the frame's colors and each step's fill, number and outline choose their light or dark variant by it.
 */
 .vscode-light .markdown-data-table,
 .vscode-high-contrast-light .markdown-data-table {
@@ -13,4 +13,11 @@
 .vscode-dark .markdown-data-table,
 .vscode-high-contrast:not(.vscode-high-contrast-light) .markdown-data-table {
   color-scheme: dark;
+}
+
+/*
+  The preview's own table rules (left-aligned headers, borders between rows, padding) are unlayered, so they beat the stylesheet's, which sit in a cascade layer. Revert them on the data tables, and the layer's rules apply again.
+*/
+body .markdown-data-table :is(table, th, td) {
+  all: revert-layer;
 }
