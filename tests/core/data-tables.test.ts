@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  dataLegend,
   dataTablesLabels,
   findDataArrow,
   readDataNumber,
@@ -411,16 +412,148 @@ describe(`readDataTable`, () => {
   });
 });
 
+describe(`what readDataTable reads besides colors`, () => {
+  // The stylesheet gives each kind of scale its own palette, so a scale with no better end must say so: under ↕️ the kind ends in -neutral.
+  it(`names the neutral kind of each scale`, () => {
+    const read = readDataTable(
+      table(
+        [undefined, `neutral`, `neutral`, `up`],
+        [undefined, `a`, `1`, `+1`, `1`],
+        [undefined, `b`, `2`, `−1`, `2`]
+      )
+    );
+    expect(read?.body[0]?.cells.map((cell) => cell?.scale)).toStrictEqual([
+      undefined,
+      `sequential-neutral`,
+      `diverging-neutral`,
+      `sequential`
+    ]);
+  });
+
+  // The sort script orders numbers by what they mean, not how they're written: 5 ms comes before 2 s. Every number in the body has its value, the first column's included.
+  it(`gives every number its value in its family's base unit`, () => {
+    const read = readDataTable(
+      table(
+        [undefined, `down`, undefined],
+        [undefined, `2024`, `5 ms`, `n/a`],
+        [undefined, `2025`, `2 s`, `1.5K`]
+      )
+    );
+    expect(read?.body.map((row) => row.values)).toStrictEqual([
+      [2024, 0.005, undefined],
+      [2025, 2, 1500]
+    ]);
+  });
+
+  // A column is right-aligned as numbers only when everything in it is a number or a gap: one word of text makes it a column of text. The first column holds the rows' names and never is.
+  it(`marks the columns of numbers, and the gaps in them`, () => {
+    const read = readDataTable(
+      table(
+        [undefined, `up`, undefined, undefined, undefined, undefined],
+        [undefined, `1`, `1`, `1`, `1`, `—`, `x`],
+        [undefined, `2`, `2`, `–`, `N/A`, ``, `2`],
+        [undefined, `3`, `3`, `-`, `3`, `—`, `3`]
+      )
+    );
+    expect(read?.numeric).toStrictEqual([
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]);
+    expect(read?.body.map((row) => row.missing)).toStrictEqual([
+      [false, false, false, false, false, false],
+      [false, false, true, true, false, false],
+      [false, false, true, false, false, false]
+    ]);
+  });
+
+  // The author's alignment wins over the stylesheet's, so an aligned column is not marked numeric; its gaps are still gaps, and its numbers still sort by value.
+  it(`leaves an aligned column's alignment to the author`, () => {
+    const read = readDataTable({
+      ...table(
+        [undefined, `up`, undefined],
+        [undefined, `a`, `1`, `—`],
+        [undefined, `b`, `2`, `2`]
+      ),
+      aligned: [false, true, false]
+    });
+    expect(read?.numeric).toStrictEqual([false, false, true]);
+    expect(read?.body[0]?.missing).toStrictEqual([false, false, true]);
+    expect(read?.body[1]?.values).toStrictEqual([undefined, 2, 2]);
+  });
+
+  // The legend explains only what the table shows, each thing once, in a fixed order so every table's legend reads alike.
+  it(`lists the legend keys the table uses, in order`, () => {
+    expect(
+      readDataTable(
+        table(
+          [undefined, `down`, `neutral`, `up`, `neutral`],
+          [undefined, `a`, `1x`, `+1`, `1`, `10`],
+          [undefined, `b`, `2x`, `−1`, `2`, `20`],
+          [undefined, `c`, `—`, `0`, `3`, `30`]
+        )
+      )?.legend
+    ).toStrictEqual([
+      `diverging`,
+      `diverging-neutral`,
+      `sequential`,
+      `sequential-neutral`,
+      `baseline`,
+      `best`,
+      `missing`
+    ]);
+  });
+
+  // Times where lower is better read as faster and slower, the words a benchmark's reader uses; other diverging scales read as better and worse.
+  it(`keys a diverging scale of times where lower is better apart`, () => {
+    expect(
+      readDataTable(table([`down`, undefined], [undefined, `a`, `1s`, `2s`]))
+        ?.legend
+    ).toStrictEqual([`diverging-time`, `baseline`]);
+    expect(
+      readDataTable(table([`up`, undefined], [undefined, `a`, `1s`, `2s`]))
+        ?.legend
+    ).toStrictEqual([`diverging`, `baseline`]);
+  });
+});
+
+describe(`dataLegend`, () => {
+  // The engines only serialize: the words, their spacing and which ramp or swatch goes where are decided here, once.
+  it(`writes each key from the labels`, () => {
+    const labels = dataTablesLabels({ labels: { faster: `Vite` } });
+    expect(
+      dataLegend([`diverging-time`, `diverging-neutral`, `missing`], labels)
+    ).toStrictEqual([
+      [{ text: `Vite ` }, { ramp: `diverging` }, { text: ` Slower` }],
+      [{ text: `Lower ` }, { ramp: `diverging-neutral` }, { text: ` Higher` }],
+      [{ swatch: `missing` }, { text: ` no data` }]
+    ]);
+  });
+});
+
 describe(`dataTablesLabels`, () => {
   // Each label falls back on its own, so a site translating one keeps the rest.
   it(`fills in the labels not given`, () => {
-    expect(dataTablesLabels({ labels: { best: ` (meilleur)` } })).toStrictEqual(
-      {
-        up: `higher is better`,
-        down: `lower is better`,
-        neutral: `no better or worse`,
-        best: ` (meilleur)`
-      }
-    );
+    expect(
+      dataTablesLabels({ labels: { best: ` (meilleur)`, missing: `vide` } })
+    ).toStrictEqual({
+      up: `higher is better`,
+      down: `lower is better`,
+      neutral: `no better or worse`,
+      best: ` (meilleur)`,
+      table: `Data table`,
+      better: `Better`,
+      worse: `Worse`,
+      faster: `Faster`,
+      slower: `Slower`,
+      lower: `Lower`,
+      higher: `Higher`,
+      baseline: `baseline`,
+      bestKey: `best`,
+      missing: `vide`
+    });
   });
 });

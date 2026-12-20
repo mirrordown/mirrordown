@@ -3,11 +3,30 @@
 /** Which way is better: an arrow's meaning. */
 export type DataArrow = `up` | `down` | `neutral`;
 
-/** The two kinds of scale a cell's step is on. */
-export type DataScale = `sequential` | `diverging`;
+/** The four kinds of scale a cell's step is on: a range (`sequential`) or two sides of a middle (`diverging`), each with a better end, or with none (`-neutral`, under `↕️`). */
+export type DataScale =
+  | `sequential`
+  | `sequential-neutral`
+  | `diverging`
+  | `diverging-neutral`;
 
-/** The table's class, added once a cell is colored. */
+/** The class of the `<div>` a data table is wrapped in: the frame, holding the scroll region and the legend. */
 export const DATA_TABLE_CLASS = `markdown-data-table`;
+
+/** The class of the scroll region around the `<table>`. */
+export const DATA_TABLE_SCROLL_CLASS = `markdown-data-table-scroll`;
+
+/** The class of the legend after the scroll region. */
+export const DATA_TABLE_LEGEND_CLASS = `markdown-data-table-legend`;
+
+/** The class of each key in the legend. */
+export const DATA_KEY_CLASS = `markdown-data-key`;
+
+/** The class of a key's ramp, which the stylesheet draws. */
+export const DATA_RAMP_CLASS = `markdown-data-ramp`;
+
+/** The class of a key's swatch, which the stylesheet draws. */
+export const DATA_SWATCH_CLASS = `markdown-data-swatch`;
 
 /** The class of the `<span>` wrapped around an arrow that colored something. */
 export const DATA_ARROW_CLASS = `markdown-data-arrow`;
@@ -15,25 +34,56 @@ export const DATA_ARROW_CLASS = `markdown-data-arrow`;
 /** The class of the visually hidden text ending a best cell. */
 export const DATA_BEST_CLASS = `markdown-data-best`;
 
-/** The text the plugins write for screen readers: each arrow's label, and the hidden text ending a best cell. */
+/** The words the plugins write: each arrow's label, the hidden text ending a best cell, the scroll region's label, and the legend's words. */
 export interface DataTablesLabels {
+  /** The label read out for `⬆️`. */
   up: string;
+  /** The label read out for `⬇️`. */
   down: string;
+  /** The label read out for `↕️`. */
   neutral: string;
+  /** The visually hidden text ending a best cell, leading space included. */
   best: string;
+  /** The label of the table's scroll region. */
+  table: string;
+  /** The legend's ends of a ramp with a better end. */
+  better: string;
+  worse: string;
+  /** The legend's ends of a ramp of times where lower is better. */
+  faster: string;
+  slower: string;
+  /** The legend's ends of a ramp with no better end. */
+  lower: string;
+  higher: string;
+  /** The legend's word for the dashed middle of a diverging scale. */
+  baseline: string;
+  /** The legend's word for the outlined best value. */
+  bestKey: string;
+  /** The legend's word for a hatched missing value. */
+  missing: string;
 }
 
-/** The default labels: `higher is better`, `lower is better`, `no better or worse`, and ` (best)`, written with its leading space. */
+/** The default labels: `higher is better`, `lower is better`, `no better or worse`, ` (best)` (with its leading space), `Data table`, and the legend's `Better`, `Worse`, `Faster`, `Slower`, `Lower`, `Higher`, `baseline`, `best` and `no data`. */
 export const DATA_TABLES_LABELS: Readonly<DataTablesLabels> = {
   up: `higher is better`,
   down: `lower is better`,
   neutral: `no better or worse`,
-  best: ` (best)`
+  best: ` (best)`,
+  table: `Data table`,
+  better: `Better`,
+  worse: `Worse`,
+  faster: `Faster`,
+  slower: `Slower`,
+  lower: `Lower`,
+  higher: `Higher`,
+  baseline: `baseline`,
+  bestKey: `best`,
+  missing: `no data`
 };
 
 /** Options shared by the data-tables plugins for every engine. */
 export interface DataTablesOptions {
-  /** The text read out for each arrow, and the hidden text ending a best cell (` (best)`, leading space included), for sites in another language. Each falls back to {@link DATA_TABLES_LABELS} on its own. */
+  /** The words the plugins write (see {@link DataTablesLabels}), for sites in another language. Each falls back to {@link DATA_TABLES_LABELS} on its own. */
   labels?: Partial<DataTablesLabels>;
 }
 
@@ -42,11 +92,22 @@ export const dataTablesLabels = (
   options: DataTablesOptions = {}
 ): DataTablesLabels => {
   const given = options.labels ?? {};
+  const defaults = DATA_TABLES_LABELS;
   return {
-    up: given.up ?? DATA_TABLES_LABELS.up,
-    down: given.down ?? DATA_TABLES_LABELS.down,
-    neutral: given.neutral ?? DATA_TABLES_LABELS.neutral,
-    best: given.best ?? DATA_TABLES_LABELS.best
+    up: given.up ?? defaults.up,
+    down: given.down ?? defaults.down,
+    neutral: given.neutral ?? defaults.neutral,
+    best: given.best ?? defaults.best,
+    table: given.table ?? defaults.table,
+    better: given.better ?? defaults.better,
+    worse: given.worse ?? defaults.worse,
+    faster: given.faster ?? defaults.faster,
+    slower: given.slower ?? defaults.slower,
+    lower: given.lower ?? defaults.lower,
+    higher: given.higher ?? defaults.higher,
+    baseline: given.baseline ?? defaults.baseline,
+    bestKey: given.bestKey ?? defaults.bestKey,
+    missing: given.missing ?? defaults.missing
   };
 };
 
@@ -131,6 +192,18 @@ export const readDataNumber = (text: string): DataNumber | undefined => {
   };
 };
 
+/** Whether a cell's text, trimmed, marks a missing value: `—`, `–`, `-`, `n/a` (in any case), or nothing. */
+const isDataMissing = (text: string): boolean => {
+  const trimmed = text.trim();
+  return (
+    trimmed === `` ||
+    trimmed === `—` ||
+    trimmed === `–` ||
+    trimmed === `-` ||
+    trimmed.toLowerCase() === `n/a`
+  );
+};
+
 /** A colored cell: the scale it is on and its step (0 to 15 on a sequential scale, 0 to 14 on a diverging one), and whether it holds its scope's best value. */
 export interface DataCell {
   scale: DataScale;
@@ -138,19 +211,49 @@ export interface DataCell {
   best: boolean;
 }
 
-/** A table as an engine reads it: the arrow in each header cell (the first is the corner), and each body row's arrow (in its first cell) and the text of all its cells. */
+/** A table as an engine reads it: the arrow in each header cell (the first is the corner), each body row's arrow (in its first cell) and the text of all its cells, and which columns the author aligned (`:---`, `:-:`, `---:`), read from the header cells. */
 export interface DataTableInput {
   head: ReadonlyArray<DataArrow | undefined>;
   body: ReadonlyArray<{
     arrow: DataArrow | undefined;
     cells: readonly string[];
   }>;
+  aligned?: readonly boolean[];
 }
 
-/** What to write back: whether each header cell's arrow is wrapped, and for each body row whether its arrow is wrapped and each cell's color, if it has one. */
+/** The keys a legend can hold, in the order it lists them: a diverging ramp with a direction (of times where lower is better, or of anything else), a diverging ramp with none, the same two for sequential ramps, then the swatches. */
+export type DataLegendKey =
+  | `diverging-time`
+  | `diverging`
+  | `diverging-neutral`
+  | `sequential`
+  | `sequential-neutral`
+  | `baseline`
+  | `best`
+  | `missing`;
+
+const LEGEND_ORDER: readonly DataLegendKey[] = [
+  `diverging-time`,
+  `diverging`,
+  `diverging-neutral`,
+  `sequential`,
+  `sequential-neutral`,
+  `baseline`,
+  `best`,
+  `missing`
+];
+
+/** What to write back: whether each header cell's arrow is wrapped; which columns are numeric (`data-numeric` on their header and body cells); for each body row whether its arrow is wrapped, each cell's color if it has one, each cell's value if it is a number (`data-value`), and whether it marks a missing value in a numeric column (`data-missing`); and the legend's keys, in order. */
 export interface DataTableAnnotations {
   head: boolean[];
-  body: Array<{ arrow: boolean; cells: Array<DataCell | undefined> }>;
+  numeric: boolean[];
+  body: Array<{
+    arrow: boolean;
+    cells: Array<DataCell | undefined>;
+    values: Array<number | undefined>;
+    missing: boolean[];
+  }>;
+  legend: DataLegendKey[];
 }
 
 const SEQUENTIAL_STEPS = 15;
@@ -169,7 +272,7 @@ interface Scope {
   cells: ScopeCell[];
 }
 
-// Steps on a diverging scale for the values given (already centred on 0), the largest magnitude at an end: 0 the worst, 14 the best, 7 the middle. A lopsided scope uses only part of one arm.
+// Steps on a diverging scale for the values given (already centred on 0), the largest magnitude at an end: 0 the worst, 14 the best, 7 the middle. A lopsided scope uses only part of one arm. With ↕️ there is no worst or best: 0 is the lowest end.
 const diverging = (
   arrow: DataArrow,
   values: ReadonlyArray<number | undefined>
@@ -184,36 +287,43 @@ const diverging = (
     const share = value / scale;
     const good = arrow === `down` ? -share : share;
     return {
-      scale: `diverging`,
+      scale: arrow === `neutral` ? `diverging-neutral` : `diverging`,
       step: Math.round(DIVERGING_MIDDLE + good * DIVERGING_MIDDLE),
       best: false
     };
   });
 };
 
-// Each cell's color from its scope alone, in the order of the scope's cells; a scope that colors nothing gives none.
-const readScope = (scope: Scope): Array<DataCell | undefined> => {
+// Each cell's color from its scope alone, in the order of the scope's cells, and the family of the numbers read; a scope that colors nothing gives none.
+const readScope = (
+  scope: Scope
+): { colors: Array<DataCell | undefined>; family?: DataFamily } => {
   const numbers = scope.cells.flatMap((cell) =>
     cell.number ? [cell.number] : []
   );
   const [first] = numbers;
   if (!first || numbers.some((number) => number.family !== first.family)) {
-    return scope.cells.map(() => undefined);
+    return { colors: scope.cells.map(() => undefined) };
   }
   const { family } = first;
   const values = scope.cells.map((cell) => cell.number?.value);
 
   // Ratios above zero diverge around 1×, on a log scale.
   if (family === `ratio` && numbers.every((number) => number.value > 0)) {
-    return diverging(
-      scope.arrow,
-      values.map((value) => (value === undefined ? undefined : Math.log(value)))
-    );
+    return {
+      colors: diverging(
+        scope.arrow,
+        values.map((value) =>
+          value === undefined ? undefined : Math.log(value)
+        )
+      ),
+      family
+    };
   }
 
   // A sign or a negative value: diverging around 0.
   if (numbers.some((number) => number.signed || number.value < 0)) {
-    return diverging(scope.arrow, values);
+    return { colors: diverging(scope.arrow, values), family };
   }
 
   // A benchmark table: each time or size against the first number of its own row.
@@ -228,19 +338,22 @@ const readScope = (scope: Scope): Array<DataCell | undefined> => {
         references.set(cell.row, cell.number.value);
       }
     }
-    return diverging(
-      scope.arrow,
-      scope.cells.map((cell) => {
-        const reference = references.get(cell.row);
-        const value = cell.number?.value;
-        return value === undefined ||
-          reference === undefined ||
-          value === 0 ||
-          reference === 0
-          ? undefined
-          : Math.log(value / reference);
-      })
-    );
+    return {
+      colors: diverging(
+        scope.arrow,
+        scope.cells.map((cell) => {
+          const reference = references.get(cell.row);
+          const value = cell.number?.value;
+          return value === undefined ||
+            reference === undefined ||
+            value === 0 ||
+            reference === 0
+            ? undefined
+            : Math.log(value / reference);
+        })
+      ),
+      family
+    };
   }
 
   // Sequential, over the scope's own range, or 0 to 100 for percentages.
@@ -251,7 +364,9 @@ const readScope = (scope: Scope): Array<DataCell | undefined> => {
     high = Math.max(high, number.value);
   }
   const percent = family === `percent`;
-  if (!percent && low === high) return scope.cells.map(() => undefined);
+  if (!percent && low === high) {
+    return { colors: scope.cells.map(() => undefined) };
+  }
   const [from, to] = percent ? [0, 100] : [low, high];
   const best =
     scope.arrow !== `neutral` && numbers.length >= 2 && low !== high
@@ -259,32 +374,48 @@ const readScope = (scope: Scope): Array<DataCell | undefined> => {
         ? high
         : low
       : undefined;
-  return values.map((value) => {
-    if (value === undefined) return undefined;
-    const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
-    const step = Math.round(share * SEQUENTIAL_STEPS);
-    return {
-      scale: `sequential`,
-      step: scope.arrow === `down` ? SEQUENTIAL_STEPS - step : step,
-      best: value === best
-    };
-  });
+  return {
+    colors: values.map((value) => {
+      if (value === undefined) return undefined;
+      const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
+      const step = Math.round(share * SEQUENTIAL_STEPS);
+      return {
+        scale: scope.arrow === `neutral` ? `sequential-neutral` : `sequential`,
+        step: scope.arrow === `down` ? SEQUENTIAL_STEPS - step : step,
+        best: value === best
+      };
+    }),
+    family
+  };
 };
+
+// The legend's key for a scope's ramp: a diverging scope of times where lower is better reads as faster and slower.
+const rampKey = (
+  scale: DataScale,
+  arrow: DataArrow,
+  family: DataFamily | undefined
+): DataLegendKey =>
+  scale === `diverging` && arrow === `down` && family === `time`
+    ? `diverging-time`
+    : scale;
 
 /**
  * Reads a table's arrows and numbers and decides each cell's color, or returns nothing when no cell is colored (the table is then left as it was).
  *
- * An arrow in the corner covers the whole table but its first column, one in another header cell its column, and one in a body row's first cell the rest of that row. A cell covered by several arrows belongs to the narrowest scope alone (a column's, then a row's, then the table's), and a scope is read from the cells that belong to it: a column with its own arrow takes no part in its row's or the table's scale, whatever its unit. A scope colors its cells only when it has a number and all its numbers are of one family, then by the first rule that fits: ratios all above zero diverge around 1× on a log scale; a sign or a negative value diverges around 0; a whole-table scope with ⬆️ or ⬇️ of times or sizes compares each with the first number of its row, on a log scale; anything else is sequential, over the scope's range or 0 to 100 for percentages. A sequential scope with ⬆️ or ⬇️ and at least two different numbers marks its best value. An arrow is wrapped when its scope colors a cell.
+ * An arrow in the corner covers the whole table but its first column, one in another header cell its column, and one in a body row's first cell the rest of that row. A cell covered by several arrows belongs to the narrowest scope alone (a column's, then a row's, then the table's), and a scope is read from the cells that belong to it: a column with its own arrow takes no part in its row's or the table's scale, whatever its unit. A scope colors its cells only when it has a number and all its numbers are of one family, then by the first rule that fits: ratios all above zero diverge around 1× on a log scale; a sign or a negative value diverges around 0; a whole-table scope with ⬆️ or ⬇️ of times or sizes compares each with the first number of its row, on a log scale; anything else is sequential, over the scope's range or 0 to 100 for percentages. Under ↕️ the scale is the neutral kind of its scale. A sequential scope with ⬆️ or ⬇️ and at least two different numbers marks its best value. An arrow is wrapped when its scope colors a cell.
+ *
+ * For a table it colors, it also reads what the stylesheet and the sort script need: each body cell's value when it is a number; the numeric columns (after the first, at least one number in the body and nothing else but missing-value marks), whose cells get `data-numeric` unless the author aligned the column; the missing-value marks in a numeric column; and the legend's keys, each once, for the ramps the table uses, a cell in the middle of a diverging scale (the baseline), a best value, and a missing value.
  */
 export const readDataTable = (
   input: DataTableInput
 ): DataTableAnnotations | undefined => {
+  const numbers = input.body.map((row) => row.cells.map(readDataNumber));
   const cells = input.body.map((row, rowIndex) =>
-    row.cells.map((text, column): ScopeCell => ({
+    row.cells.map((_, column): ScopeCell => ({
       row: rowIndex,
       column,
       // The first column holds the rows' names, and no scope covers it.
-      number: column === 0 ? undefined : readDataNumber(text)
+      number: column === 0 ? undefined : numbers[rowIndex]?.[column]
     }))
   );
 
@@ -311,28 +442,116 @@ export const readDataTable = (
 
   const colors = new Map<ScopeCell, DataCell>();
   const used = new Set<Scope>();
+  const keys = new Set<DataLegendKey>();
   for (const scope of [...columns.values(), ...rows.values(), table]) {
     if (!scope) continue;
-    readScope(scope).forEach((color, index) => {
+    const { colors: scopeColors, family } = readScope(scope);
+    scopeColors.forEach((color, index) => {
       const cell = scope.cells[index];
       if (!color || !cell) return;
       colors.set(cell, color);
       used.add(scope);
+      keys.add(rampKey(color.scale, scope.arrow, family));
+      if (color.scale.startsWith(`diverging`) && color.step === 7) {
+        keys.add(`baseline`);
+      }
+      if (color.best) keys.add(`best`);
     });
   }
   if (used.size === 0) return undefined;
+
+  // A column after the first is numeric when its body holds a number and nothing else but missing-value marks; a row too short to reach it counts as missing.
+  let width = input.head.length;
+  for (const row of input.body) width = Math.max(width, row.cells.length);
+  const numericColumns = Array.from({ length: width }, (_, column) => {
+    if (column === 0) return false;
+    let found = false;
+    for (const [rowIndex, row] of input.body.entries()) {
+      if (numbers[rowIndex]?.[column]) found = true;
+      else if (!isDataMissing(row.cells[column] ?? ``)) return false;
+    }
+    return found;
+  });
+
+  const body = cells.map((row, rowIndex) => {
+    const scope = rows.get(rowIndex);
+    const texts = input.body[rowIndex]?.cells ?? [];
+    const missing = row.map(
+      (cell) =>
+        (numericColumns[cell.column] ?? false) &&
+        isDataMissing(texts[cell.column] ?? ``)
+    );
+    if (missing.includes(true)) keys.add(`missing`);
+    return {
+      arrow: scope !== undefined && used.has(scope),
+      cells: row.map((cell) => colors.get(cell)),
+      values: (numbers[rowIndex] ?? []).map((number) => number?.value),
+      missing
+    };
+  });
 
   return {
     head: input.head.map((_, column) => {
       const scope = column === 0 ? table : columns.get(column);
       return scope !== undefined && used.has(scope);
     }),
-    body: cells.map((row, rowIndex) => {
-      const scope = rows.get(rowIndex);
-      return {
-        arrow: scope !== undefined && used.has(scope),
-        cells: row.map((cell) => colors.get(cell))
-      };
-    })
+    // The author's alignment wins over the stylesheet's.
+    numeric: numericColumns.map(
+      (numeric, column) => numeric && input.aligned?.[column] !== true
+    ),
+    body,
+    legend: LEGEND_ORDER.filter((key) => keys.has(key))
   };
 };
+
+/** A piece of a legend key: its text, a ramp of one kind of scale, or a swatch. */
+export type DataLegendPart =
+  | { text: string }
+  | { ramp: DataScale }
+  | { swatch: `baseline` | `best` | `missing` };
+
+// A ramp key: the ramp between the words for its two ends.
+const rampParts = (
+  scale: DataScale,
+  before: string,
+  after: string
+): DataLegendPart[] => [
+  { text: `${before} ` },
+  { ramp: scale },
+  { text: ` ${after}` }
+];
+
+/** Each legend key as the engines write it, from the labels: a ramp between its two ends' words, or a swatch before its word. */
+export const dataLegend = (
+  keys: readonly DataLegendKey[],
+  labels: DataTablesLabels
+): DataLegendPart[][] =>
+  keys.map((key): DataLegendPart[] => {
+    switch (key) {
+      case `diverging-time`: {
+        return rampParts(`diverging`, labels.faster, labels.slower);
+      }
+      case `diverging`: {
+        return rampParts(`diverging`, labels.better, labels.worse);
+      }
+      case `sequential`: {
+        return rampParts(`sequential`, labels.worse, labels.better);
+      }
+      case `diverging-neutral`:
+      case `sequential-neutral`: {
+        return rampParts(key, labels.lower, labels.higher);
+      }
+      case `baseline`: {
+        return [{ swatch: `baseline` }, { text: ` ${labels.baseline}` }];
+      }
+      case `best`: {
+        return [{ swatch: `best` }, { text: ` ${labels.bestKey}` }];
+      }
+      case `missing`: {
+        return [{ swatch: `missing` }, { text: ` ${labels.missing}` }];
+      }
+      default: {
+        return [];
+      }
+    }
+  });
