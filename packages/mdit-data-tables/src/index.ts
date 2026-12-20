@@ -100,6 +100,7 @@ export const dataTables: PluginWithOptions<DataTablesOptions> = (
     const open = new state.Token(`data_tables_arrow_open`, `span`, 1);
     open.attrs = [
       [`class`, DATA_ARROW_CLASS],
+      [`data-arrow`, arrow],
       [`role`, `img`],
       [`aria-label`, labels[arrow]]
     ];

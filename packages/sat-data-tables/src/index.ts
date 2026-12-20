@@ -161,6 +161,7 @@ export const satteriDataTables = (
         tagName: `span`,
         properties: {
           className: [DATA_ARROW_CLASS],
+          dataArrow: arrow,
           role: `img`,
           ariaLabel: labels[arrow]
         },

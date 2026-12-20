@@ -16,7 +16,7 @@ const withOnly = (...keys: string[]) =>
   }));
 
 const TABLE = `| Name | Score ⬆️ |\n| --- | --- |\n| a | 1 |\n| b | 2 |`;
-const ARROW = `<span class="markdown-data-arrow" role="img" aria-label="higher is better">⬆️</span>`;
+const ARROW = `<span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span>`;
 const BEST = `<span class="markdown-data-best"> (best)</span>`;
 const LEGEND = `<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>`;
 const table = (

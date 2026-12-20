@@ -142,6 +142,7 @@ export const rehypeDataTables: Plugin<[DataTablesOptions?], Root> = (
       tagName: `span`,
       properties: {
         className: [DATA_ARROW_CLASS],
+        dataArrow: arrow,
         role: `img`,
         ariaLabel: labels[arrow]
       },
