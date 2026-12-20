@@ -101,6 +101,18 @@ describe(`data-tables client`, () => {
     expect(other.querySelector(`th`)?.querySelector(`button`)).toBe(null);
   });
 
+  // A corner header often holds only the table's arrow. Its button still sorts, so what a screen reader hears must still say which column moved: "Sorted by , ascending" names nothing.
+  it(`names a header that holds only an arrow by its place`, async () => {
+    const other = render(`| ↕️ | a |\n| --- | --- |\n| y | 1 |\n| x | 2 |`);
+    await expect.poll(() => other.querySelectorAll(`button`).length).toBe(2);
+    await userEvent.click(
+      other.querySelector<HTMLButtonElement>(`button`) ?? button(0)
+    );
+    expect(other.querySelector(`.markdown-data-live`)?.textContent).toBe(
+      `Sorted by column 1, ascending`
+    );
+  });
+
   // A page can load the script twice: here from a second package, whose copy is a module of its own. A header with two buttons, or one with two listeners, would sort twice on one press and skip straight to descending.
   describe(`when the script is loaded a second time`, () => {
     it(`a header keeps one button, and one press sorts once`, async () => {

@@ -89,7 +89,9 @@ const upgrade = (frame: HTMLElement): void => {
             ) * sign
         );
     body.append(...rows);
-    live.textContent = `Sorted by ${nameOf(header)}, ${direction}`;
+    // A header that holds only an arrow has no name of its own, so it goes by its place.
+    const name = nameOf(header) || `column ${column + 1}`;
+    live.textContent = `Sorted by ${name}, ${direction}`;
   };
 
   headers.forEach((header, column) => {
