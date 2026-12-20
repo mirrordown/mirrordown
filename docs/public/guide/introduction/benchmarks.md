@@ -9,7 +9,7 @@ description: How fast markdown-it, remark and Sätteri turn Markdown into HTML, 
 
 Mirrordown's plugins come in three sets that emit the same HTML, one for each engine: [markdown-it](https://github.com/markdown-it/markdown-it), [remark](https://github.com/remarkjs/remark) (with rehype, in the [unified](https://unifiedjs.com) ecosystem) and [Sätteri](https://github.com/bruits/satteri). Since the output is the same, what sets them apart is what each engine costs and what else it brings. This page measures the cost: the time to turn a Markdown string into an HTML string in Node, with each engine alone and with the whole Mirrordown suite, on this site's own guide pages. It also lists what each engine installs and what its plugins work on.
 
-The milliseconds come from one machine and will differ on yours. The ratios beside them, how many times slower one run is than another, are what to compare.
+The milliseconds come from one machine and will differ on yours. What to compare is how the runs stand to each other, which the colors show: the legend under each table says what its colors mean. Select a column's header to sort by it.
 
 ## Which engine should I pick?
 
@@ -25,17 +25,17 @@ In short:
 
 |  | markdown-it | remark | Sätteri |
 | --- | --- | --- | --- |
-| Engine alone, GFM, ms | 17.8 (5.4×) | 239 (73×) | 3.28 (1.0×) |
-| Whole preset, ms | 47.6 (1.0×) | 672 (14×) | 389 (8.2×) |
-| Whole preset ÷ engine alone | 2.7× | 2.8× | 119× |
-| Installed size, engine alone | 1.5 MB | 2.9 MB | 3.9 MB |
+| Engine alone, GFM ⬇️ | 20.6 ms | 296 ms | 3.82 ms |
+| Whole preset ⬇️ | 60.7 ms | 837 ms | 492 ms |
+| Whole preset ÷ engine alone ⬇️ | 2.9× | 2.8× | 129× |
+| Installed size, engine alone ⬇️ | 1.5 MB | 2.9 MB | 3.9 MB |
 | Native binary | No, JavaScript only | No, JavaScript only | Yes, 3.5 MB on win32-x64 |
 | Returns HTML synchronously | Yes | Yes | Yes |
 | Plugins work on | Tokens, through parser rules | mdast, then hast (syntax trees) | mdast and hast, through visitors |
 
 <!-- benchmarks:summary:end -->
 
-The milliseconds are the median time to render all the guide pages once; the ratio beside each is how many times the fastest engine in that row it is. "Whole preset ÷ engine alone" is the whole preset's time divided by the same engine's time alone. Plugin models are from each engine's documentation, linked above; every other row is measured by the benchmark script.
+The milliseconds are the median time to render all the guide pages once. A row with an arrow is compared along the row, where lower is better. "Whole preset ÷ engine alone" is the whole preset's time divided by the same engine's time alone. Plugin models are from each engine's documentation, linked above; every other row is measured by the benchmark script.
 
 ## Results
 
@@ -48,14 +48,14 @@ Every number is the median of many passes, in milliseconds, for one pass over th
 
 ### The engine alone
 
-The ratio is how many times the fastest engine in the row each one is.
+The colors compare each engine with the first in its row, markdown-it.
 
 <!-- benchmarks:alone:start -->
 
-| Guide pages | markdown-it | remark | Sätteri |
-| --- | ---: | ---: | ---: |
-| CommonMark | 14.6 (5.2×) | 153 (54×) | 2.83 (1.0×) |
-| GFM | 17.8 (5.4×) | 239 (73×) | 3.28 (1.0×) |
+| Guide pages ⬇️ | markdown-it | remark | Sätteri |
+| --- | --- | --- | --- |
+| CommonMark | 16.5 ms | 185 ms | 3.33 ms |
+| GFM | 20.6 ms | 296 ms | 3.82 ms |
 
 <!-- benchmarks:alone:end -->
 
@@ -63,80 +63,95 @@ The engines do not do quite the same work here: with these settings markdown-it'
 
 ### With the suite
 
-The ratio is how many times the same engine alone, with GFM, each row is. "Every feature off" is the preset with all of its features turned off, which leaves the engine with GFM and the preset's setup. The whole preset runs with diagrams off ([mermaidPele](/guide/plugins/mermaid-pele) `false`), because drawing a diagram is not the engine's work; the next table has diagrams alone.
+The colors compare each run with the same engine alone, the first column. "Every feature off" is the preset with all of its features turned off, which leaves the engine with GFM and the preset's setup. The whole preset runs with diagrams off ([mermaidPele](/guide/plugins/mermaid-pele) `false`), because drawing a diagram is not the engine's work; the next table has diagrams alone.
 
 <!-- benchmarks:suite:start -->
 
-| Guide pages | markdown-it | remark | Sätteri |
-| --- | ---: | ---: | ---: |
-| Engine alone, GFM | 17.8 (1.0×) | 239 (1.0×) | 3.28 (1.0×) |
-| Preset, every feature off | 17.4 (1.0×) | 239 (1.0×) | 3.25 (1.0×) |
-| Whole preset, diagrams off | 47.6 (2.7×) | 672 (2.8×) | 389 (119×) |
+| Engine ⬇️ | Engine alone, GFM | Preset, every feature off | Whole preset, diagrams off |
+| --- | --- | --- | --- |
+| markdown-it | 20.6 ms | 19.9 ms | 60.7 ms |
+| remark | 296 ms | 309 ms | 837 ms |
+| Sätteri | 3.82 ms | 3.73 ms | 492 ms |
 
 <!-- benchmarks:suite:end -->
 
 ### Each feature alone
 
-The preset with every feature off but one. Each cell is the time that feature adds to the preset with every feature off (the second row of the table above), and in brackets how many times that run the feature's run is. This is the table that grows with each new plugin set.
+The preset with every feature off but one. Each cell is how many times the preset with every feature off (the second column of the table above) the run with that one feature takes: at 1.0× the feature costs nothing that can be measured. One scale covers the three engines. A dash means that engine's preset does not have the feature. This is the table that grows with each new plugin set.
 
 <!-- benchmarks:features:start -->
 
-| Feature | markdown-it | remark | Sätteri |
-| --- | ---: | ---: | ---: |
-| [abbr](/guide/plugins/abbr) | +0.15 (1.0×) | +5.10 (1.0×) | +28.3 (9.7×) |
-| [attrs](/guide/plugins/attrs) | +6.11 (1.4×) | +10.3 (1.0×) | +0.66 (1.2×) |
-| [autolinkHeadings](/guide/plugins/autolink-headings) | −0.16 (1.0×) ¹ | −1.00 (1.0×) ¹ | +1.67 (1.5×) ¹ |
-| [blockIds](/guide/plugins/block-ids) | +0.63 (1.0×) | −13.7 (0.9×) | +6.44 (3.0×) |
-| [caption](/guide/plugins/caption) | +0.91 (1.1×) | −11.5 (1.0×) | +5.95 (2.8×) |
-| [cjkBreaks](/guide/plugins/cjk-breaks) | +0.10 (1.0×) | −5.70 (1.0×) | +23.2 (8.2×) |
-| [cjkFriendly](/guide/plugins/cjk-friendly) | +0.28 (1.0×) | −11.3 (1.0×) | not in the preset |
-| [copyCode](/guide/plugins/copy-code) | +2.78 (1.2×) | +4.30 (1.0×) | +14.1 (5.4×) |
-| [definitionList](/guide/plugins/definition-list) | +0.33 (1.0×) | −11.8 (1.0×) | +0.06 (1.0×) |
-| [del](/guide/plugins/del) | +0.36 (1.0×) | +12.1 (1.1×) | +2.95 (1.9×) |
-| [fileTree](/guide/plugins/file-tree) | +0.52 (1.0×) | −0.50 (1.0×) | +7.44 (3.3×) |
-| [githubAlerts](/guide/plugins/github-alerts) | +0.97 (1.1×) | −2.50 (1.0×) | +7.47 (3.3×) |
-| [imageSize](/guide/plugins/image-size) | +0.73 (1.0×) | −4.20 (1.0×) | +0.77 (1.2×) |
-| [ins](/guide/plugins/ins) | +0.19 (1.0×) | +8.20 (1.0×) | +3.02 (1.9×) |
-| [kbd](/guide/plugins/kbd) | −0.10 (1.0×) | +21.1 (1.1×) | +3.38 (2.0×) |
-| [lightbox](/guide/plugins/lightbox) | +0.80 (1.0×) | +12.3 (1.1×) | +40.9 (14×) |
-| [mark](/guide/plugins/mark) | +0.81 (1.0×) | +13.1 (1.1×) | +3.46 (2.1×) |
-| [mermaidPele](/guide/plugins/mermaid-pele) | +1.39 (1.1×) | +0.80 (1.0×) | +9.74 (4.0×) |
-| [prompt](/guide/plugins/prompt) | +0.71 (1.0×) | +8.10 (1.0×) | +4.50 (2.4×) |
-| [ruby](/guide/plugins/ruby) | +0.73 (1.0×) | +13.2 (1.1×) | +6.66 (3.1×) |
-| [sectionize](/guide/plugins/sectionize) | +0.57 (1.0×) | −13.1 (0.9×) | +14.2 (5.4×) |
-| [slug](/guide/plugins/slug) | +0.39 (1.0×) | +13.2 (1.1×) | +40.5 (13×) |
-| [spoiler](/guide/plugins/spoiler) | −1.30 (0.9×) | +12.3 (1.1×) | +3.32 (2.0×) |
-| [squeezeParagraphs](/guide/plugins/squeeze-paragraphs) | +0.35 (1.0×) | +0.60 (1.0×) | +8.77 (3.7×) |
-| [steps](/guide/plugins/steps) | +0.42 (1.0×) | −2.00 (1.0×) | +2.62 (1.8×) |
-| [sub](/guide/plugins/sub) | +0.00 (1.0×) | −13.1 (0.9×) | −0.03 (1.0×) |
-| [sup](/guide/plugins/sup) | −0.31 (1.0×) | −13.3 (0.9×) | −0.00 (1.0×) |
-| [tabs](/guide/plugins/tabs) | +4.22 (1.2×) | +10.6 (1.0×) | +57.8 (19×) |
-| [tags](/guide/plugins/tags) | +0.43 (1.0×) | −9.90 (1.0×) | +26.9 (9.3×) |
-| [tabIcons](/guide/plugins/tab-icons) | −0.46 (1.0×) ¹ | +3.40 (1.0×) ¹ | +37.4 (13×) ¹ |
-| [taskLists](/guide/plugins/task-lists) | −0.30 (1.0×) | −7.70 (1.0×) | +2.80 (1.9×) |
-| [unwrapImages](/guide/plugins/unwrap-images) | −0.28 (1.0×) | −2.30 (1.0×) | +9.11 (3.8×) |
+| Feature ⬇️ | markdown-it | remark | Sätteri |
+| --- | --- | --- | --- |
+| [abbr](/guide/plugins/abbr) | 1.0× | 1.0× | 10× |
+| [attrs](/guide/plugins/attrs) | 1.5× | 1.1× | 1.2× |
+| [autolinkHeadings](/guide/plugins/autolink-headings) ¹ | 1.0× | 1.0× | 1.6× |
+| [blockIds](/guide/plugins/block-ids) | 1.1× | 1.0× | 2.9× |
+| [caption](/guide/plugins/caption) | 1.1× | 1.0× | 2.7× |
+| [cjkBreaks](/guide/plugins/cjk-breaks) | 1.0× | 1.0× | 9.8× |
+| [cjkFriendly](/guide/plugins/cjk-friendly) | 1.0× | 1.0× | — |
+| [copyCode](/guide/plugins/copy-code) | 1.2× | 1.1× | 5.3× |
+| [dataTables](/guide/plugins/data-tables) | 1.1× | 1.0× | 2.6× |
+| [definitionList](/guide/plugins/definition-list) | 1.0× | 1.0× | 1.0× |
+| [del](/guide/plugins/del) | 1.0× | 1.1× | 2.0× |
+| [fileTree](/guide/plugins/file-tree) | 1.0× | 1.0× | 3.3× |
+| [githubAlerts](/guide/plugins/github-alerts) | 1.0× | 1.0× | 3.2× |
+| [imageSize](/guide/plugins/image-size) | 1.0× | 1.0× | 1.2× |
+| [ins](/guide/plugins/ins) | 1.0× | 1.1× | 2.0× |
+| [kbd](/guide/plugins/kbd) | 1.0× | 1.1× | 2.1× |
+| [lightbox](/guide/plugins/lightbox) | 1.0× | 1.1× | 14× |
+| [mark](/guide/plugins/mark) | 1.0× | 1.0× | 2.1× |
+| [mermaidPele](/guide/plugins/mermaid-pele) | 1.1× | 1.0× | 4.0× |
+| [prompt](/guide/plugins/prompt) | 1.0× | 1.0× | 2.4× |
+| [ruby](/guide/plugins/ruby) | 1.0× | 1.1× | 3.1× |
+| [sectionize](/guide/plugins/sectionize) | 1.1× | 1.0× | 5.4× |
+| [slug](/guide/plugins/slug) | 1.0× | 1.1× | 14× |
+| [spoiler](/guide/plugins/spoiler) | 0.9× | 1.1× | 2.0× |
+| [squeezeParagraphs](/guide/plugins/squeeze-paragraphs) | 1.0× | 1.0× | 3.7× |
+| [steps](/guide/plugins/steps) | 1.0× | 1.0× | 1.9× |
+| [sub](/guide/plugins/sub) | 1.0× | 1.0× | 1.0× |
+| [sup](/guide/plugins/sup) | 1.0× | 1.0× | 1.0× |
+| [tabs](/guide/plugins/tabs) | 1.3× | 1.1× | 21× |
+| [tags](/guide/plugins/tags) | 1.0× | 1.0× | 10× |
+| [tabIcons](/guide/plugins/tab-icons) ¹ | 1.0× | 1.0× | 13× |
+| [taskLists](/guide/plugins/task-lists) | 1.1× | 1.0× | 1.9× |
+| [unwrapImages](/guide/plugins/unwrap-images) | 1.0× | 1.1× | 3.8× |
 
 <!-- benchmarks:features:end -->
 
-Read the small differences with care. A difference smaller than the round-to-round spread (under [How it was measured](#how-it-was-measured)) is noise, which is why some are below zero. The guide pages are each feature's documentation, so they hold more of each feature's syntax than a typical page does, and a feature's cost here depends on how much of it they hold.
+Read the small differences with care. A difference smaller than the round-to-round spread (under [How it was measured](#how-it-was-measured)) is noise, which is why some are below 1.0×. The guide pages are each feature's documentation, so they hold more of each feature's syntax than a typical page does, and a feature's cost here depends on how much of it they hold.
 
-¹ Measured alone, this feature did not change its own sample input in this engine: it works on what another feature makes ([autolinkHeadings](/guide/plugins/autolink-headings) links headings that have ids, which [slug](/guide/plugins/slug) gives them; [tabIcons](/guide/plugins/tab-icons) adds icons to [tabs](/guide/plugins/tabs)). Its time is the cost of looking, not of working.
+¹ Measured alone, this feature did not change its own sample input in one engine or more: it works on what another feature makes ([autolinkHeadings](/guide/plugins/autolink-headings) links headings that have ids, which [slug](/guide/plugins/slug) gives them; [tabIcons](/guide/plugins/tab-icons) adds icons to [tabs](/guide/plugins/tabs)). Its time is the cost of looking, not of working.
 
 ### Scaling
 
-One shape repeated 2,500 times and then 10,000 times, in one document, with the engine alone and GFM on. Each cell gives both times and, in brackets, how many times the first the second is. An engine whose time grows in step with the input shows 4×; above that, its time grows faster than the input.
+One shape repeated 2,500 times and then 10,000 times, in one document, with the engine alone and GFM on. The input grows 4 times. Each cell is how many times more than that the time grew: at 1× the time grows in step with the input, and above it the time grows faster than the input.
 
 <!-- benchmarks:scaling:start -->
 
-| Shape | markdown-it | remark | Sätteri |
-| --- | ---: | ---: | ---: |
-| Paragraphs | 19.0 → 93.8 (4.9×) | 398 → 1,688 (4.2×) | 2.54 → 11.3 (4.5×) |
-| Items of one list | 4.73 → 26.1 (5.5×) | 187 → 1,356 (7.2×) | 0.84 → 3.77 (4.5×) |
-| Table rows | 5.13 → 34.5 (6.7×) | 592 → 6,638 (11×) | 0.70 → 3.50 (5.0×) |
-| Emphasis runs in one paragraph | 8.24 → 43.4 (5.3×) | 189 → 2,827 (15×) | 0.88 → 4.36 (5.0×) |
-| Bare URLs | 55.6 → 229 (4.1×) | 250 → 1,120 (4.5×) | 1.95 → 8.93 (4.6×) |
+| Shape ⬇️ | markdown-it | remark | Sätteri |
+| --- | --- | --- | --- |
+| Paragraphs | 1.1× | 1.1× | 1.2× |
+| Items of one list | 1.5× | 1.8× | 1.2× |
+| Table rows | 1.6× | 2.9× | 1.3× |
+| Emphasis runs in one paragraph | 1.4× | 3.9× | 1.3× |
+| Bare URLs | 1.0× | 1.1× | 1.2× |
 
 <!-- benchmarks:scaling:end -->
+
+The time for the larger document, each engine compared with markdown-it:
+
+<!-- benchmarks:scalingTimes:start -->
+
+| Shape ⬇️ | markdown-it | remark | Sätteri |
+| --- | --- | --- | --- |
+| Paragraphs | 103 ms | 1,870 ms | 12.7 ms |
+| Items of one list | 29.2 ms | 1,478 ms | 3.98 ms |
+| Table rows | 36.1 ms | 8,070 ms | 3.67 ms |
+| Emphasis runs in one paragraph | 50.9 ms | 3,225 ms | 4.70 ms |
+| Bare URLs | 247 ms | 1,210 ms | 9.79 ms |
+
+<!-- benchmarks:scalingTimes:end -->
 
 The shapes: a paragraph with emphasis, code and a link; items of one list; rows of one table; `*a* **b** ` repeated in one paragraph; and paragraphs that each hold a `www.` URL and an `https://` URL.
 
@@ -146,8 +161,8 @@ The packages each engine needs to turn Markdown into HTML, with everything they 
 
 <!-- benchmarks:install:start -->
 
-| Engine | Packages you add | Packages installed | Size on disk | Native code |
-| --- | --- | ---: | ---: | --- |
+| Engine | Packages you add | Packages installed ⬇️ | Size on disk ⬇️ | Native code |
+| --- | --- | --- | --- | --- |
 | markdown-it | markdown-it 14.2.0 | 7 | 1.5 MB | None |
 | remark | unified 11.0.5, remark-parse 11.0.0, remark-gfm 4.0.1, remark-rehype 11.1.2, rehype-stringify 10.0.1 | 84 | 2.9 MB | None |
 | Sätteri | satteri 0.11.7 | 7 | 3.9 MB | `@bruits/satteri-win32-x64-msvc`, 3.5 MB |
@@ -158,9 +173,9 @@ The packages each engine needs to turn Markdown into HTML, with everything they 
 
 <!-- benchmarks:method:start -->
 
-- Measured on 2026-12-18 with `node scripts/benchmark.mjs`.
+- Measured on 2026-12-20 with `node scripts/benchmark.mjs`.
 - AMD Ryzen Threadripper 3970X 32-Core Processor, 64 logical cores, 128 GB; Windows 10 Pro 10.0.19045; Node v26.12.1.
-- Input: 33 guide pages, 279 kB in all. Scaling shapes are generated by the script.
+- Input: 34 guide pages, 319 kB in all. Scaling shapes are generated by the script.
 - 3 rounds; each cell is the median of 3 to 90 timed passes. Between rounds, the medians of the engine-alone and whole-preset rows moved by up to 9%.
 - markdown-it: markdown-it 14.2.0; preset `@mirrordown/preset-markdown-it` 0.6.0.
 - remark: unified 11.0.5, remark-parse 11.0.0, remark-gfm 4.0.1, remark-rehype 11.1.2, rehype-stringify 10.0.1; preset `@mirrordown/preset-remark` 0.6.0.
