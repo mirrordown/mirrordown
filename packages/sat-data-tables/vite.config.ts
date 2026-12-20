@@ -8,7 +8,7 @@ export default defineConfig({
     }
   },
   pack: {
-    entry: ["src/index.ts"],
+    entry: ["src/index.ts", "src/client.ts"],
     copy: [{ from: "src/data-tables.css" }],
     deps: { neverBundle: ["satteri"], onlyBundle: false },
     dts: true

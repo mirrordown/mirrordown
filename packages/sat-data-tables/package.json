@@ -18,6 +18,11 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./client": {
+      "development": "./src/client.ts",
+      "types": "./dist/client.d.mts",
+      "import": "./dist/client.mjs"
+    },
     "./*.css": "./dist/*.css"
   },
   "dependencies": {

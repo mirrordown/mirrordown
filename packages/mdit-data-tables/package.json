@@ -19,6 +19,11 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./client": {
+      "development": "./src/client.ts",
+      "types": "./dist/client.d.mts",
+      "import": "./dist/client.mjs"
+    },
     "./styles": {
       "development": "./src/data-tables.css",
       "default": "./dist/data-tables.css"
