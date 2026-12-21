@@ -143,7 +143,9 @@ const many: Many[] = [
   {
     name: "setext headings, each with a block on a line of its own",
     make: (n) => "Title\n{.c}\n---\n\n".repeat(n),
-    satteriDiffers: true
+    satteriDiffers: true,
+    // remark's parser takes far longer than linear over many setext headings by itself: 2.9 seconds for 5,000 and 50 for 20,000, which a slower machine does not finish inside the timeout.
+    remarkSize: 2000
   },
   {
     name: "blockquotes, each with a block on a line of its own",
