@@ -21,7 +21,7 @@ const sets: readonly {
   { key: `mark`, wrap: (text) => `==${text}==`, marker: `=` },
   { key: `spoiler`, wrap: (text) => `||${text}||`, marker: `|` },
   { key: `tags`, wrap: (text) => `#${text} `, marker: `#` },
-  // Not a pair of delimiters: a table with an arrow over a column, the content in one of its cells beside a number, and runs of the pipes that make cells. remark by itself takes about eight seconds on "many in a row", whose 2,000 copies run on into one table of 8,000 rows (measured without the plugin), past the default timeout.
+  // Not a pair of delimiters: a table with an arrow over a column, the content in one of its cells beside a number, and runs of the pipes that make cells. remark by itself takes six to eight seconds on "many in a row", whose 2,000 copies run on into one table of 6,000 rows (measured without the plugin), past the default timeout. As 2,000 tables of their own they take it as long.
   {
     key: `dataTables`,
     wrap: (text) =>
@@ -69,7 +69,10 @@ describe.each(sets)(
             html.push(comparable(render(input)));
           })
         );
-        expect(withSet - without).toBeLessThan(HOSTILE_TIME_LIMIT);
+        // A pipeline that takes seconds by itself varies by a share of them from one run to the next: remark over the data tables' 6,000 rows took between 5.9 and 7.1 seconds in three runs. So the allowance grows with what the pipeline takes without the set, or that variation reads as the set's own cost.
+        expect(withSet - without).toBeLessThan(
+          HOSTILE_TIME_LIMIT + without / 4
+        );
         expect(html).toStrictEqual(html.map(() => html[0]));
       },
       timeout
