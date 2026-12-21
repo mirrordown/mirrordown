@@ -1568,10 +1568,9 @@ __metadata:
   resolution: "@mirrordown/mdit-data-tables@workspace:packages/mdit-data-tables"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -2509,7 +2508,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -7209,8 +7208,8 @@ __metadata:
   resolution: "markdown-data-tables@workspace:extensions/markdown-data-tables"
   dependencies:
     "@mirrordown/mdit-data-tables": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 

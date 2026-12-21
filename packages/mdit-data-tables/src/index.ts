@@ -1,6 +1,8 @@
-import type { PluginWithOptions } from "markdown-it";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginWithOptions,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 import {
   DATA_ARROW_CLASS,
   DATA_BEST_CLASS,
@@ -139,7 +141,7 @@ export const dataTables: PluginWithOptions<DataTablesOptions> = (
       })),
       // markdown-it writes a column's alignment as each cell's style.
       aligned: head.map((cell) =>
-        (cell.open.attrGet(`style`) ?? ``).includes(`text-align`)
+        String(cell.open.attrGet(`style`) ?? ``).includes(`text-align`)
       )
     });
     if (!read) return undefined;

@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { dataTables } from "@mirrordown/mdit-data-tables";
 
 // No options: the labels are English, as the preview's other text is.
