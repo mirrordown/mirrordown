@@ -539,13 +539,14 @@ describe(`what readDataTable reads besides colors`, () => {
   });
 });
 
+// The ramps in a table's legend.
+const ramps = (input: DataTableInput): string[] =>
+  (readDataTable(input)?.legend ?? []).filter(
+    (key) => key.startsWith(`sequential`) || key.startsWith(`diverging`)
+  );
+
 // A reader learns a table's colors from its legend. Two ramps in one table mean two legends to hold in mind and a color that says "worse" in one row and "better" in the next, so a table whose scopes would take different ramps gives them all the plainest one any of them needs.
 describe(`one ramp to a table`, () => {
-  const ramps = (input: DataTableInput): string[] =>
-    (readDataTable(input)?.legend ?? []).filter(
-      (key) => key.startsWith(`sequential`) || key.startsWith(`diverging`)
-    );
-
   // A summary table: a row of times above a row of ratios. Alone the ratios would diverge around 1×, on a second ramp.
   it(`reads every scope over its own range when only some would diverge`, () => {
     const input = table(
