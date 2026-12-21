@@ -22,4 +22,13 @@ describe("data-tables/mdit", () => {
   it.each(cases)("data-tables (markdown-it): $name", ({ input, expected }) => {
     expect(render(input)).toBe(expected);
   });
+
+  // Whatever a table's arrows ask for, its legend holds one ramp: a reader has one scale to learn for each table. The other two engines write the same bytes, so one engine answers for all.
+  it.each(cases)("one ramp at most: $name", ({ input }) => {
+    for (const legend of render(input)
+      .split(`class="markdown-data-table-legend"`)
+      .slice(1)) {
+      expect(legend.split(`class="markdown-data-ramp"`).length - 1).toBe(1);
+    }
+  });
 });

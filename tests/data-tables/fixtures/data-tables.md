@@ -67,17 +67,17 @@
 | ⬆️ | a | b ⬇️ | c |
 | --- | --- | --- | --- |
 | one | 1 | 1 | 1 |
-| two ↕️ | 2 | 2 | 4 |
+| two ⬇️ | 2 | 2 | 4 |
 | three | 3 | 3 | 3 |
 
-<!-- @case: a column in another unit takes no part in the table's scale -->
+<!-- @case: a column in another unit takes no part in the table's scale, and both share one ramp -->
 
 | Bundle ⬇️ | cold | warm | Size ⬇️ |
 | --- | --- | --- | --- |
 | one | 1s | 2s | 5 MB |
 | two | 2s | 1s | 3 MB |
 
-<!-- @case: every legend key a table can use, in order -->
+<!-- @case: columns of every kind of scale share the plainest ramp -->
 
 | Name | Ratio ⬇️ | Change ↕️ | Score ⬆️ | Count ↕️ |
 | --- | --- | --- | --- | --- |
@@ -102,12 +102,41 @@
 | 2024 | 1 | 1,024 |
 | 2025 | 2 | 12 |
 
-<!-- @case: every arrow form -->
+<!-- @case: every form of the arrows with a better end -->
 
-| Name | ⬆️ | ⬆ | ↑ | ⬇️ | ⬇ | ↓ | ↕️ | ↕ |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| b | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Name | ⬆️ | ⬆ | ↑ | ⬇️ | ⬇ | ↓ |
+| --- | --- | --- | --- | --- | --- | --- |
+| a | 1 | 1 | 1 | 1 | 1 | 1 |
+| b | 2 | 2 | 2 | 2 | 2 | 2 |
+
+<!-- @case: both forms of the arrow with no better end -->
+
+| Name | ↕️ | ↕ |
+| --- | --- | --- |
+| a | 1 | 1 |
+| b | 2 | 2 |
+
+<!-- @case: a row of times and a row of ratios share one ramp -->
+
+|  | one | two | three |
+| --- | --- | --- | --- |
+| Time ⬇️ | 20 ms | 300 ms | 4 ms |
+| Against the first ⬇️ | 1x | 15x | 0.2x |
+
+<!-- @case: an arrow with no better end beside one with: low to high, and the best stays marked -->
+
+| Name | Time ⬇️ | Params ↕️ |
+| --- | --- | --- |
+| a | 1 ms | 10 |
+| b | 2 ms | 30 |
+| c | 3 ms | 20 |
+
+<!-- @case: times and ratios on one diverging ramp read as better and worse -->
+
+| ⬇️ | base | next | Ratio ⬇️ |
+| --- | --- | --- | --- |
+| a | 1s | 2s | 2x |
+| b | 2s | 1s | 0.5x |
 
 <!-- @case: only the first arrow in a cell counts -->
 

@@ -23,6 +23,17 @@ New plugin set `data-tables`: the numbers of a GFM table are colored when a head
 
 - **The cells pick the scale.** Ratios (`2.5x`) diverge around 1× on a log scale, signed or negative values (`−12%`) around 0, a whole table of times or sizes is compared with each row's first value, and anything else is a range, percentages over 0 to 100%. An arrow in the corner covers the table, in a header its column, in a row's first cell that row. With `↕️` the scale is the neutral kind, so there are four: `sequential`, `sequential-neutral`, `diverging` and `diverging-neutral`.
 
+- **One ramp to a table.** When a table's arrows would take different kinds of scale, they all take the plainest one any of them needs, so one legend explains every color: ranges when only some would diverge, and low to high when only some have a better end.
+
+  ```markdown
+  |  | one | two | three |
+  | --- | --- | --- | --- |
+  | Time ⬇️ | 20 ms | 300 ms | 4 ms |
+  | Against the first ⬇️ | 1x | 15x | 0.2x |
+  ```
+
+  Both rows are `data-scale="sequential"`, each with its best value marked, under a legend of one ramp: the ratios do not diverge around 1× beside the times.
+
 - **Columns of numbers and gaps.** A column holding numbers and otherwise only `—`, `–`, `-`, `n/a` or empty cells is marked `data-numeric`, its numbers right-aligned in tabular figures, and its gaps `data-missing`, drawn hatched. A column you aligned keeps your alignment. Each number carries its value in its unit's base in `data-value`, so `5 ms` sorts before `2 s`.
 
 - **The stylesheet.** Soft fills in each palette's hue, the number on a fill and a best value's outline tinted in the same hue, a dashed baseline for the middle of a diverging scale, arrow icons over the emoji, a sticky first column, and the emoji back in forced colors. Each kind has its own palette, Spectrum's cerulean, viridis, red-blue and orange-yellow-seafoam by default, every step a custom property (`--markdown-data-tables-sequential-neutral-3`), and the frame's surface, header, hover, border, muted text and focus ring are custom properties too. Any CSS color notation works, and each falls back to its default on its own. Only a step's hue is used, so for any palette, on the default surface and at about 16px, a number on its fill reaches APCA Lc 75 in light and Lc 68 in dark.

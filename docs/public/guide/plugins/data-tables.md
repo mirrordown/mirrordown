@@ -77,7 +77,7 @@ Where you put the arrow decides which cells it covers:
 - **In any other header cell**: that column.
 - **In the first cell of a body row**: that row, except its first cell.
 
-The first column holds the rows' names and is never colored. A cell covered by more than one arrow belongs to the narrowest alone: a column's over a row's, a row's over the table's. Each arrow's scale is read only from the cells that belong to it, so a column with its own arrow takes no part in the table's scale and can hold another unit: a table of build times can end with a `Size ⬇️` column.
+The first column holds the rows' names and is never colored. A cell covered by more than one arrow belongs to the narrowest alone: a column's over a row's, a row's over the table's. Each arrow's scale is read only from the cells that belong to it, so a column with its own arrow takes no part in the table's scale and can hold another unit: a table of build times can end with a `Size ⬇️` column. The two then share one ramp, as every table does (see [One ramp to a table](#one-ramp-to-a-table)).
 
 If the cells that belong to an arrow hold no number, or numbers of different kinds (sizes and times, say), that arrow colors nothing and stays as you wrote it. A table whose arrows color nothing is left exactly as it was.
 
@@ -114,6 +114,28 @@ The arrow decides between two kinds of each, so there are four, each with a pale
 | A range from low to high | `sequential-neutral` | `↕️` | viridis |
 | Better or worse than a baseline | `diverging` | `⬆️` or `⬇️` | red-blue |
 | Either side of a midpoint | `diverging-neutral` | `↕️` | orange-yellow-seafoam |
+
+### One ramp to a table
+
+A table shows one kind of scale, so one legend explains every color in it. Each arrow's cells are first read by the rules above. When the arrows of a table would then take different kinds, all of them take the plainest one any of them needs:
+
+- **When only some would diverge, none does.** Every arrow's cells are read as a range, from their own smallest value to their largest (rule 4). A row of times above a row of ratios is two ranges, each with its best value marked, and the ratios do not turn red and blue around 1×.
+- **When only some have a better end, none does.** A `↕️` beside a `⬆️` or `⬇️` makes every scale run from low to high: a stronger color can't mean better in one column and only larger in the next. The best values of the arrows that have a direction keep their mark.
+
+% Demo
+> |  | one | two | three |
+> | --- | --- | --- | --- |
+> | Time ⬇️ | 20 ms | 300 ms | 4 ms |
+> | Against the first ⬇️ | 1x | 15x | 0.2x |
+% Code
+> ````markdown
+> |  | one | two | three |
+> | --- | --- | --- | --- |
+> | Time ⬇️ | 20 ms | 300 ms | 4 ms |
+> | Against the first ⬇️ | 1x | 15x | 0.2x |
+> ````
+
+To compare with a baseline in one place and rank in another, write two tables.
 
 ### Columns of numbers
 
@@ -350,7 +372,7 @@ The plugin reads arrows and numbers, nothing else:
 
 A data table sits in a frame with its own border, corners and background. When it is wider than the page, it scrolls inside the frame and its first column stays put, so each row keeps its name. The scrolling part is a region labeled "Data table" that takes the keyboard's focus, so it can be scrolled without a mouse, and shows a ring when it has it.
 
-Under the table, the legend has one key for each thing the table shows, in this order: a diverging ramp with its ends (`Better` and `Worse`, or `Faster` and `Slower` for times where lower is better), a diverging ramp without a better side (`Lower` and `Higher`), a sequential ramp with a better end (`Worse` and `Better`), a sequential ramp without one (`Lower` and `Higher`), the dashed `baseline`, the outlined `best` and the hatched `no data`. It is hidden from screen readers, which hear the same things from the arrows' labels and the best values' hidden text.
+Under the table, the legend has the table's ramp between the words for its two ends, then a key for each mark the table shows: the dashed `baseline`, the outlined `best` and the hatched `no data`. The ends are `Better` and `Worse` on a diverging ramp (`Faster` and `Slower` when it holds only times where lower is better), `Worse` and `Better` on a sequential one, and `Lower` and `Higher` on either kind without a better end. It is hidden from screen readers, which hear the same things from the arrows' labels and the best values' hidden text.
 
 The arrows in the header are drawn as icons by the stylesheet, over the emoji, which stays in the HTML.
 

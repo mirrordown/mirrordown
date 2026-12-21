@@ -235,13 +235,27 @@ describe(`readDataTable`, () => {
       expect(
         steps(
           table(
-            [undefined, `up`, `down`, `neutral`],
-            [undefined, `a`, `1`, `1`, `1`],
-            [undefined, `b`, `2`, `2`, `2`],
-            [undefined, `c`, `3`, `3`, `3`]
+            [undefined, `up`, `down`],
+            [undefined, `a`, `1`, `1`],
+            [undefined, `b`, `2`, `2`],
+            [undefined, `c`, `3`, `3`]
           )
         )
-      ).toStrictEqual([`- s0 s15* s0`, `- s8 s7 s8`, `- s15* s0 s15`]);
+      ).toStrictEqual([`- s0 s15*`, `- s8 s7`, `- s15* s0`]);
+    });
+
+    // With no better end there is nothing to flip toward and no best to mark: the steps run from the lowest value to the highest.
+    it(`magnitudes under ↕️ run from low to high, with no best`, () => {
+      expect(
+        steps(
+          table(
+            [undefined, `neutral`],
+            [undefined, `a`, `1`],
+            [undefined, `b`, `2`],
+            [undefined, `c`, `3`]
+          )
+        )
+      ).toStrictEqual([`- s0`, `- s8`, `- s15`]);
     });
 
     // A share is read against the whole: 90% is near the top whatever the other cells say.
@@ -331,7 +345,7 @@ describe(`readDataTable`, () => {
         table(
           [`up`, undefined, undefined, `down`],
           [undefined, `a`, `0`, `4`, `5`],
-          [`neutral`, `b`, `5`, `7`, `9`],
+          [`down`, `b`, `5`, `7`, `9`],
           [undefined, `c`, `10`, `6`, `10`]
         )
       );
@@ -341,7 +355,7 @@ describe(`readDataTable`, () => {
             .map((cell) => (cell ? `${cell.step}${cell.best ? `*` : ``}` : `-`))
             .join(` `)
         )
-      ).toStrictEqual([`- 0 6 15*`, `- 0 15 3`, `- 15* 9 0`]);
+      ).toStrictEqual([`- 0 6 15*`, `- 15* 0 3`, `- 15* 9 0`]);
       expect(read?.head).toStrictEqual([true, false, false, true]);
       expect(read?.body.map((row) => row.arrow)).toStrictEqual([
         false,
@@ -350,7 +364,7 @@ describe(`readDataTable`, () => {
       ]);
     });
 
-    // A benchmark table with one column in another unit: the column's own arrow takes it out of the table's scope, so the times are still compared with one another. Were the table to read every cell it covers, the mixed units would leave all of it uncolored.
+    // A benchmark table with one column in another unit: the column's own arrow takes it out of the table's scope, so the times are still compared with one another. Were the table to read every cell it covers, the mixed units would leave all of it uncolored. The sizes are read over their range, so the times are too, not against each row's first: one table, one ramp.
     it(`a column with its own arrow takes no part in the table's scale`, () => {
       expect(
         steps(
@@ -360,7 +374,7 @@ describe(`readDataTable`, () => {
             [undefined, `b`, `2s`, `1s`, `3 MB`]
           )
         )
-      ).toStrictEqual([`- d7 d0 s0`, `- d7 d14 s15*`]);
+      ).toStrictEqual([`- s15* s0 s0`, `- s0 s15* s15*`]);
     });
 
     // The author gave the column its own direction, so the table's colors would contradict it: a column whose values are all equal stays uncolored rather than taking the table's. The table's best is the best of the cells it does color, never a value hidden in the column.
@@ -414,21 +428,24 @@ describe(`readDataTable`, () => {
 
 describe(`what readDataTable reads besides colors`, () => {
   // The stylesheet gives each kind of scale its own palette, so a scale with no better end must say so: under ↕️ the kind ends in -neutral.
-  it(`names the neutral kind of each scale`, () => {
-    const read = readDataTable(
-      table(
-        [undefined, `neutral`, `neutral`, `up`],
-        [undefined, `a`, `1`, `+1`, `1`],
-        [undefined, `b`, `2`, `−1`, `2`]
-      )
-    );
-    expect(read?.body[0]?.cells.map((cell) => cell?.scale)).toStrictEqual([
-      undefined,
-      `sequential-neutral`,
-      `diverging-neutral`,
-      `sequential`
-    ]);
-  });
+  it.each([
+    [`neutral`, `1`, `2`, `sequential-neutral`],
+    [`neutral`, `+1`, `−1`, `diverging-neutral`],
+    [`up`, `1`, `2`, `sequential`],
+    [`up`, `+1`, `−1`, `diverging`]
+  ] as const)(
+    `names the kind of scale: %s over %s and %s is %s`,
+    (arrow, first, second, scale) => {
+      const read = readDataTable(
+        table(
+          [undefined, arrow],
+          [undefined, `a`, first],
+          [undefined, `b`, second]
+        )
+      );
+      expect(read?.body[0]?.cells[1]?.scale).toBe(scale);
+    }
+  );
 
   // The sort script orders numbers by what they mean, not how they're written: 5 ms comes before 2 s. Every number in the body has its value, the first column's included.
   it(`gives every number its value in its family's base unit`, () => {
@@ -485,26 +502,28 @@ describe(`what readDataTable reads besides colors`, () => {
     expect(read?.body[1]?.values).toStrictEqual([undefined, 2, 2]);
   });
 
-  // The legend explains only what the table shows, each thing once, in a fixed order so every table's legend reads alike.
+  // The legend explains only what the table shows, each thing once, in a fixed order so every table's legend reads alike: its ramp, then the swatches.
   it(`lists the legend keys the table uses, in order`, () => {
     expect(
       readDataTable(
         table(
-          [undefined, `down`, `neutral`, `up`, `neutral`],
-          [undefined, `a`, `1x`, `+1`, `1`, `10`],
-          [undefined, `b`, `2x`, `−1`, `2`, `20`],
-          [undefined, `c`, `—`, `0`, `3`, `30`]
+          [undefined, `down`],
+          [undefined, `a`, `1x`],
+          [undefined, `b`, `2x`],
+          [undefined, `c`, `—`]
         )
       )?.legend
-    ).toStrictEqual([
-      `diverging`,
-      `diverging-neutral`,
-      `sequential`,
-      `sequential-neutral`,
-      `baseline`,
-      `best`,
-      `missing`
-    ]);
+    ).toStrictEqual([`diverging`, `baseline`, `missing`]);
+    expect(
+      readDataTable(
+        table(
+          [undefined, `up`],
+          [undefined, `a`, `1`],
+          [undefined, `b`, `2`],
+          [undefined, `c`, `—`]
+        )
+      )?.legend
+    ).toStrictEqual([`sequential`, `best`, `missing`]);
   });
 
   // Times where lower is better read as faster and slower, the words a benchmark's reader uses; other diverging scales read as better and worse.
@@ -517,6 +536,82 @@ describe(`what readDataTable reads besides colors`, () => {
       readDataTable(table([`up`, undefined], [undefined, `a`, `1s`, `2s`]))
         ?.legend
     ).toStrictEqual([`diverging`, `baseline`]);
+  });
+});
+
+// A reader learns a table's colors from its legend. Two ramps in one table mean two legends to hold in mind and a color that says "worse" in one row and "better" in the next, so a table whose scopes would take different ramps gives them all the plainest one any of them needs.
+describe(`one ramp to a table`, () => {
+  const ramps = (input: DataTableInput): string[] =>
+    (readDataTable(input)?.legend ?? []).filter(
+      (key) => key.startsWith(`sequential`) || key.startsWith(`diverging`)
+    );
+
+  // A summary table: a row of times above a row of ratios. Alone the ratios would diverge around 1×, on a second ramp.
+  it(`reads every scope over its own range when only some would diverge`, () => {
+    const input = table(
+      [undefined, undefined, undefined, undefined],
+      [`down`, `Time`, `20 ms`, `300 ms`, `4 ms`],
+      [`down`, `Against the first`, `1x`, `15x`, `0.2x`]
+    );
+    expect(steps(input)).toStrictEqual([`- s14 s0 s15*`, `- s14 s0 s15*`]);
+    expect(ramps(input)).toStrictEqual([`sequential`]);
+  });
+
+  // The whole table's times against each row's first are a diverging scale too, and give way the same.
+  it(`reads a benchmark table's times over their range beside a sequential column`, () => {
+    const input = table(
+      [`down`, undefined, undefined, `up`],
+      [undefined, `a`, `1s`, `4s`, `10`],
+      [undefined, `b`, `2s`, `3s`, `20`]
+    );
+    expect(steps(input)).toStrictEqual([`- s15* s0 s0`, `- s10 s5 s15*`]);
+    expect(ramps(input)).toStrictEqual([`sequential`]);
+  });
+
+  // Darker cannot mean "better" in one column and only "higher" in the next. A column with no better end has none to give, so the columns that have one give theirs up: steps run from low to high everywhere. The best value is still marked, which needs no ramp.
+  it(`runs every scope from low to high when only some have a better end`, () => {
+    const input = table(
+      [undefined, `down`, `neutral`],
+      [undefined, `a`, `1 ms`, `10`],
+      [undefined, `b`, `2 ms`, `30`],
+      [undefined, `c`, `3 ms`, `20`]
+    );
+    expect(steps(input)).toStrictEqual([`- s0* s0`, `- s8 s15`, `- s15 s8`]);
+    expect(ramps(input)).toStrictEqual([`sequential-neutral`]);
+  });
+
+  // Both rules at once: ratios, signed changes, scores and counts, with and without a better end.
+  it(`takes the plainest ramp of all when the scopes differ both ways`, () => {
+    const input = table(
+      [undefined, `down`, `neutral`, `up`, `neutral`],
+      [undefined, `a`, `1x`, `+1`, `1`, `10`],
+      [undefined, `b`, `2x`, `−1`, `2`, `20`]
+    );
+    expect(ramps(input)).toStrictEqual([`sequential-neutral`]);
+  });
+
+  // Scopes that agree keep what they have: nothing is flattened that did not need to be.
+  it(`leaves scopes of one kind as they are`, () => {
+    const input = table(
+      [undefined, `down`, `up`],
+      [undefined, `a`, `1x`, `+5%`],
+      [undefined, `b`, `2x`, `−5%`]
+    );
+    expect(steps(input)).toStrictEqual([`- d7 d14`, `- d0 d0`]);
+    expect(ramps(input)).toStrictEqual([`diverging`]);
+  });
+
+  // "Faster" and "slower" are the words for times; a ratio beside them is neither, so the one ramp reads as better and worse.
+  it(`keys times beside other diverging numbers as better and worse`, () => {
+    expect(
+      ramps(
+        table(
+          [`down`, undefined, undefined, `down`],
+          [undefined, `a`, `1s`, `2s`, `2x`],
+          [undefined, `b`, `2s`, `1s`, `0.5x`]
+        )
+      )
+    ).toStrictEqual([`diverging`]);
   });
 });
 

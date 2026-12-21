@@ -294,10 +294,19 @@ const diverging = (
   });
 };
 
+// How a table's scopes are read so that they share one ramp: `sequential` reads every scope over its own range, and `neutral` gives every scope's steps from low to high, with no better end.
+interface Plain {
+  sequential: boolean;
+  neutral: boolean;
+}
+
 // Each cell's color from its scope alone, in the order of the scope's cells, and the family of the numbers read; a scope that colors nothing gives none.
 const readScope = (
-  scope: Scope
+  scope: Scope,
+  plain: Plain
 ): { colors: Array<DataCell | undefined>; family?: DataFamily } => {
+  // The arrow the steps follow. The best value still follows the scope's own.
+  const arrow = plain.neutral ? `neutral` : scope.arrow;
   const numbers = scope.cells.flatMap((cell) =>
     cell.number ? [cell.number] : []
   );
@@ -309,10 +318,14 @@ const readScope = (
   const values = scope.cells.map((cell) => cell.number?.value);
 
   // Ratios above zero diverge around 1×, on a log scale.
-  if (family === `ratio` && numbers.every((number) => number.value > 0)) {
+  if (
+    !plain.sequential &&
+    family === `ratio` &&
+    numbers.every((number) => number.value > 0)
+  ) {
     return {
       colors: diverging(
-        scope.arrow,
+        arrow,
         values.map((value) =>
           value === undefined ? undefined : Math.log(value)
         )
@@ -322,14 +335,18 @@ const readScope = (
   }
 
   // A sign or a negative value: diverging around 0.
-  if (numbers.some((number) => number.signed || number.value < 0)) {
-    return { colors: diverging(scope.arrow, values), family };
+  if (
+    !plain.sequential &&
+    numbers.some((number) => number.signed || number.value < 0)
+  ) {
+    return { colors: diverging(arrow, values), family };
   }
 
   // A benchmark table: each time or size against the first number of its own row.
   if (
+    !plain.sequential &&
     scope.table &&
-    scope.arrow !== `neutral` &&
+    arrow !== `neutral` &&
     (family === `time` || family === `size`)
   ) {
     const references = new Map<number, number>();
@@ -340,7 +357,7 @@ const readScope = (
     }
     return {
       colors: diverging(
-        scope.arrow,
+        arrow,
         scope.cells.map((cell) => {
           const reference = references.get(cell.row);
           const value = cell.number?.value;
@@ -380,8 +397,8 @@ const readScope = (
       const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
       const step = Math.round(share * SEQUENTIAL_STEPS);
       return {
-        scale: scope.arrow === `neutral` ? `sequential-neutral` : `sequential`,
-        step: scope.arrow === `down` ? SEQUENTIAL_STEPS - step : step,
+        scale: arrow === `neutral` ? `sequential-neutral` : `sequential`,
+        step: arrow === `down` ? SEQUENTIAL_STEPS - step : step,
         best: value === best
       };
     }),
@@ -404,7 +421,9 @@ const rampKey = (
  *
  * An arrow in the corner covers the whole table but its first column, one in another header cell its column, and one in a body row's first cell the rest of that row. A cell covered by several arrows belongs to the narrowest scope alone (a column's, then a row's, then the table's), and a scope is read from the cells that belong to it: a column with its own arrow takes no part in its row's or the table's scale, whatever its unit. A scope colors its cells only when it has a number and all its numbers are of one family, then by the first rule that fits: ratios all above zero diverge around 1× on a log scale; a sign or a negative value diverges around 0; a whole-table scope with ⬆️ or ⬇️ of times or sizes compares each with the first number of its row, on a log scale; anything else is sequential, over the scope's range or 0 to 100 for percentages. Under ↕️ the scale is the neutral kind of its scale. A sequential scope with ⬆️ or ⬇️ and at least two different numbers marks its best value. An arrow is wrapped when its scope colors a cell.
  *
- * For a table it colors, it also reads what the stylesheet and the sort script need: each body cell's value when it is a number; the numeric columns (after the first, at least one number in the body and nothing else but missing-value marks), whose cells get `data-numeric` unless the author aligned the column; the missing-value marks in a numeric column; and the legend's keys, each once, for the ramps the table uses, a cell in the middle of a diverging scale (the baseline), a best value, and a missing value.
+ * For a table it colors, it also reads what the stylesheet and the sort script need: each body cell's value when it is a number; the numeric columns (after the first, at least one number in the body and nothing else but missing-value marks), whose cells get `data-numeric` unless the author aligned the column; the missing-value marks in a numeric column; and the legend's keys, each once, for the table's ramp, a cell in the middle of a diverging scale (the baseline), a best value, and a missing value.
+ *
+ * A table has one ramp. When its scopes would take different kinds of scale, all of them take the plainest one any of them needs: sequential when only some would diverge, and the neutral kind when only some have a better end, where a best value keeps its mark.
  */
 export const readDataTable = (
   input: DataTableInput
@@ -440,12 +459,38 @@ export const readDataTable = (
     (columns.get(cell.column) ?? rows.get(cell.row) ?? table)?.cells.push(cell);
   }
 
+  // One ramp to a table, so one legend explains every color in it. Each scope is first read as its own numbers ask. Where the scopes then disagree, all of them take the plainer reading: over their own range when only some diverge around a middle, and from low to high when only some have a better end.
+  const scopes = [...columns.values(), ...rows.values(), table].flatMap(
+    (scope) => (scope ? [scope] : [])
+  );
+  const plain: Plain = { sequential: false, neutral: false };
+  let read = scopes.map((scope) => readScope(scope, plain));
+  for (;;) {
+    const scales = new Set(
+      read.flatMap(({ colors: scopeColors }) =>
+        scopeColors.flatMap((color) => (color ? [color.scale] : []))
+      )
+    );
+    const ranged = scales.has(`sequential`) || scales.has(`sequential-neutral`);
+    const centred = scales.has(`diverging`) || scales.has(`diverging-neutral`);
+    const directed = scales.has(`sequential`) || scales.has(`diverging`);
+    const undirected =
+      scales.has(`sequential-neutral`) || scales.has(`diverging-neutral`);
+    if (!plain.sequential && ranged && centred) {
+      plain.sequential = true;
+    } else if (!plain.neutral && directed && undirected) {
+      plain.neutral = true;
+    } else {
+      break;
+    }
+    read = scopes.map((scope) => readScope(scope, plain));
+  }
+
   const colors = new Map<ScopeCell, DataCell>();
   const used = new Set<Scope>();
   const keys = new Set<DataLegendKey>();
-  for (const scope of [...columns.values(), ...rows.values(), table]) {
-    if (!scope) continue;
-    const { colors: scopeColors, family } = readScope(scope);
+  for (const [scopeIndex, scope] of scopes.entries()) {
+    const { colors: scopeColors = [], family } = read[scopeIndex] ?? {};
     scopeColors.forEach((color, index) => {
       const cell = scope.cells[index];
       if (!color || !cell) return;
@@ -459,6 +504,8 @@ export const readDataTable = (
     });
   }
   if (used.size === 0) return undefined;
+  // Times beside other numbers on the one diverging ramp: its ends read as better and worse for all of them.
+  if (keys.has(`diverging`)) keys.delete(`diverging-time`);
 
   // A column after the first is numeric when its body holds a number and nothing else but missing-value marks; a row too short to reach it counts as missing.
   let width = input.head.length;
