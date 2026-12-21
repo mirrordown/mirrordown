@@ -503,83 +503,72 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bruits/satteri-android-arm64@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-android-arm64@npm:0.11.7"
+"@bruits/satteri-android-arm64@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-android-arm64@npm:0.12.0"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"@bruits/satteri-darwin-arm64@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-darwin-arm64@npm:0.11.7"
+"@bruits/satteri-darwin-arm64@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-darwin-arm64@npm:0.12.0"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@bruits/satteri-darwin-x64@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-darwin-x64@npm:0.11.7"
+"@bruits/satteri-darwin-x64@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-darwin-x64@npm:0.12.0"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@bruits/satteri-freebsd-x64@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-freebsd-x64@npm:0.11.7"
+"@bruits/satteri-freebsd-x64@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-freebsd-x64@npm:0.12.0"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@bruits/satteri-linux-arm64-gnu@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-linux-arm64-gnu@npm:0.11.7"
+"@bruits/satteri-linux-arm64-gnu@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-linux-arm64-gnu@npm:0.12.0"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@bruits/satteri-linux-arm64-musl@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-linux-arm64-musl@npm:0.11.7"
+"@bruits/satteri-linux-arm64-musl@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-linux-arm64-musl@npm:0.12.0"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@bruits/satteri-linux-x64-gnu@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-linux-x64-gnu@npm:0.11.7"
+"@bruits/satteri-linux-x64-gnu@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-linux-x64-gnu@npm:0.12.0"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@bruits/satteri-linux-x64-musl@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-linux-x64-musl@npm:0.11.7"
+"@bruits/satteri-linux-x64-musl@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-linux-x64-musl@npm:0.12.0"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@bruits/satteri-wasm32-wasi@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-wasm32-wasi@npm:0.11.7"
-  dependencies:
-    "@emnapi/core": "npm:1.11.1"
-    "@emnapi/runtime": "npm:1.11.1"
-    "@napi-rs/wasm-runtime": "npm:^1.2.7"
-  conditions: cpu=wasm32
-  languageName: node
-  linkType: hard
-
-"@bruits/satteri-win32-arm64-msvc@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-win32-arm64-msvc@npm:0.11.7"
+"@bruits/satteri-win32-arm64-msvc@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-win32-arm64-msvc@npm:0.12.0"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@bruits/satteri-win32-x64-msvc@npm:0.11.7":
-  version: 0.11.7
-  resolution: "@bruits/satteri-win32-x64-msvc@npm:0.11.7"
+"@bruits/satteri-win32-x64-msvc@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@bruits/satteri-win32-x64-msvc@npm:0.12.0"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -754,16 +743,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emnapi/core@npm:1.11.1":
-  version: 1.11.1
-  resolution: "@emnapi/core@npm:1.11.1"
-  dependencies:
-    "@emnapi/wasi-threads": "npm:1.2.2"
-    tslib: "npm:^2.4.0"
-  checksum: 10/9aba37e0c11a75ef8372fd0a9c6e5396f4e8c1ebdd6fee737414787610a9dc1cd9bf188f525153561ca9363896e1135dd240f1ce28f3470dba3ad7e683e6db1a
-  languageName: node
-  linkType: hard
-
 "@emnapi/core@npm:1.11.3":
   version: 1.11.3
   resolution: "@emnapi/core@npm:1.11.3"
@@ -784,15 +763,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emnapi/runtime@npm:1.11.1":
-  version: 1.11.1
-  resolution: "@emnapi/runtime@npm:1.11.1"
-  dependencies:
-    tslib: "npm:^2.4.0"
-  checksum: 10/8f7c622a49314df4d07952110e108e83b0fe129a8ddb9ef1e0ae372d754616169d5b0dd47a0d354a0fea2612abe42cedb582d15916936d1320c6c468acc804cc
-  languageName: node
-  linkType: hard
-
 "@emnapi/runtime@npm:1.11.3, @emnapi/runtime@npm:^1.11.3":
   version: 1.11.3
   resolution: "@emnapi/runtime@npm:1.11.3"
@@ -808,15 +778,6 @@ __metadata:
   dependencies:
     tslib: "npm:^2.4.0"
   checksum: 10/e79b058aece68cf1173887a41e3cc351a447e9bf789fe5ac729f13ea6f93784a5fa28f35f34c36b703a9c30b315e52c6825df0d4ea8b6432159b6df00bd33f59
-  languageName: node
-  linkType: hard
-
-"@emnapi/wasi-threads@npm:1.2.2":
-  version: 1.2.2
-  resolution: "@emnapi/wasi-threads@npm:1.2.2"
-  dependencies:
-    tslib: "npm:^2.4.0"
-  checksum: 10/297fb6b1d89744bd0b41d5fec32bade05dc8dcf1f70eba86527226609fb3f6ad3fa96b3b2377b7449709715b3bd1569654c9def1dbbc85fb6b9cb0cff5bc5ebf
   languageName: node
   linkType: hard
 
@@ -2012,7 +1973,7 @@ __metadata:
     "@mirrordown/sat-unwrap-images": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2471,7 +2432,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2481,7 +2442,7 @@ __metadata:
   dependencies:
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2492,7 +2453,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2503,7 +2464,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2514,7 +2475,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2525,7 +2486,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2536,7 +2497,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2547,7 +2508,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2558,7 +2519,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2569,7 +2530,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2581,7 +2542,7 @@ __metadata:
     satteri: "catalog:"
     svgo: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2592,7 +2553,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2603,7 +2564,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2614,7 +2575,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2625,7 +2586,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2637,7 +2598,7 @@ __metadata:
     pele: "catalog:"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2648,7 +2609,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2659,7 +2620,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2670,7 +2631,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2681,7 +2642,7 @@ __metadata:
     github-slugger: "catalog:"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2692,7 +2653,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2703,7 +2664,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2715,7 +2676,7 @@ __metadata:
     "@types/mdast": "catalog:"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2726,7 +2687,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2738,7 +2699,7 @@ __metadata:
     "@types/mdast": "catalog:"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2749,7 +2710,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2760,7 +2721,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2771,7 +2732,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     satteri: "catalog:"
   peerDependencies:
-    satteri: ^0.11.3
+    satteri: ^0.11.3 || ^0.12.0
   languageName: unknown
   linkType: soft
 
@@ -2787,7 +2748,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@napi-rs/wasm-runtime@npm:^1.2.5, @napi-rs/wasm-runtime@npm:^1.2.7":
+"@napi-rs/wasm-runtime@npm:^1.2.5":
   version: 1.2.7
   resolution: "@napi-rs/wasm-runtime@npm:1.2.7"
   dependencies:
@@ -9884,25 +9845,26 @@ __metadata:
   languageName: node
   linkType: hard
 
-"satteri@npm:^0.11.6":
-  version: 0.11.7
-  resolution: "satteri@npm:0.11.7"
+"satteri@npm:^0.12.0":
+  version: 0.12.0
+  resolution: "satteri@npm:0.12.0"
   dependencies:
-    "@bruits/satteri-android-arm64": "npm:0.11.7"
-    "@bruits/satteri-darwin-arm64": "npm:0.11.7"
-    "@bruits/satteri-darwin-x64": "npm:0.11.7"
-    "@bruits/satteri-freebsd-x64": "npm:0.11.7"
-    "@bruits/satteri-linux-arm64-gnu": "npm:0.11.7"
-    "@bruits/satteri-linux-arm64-musl": "npm:0.11.7"
-    "@bruits/satteri-linux-x64-gnu": "npm:0.11.7"
-    "@bruits/satteri-linux-x64-musl": "npm:0.11.7"
-    "@bruits/satteri-wasm32-wasi": "npm:0.11.7"
-    "@bruits/satteri-win32-arm64-msvc": "npm:0.11.7"
-    "@bruits/satteri-win32-x64-msvc": "npm:0.11.7"
+    "@bruits/satteri-android-arm64": "npm:0.12.0"
+    "@bruits/satteri-darwin-arm64": "npm:0.12.0"
+    "@bruits/satteri-darwin-x64": "npm:0.12.0"
+    "@bruits/satteri-freebsd-x64": "npm:0.12.0"
+    "@bruits/satteri-linux-arm64-gnu": "npm:0.12.0"
+    "@bruits/satteri-linux-arm64-musl": "npm:0.12.0"
+    "@bruits/satteri-linux-x64-gnu": "npm:0.12.0"
+    "@bruits/satteri-linux-x64-musl": "npm:0.12.0"
+    "@bruits/satteri-win32-arm64-msvc": "npm:0.12.0"
+    "@bruits/satteri-win32-x64-msvc": "npm:0.12.0"
     "@types/estree-jsx": "npm:^1.0.5"
     "@types/hast": "npm:^3.0.5"
     "@types/mdast": "npm:^4.0.4"
     "@types/unist": "npm:^3.0.3"
+  peerDependencies:
+    "@bruits/satteri-wasm32-wasip1": 0.12.0
   dependenciesMeta:
     "@bruits/satteri-android-arm64":
       optional: true
@@ -9920,13 +9882,14 @@ __metadata:
       optional: true
     "@bruits/satteri-linux-x64-musl":
       optional: true
-    "@bruits/satteri-wasm32-wasi":
-      optional: true
     "@bruits/satteri-win32-arm64-msvc":
       optional: true
     "@bruits/satteri-win32-x64-msvc":
       optional: true
-  checksum: 10/a91eac31a80311b13393739c80b5610cd131dfba7948efb0a55ec8354c5cff98fd1e882eb86ae0869f279d65c31940b103144dd1de756c08f453c97a556d435a
+  peerDependenciesMeta:
+    "@bruits/satteri-wasm32-wasip1":
+      optional: true
+  checksum: 10/33887c92cb40ef4a54f5deea0fa0265e6ef62621f90f4a0b2f9eb1869a0d4e263c8116d4de9b4a11cb2eb07c20d9e7ac1489379649bd8f801eb90e37c0070d08
   languageName: node
   linkType: hard
 
