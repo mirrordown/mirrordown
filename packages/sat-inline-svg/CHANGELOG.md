@@ -3,6 +3,19 @@
 
 
 
+
+## 0.2.3
+<sub>2026-12-22</sub>
+
+- *(patch)*
+  Works with Sätteri 0.12.
+
+  - **The peer range accepts `satteri` 0.12 beside 0.11.3 and later.** Sätteri 0.12 replaces its parser; the whole suite renders the same on it, in all three engines. Astro's integration still asks for 0.11, so 0.11 stays supported.
+- *(patch)*
+  Updated dependencies.
+
+  - Updates the libraries these packages use: svgo 4.1 (which fixes two security issues in its `removeScripts` plugin), Pele 1.13 (its series colors follow Mermaid's palette theme variables), and mdast-util-to-hast 13.2.2.
+
 ## 0.2.2
 <sub>2026-11-24</sub>
 

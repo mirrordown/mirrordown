@@ -7,6 +7,306 @@
 
 
 
+
+## 0.8.0
+<sub>2026-12-22</sub>
+
+- *(minor)*
+  New plugin set `cjk-breaks`: a line break inside Chinese or Japanese text is no longer a space on the page. The presets turn it on by default.
+
+  - **New: `@mirrordown/mdit-cjk-breaks`, `@mirrordown/remd-cjk-breaks`, `@mirrordown/sat-cjk-breaks`.** Authors wrap long paragraphs in their editor, and a browser shows each line break as a space: right between Latin words, wrong in the middle of a sentence written without spaces. The plugins remove a soft line break when the characters on both sides have East Asian Width W, F or H and neither is Hangul, or when either is the zero-width space U+200B.
+
+    ```markdown
+    吾輩は猫である。
+    名前はまだ無い。
+    ```
+
+    Was `<p>吾輩は猫である。⏎名前はまだ無い。</p>`, which a browser shows as `吾輩は猫である。 名前はまだ無い。`. Now `<p>吾輩は猫である。名前はまだ無い。</p>`.
+
+    Korean, which puts spaces between words, keeps its breaks, and so does a break with a Latin word on either side:
+
+    ```markdown
+    한국어 문장은
+    띄어쓰기를 합니다.
+
+    日本語
+    English
+    ```
+
+    Both render as before.
+
+  - **The character on each side is the one the reader sees.** Emphasis, links and the Mirrordown spans are read through, and a code span counts by its own content. An image, raw HTML or a hard break is not a character, so the break beside it stays.
+
+    ```markdown
+    **日本**
+    **語**
+
+    日本語`foo`
+    日本語
+    ```
+
+    Now `<p><strong>日本</strong><strong>語</strong></p>` and, unchanged, `<p>日本語<code>foo</code>⏎日本語</p>`. This differs from `markdown-it-cjk-breaks`, which looks for the nearest text on each side and steps over what lies between: it removes the second break, joining `foo` to `日本語`.
+
+  - **Presets: `cjkBreaks`, on by default.** All three presets remove CJK breaks, after every plugin that reads lines, so tabs, steps, alerts, captions and the rest find their syntax first. A document with no soft break between two wide characters renders byte for byte as before. Turn it off with `cjkBreaks: false`.
+
+  - **`@mirrordown/core`** exports `cjkBreakRemoved`, the rule the three plugins share, and `removeCjkBreaks`, the mdast transform behind the remark and Sätteri plugins.
+- *(minor)*
+  The CJK-friendly rule reaches Sätteri, with Sätteri 0.12.
+
+  - **Emphasis and every other delimiter open and close beside Chinese, Japanese and Korean punctuation in Sätteri too.** The rule is a feature of Sätteri's parser, `cjkFriendlyEmphasis`, from version 0.12.0. `@mirrordown/preset-satteri` turns it on by default; `cjkFriendly: false` turns it off.
+
+    ```markdown
+    **テスト。**テスト
+
+    これは~~「削除」~~です
+    ```
+
+    Was `<p>**テスト。**テスト</p>` and `<p>これは~~「削除」~~です</p>`. Now `<p><strong>テスト。</strong>テスト</p>` and `<p>これは<del>「削除」</del>です</p>`, as the markdown-it and remark presets render them.
+
+  - **`==`, `++`, `--` and `||` follow the same feature.** `@mirrordown/sat-mark`, `@mirrordown/sat-ins`, `@mirrordown/sat-del` and `@mirrordown/sat-spoiler` read whether the document has `cjkFriendlyEmphasis` on. Without it they render as before.
+
+    ```markdown
+    これは==「重要」==です
+    ```
+
+    Was text. Now `<p>これは<mark>「重要」</mark>です</p>`.
+
+  - **Every Sätteri package accepts Sätteri 0.12 as well as 0.11.3 and later.** Sätteri 0.11 has no `cjkFriendlyEmphasis`, so with it the rule applies to Mirrordown's delimiters only, and `**テスト。**テスト` stays text.
+- *(minor)*
+  An attribute block (`{.name #id key=value}`) lands on the same element in markdown-it, remark and Sätteri when it is written on an alert, steps, tabs, a definition list, a superscript or a subscript.
+
+  - **After a blank line, on Sätteri.** A block in a paragraph of its own after an alert, steps or tabs goes on that container, as it did in the other two engines.
+
+    ```markdown
+    > [!NOTE]
+    > body
+
+    {.wide}
+    ```
+
+    Was, on Sätteri: `<div class="markdown-alert" …>`, the block lost. Now: `<div class="markdown-alert wide" …>`.
+
+  - **An alert's title takes a block that ends its line**, in remark and Sätteri as in markdown-it, and the title's text and `aria-label` leave the block out.
+
+    ```markdown
+    > [!NOTE] Title {.wide}
+    > body
+    ```
+
+    Was: `Title {.wide}` as the title. Now: `<p class="markdown-alert-title wide" aria-label="Title">…Title</p>`. With no title text (`> [!NOTE] {.wide}`), the default title is shown.
+
+  - **An alert with no body takes a block from the next line**, in markdown-it and remark as on Sätteri: `> [!NOTE]` then `{.wide}`. Was: an empty paragraph inside the alert. Now: `<div class="markdown-alert wide" …>`.
+
+  - **A block touching an alert's marker makes no alert**, on Sätteri as in the other two: `> [!NOTE]{.wide}` is a blockquote whose paragraph has the class. Was, on Sätteri: an alert, the block lost.
+
+  - **Definition lists, in markdown-it and remark.** A block that ends a definition goes on the `<dd>`, and one on a line of its own after the list goes on the `<dl>`.
+
+    ```markdown
+    Apple
+    : A red fruit {.fruit}
+    {#glossary}
+    ```
+
+    Was: both blocks lost. Now: `<dl id="glossary"><dt>Apple</dt><dd class="fruit">A red fruit</dd></dl>`.
+
+  - **Superscript, subscript and definition lists on Sätteri, with the preset.** `x^2^{.k}` was `<p class="k">x<sup>2</sup></p>` and is now `<p>x<sup class="k">2</sup></p>`; `x~2~{.k} tail` kept its braces as text and is now `<p>x<sub class="k">2</sub> tail</p>`; a block after a definition list and a blank line goes on the `<dl>`.
+
+  - **A line after steps or tabs in a blockquote, written without the `>`**, goes on the blockquote, as it does after any other content of a quote: `> @1. A` then `{.k}`. Was: lost in markdown-it, on the steps in remark, on the blockquote on Sätteri. Now: `<blockquote class="k">` in all three. After a group in a list item (`- @1. A` then `{.k}`) it goes on the list.
+
+  - **A tab group whose last tab has no panel**, on Sätteri: `% A` then `{.k}` put the class on the tab's label, and now puts it on the group.
+
+  - **markdown-it no longer drops text after a block.** A block followed by a line of text, after a list, table, rule or container, is an ordinary paragraph.
+
+    ```markdown
+    - a
+
+    {.k}
+    x
+    ```
+
+    Was: `<ul class="k">`, and `x` was gone. Now: `<ul><li>a</li></ul><p>{.k}⏎x</p>`, as in remark and Sätteri.
+
+  - **remark keeps an escaped block as text** on the line after a steps or tabs header: `@1. A` then `\{.k}`. Was: the class on the list. Now: `{.k}` as text.
+- *(minor)*
+  New plugin set `data-tables`: the numbers of a GFM table are colored when a header cell holds a direction arrow, and the table gets a frame, a legend and an optional sort script. The presets turn it on by default.
+
+  - **New: `@mirrordown/mdit-data-tables`, `@mirrordown/remd-data-tables`, `@mirrordown/sat-data-tables`.** A benchmark or a model comparison is a table of numbers that a reader has to compare cell by cell. Put `⬆️` (higher is better), `⬇️` (lower is better) or `↕️` (neither) in a header cell, and each number gets a step on a color scale, with the best value marked.
+
+    ```markdown
+    | Model | Acc@1 ⬆️ |
+    | --- | --- |
+    | ResNet18 | 69.8 |
+    | ConvNeXt | 82.5 |
+    ```
+
+    Renders as `<div class="markdown-data-table">` holding a scroll region (`<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">`) around the table, and a legend (`<div class="markdown-data-table-legend" aria-hidden="true">`) with `Worse`, a ramp and `Better`, and the outlined `best`. The arrow is `<span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span>`, and the cells are `<td data-numeric="" data-value="69.8" data-scale="sequential" data-step="0">69.8</td>` and `<td data-numeric="" data-value="82.5" data-scale="sequential" data-step="15" data-best="">82.5<span class="markdown-data-best"> (best)</span></td>`. The three engines write the same bytes.
+
+  - **The cells pick the scale.** Ratios (`2.5x`) diverge around 1× on a log scale, signed or negative values (`−12%`) around 0, a whole table of times or sizes is compared with each row's first value, and anything else is a range, percentages over 0 to 100%. An arrow in the corner covers the table, in a header its column, in a row's first cell that row. With `↕️` the scale is the neutral kind, so there are four: `sequential`, `sequential-neutral`, `diverging` and `diverging-neutral`.
+
+  - **One ramp to a table.** When a table's arrows would take different kinds of scale, they all take the plainest one any of them needs, so one legend explains every color: ranges when only some would diverge, and low to high when only some have a better end.
+
+    ```markdown
+    |  | one | two | three |
+    | --- | --- | --- | --- |
+    | Time ⬇️ | 20 ms | 300 ms | 4 ms |
+    | Against the first ⬇️ | 1x | 15x | 0.2x |
+    ```
+
+    Both rows are `data-scale="sequential"`, each with its best value marked, under a legend of one ramp: the ratios do not diverge around 1× beside the times.
+
+  - **Columns of numbers and gaps.** A column holding numbers and otherwise only `—`, `–`, `-`, `n/a` or empty cells is marked `data-numeric`, its numbers right-aligned in tabular figures, and its gaps `data-missing`, drawn hatched. A column you aligned keeps your alignment. Each number carries its value in its unit's base in `data-value`, so `5 ms` sorts before `2 s`.
+
+  - **The stylesheet.** Soft fills in each palette's hue, the number on a fill and a best value's outline tinted in the same hue, a dashed baseline for the middle of a diverging scale, arrow icons over the emoji, a sticky first column, and the emoji back in forced colors. Each kind has its own palette, Spectrum's cerulean, viridis, red-blue and orange-yellow-seafoam by default, every step a custom property (`--markdown-data-tables-sequential-neutral-3`), and the frame's surface, header, hover, border, muted text and focus ring are custom properties too. Any CSS color notation works, and each falls back to its default on its own. Only a step's hue is used, so for any palette, on the default surface and at about 16px, a number on its fill reaches APCA Lc 75 in light and Lc 68 in dark.
+
+  - **An optional sort script**, `@mirrordown/{mdit,remd,sat}-data-tables/client`. Each header becomes a button that sorts ascending, descending, then back to the written order, with `aria-sort` and a polite announcement. Without it the table reads and scrolls the same, and nothing looks clickable.
+
+    ```ts
+    import "@mirrordown/sat-data-tables/client";
+    ```
+
+  - **A table without an arrow is untouched.** It renders byte for byte as it would without the plugin, and so does one whose arrows color nothing:
+
+    ```markdown
+    | Model | Acc@1 |
+    | --- | --- |
+    | ResNet18 | 69.8 |
+    ```
+
+    Renders as `<table><thead><tr><th>Model</th><th>Acc@1</th></tr></thead><tbody><tr><td>ResNet18</td><td>69.8</td></tr></tbody></table>`.
+
+  - **Presets: `dataTables`, on by default.** Turn it off with `dataTables: false`, or pass `{ labels }` to translate what screen readers hear and the legend's words. In remark it reads remark-gfm's tables.
+
+  - **`@mirrordown/core`** exports `readDataTable`, `readDataNumber`, `findDataArrow` and `dataLegend`, the reading and the legend the three plugins share, with the class names and default labels.
+- *(patch)*
+  Six places where the same Markdown rendered differently in markdown-it, remark and Sätteri now render alike. In each, the engines that were wrong follow the one that was right.
+
+  - **`abbr`: a definition line written against other text** is read and removed in remark and Sätteri, as in markdown-it. It was read only in a paragraph of definitions alone.
+
+    ```markdown
+    The HTML spec.
+    *[HTML]: Hyper Text
+    ```
+
+    Was `<p>The HTML spec.\n*[HTML]: Hyper Text</p>` in remark and Sätteri. Now `<p>The <abbr title="Hyper Text">HTML</abbr> spec.</p>` in all three. The same holds in a quote, a list item, a step's body, a tab's panel and an alert. After a task's box the line is the task's text: `- [x] *[L]: r` keeps its box and its text, where remark dropped the line and Sätteri the box too.
+
+  - **`del`, `ins`, `mark`, `kbd`, `spoiler`: an image's alt** has the text without the markers in remark and Sätteri, as in markdown-it.
+
+    ```markdown
+    ![==a==](x.png)
+    ```
+
+    Was `alt="==a=="` in remark and Sätteri. Now `alt="a"`. In markdown-it, an escaped character in a description stays in the alt when one of these plugins is loaded: `![\==a==](x.png)` had `alt="=a=="`, and now has `alt="==a=="` as the other two engines do.
+
+  - **Presets: `spoiler` runs before `image-size`** in the remark and Sätteri presets, so a size written inside a spoiler's pipes is read as markdown-it reads it. `![||a|100||](u.jpg)` was `alt="||a|100||"` with no width, and is now `alt="a" width="100"`.
+
+  - **`steps`, `tabs`: the text after a task's box starts no steps or tabs** in remark and Sätteri, as in markdown-it. A header on the task's next line does, in all three.
+
+    ```markdown
+    - [x] @1. Step
+    ```
+
+    Was a step inside the item in remark and Sätteri. Now a task whose text is `@1. Step`.
+
+  - **`caption`: a task's box goes before the figure its caption makes** in markdown-it, as in the other two.
+
+    ```markdown
+    - [ ] Task
+      ~: cap
+    ```
+
+    Was `<figure class="markdown-caption"><p><input type="checkbox" disabled> Task</p>…` in markdown-it. Now `<input type="checkbox" disabled><figure class="markdown-caption"><p>Task</p><figcaption>cap</figcaption></figure>`.
+
+  - **`steps`: a step header directly under a tab group's last panel starts steps** in remark and Sätteri, as in markdown-it.
+
+    ```markdown
+    % Tab
+    > t
+    @1. A
+    > body
+    ```
+
+    Was a paragraph and a quote inside the panel in remark and Sätteri. Now the tab group, then the steps.
+
+  - **Span plugins keep the lines of what they build**, so syntax read by lines finds it. In remark, an attribute block on the line after a span that ends a panel went on the panel's paragraph, and now goes on the group:
+
+    ```markdown
+    % e
+    > ==s==
+    {.k}
+    ```
+
+    Now `<div class="markdown-tabs k" …>` in all three. In remark and Sätteri, a caption line that ends in a span is found before a header on the next line (`p`, `~: ==a==`, `% b` makes a figure, then the tabs), and a block id on the line after an `abbr` definition line names the paragraph before it (`a`, `*[L]: r`, `^d` gives `<p id="^d">a</p>`).
+
+  - **`sat-ruby`, only when listed after a span plugin:** it re-reads its blocks from source, so `{==a==|b}` with `satteriMark` listed first is a ruby whose base shows `==a==`, where it was `{<mark>a</mark>|b}`. List `satteriRuby` first, as the guide says and the preset does: then it is `<ruby><mark>a</mark><rt>b</rt></ruby>`.
+
+  - **`@mirrordown/core`** has new exports for this: `cutDefinitionLines`, `paragraphRange`, `startsBlock`, and `alt` on a span transform.
+- *(patch)*
+  A highlight, insert, delete or spoiler around a bare URL now works, in markdown-it, remark and Sätteri alike. GFM reads a span's closing delimiter as part of a URL that comes right before it, so the span was lost; inside an open span the delimiter now means what it means after any other text. A document with none of these spans renders as before.
+
+  - **A closing `==`, `++`, `--` or `||` ends a bare URL** when it closes a span opened before the URL.
+
+    ```markdown
+    ==see www.example.com==
+    ```
+
+    Was `<p>==see <a href="http://www.example.com==">www.example.com==</a></p>` in all three. Now `<p><mark>see <a href="http://www.example.com">www.example.com</a></mark></p>`. The same holds for `||https://example.com||`, `++http://example.com++` and `--see www.example.com/p--`, and an attribute block may follow the closer (`==see www.example.com=={.k}`). With no span open the URL keeps the characters: `see https://example.com/?t=YWJj==` is one link as before. To keep such a URL whole inside a span, write it in angle brackets: `==<https://example.com/?t=YWJj==>==`.
+
+  - **`ins`, `del`: a `++` or `--` before an email address opens the span** when it closes, where the address used to take the characters as part of its name.
+
+    ```markdown
+    ++a@example.com++
+    ```
+
+    Was `<p><a href="mailto:++a@example.com">++a@example.com</a>++</p>` in all three. Now `<p><ins><a href="mailto:a@example.com">a@example.com</a></ins></p>`.
+
+  - **`mark`, `ins`, `del`, `spoiler`, `kbd`: no span starts inside a bare URL** in remark and Sätteri, as in markdown-it.
+
+    ```markdown
+    see www.example.com/==x== now
+    ```
+
+    Was `<a href="http://www.example.com/==x==">www.example.com/<mark>x</mark></a>` in remark and Sätteri. Now `<a href="http://www.example.com/==x==">www.example.com/==x==</a>` in all three.
+
+  - **`del` and the other spans: text a span holds is read for bare URLs again** in remark and Sätteri, where GFM had refused an address that still ended in the delimiter.
+
+    ```markdown
+    --a@example.com--
+    ```
+
+    Was `<p><del>a@example.com</del></p>` in remark and Sätteri. Now `<p><del><a href="mailto:a@example.com">a@example.com</a></del></p>` in all three. Only where the document has GFM's bare URLs: a pipeline without them gains no link.
+
+  - **`kbd`: a URL in parentheses after a key is linked** in remark and Sätteri.
+
+    ```markdown
+    [[k]](www.example.com)
+    ```
+
+    Was `<p><kbd>k</kbd>(www.example.com)</p>` in remark and Sätteri. Now `<p><kbd>k</kbd>(<a href="http://www.example.com">www.example.com</a>)</p>` in all three.
+
+  - **`ruby` on Sätteri: a URL in a ruby is one link**, as in remark.
+
+    ```markdown
+    {www.example.com/==x==|r}
+    ```
+
+    Was a highlight inside the link. Now `<a href="http://www.example.com/==x==">www.example.com/==x==</a>` in the base, in remark and Sätteri. markdown-it still ends the link at the slash and forms the highlight after it; that difference is pinned.
+
+  - **`mdit-gfm`: a paragraph of many bare URLs renders in linear time.** 20,000 of them took 7 s and now take about 0.1 s; the output is the same.
+
+  - **`core`: GFM's bare URL rules are exported** (`segments` and the readers beside it), for `mdit-gfm` and the span plugins to share.
+- *(patch)*
+  A second pass over the Sätteri plugins. With every plugin on (diagrams aside), rendering Mirrordown's 34 guide pages took 172 ms and now takes 146. The output is the same. Times below are what each plugin adds to rendering those pages when it is the only one on. Most of these plugins now give Sätteri no plugin at all for a document without their syntax: the factory returns `null`, so the exported factory types say `| null`. Code that calls a factory itself, to read the plugin's name for example, has to allow for that.
+
+  - **`sat-ruby`**: 7.1 ms, now 2.2. Link and footnote labels are listed only when there is a ruby to parse. The exported `RubyPlugin` type no longer has a `before`. A paragraph with a `{` and no ruby is left as it is in a document without a ruby, so it keeps its source positions for the plugins after this one.
+  - **`sat-abbr`**: 7.3 ms, now 3.8. No text is visited in a document that defines no abbreviation.
+  - **`sat-ins`**: 3.5 ms, now 0.9; **`sat-spoiler`**: 4.0 ms, now 1.6; **`sat-kbd`**: 4.1 ms, now 2.0; **`sat-mark`**: 4.0 ms, now 2.5; **`sat-del`**: 3.5 ms, now 2.7. No text is visited in a document without the marker.
+  - **`sat-cjk-breaks`**: 6.0 ms, now 3.7. Only the innermost block around a CJK character is read, not the whole list or quote it is in. The exported `CjkBreaksPlugin` type no longer has a `before`, which did nothing.
+  - **`sat-caption`**: 5.8 ms, now 3.5. The tree is read only for a document with a line that starts a caption, not for any `~:`.
+  - **`sat-lightbox`**: 4.2 ms, now 2.2. No element is visited in a document without a marked image.
+  - **`sat-steps`**: 4.7 ms, now 2.9. The tree comes from one read instead of a lookup for each field.
+  - **`sat-github-alerts`**: 6.1 ms, now 4.8. The blocks after an alert are read only in a document with a line that starts with an attribute block.
+  - **`sat-tabs`**: 41 ms, now 38. Header lines are listed once, and a paragraph of one line is no longer split into lines to look for a header in a later one.
+
 ## 0.7.0
 <sub>2026-11-24</sub>
 

@@ -5,6 +5,45 @@
 
 
 
+
+## 0.1.6
+<sub>2026-12-22</sub>
+
+- *(patch)*
+  Eleven remark plugins no longer walk the document several times to find that it holds nothing for them. The output is the same; with every plugin but diagrams on, Mirrordown's 34 guide pages render in about 470 ms where they took about 720 ms.
+
+  Most of what these plugins cost was `unist-util-visit`, which builds and names a function for every node it passes. They now look once, in a plain walk, for the characters their syntax needs, and stop there when a page has none. Times are what each plugin adds to rendering the 34 guide pages when it is the only one on; they vary by about 5 ms from run to run, so a cost below that is given as "under 5".
+
+  - **`remd-del`**: 35 ms, now under 5. **`remd-ins`**: 28 ms, now under 5. **`remd-spoiler`**: 39 ms, now under 5. Each reads a page further only when a text or an image's alt holds its doubled marker.
+  - **`remd-mark`**: 31 ms, now 5. The same, for `==`.
+  - **`remd-kbd`**: 43 ms, now 8. The same, for a `[[`, one of whose brackets may be a link's.
+  - **`remd-attrs`**: 28 ms, now under 5. Runs its rules only when a text, a code block's info string or a container item's title holds the opening delimiter.
+  - **`remd-lightbox`**: 24 ms, now under 5. Looks for links and ids only when an image is marked with `!`.
+  - **`remd-slug`**: 25 ms, now under 5. Lists the headings in one walk.
+  - **`remd-ruby`**: 28 ms, now under 5. Collects the document's definitions only when it holds an annotation.
+  - **`remd-prompt`**: 20 ms, now 5. Walks the tree without `unist-util-visit`.
+  - **`remd-abbr`**: 16 ms, now under 5. Reads the paragraphs only when a line can be a definition.
+
+  A long document full of spans, rendered a second time from an equal string that is not the same object, took quadratic time in the span plugins: 160,000 highlights in one paragraph took 41 s, and now take 1.4 s.
+- *(patch)*
+  The other remark and rehype plugins no longer walk the document with `unist-util-visit`, which builds and names a function for every node it passes. The output is the same; with every plugin but diagrams on, Mirrordown's 34 guide pages render in about 390 ms where they took about 475 ms.
+
+  Times are what each plugin takes by itself to go through the 34 guide pages, already parsed.
+
+  - **`remd-copy-code`**: 12 ms, now 2 to 3.
+  - **`remd-mermaid-pele`**: 11.5 ms, now 2.5, about half of it drawing the pages' diagrams.
+  - **`remd-file-tree`**: 10.7 ms, now 1.4.
+  - **`remd-autolink-headings`**: 10.5 ms, now 1.1.
+  - **`remd-squeeze-paragraphs`**: 10.4 ms, now 1.2.
+  - **`remd-unwrap-images`**: 10.4 ms, now 1.2.
+  - **`remd-tab-icons`**: 10.3 ms, now 1.2.
+  - **`remd-github-alerts`**: 6.3 ms, now 1.1.
+  - **`remd-steps`**: 5.7 ms, now 1.1. Reads a page further only when a line starts as a step does (`@1.`).
+  - **`remd-task-lists`**: 5.7 ms, now 0.6.
+  - **`remd-image-size`**: 5.7 ms, now 0.7.
+  - **`remd-ruby`**: 2.2 ms, now 1.2.
+  - **`remd-tabs`**: 7.6 ms, now 6.4. Nearly every guide page has tabs, so most of this is the work of building them. It lays out the lines of a paragraph only when one starts as a tab does (`% `, `%+ `), and leaves a page with no such line after one walk (the same pages without their tabs: 4.7 ms, now 0.9).
+
 ## 0.1.5
 <sub>2026-11-17</sub>
 

@@ -3,6 +3,20 @@
 
 
 
+
+## 0.2.3
+<sub>2026-12-22</sub>
+
+- *(patch)*
+  Works with Sätteri 0.12.
+
+  - **The peer range accepts `satteri` 0.12 beside 0.11.3 and later.** Sätteri 0.12 replaces its parser; the whole suite renders the same on it, in all three engines. Astro's integration still asks for 0.11, so 0.11 stays supported.
+- *(patch)*
+  The Sätteri plugins for tabs and sections read less of the document. The output is the same. Times are what each plugin adds to rendering Mirrordown's 34 guide pages when it is the only one on.
+
+  - **`sat-tabs`**: 45 ms, now 38. Runs of blocks that cannot be part of a tab group are left out of what recognition is given, and the blocks that are read come from one read of the tree instead of a lookup for each field.
+  - **`sat-sectionize`**: 13 ms, now 10. Visits the headings instead of reading the tag name of every top-level element, and changes nothing in a document without a top-level heading. The exported `SectionizePlugin` type names the visitor the plugin now defines.
+
 ## 0.2.2
 <sub>2026-11-24</sub>
 

@@ -6,6 +6,15 @@
 
 
 
+
+## 0.2.3
+<sub>2026-12-22</sub>
+
+- *(patch)*
+  Updated dependencies.
+
+  - Updates the libraries these packages use: svgo 4.1 (which fixes two security issues in its `removeScripts` plugin), Pele 1.13 (its series colors follow Mermaid's palette theme variables), and mdast-util-to-hast 13.2.2.
+
 ## 0.2.2
 <sub>2026-11-24</sub>
 

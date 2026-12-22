@@ -6,6 +6,26 @@
 
 
 
+
+## 0.3.0
+<sub>2026-12-22</sub>
+
+- *(minor)*
+  markdown-it 15 support.
+
+  - Supports markdown-it 15 as well as 14. `npm install markdown-it` installs 15 today, and the plugins only allowed 14: installed beside 15 anyway, the preset and `mdit-sectionize` failed to load.
+
+    ```ts
+    import MarkdownIt from "markdown-it";
+    import { mirrordown } from "@mirrordown/preset-markdown-it";
+
+    new MarkdownIt().use(mirrordown).render("# Hello");
+    ```
+
+    Was, with markdown-it 15: `Package subpath './lib/token.mjs' is not defined by "exports"`. Now: the same HTML as with 14.
+
+  - The type declarations work with both versions: with the types markdown-it 15 ships, and with `@types/markdown-it` for 14.
+
 ## 0.2.1
 <sub>2026-11-17</sub>
 

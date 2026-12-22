@@ -6,6 +6,84 @@
 
 
 
+
+## 0.3.1
+<sub>2026-12-22</sub>
+
+- *(patch)*
+  An attribute block (`{.name #id key=value}`) lands on the same element in markdown-it, remark and Sätteri when it is written on an alert, steps, tabs, a definition list, a superscript or a subscript.
+
+  - **After a blank line, on Sätteri.** A block in a paragraph of its own after an alert, steps or tabs goes on that container, as it did in the other two engines.
+
+    ```markdown
+    > [!NOTE]
+    > body
+
+    {.wide}
+    ```
+
+    Was, on Sätteri: `<div class="markdown-alert" …>`, the block lost. Now: `<div class="markdown-alert wide" …>`.
+
+  - **An alert's title takes a block that ends its line**, in remark and Sätteri as in markdown-it, and the title's text and `aria-label` leave the block out.
+
+    ```markdown
+    > [!NOTE] Title {.wide}
+    > body
+    ```
+
+    Was: `Title {.wide}` as the title. Now: `<p class="markdown-alert-title wide" aria-label="Title">…Title</p>`. With no title text (`> [!NOTE] {.wide}`), the default title is shown.
+
+  - **An alert with no body takes a block from the next line**, in markdown-it and remark as on Sätteri: `> [!NOTE]` then `{.wide}`. Was: an empty paragraph inside the alert. Now: `<div class="markdown-alert wide" …>`.
+
+  - **A block touching an alert's marker makes no alert**, on Sätteri as in the other two: `> [!NOTE]{.wide}` is a blockquote whose paragraph has the class. Was, on Sätteri: an alert, the block lost.
+
+  - **Definition lists, in markdown-it and remark.** A block that ends a definition goes on the `<dd>`, and one on a line of its own after the list goes on the `<dl>`.
+
+    ```markdown
+    Apple
+    : A red fruit {.fruit}
+    {#glossary}
+    ```
+
+    Was: both blocks lost. Now: `<dl id="glossary"><dt>Apple</dt><dd class="fruit">A red fruit</dd></dl>`.
+
+  - **Superscript, subscript and definition lists on Sätteri, with the preset.** `x^2^{.k}` was `<p class="k">x<sup>2</sup></p>` and is now `<p>x<sup class="k">2</sup></p>`; `x~2~{.k} tail` kept its braces as text and is now `<p>x<sub class="k">2</sub> tail</p>`; a block after a definition list and a blank line goes on the `<dl>`.
+
+  - **A line after steps or tabs in a blockquote, written without the `>`**, goes on the blockquote, as it does after any other content of a quote: `> @1. A` then `{.k}`. Was: lost in markdown-it, on the steps in remark, on the blockquote on Sätteri. Now: `<blockquote class="k">` in all three. After a group in a list item (`- @1. A` then `{.k}`) it goes on the list.
+
+  - **A tab group whose last tab has no panel**, on Sätteri: `% A` then `{.k}` put the class on the tab's label, and now puts it on the group.
+
+  - **markdown-it no longer drops text after a block.** A block followed by a line of text, after a list, table, rule or container, is an ordinary paragraph.
+
+    ```markdown
+    - a
+
+    {.k}
+    x
+    ```
+
+    Was: `<ul class="k">`, and `x` was gone. Now: `<ul><li>a</li></ul><p>{.k}⏎x</p>`, as in remark and Sätteri.
+
+  - **remark keeps an escaped block as text** on the line after a steps or tabs header: `@1. A` then `\{.k}`. Was: the class on the list. Now: `{.k}` as text.
+- *(patch)*
+  The other remark and rehype plugins no longer walk the document with `unist-util-visit`, which builds and names a function for every node it passes. The output is the same; with every plugin but diagrams on, Mirrordown's 34 guide pages render in about 390 ms where they took about 475 ms.
+
+  Times are what each plugin takes by itself to go through the 34 guide pages, already parsed.
+
+  - **`remd-copy-code`**: 12 ms, now 2 to 3.
+  - **`remd-mermaid-pele`**: 11.5 ms, now 2.5, about half of it drawing the pages' diagrams.
+  - **`remd-file-tree`**: 10.7 ms, now 1.4.
+  - **`remd-autolink-headings`**: 10.5 ms, now 1.1.
+  - **`remd-squeeze-paragraphs`**: 10.4 ms, now 1.2.
+  - **`remd-unwrap-images`**: 10.4 ms, now 1.2.
+  - **`remd-tab-icons`**: 10.3 ms, now 1.2.
+  - **`remd-github-alerts`**: 6.3 ms, now 1.1.
+  - **`remd-steps`**: 5.7 ms, now 1.1. Reads a page further only when a line starts as a step does (`@1.`).
+  - **`remd-task-lists`**: 5.7 ms, now 0.6.
+  - **`remd-image-size`**: 5.7 ms, now 0.7.
+  - **`remd-ruby`**: 2.2 ms, now 1.2.
+  - **`remd-tabs`**: 7.6 ms, now 6.4. Nearly every guide page has tabs, so most of this is the work of building them. It lays out the lines of a paragraph only when one starts as a tab does (`% `, `%+ `), and leaves a page with no such line after one walk (the same pages without their tabs: 4.7 ms, now 0.9).
+
 ## 0.3.0
 <sub>2026-11-24</sub>
 
