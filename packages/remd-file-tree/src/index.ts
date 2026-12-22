@@ -1,7 +1,6 @@
 import type { Element, Root } from "hast";
 import type { Plugin } from "unified";
-import { visit } from "unist-util-visit";
-import { hastAttributes } from "@mirrordown/core";
+import { hastAttributes, visit } from "@mirrordown/core";
 import {
   createFileTree,
   fileTreeBlock,
@@ -36,7 +35,7 @@ export const rehypeFileTree: Plugin<[FileTreeOptions?], Root> = (
 ) => {
   const render = createFileTree(options);
   return (tree) => {
-    visit(tree, `element`, (node, index) => {
+    visit(tree, `element`, (node: Element, index) => {
       const block = fileTreeBlock(node);
       if (!block) return;
       const html = render(
