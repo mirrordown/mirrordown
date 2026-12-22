@@ -1,6 +1,5 @@
 import type { Element, ElementContent, Root, Text } from "hast";
 import type { Plugin } from "unified";
-import { SKIP, visit } from "unist-util-visit";
 import {
   DATA_ARROW_CLASS,
   DATA_BEST_CLASS,
@@ -15,6 +14,8 @@ import {
   dataTablesLabels,
   findDataArrow,
   readDataTable,
+  SKIP,
+  visit,
   type DataArrowMatch,
   type DataLegendKey,
   type DataTablesLabels,
@@ -220,13 +221,17 @@ export const rehypeDataTables: Plugin<[DataTablesOptions?], Root> = (
   };
 
   return (tree) => {
-    visit(tree, `element`, (node, index, parent) => {
-      if (node.tagName !== `table`) return undefined;
-      const keys = annotate(node);
-      if (keys && parent && index !== undefined) {
-        parent.children[index] = frame(node, keys, labels);
+    visit(
+      tree,
+      `element`,
+      (node: Element, index, parent: Element | Root | undefined) => {
+        if (node.tagName !== `table`) return undefined;
+        const keys = annotate(node);
+        if (keys && parent && index !== undefined) {
+          parent.children[index] = frame(node, keys, labels);
+        }
+        return SKIP;
       }
-      return SKIP;
-    });
+    );
   };
 };
