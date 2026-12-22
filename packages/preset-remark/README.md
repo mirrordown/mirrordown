@@ -84,6 +84,8 @@ mirrordown({
 | `autolinkHeadings`  | anchor links on headings                    | `@mirrordown/remd-autolink-headings`  |
 | `blockIds`          | `^id` at the end of a block                 | `@mirrordown/remd-block-ids`          |
 | `caption`           | `~: caption` after a block                  | `@mirrordown/remd-caption`            |
+| `cjkBreaks`         | line breaks in Chinese and Japanese text    | `@mirrordown/remd-cjk-breaks`         |
+| `cjkFriendly`       | `**強調。**` beside CJK punctuation         | `@mirrordown/remd-cjk-friendly`       |
 | `copyCode`          | a copy button on code blocks                | `@mirrordown/remd-copy-code`          |
 | `definitionList`    | `Term` / `: Definition`                     | `@mirrordown/remd-definition-list`    |
 | `del`               | `--deleted--`                               | `@mirrordown/remd-del`                |
