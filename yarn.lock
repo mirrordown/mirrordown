@@ -2282,7 +2282,6 @@ __metadata:
     "@types/hast": "catalog:"
     github-slugger: "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown

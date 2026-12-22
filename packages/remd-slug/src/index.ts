@@ -1,4 +1,3 @@
-import { visit } from "unist-util-visit";
 import GithubSlugger from "github-slugger";
 import type { Element, Nodes, Root } from "hast";
 import type { Plugin } from "unified";
@@ -32,6 +31,17 @@ const toString = (node: Nodes): string => {
   return "";
 };
 
+// The headings in a node, in document order.
+const headingsIn = (node: Nodes, found: Element[] = []): Element[] => {
+  if (node.type === "element" && headingRank(node) !== undefined) {
+    found.push(node);
+  }
+  if ("children" in node) {
+    for (const child of node.children) headingsIn(child, found);
+  }
+  return found;
+};
+
 /**
  * rehype plugin that adds GitHub-style `id` slugs to headings (`h1`–`h6`),
  * derived from their text content via {@link https://github.com/Flet/github-slugger | github-slugger}.
@@ -46,23 +56,19 @@ export const rehypeSlug: Plugin<[SlugOptions?], Root> = (options) => {
 
   return (tree) => {
     slugger.reset();
+    const headings = headingsIn(tree);
 
     // An id a heading was given by hand is taken, wherever in the document it is written: the slugger is told of each before it makes any, so a generated id never repeats one.
-    visit(tree, "element", (node) => {
-      const { id } = node.properties;
-      if (
-        headingRank(node) !== undefined &&
-        typeof id === "string" &&
-        id.startsWith(prefix)
-      ) {
+    for (const { properties } of headings) {
+      const { id } = properties;
+      if (typeof id === "string" && id.startsWith(prefix)) {
         slugger.occurrences[id.slice(prefix.length)] ??= 0;
       }
-    });
+    }
 
-    visit(tree, "element", (node) => {
-      if (headingRank(node) !== undefined && !node.properties.id) {
-        node.properties.id = prefix + slugger.slug(toString(node));
-      }
-    });
+    for (const heading of headings) {
+      if (heading.properties.id) continue;
+      heading.properties.id = prefix + slugger.slug(toString(heading));
+    }
   };
 };
