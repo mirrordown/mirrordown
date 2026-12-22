@@ -31,6 +31,12 @@ type BlockquoteVisitor = NonNullable<MdastPluginInstance["blockquote"]>;
 // An attribute block as Sätteri reads one after text: the properties it gives the paragraph, if all of it is one.
 const readAttributes = createAttributeReader(markdownToMdast);
 
+// An alert's `[!` in the source, or with its `!` escaped or a character reference in it: those make a plain quote, but a text node an earlier plugin wrote again no longer says so.
+const MAYBE_ALERT = /\[\\?!|&(?:#0*91|#x0*5b|lsqb|lbrack|#0*33|#x0*21|excl);/i;
+
+// A line that starts with an attribute block, after the markers and indentation of the containers it is in.
+const BLOCK_LINE = /^[ \t>]*\{/m;
+
 // hast properties, as the parser writes them in `data.hProperties`.
 type Properties = Parameters<typeof mergeProperties>[1];
 
@@ -104,10 +110,13 @@ export interface GithubAlertsPlugin {
 export const satteriGithubAlerts =
   (
     options: AlertOptions = {}
-  ): ((ctx: PluginFactoryContext) => GithubAlertsPlugin) =>
+  ): ((ctx: PluginFactoryContext) => GithubAlertsPlugin | null) =>
   ({ source, features }) => {
+    // A document without a marker has no quote visited.
+    if (!MAYBE_ALERT.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on.
     const attributes = features.attributes === true;
+    const blockLine = BLOCK_LINE.test(source);
     const { resolve, titleFor, iconFor, containerClass } =
       createAlertResolver(options);
     return defineMdastPlugin({
@@ -172,14 +181,18 @@ export const satteriGithubAlerts =
             : rest;
 
         // Sätteri reads attribute blocks while it parses, and has put one written for the blockquote (on a line after it, without its `>`) on the node this one replaces: the alert keeps them, as it does in the other engines. A block in a paragraph of its own after a blank line is the alert's too, after those.
-        const parent = ctx.parent(node);
-        const index = ctx.indexOf(node);
+        // Finding that paragraph reads every sibling, so they are read only in a document with a line that starts with a block. Where the quote ends is not asked: its position can be stale after another plugin.
+        const index = blockLine ? ctx.indexOf(node) : undefined;
         const following =
           index === undefined
             ? undefined
-            : takeAttributeParagraphs(parent.children, index, (paragraph) => {
-                ctx.removeNode(paragraph);
-              });
+            : takeAttributeParagraphs(
+                ctx.parent(node).children,
+                index,
+                (paragraph) => {
+                  ctx.removeNode(paragraph);
+                }
+              );
         const { className, ...written } = following
           ? mergeProperties(propertiesOf(node), following)
           : (propertiesOf(node) ?? {});
