@@ -1,6 +1,5 @@
-import type { Root } from "hast";
+import type { Element, Root } from "hast";
 import type { Plugin } from "unified";
-import { visit } from "unist-util-visit";
 import {
   COPY_CODE_ICONS,
   COPY_CODE_TEXT,
@@ -8,6 +7,7 @@ import {
   copyCodeIds,
   copyCodeOptedOut,
   createCopyCodeButton,
+  visit,
   type CopyCodeOptions,
   type CopyCodeState
 } from "@mirrordown/core";
@@ -24,7 +24,7 @@ export const rehypeCopyCode: Plugin<[CopyCodeOptions?], Root> = (
   const copyCodeButton = createCopyCodeButton(options);
   return (tree) => {
     const ids = copyCodeIds();
-    visit(tree, `element`, (node) => {
+    visit(tree, `element`, (node: Element) => {
       const block = copyCodeBlock(node);
       if (!block || copyCodeOptedOut(block.meta)) return;
       const id = ids(block.text);

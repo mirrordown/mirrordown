@@ -31,6 +31,7 @@ import {
   type MarkedLine
 } from "./lazy.js";
 import { startsBlock } from "./line-containers.js";
+import { someNode } from "./visit.js";
 
 // ── MDAST node types ──────────────────────────────────────────────────────────
 
@@ -782,6 +783,11 @@ const buildTree = (
 
 // ── Remark plugin ─────────────────────────────────────────────────────────────
 
+// Whether a node is a text that holds what a group's first header starts with (`TAB_HEADER_RE`, at depth one), at its start or at the start of a line in it.
+const OPENING_HEADER = /^%\+? /m;
+const opensGroup = (node: { type: string; value?: string }): boolean =>
+  node.type === "text" && OPENING_HEADER.test(node.value ?? "");
+
 // Process all tab groups found in a children array in-place.
 // Used at root level and recursively inside any parent node's children.
 // checkBlankLines: when false, skip the line-gap termination check (for nested contexts
@@ -803,9 +809,12 @@ export const processTabsInChildren = (
     const node = children[i];
     if (!node) break;
 
+    // Only a paragraph that can hold a group's first header has its lines laid out, rather than every paragraph of a page with tabs.
+    const opens = node.type === "paragraph" && node.children.some(opensGroup);
+
     // A tab header interrupts the paragraph before it, as markdown-it's block rule does, when it's written at the paragraph's own level (its `>` markers). In a list item, a header line may instead be one CommonMark lazily continued, written short of the item's content: only one written in the item interrupts. In a definition, where the content's column isn't known, they are left as they are.
     if (
-      node.type === "paragraph" &&
+      opens &&
       sourceLines &&
       (column !== undefined || !INDENTED_BLOCKS.has(parentType))
     ) {
@@ -822,7 +831,7 @@ export const processTabsInChildren = (
       }
     }
 
-    if (node.type === "paragraph") {
+    if (opens) {
       const headerPara = extractHeaderPara(node, true, 0, sourceLines);
 
       if (headerPara) {
@@ -1128,6 +1137,10 @@ interface Container {
   type?: string;
   children?: unknown[];
 }
+
+/** Whether `tree` holds a text a tab group could open with, or a group already recognized, which `processTabs` numbers again: when it holds neither, there is nothing to do. Every group opens with a header of depth one, which starts a text node or a line in one, and nothing is moved or rebuilt outside a group. The test reads the values with their escapes resolved, so an escaped header passes it, and recognition then turns it down. */
+export const mayHoldTabs = (tree: { type: string }): boolean =>
+  someNode(tree, (node) => node.type === "tabsList" || opensGroup(node));
 
 /**
  * Recognize every tab group in the tree: at the root, then inside every container (step bodies, list items, other tabs' panels). Blank-line checks only apply at the root: blank lines inside a blockquote leave position gaps that would wrongly end a group once its content has been lifted out of the blockquote. With the document's `source`, a tab header that CommonMark lazily continued into a nested panel is placed by its `>` markers, as markdown-it reads it.

@@ -113,6 +113,7 @@ export {
   type TagsOptions
 } from "./tags.js";
 export {
+  mayHoldSteps,
   processSteps,
   processStepsInChildren,
   type StepsItemNode,
@@ -120,6 +121,7 @@ export {
   type StepsTitleNode
 } from "./steps.js";
 export {
+  mayHoldTabs,
   processTabs,
   processTabsInChildren,
   stripAttrs,

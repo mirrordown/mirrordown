@@ -1468,6 +1468,7 @@ __metadata:
     satteri: "catalog:"
     typescript: "npm:^6.0.3"
     unified: "npm:^11.0.5"
+    unist-util-visit: "catalog:"
     vite-plus: "catalog:"
     vitest: "catalog:"
   languageName: unknown
@@ -2007,9 +2008,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/remd-autolink-headings@workspace:packages/remd-autolink-headings"
   dependencies:
+    "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2078,7 +2079,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2122,7 +2122,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2136,7 +2135,6 @@ __metadata:
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2149,7 +2147,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2225,7 +2222,6 @@ __metadata:
     "@types/hast": "catalog:"
     pele: "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
     vfile: "npm:^6.0.3"
   peerDependencies:
     unified: ^11.0.0
@@ -2250,12 +2246,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/remd-ruby@workspace:packages/remd-ruby"
   dependencies:
+    "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     mdast-util-from-markdown: "catalog:"
     micromark-util-character: "catalog:"
     micromark-util-types: "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2305,7 +2301,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2357,7 +2352,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2397,7 +2391,6 @@ __metadata:
     "@types/mdast": "catalog:"
     mdast-util-to-hast: "npm:^13.2.2"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2410,7 +2403,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown

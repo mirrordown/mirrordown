@@ -27,8 +27,7 @@
     "./*.css": "./dist/*.css"
   },
   "dependencies": {
-    "@mirrordown/core": "workspace:^",
-    "unist-util-visit": "catalog:"
+    "@mirrordown/core": "workspace:^"
   },
   "devDependencies": {
     "@types/hast": "catalog:",

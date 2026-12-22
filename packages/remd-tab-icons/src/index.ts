@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Root } from "hast";
 import type { Plugin } from "unified";
-import { visit } from "unist-util-visit";
+import { visit } from "@mirrordown/core";
 import {
   createTabIconResolver,
   tabIconMarkup,
@@ -35,7 +35,7 @@ export const rehypeTabIcons: Plugin<[TabIconsOptions?], Root> = (
   const resolve = createTabIconResolver(options);
   const { containerClass = `markdown-tabs` } = options;
   return (tree) => {
-    visit(tree, `element`, (node) => {
+    visit(tree, `element`, (node: Element) => {
       if (!hasClass(node, containerClass)) return;
       const [labelsRow] = childrenWithClass(node, `${containerClass}-labels`);
       const [panelsRow] = childrenWithClass(node, `${containerClass}-panels`);

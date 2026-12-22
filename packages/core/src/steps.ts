@@ -33,6 +33,7 @@ import {
 } from "./lazy.js";
 import { isAlertMarkerLine } from "./github-alerts/index.js";
 import { startsBlock } from "./line-containers.js";
+import { someNode } from "./visit.js";
 
 // Groups: the @ string (depth), the number, the rest of the line (may be empty or title text)
 const STEP_HEADER_RE = /^(?<hashes>@{1,6})(?<digits>\d+)\. ?(?<rest>.*)/s;
@@ -804,6 +805,16 @@ interface Container {
   type?: string;
   children?: unknown[];
 }
+
+// A group's first header, read as `STEP_HEADER_RE` reads one, at the start of any line of a text.
+const OPENING_HEADER = /^@\d+\./m;
+
+/** Whether `tree` holds a text a group of steps could open with: when none does, `processSteps` has nothing to do. Every group opens with a header of depth one, which starts a text node or a line in one, and nothing is moved or rebuilt outside a group, nor taken out of a tab's panel but for such a header; groups recognized before are already ended. The test reads the values with their escapes resolved, so an escaped header passes it, and recognition then turns it down. */
+export const mayHoldSteps = (tree: { type: string }): boolean =>
+  someNode<{ type: string; value?: string }>(
+    tree,
+    ({ type, value = "" }) => type === "text" && OPENING_HEADER.test(value)
+  );
 
 /**
  * Turn every step sequence in `root` into `stepsList` nodes, at the top level and inside any container (blockquotes, list items, tab panels…), walking into the lists it builds so nested sequences are found too. With the document's `source`, a step header that CommonMark lazily continued into a nested paragraph is recognized too, as markdown-it reads it.

@@ -1,4 +1,3 @@
-import { visit } from "unist-util-visit";
 import type { Plugin } from "unified";
 import type { ListItem, Root } from "mdast";
 import type { Element, ElementContent } from "hast";
@@ -9,6 +8,7 @@ import {
   matchTaskBox,
   startAfterBox,
   textEscapes,
+  visit,
   type TaskListsOptions
 } from "@mirrordown/core";
 

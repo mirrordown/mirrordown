@@ -1,7 +1,6 @@
-import { SKIP, visit } from "unist-util-visit";
+import { SKIP, visit, type VisitAnswer } from "@mirrordown/core";
 import type { Element, ElementContent, Parents, Properties, Root } from "hast";
 import type { Plugin } from "unified";
-import type { VisitorResult } from "unist-util-visit";
 
 /** A static value, or a function that builds it from the heading element. */
 type Build<T> = T | ((element: Element) => T);
@@ -135,7 +134,7 @@ export const rehypeAutolinkHeadings: Plugin<
       ? { className: ["anchor"], ariaHidden: "true", tabIndex: -1 }
       : { className: ["anchor"] });
 
-  const wrap = (node: Element): VisitorResult => {
+  const wrap = (node: Element): VisitAnswer => {
     const isFn = typeof content === "function";
     const before: ElementContent[] = isFn ? [] : node.children;
     const after = toNodes(content, node);
@@ -149,7 +148,7 @@ export const rehypeAutolinkHeadings: Plugin<
     node: Element,
     index: number,
     parent: Parents
-  ): VisitorResult => {
+  ): VisitAnswer => {
     const link = createLink(
       node,
       toProperties(properties, node),
@@ -169,7 +168,7 @@ export const rehypeAutolinkHeadings: Plugin<
     return [SKIP, index + nodes.length];
   };
 
-  const injectLink = (node: Element): VisitorResult => {
+  const injectLink = (node: Element): VisitAnswer => {
     const link = createLink(
       node,
       toProperties(properties, node),
@@ -181,11 +180,11 @@ export const rehypeAutolinkHeadings: Plugin<
   };
 
   return (tree) => {
-    visit(tree, "element", (node, index, parent) => {
+    visit(tree, "element", (node: Element, index, parent?: Parents) => {
       if (
         headingRank(node) === undefined ||
         !node.properties.id ||
-        !is(node, index ?? undefined, parent ?? undefined)
+        !is(node, index, parent)
       ) {
         return undefined;
       }
