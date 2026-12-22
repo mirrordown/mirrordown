@@ -123,6 +123,8 @@ export const lineStartsOf = (source: string): number[] => {
     }
     indexed = { source, starts };
   }
+  // Two equal strings that are not one object are compared to their ends each time they are asked about, once for every node placed: the document given last is kept, so the next question about it is answered at once.
+  indexed.source = source;
   return indexed.starts;
 };
 
