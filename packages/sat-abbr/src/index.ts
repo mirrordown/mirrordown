@@ -1,6 +1,8 @@
 import {
   carryEscapes,
   createAbbreviationScan,
+  cutDefinitionLines,
+  paragraphRange,
   parseAbbreviations,
   textEscapes
 } from "@mirrordown/core";
@@ -38,29 +40,85 @@ export const satteriAbbr =
       // Definitions can follow their uses, so they are all collected before any text is visited.
       before(root, ctx) {
         const abbreviations = new Map<string, string>();
+        const define = (definitions: Array<[string, string]>): void => {
+          // The first definition of a term wins.
+          for (const [term, title] of definitions) {
+            if (!abbreviations.has(term)) abbreviations.set(term, title);
+          }
+        };
         const walk = (node: MdastTarget): void => {
           if (!(`children` in node)) return;
           if (node.type === `paragraph`) {
-            const [only] = node.children;
-            const start = node.position?.start.offset;
-            const end = node.position?.end.offset;
-            // A definition is read from its source line, as markdown-it reads it, so inline syntax in a title does not make the line text. A paragraph another plugin built has no position: there its text is read.
-            const definitions = parseAbbreviations(
-              node.children.length === 1 &&
-                only?.type === `text` &&
-                typeof only.value === `string`
-                ? only.value
-                : undefined,
-              start !== undefined && end !== undefined
-                ? source.slice(start, end)
-                : undefined
-            );
-            if (definitions) {
-              // The first definition of a term wins.
-              for (const [term, title] of definitions) {
-                if (!abbreviations.has(term)) abbreviations.set(term, title);
+            const children = node.children as readonly MdastTarget[];
+            // A paragraph another plugin built (an alert's body, the paragraph after a step's header) may have only its nodes' positions, or only lines.
+            const range = paragraphRange(node, source);
+            if (!range) {
+              // Without a position there is no source: a paragraph of definition lines only is read from its text.
+              const [only] = children;
+              const definitions = parseAbbreviations(
+                children.length === 1 &&
+                  only?.type === `text` &&
+                  typeof only.value === `string`
+                  ? only.value
+                  : undefined
+              );
+              if (definitions) {
+                define(definitions);
+                ctx.removeNode(node);
               }
-              ctx.removeNode(node);
+              return;
+            }
+            // Which characters of a text node were escaped, read once for all the pieces cut from it.
+            const escaped = new Map<MdastTarget, Set<number>>();
+            const escapesOf = (text: MdastTarget): Set<number> => {
+              let found = escaped.get(text);
+              if (!found) {
+                found = textEscapes(text, source);
+                escaped.set(text, found);
+              }
+              return found;
+            };
+            // A definition is read from its source line, as markdown-it reads it, so inline syntax in a title does not make the line text, and a line of a paragraph can be one: it is cut out, and the lines around it stay as paragraphs of their own.
+            const cut = cutDefinitionLines(
+              children,
+              source,
+              range.start,
+              range.end,
+              (piece): MdastTarget => {
+                const text = {
+                  type: `text` as const,
+                  value: piece.value,
+                  ...(piece.position ? { position: piece.position } : {})
+                };
+                carryEscapes(text, escapesOf(piece.node), piece.from);
+                return text;
+              }
+            );
+            if (!cut) return;
+            define(cut.definitions);
+            if (cut.parts.length === 0) ctx.removeNode(node);
+            else {
+              ctx.replaceNode(
+                node,
+                // What an attribute block gave the paragraph goes with the part that ends it, where the block was written.
+                // Each part is placed from its first line to its last, as recognition by lines (caption) reads it.
+                cut.parts.map((part, at): MdastTarget => {
+                  const from = part.find((child) => child.position)?.position
+                    ?.start;
+                  const to = part.findLast((child) => child.position)?.position
+                    ?.end;
+                  return {
+                    type: `paragraph`,
+                    ...(at === cut.parts.length - 1 && cut.keepsEnd && node.data
+                      ? { data: node.data }
+                      : {}),
+                    ...(from && to
+                      ? { position: { start: from, end: to } }
+                      : {}),
+                    children: part
+                  };
+                })
+              );
             }
             return;
           }

@@ -425,6 +425,19 @@ export const caption: PluginSimple = (md) => {
       // The break before the caption ends the paragraph instead.
       if (BREAKS.has(head.at(-1)?.type ?? ``)) head.pop();
       const author = takeAttrs(open);
+      // A task's box (mdit-task-lists puts it at the start of the task's paragraph) stays the item's, before the figure, where remark and Sätteri draw it.
+      const box =
+        segments[0]!.target === open &&
+        head[0]?.type === `task_list_item_checkbox` &&
+        tokens[index - 1]?.type === `list_item_open`
+          ? head.shift()
+          : undefined;
+      // The item's paragraph shows in a loose list, so the box is drawn in a paragraph of its own there, as remark and Sätteri draw it; in a tight one it is drawn alone.
+      const boxHidden = open.hidden;
+      if (box && head[0]?.type === `text`) {
+        head[0].content = head[0].content.replace(/^ /, ``);
+        if (head[0].content === ``) head.shift();
+      }
       for (const [i, segment] of segments.entries()) {
         const children = captionChildren(
           paraLines.slice(segment.line, segments[i + 1]?.line)
@@ -446,6 +459,20 @@ export const caption: PluginSimple = (md) => {
           );
         }
         captioned.add(target);
+      }
+      if (box) {
+        const boxLine = make(`inline`, ``, 0);
+        boxLine.children = [box];
+        const boxOpen = make(`paragraph_open`, `p`, 1);
+        const boxClose = make(`paragraph_close`, `p`, -1);
+        boxOpen.hidden = boxHidden;
+        boxClose.hidden = boxHidden;
+        before.set(open, [
+          boxOpen,
+          boxLine,
+          boxClose,
+          ...(before.get(open) ?? [])
+        ]);
       }
       inline.children = head;
       inline.content = head.map((c) => c.content).join(``);

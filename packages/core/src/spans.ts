@@ -1,9 +1,11 @@
 import type { Properties } from "hast";
 import type { ReadAttributes } from "./cut-attributes.js";
 import {
+  escapedIndices,
   maskEscaped,
   restoreText,
   textEscapes,
+  unmaskEscaped,
   type TextLikeNode
 } from "./escapes.js";
 import type { PhrasingLike } from "./github-alerts/index.js";
@@ -14,6 +16,251 @@ import {
 } from "./span-attributes.js";
 
 // The plumbing shared by core's inline span scans (`delimited.ts`, `kbd.ts`): tracking the nodes a scan builds, and masking escaped characters for engines whose nodes are read-only.
+
+interface LinePoint {
+  line: number;
+  column: number;
+  offset?: number | undefined;
+}
+
+// A point, where it carries its line (unist's always do).
+const linePoint = (point: object | undefined): LinePoint | undefined =>
+  point &&
+  `line` in point &&
+  typeof point.line === `number` &&
+  `column` in point &&
+  typeof point.column === `number`
+    ? {
+        line: point.line,
+        column: point.column,
+        offset:
+          `offset` in point && typeof point.offset === `number`
+            ? point.offset
+            : undefined
+      }
+    : undefined;
+
+// A node's position, where its points carry their lines.
+const lineSpan = (
+  node: PhrasingLike | undefined
+): { start: LinePoint; end: LinePoint } | undefined => {
+  const start = linePoint(node?.position?.start);
+  const end = linePoint(node?.position?.end);
+  return start && end ? { start, end } : undefined;
+};
+
+const LINE_ENDINGS = /\r\n|\r|\n/g;
+const LEADING_LINE_ENDING = /^(?:\r\n|\r|\n)/;
+
+/**
+ * Gives `node`, which a span scan built from a stretch of its parent's children, the lines it is on, which the plugins that read syntax by lines need (steps, tabs, attrs): `from` is the child the stretch starts at the start of, `to` the child it ends at the end of, and `raw` its text. A point a child gives is exact; one it does not is placed by the line endings in `raw`, at the first column and without an offset. A text that starts with a line ending is placed on the line after it.
+ */
+export const placeByLines = (
+  node: PhrasingLike,
+  from: PhrasingLike | undefined,
+  to: PhrasingLike | undefined,
+  raw: string
+): void => {
+  const first = lineSpan(from);
+  const last = lineSpan(to);
+  const endings = raw.match(LINE_ENDINGS)?.length ?? 0;
+  const leading = LEADING_LINE_ENDING.test(raw) ? 1 : 0;
+  const start =
+    first?.start ??
+    (last && { line: last.end.line - endings + leading, column: 1 });
+  // A start at the first column is already past a leading line ending: it was placed by its lines alone, as above, since a parser starts no text with a line ending there.
+  const end =
+    last?.end ??
+    (first && {
+      line:
+        first.start.line + endings - (first.start.column === 1 ? leading : 0),
+      column: 1
+    });
+  if (start && end) node.position = { start, end };
+};
+
+// Where each line ending in a text's value ends, read once per text: the scans place many nodes in one text.
+const endingsCache = new WeakMap<object, number[]>();
+const lineEndingEnds = (child: PhrasingLike, value: string): number[] => {
+  let ends = endingsCache.get(child);
+  if (!ends) {
+    ends = Array.from(
+      value.matchAll(LINE_ENDINGS),
+      (m) => m.index + m[0].length
+    );
+    endingsCache.set(child, ends);
+  }
+  return ends;
+};
+
+// How many of the sorted `ends` are at most `index`.
+const countUpTo = (ends: readonly number[], index: number): number => {
+  let low = 0;
+  let high = ends.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (ends[middle]! <= index) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+};
+
+// The offset each line of a source starts at, kept for the last source asked about: a document's nodes are placed one after another.
+let indexed: { source: string; starts: number[] } | undefined;
+export const lineStartsOf = (source: string): number[] => {
+  if (indexed?.source !== source) {
+    const starts = [0];
+    for (const match of source.matchAll(LINE_ENDINGS)) {
+      starts.push(match.index + match[0].length);
+    }
+    indexed = { source, starts };
+  }
+  return indexed.starts;
+};
+
+// How much of a text child's value the source shows as written, read once per child, since a scan places many nodes in one text: how far its first line runs from its start, and how far each line runs back from that line's end in the source (keyed by that offset).
+interface Written {
+  prefix?: number;
+  suffixes: Map<number, number>;
+}
+const writtenCache = new WeakMap<object, Written>();
+
+// The source offset of `index` in a positioned text child, where the source shows it: read forward from the child's start on its first line, or back from the end of the line `index` is on (the child's end, or the line's last character, as a parser drops the spaces before a line ending). A reading counts only as far as the value and the source agree, so a line holding an escape or a reference, which the value writes differently, gives `undefined` before it.
+const offsetIn = (
+  child: PhrasingLike,
+  value: string,
+  index: number,
+  source: string,
+  line: number
+): number | undefined => {
+  const span = lineSpan(child);
+  if (!span) return undefined;
+  const { start, end } = span;
+  let written = writtenCache.get(child);
+  if (!written) {
+    written = { suffixes: new Map() };
+    writtenCache.set(child, written);
+  }
+  const ends = lineEndingEnds(child, value);
+  const k = countUpTo(ends, index);
+  const lineFrom = k === 0 ? 0 : ends[k - 1]!;
+  const next = ends[k];
+  const lineTo =
+    next === undefined
+      ? value.length
+      : next - (value.slice(next - 2, next) === `\r\n` ? 2 : 1);
+  const past = start.column === 1 && LEADING_LINE_ENDING.test(value);
+  if (k === 0 && !past && start.offset !== undefined) {
+    const from = start.offset;
+    if (written.prefix === undefined) {
+      let n = 0;
+      while (
+        n < value.length &&
+        value.charCodeAt(n) === source.charCodeAt(from + n)
+      ) {
+        n++;
+      }
+      written.prefix = n;
+    }
+    if (index <= written.prefix) return from + index;
+  }
+  const starts = lineStartsOf(source);
+  const lineStart = starts[line - 1];
+  if (lineStart === undefined) return undefined;
+  const backFrom = (lineEnd: number): number | undefined => {
+    let same = written.suffixes.get(lineEnd);
+    if (same === undefined) {
+      same = 0;
+      while (
+        lineTo - same > lineFrom &&
+        lineEnd - same > 0 &&
+        value.charCodeAt(lineTo - same - 1) ===
+          source.charCodeAt(lineEnd - same - 1)
+      ) {
+        same++;
+      }
+      written.suffixes.set(lineEnd, same);
+    }
+    return lineTo - index <= same && lineEnd - (lineTo - lineFrom) >= lineStart
+      ? lineEnd - (lineTo - index)
+      : undefined;
+  };
+  if (next === undefined && end.offset !== undefined && end.line === line) {
+    const at = backFrom(end.offset);
+    if (at !== undefined) return at;
+  }
+  if (next === undefined) return undefined;
+  let lineEnd = (starts[line] ?? source.length + 1) - 1;
+  while (/[\r\n \t]/.test(source.charAt(lineEnd - 1)) && lineEnd > lineStart) {
+    lineEnd--;
+  }
+  return backFrom(lineEnd);
+};
+
+// The point at `index` in a positioned text child, as a node `placeByLines` reads: exact where the source shows it (see `offsetIn`), and otherwise by its lines, at the first column and without an offset. A child placed past a leading line ending (see `placeByLines`) counts its lines from after it. `skip`, the length of a line ending at `index` that the node being placed starts with, moves a point placed by its lines past it, as `placeByLines` places such a text.
+const pointIn = (
+  child: PhrasingLike | undefined,
+  index: number,
+  source: string | undefined,
+  skip = 0
+): PhrasingLike | undefined => {
+  const span = lineSpan(child);
+  const value = child?.value;
+  if (!child || !span || value === undefined) return undefined;
+  const ends = lineEndingEnds(child, value);
+  const lineOf = (at: number): number =>
+    span.start.line +
+    countUpTo(ends, at) -
+    (span.start.column === 1 &&
+    LEADING_LINE_ENDING.test(value) &&
+    ends[0]! <= at
+      ? 1
+      : 0);
+  const line = lineOf(index);
+  const offset =
+    source === undefined
+      ? undefined
+      : offsetIn(child, value, index, source, line);
+  const lineStart =
+    source === undefined ? undefined : lineStartsOf(source)[line - 1];
+  const point =
+    offset !== undefined && lineStart !== undefined
+      ? { line, column: offset - lineStart + 1, offset }
+      : { line: lineOf(index + skip), column: 1 };
+  return { type: `text`, position: { start: point, end: point } };
+};
+
+/**
+ * Places `node`, built by a span scan from `raw`, the characters of `children` from offset `from` in child `first.child` to offset `to` in child `last.child` (see `placeByLines`). A side that falls inside a text child is placed from the child, exactly where `source` shows it and otherwise by the child's lines, so a node built in the middle of one text, as the scans build most, still has the lines recognition reads, and a plugin that reads its source range reads the right one.
+ */
+export const placeInChildren = (
+  node: PhrasingLike,
+  children: readonly PhrasingLike[],
+  first: { child: number; from: number } | undefined,
+  last: { child: number; to: number } | undefined,
+  raw: string,
+  source?: string
+): void => {
+  const from = first && children[first.child];
+  const to = last && children[last.child];
+  placeByLines(
+    node,
+    first && first.from > 0
+      ? pointIn(
+          from,
+          first.from,
+          source,
+          LEADING_LINE_ENDING.exec(raw)?.[0].length ?? 0
+        )
+      : from,
+    last && to?.value !== undefined
+      ? last.to === to.value.length
+        ? to
+        : pointIn(to, last.to, source)
+      : undefined,
+    raw
+  );
+};
 
 /** How a scanned span becomes nodes. */
 export interface SpanNodes<N extends PhrasingLike> {
@@ -46,6 +293,14 @@ export interface SpanTransform<N extends PhrasingLike> {
     inTableCell?: boolean,
     read?: ReadAttributes
   ) => N[] | undefined;
+  /**
+   * The alt of `image` once the spans this transform makes are taken out of it, or `undefined` when none forms. An image's alt is its description's plain text, and markdown-it writes no span's markers there (`![--a--](x)` has the alt `a`), where remark and Sätteri keep the description's text as it was written. A marker written escaped or as a character reference stays text: which ones were is read from `source`, from the image's `[` on. Pass `inTableCell` for an image inside a table cell, where `\|` is the table's pipe and not an escape.
+   */
+  alt: (
+    image: PhrasingLike,
+    source: string,
+    inTableCell?: boolean
+  ) => string | undefined;
 }
 
 /** A node whose children a span transform scans, in a tree whose nodes are read-only. */
@@ -212,9 +467,40 @@ export const createSpanTransform = <N extends PhrasingLike>(
     return result;
   };
 
+  // The text of `list` as a reader sees it: the value of each text node, and the content of each span.
+  const textOf = (list: readonly N[]): string =>
+    list
+      .map((node) =>
+        node.type === `text`
+          ? (node.value ?? ``)
+          : textOf(contents.get(node) ?? [])
+      )
+      .join(``);
+
+  const alt = (
+    image: PhrasingLike,
+    source: string,
+    inTableCell = false
+  ): string | undefined => {
+    const value = image.alt;
+    if (!value) return undefined;
+    const start = image.position?.start.offset;
+    const end = image.position?.end.offset;
+    // The description starts after the image's `![`.
+    const escaped =
+      start === undefined || end === undefined
+        ? new Set<number>()
+        : escapedIndices(value, source, start + 2, end, inTableCell);
+    const text = tracked.text(maskEscaped(value, escaped));
+    const next = transform([text], `image`);
+    if (next.length === 1 && next[0] === text) return undefined;
+    return unmaskEscaped(textOf(next));
+  };
+
   return Object.assign(transform, {
     built: (node: object) => built.has(node),
     attributes,
-    withSource
+    withSource,
+    alt
   });
 };

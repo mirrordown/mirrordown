@@ -194,6 +194,48 @@ const trim = <N extends PhrasingLike>(
 };
 
 const LINE_ENDING = /\r\n?|\n/;
+const SOURCE_LINE_ENDING = /\r\n?|\n/g;
+const LINE_PREFIX = /[\t >]*/y;
+
+// The body's first text node, a copy of the rest of `original` after its first line ending, with the position it has in the source: the start of the next line's content, after its `>` markers. A plugin that reads the body's lines from the source (abbr's definition lines) needs it; the copy's record of escaped characters stays what a span scan reads.
+const bodyStart = <N extends PhrasingLike>(
+  copy: N,
+  original: N,
+  source: string | undefined
+): N => {
+  const from = original.position?.start;
+  const to = original.position?.end;
+  const startLine =
+    from && `line` in from && typeof from.line === `number`
+      ? from.line
+      : undefined;
+  if (
+    source === undefined ||
+    from?.offset === undefined ||
+    startLine === undefined ||
+    to === undefined
+  ) {
+    return copy;
+  }
+  SOURCE_LINE_ENDING.lastIndex = from.offset;
+  const ending = SOURCE_LINE_ENDING.exec(source);
+  if (!ending) return copy;
+  const lineStart = ending.index + ending[0].length;
+  LINE_PREFIX.lastIndex = lineStart;
+  const offset = lineStart + (LINE_PREFIX.exec(source)?.[0].length ?? 0);
+  // A text a span plugin rebuilt may end where only its line is known (see `placeByLines`).
+  const endLine = `line` in to && typeof to.line === `number` ? to.line : 0;
+  if (to.offset === undefined ? endLine <= startLine : offset > to.offset) {
+    return copy;
+  }
+  return {
+    ...copy,
+    position: {
+      start: { line: startLine + 1, column: offset - lineStart + 1, offset },
+      end: to
+    }
+  };
+};
 
 /**
  * Split an alert's first paragraph (an mdast `paragraph`'s children) into its marker, title and body, or return `null` when it does not open with a `[!KEYWORD]` marker in plain text. The first line is the marker plus an optional title; everything after the first line break — a line ending inside a text node (soft) or a `break` node (hard) — is the body. Nothing is dropped. Text nodes are copied; other nodes are reused as they are.
@@ -239,14 +281,24 @@ export const splitAlertParagraph = <N extends PhrasingLike>(
 
   const line: N[] = [];
   const body: N[] = [];
-  for (const child of [slice(first, source, start + marker.length), ...rest]) {
+  const pieces: Array<[N, N]> = [
+    [slice(first, source, start + marker.length), first],
+    ...rest.map((node): [N, N] => [node, node])
+  ];
+  for (const [child, original] of pieces) {
     const ending =
       child.type === `text` ? LINE_ENDING.exec(child.value ?? ``) : null;
     if (body.length > 0 || line.at(-1)?.type === `break`) {
       body.push(child);
     } else if (ending) {
       line.push(slice(child, source, 0, ending.index));
-      body.push(slice(child, source, ending.index + ending[0].length));
+      body.push(
+        bodyStart(
+          slice(child, source, ending.index + ending[0].length),
+          original,
+          source
+        )
+      );
     } else {
       line.push(child);
     }

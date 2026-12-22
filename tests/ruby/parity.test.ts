@@ -427,13 +427,23 @@ const renderWithMark = (input: string, rubyFirst: boolean): string =>
   );
 
 describe("ruby (sätteri): the plugin is listed first", () => {
-  // Listed first, sat-ruby re-reads each block from source, so a ruby may hold other syntax. Listed later it only sees the text nodes the earlier plugin left, and a ruby whose parts that plugin already cut apart is out of reach. The guide states the order; this pins what breaking it costs.
+  // Listed first, sat-ruby re-reads each block from source, so a ruby may hold other syntax. Listed later it re-reads the block from source all the same, as the nodes the earlier plugin built keep their place in it, so what that plugin built inside the braces is lost and its markers show, as with remark-ruby listed late. The guide states the order; this pins what breaking it costs.
   it("a ruby that holds a mark needs ruby first", () => {
     expect(renderWithMark("{==a==|b}", true)).toBe(
       `<p>${R("<mark>a</mark>", "b")}</p>`
     );
     expect(renderWithMark("{==a==|b}", false)).toBe(
-      "<p>{<mark>a</mark>|b}</p>"
+      `<p>${R("==a==", "b")}</p>`
+    );
+  });
+
+  // The nodes the mark plugin built carry the source range they were written at, also on a later line of a paragraph and in a quote, so the block sat-ruby re-reads is the one written, with nothing in it twice.
+  it("a ruby beside a mark is read in either order", () => {
+    for (const input of [`x\ny ==a== {b|c}`, `> x\n> ==a== {b|c} ==d==`]) {
+      expect(renderWithMark(input, false)).toBe(renderWithMark(input, true));
+    }
+    expect(renderWithMark(`x\ny ==a== {b|c}`, false)).toBe(
+      `<p>x\ny <mark>a</mark> ${R("b", "c")}</p>`
     );
   });
 

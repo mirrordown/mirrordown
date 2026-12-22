@@ -260,18 +260,16 @@ describe("kbd edges: smart punctuation in Sätteri", () => {
   });
 });
 
-describe("kbd edges: image alt text, a known difference between the engines", () => {
-  // markdown-it runs inline rules inside an image label and renders the alt from the result, so the brackets are gone. In mdast the alt is a string the parser wrote, which no plugin scans. Pinned so that closing the gap, or widening it, is a deliberate change (the guide documents it).
-  const input = "![[[a]]](pic.png)";
-
-  it("markdown-it drops the brackets", () => {
-    expect(mdit(input)).toBe('<p><img src="pic.png" alt="a"></p>');
-  });
-
+describe("kbd edges: image alt text", () => {
+  // An image's alt is its description's plain text. markdown-it runs its inline rules inside the description and writes the alt from the text they leave, so a key's brackets are gone; remark and Sätteri hold the alt as a string the parser wrote, which the plugin reads the same way.
   it.each([
-    ["remark", remd],
-    ["sätteri", sat]
-  ] as const)("%s keeps the alt as written", (_engine, render) => {
-    expect(render(input)).toBe('<p><img src="pic.png" alt="[[a]]"></p>');
+    ["![[[a]]](pic.png)", "a"],
+    ["![[[Ctrl]]+[[C]] keys](pic.png)", "Ctrl+C keys"],
+    ["![[[a]]][r]\n\n[r]: pic.png", "a"]
+  ])("%j has the alt %j in every engine", (input, alt) => {
+    const expected = `<p><img src="pic.png" alt="${alt}"></p>`;
+    expect(mdit(input)).toBe(expected);
+    expect(remd(input)).toBe(expected);
+    expect(sat(input)).toBe(expected);
   });
 });

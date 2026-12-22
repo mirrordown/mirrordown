@@ -74,8 +74,11 @@ export {
 } from "./hast.js";
 export {
   createAbbreviationScan,
+  cutDefinitionLines,
+  paragraphRange,
   parseAbbreviations,
-  type AbbreviationPart
+  type AbbreviationPart,
+  type DefinitionCut
 } from "./abbr.js";
 export {
   createTagCollector,
@@ -133,6 +136,7 @@ export {
   containersKept,
   definitionColumn,
   itemColumns,
+  startsBlock,
   type LineContainer
 } from "./line-containers.js";
 export {

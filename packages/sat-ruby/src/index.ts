@@ -143,7 +143,7 @@ const rpNode = (value: string): Custom =>
   custom(`rp`, [{ type: `text`, value }]);
 
 /**
- * Sätteri plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements with the same output as `@mirrordown/remd-ruby` and `@mirrordown/mdit-ruby`. `|` is a hard delimiter: the base and the reading are parsed as separate inline content, so no construct straddles them. Sätteri parses before plugins run, so the plugin finds rubies in each block's source and re-parses the content around them with each ruby held as a placeholder. List it before plugins that build nodes over the same text (the preset does), since nodes without a source position can't be re-read.
+ * Sätteri plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements with the same output as `@mirrordown/remd-ruby` and `@mirrordown/mdit-ruby`. `|` is a hard delimiter: the base and the reading are parsed as separate inline content, so no construct straddles them. Sätteri parses before plugins run, so the plugin finds rubies in each block's source and re-parses the content around them with each ruby held as a placeholder. List it before plugins that build nodes over the same text (the preset does): it re-reads its blocks from source, so what a plugin listed before it built inside the braces is lost.
  */
 export const satteriRuby =
   (options: RubyOptions = {}): ((ctx: PluginFactoryContext) => RubyPlugin) =>

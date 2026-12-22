@@ -215,7 +215,13 @@ export const restoreText = (node: TextLikeNode): void => {
     }
   }
   node.value = value;
-  if (!node.position) record(node, value, escaped);
+  // A node placed by its lines only (see `createDelimitedTransform`) has no offsets to align with the source either.
+  if (
+    node.position?.start.offset === undefined ||
+    node.position.end.offset === undefined
+  ) {
+    record(node, value, escaped);
+  }
 };
 
 /**

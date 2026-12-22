@@ -15,6 +15,9 @@ import {
   type LineContainer
 } from "./line-containers.js";
 
+// The node sat-task-lists draws a task's box as, at the start of the task's paragraph.
+const TASK_BOX = `taskListCheckbox`;
+
 /** The class of the `<figure>` a caption wraps its block in. */
 export const CAPTION_CLASS = "markdown-caption";
 
@@ -354,6 +357,19 @@ export const processCaptions = (root: Root, source: string): void => {
     para.children = (linesToParagraph(head)?.children ??
       []) as unknown as Node[];
     const author = takeProperties(para);
+    // A task's box, drawn in its paragraph (Sätteri draws the box of a marker GFM does not read that way), stays the item's, before the figure, where the other engines draw it.
+    const box =
+      segments[0]!.target === para &&
+      para.children[0]?.type === TASK_BOX &&
+      parents.get(para)?.type === `listItem`
+        ? para.children.shift()
+        : undefined;
+    const space = para.children[0];
+    if (box && space?.type === `text`) {
+      const value = space.value?.replace(/^ /, ``);
+      if (value) para.children[0] = { ...space, value };
+      else para.children.shift();
+    }
     for (const [i, segment] of segments.entries()) {
       const caption = captionContent(
         lines.slice(segment.index, segments[i + 1]?.index)
@@ -364,6 +380,16 @@ export const processCaptions = (root: Root, source: string): void => {
       if (target === para && onlyImages(para.children ?? [])) {
         replace(para, figure(para.children ?? [], caption, properties));
       } else replace(target, figure([target], caption, properties));
+    }
+    if (box) {
+      const wrapper = parents.get(para);
+      const holder = wrapper && parents.get(wrapper);
+      const siblings = holder?.children;
+      const at = wrapper ? (siblings?.indexOf(wrapper) ?? -1) : -1;
+      if (holder && siblings && at !== -1) {
+        siblings.splice(at, 0, box);
+        parents.set(box, holder);
+      } else para.children.unshift(box);
     }
   }
 };

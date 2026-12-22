@@ -107,7 +107,28 @@ function tokenize(state: StateInline, silent: boolean): boolean {
   return true;
 }
 
+// The tokens of a description, as markdown-it holds them in an image token's children.
+interface DescriptionToken {
+  type: string;
+  children: DescriptionToken[] | null;
+}
+
+// markdown-it writes an image's alt from the text tokens of its description, and its `text_join`, which makes the token of an escaped character or a character reference text, does not reach into a description: `![\[[a]]](x)` lost the escaped `[`. They are made text there too, as remark and Sätteri keep them, so an escaped marker stays in the alt. After `text_join`, no such token is left outside a description.
+const joinDescriptions = (tokens: DescriptionToken[] | null): void => {
+  for (const token of tokens ?? []) {
+    if (token.type === `text_special`) {
+      token.type = `text`;
+    } else {
+      joinDescriptions(token.children);
+    }
+  }
+};
+
 /** markdown-it plugin for `[[key]]` syntax, rendering `<kbd>` elements. */
 export function kbd(md: MarkdownIt): void {
   md.inline.ruler.before(`link`, `kbd`, tokenize);
+
+  md.core.ruler.after(`text_join`, `image_text_join`, (state) => {
+    joinDescriptions(state.tokens);
+  });
 }

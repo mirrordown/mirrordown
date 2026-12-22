@@ -79,6 +79,23 @@ const postProcess = (state: StateInline, delimiters: Delimiter[]): void => {
   }
 };
 
+// The tokens of a description, as markdown-it holds them in an image token's children.
+interface DescriptionToken {
+  type: string;
+  children: DescriptionToken[] | null;
+}
+
+// markdown-it writes an image's alt from the text tokens of its description, and its `text_join`, which makes the token of an escaped character or a character reference text, does not reach into a description: `![\--a--](x)` lost the escaped `-`. They are made text there too, as remark and Sätteri keep them, so an escaped marker stays in the alt. After `text_join`, no such token is left outside a description.
+const joinDescriptions = (tokens: DescriptionToken[] | null): void => {
+  for (const token of tokens ?? []) {
+    if (token.type === `text_special`) {
+      token.type = `text`;
+    } else {
+      joinDescriptions(token.children);
+    }
+  }
+};
+
 /** markdown-it plugin for `--deletion--` syntax, rendering `<del>` elements. */
 export function del(md: MDit): void {
   md.inline.ruler.before(`emphasis`, `del`, (state, silent) => {
@@ -143,5 +160,9 @@ export function del(md: MDit): void {
     }
 
     return true;
+  });
+
+  md.core.ruler.after(`text_join`, `image_text_join`, (state) => {
+    joinDescriptions(state.tokens);
   });
 }

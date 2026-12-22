@@ -1,48 +1,107 @@
 // Custom abbr node type isn't in the mdast union; cast bridges parent.type check.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import { visit, CONTINUE } from "unist-util-visit";
+import { visit, CONTINUE, SKIP } from "unist-util-visit";
 import type { VisitorResult } from "unist-util-visit";
 import type { Plugin, Transformer } from "unified";
 import type { Parent } from "unist";
-import type { Root, Text, PhrasingContent } from "mdast";
+import type { Paragraph, Root, Text, PhrasingContent } from "mdast";
 import {
   carryEscapes,
   createAbbreviationScan,
+  cutDefinitionLines,
+  paragraphRange,
   parseAbbreviations,
   textEscapes
 } from "@mirrordown/core";
 
 const transformer: Transformer<Root> = (tree, file) => {
   const abbreviations = new Map<string, string>();
-  const nodesToRemove: Array<{ parent: Parent; index: number }> = [];
   const source = String(file);
 
-  visit(tree, "paragraph", (node, index, parent) => {
-    /* v8 ignore next */
-    if (!parent || typeof index === "undefined") return;
-    const [only] = node.children;
-    const start = node.position?.start.offset;
-    const end = node.position?.end.offset;
-    // A definition is read from its source line, as markdown-it reads it, so inline syntax in a title does not make the line text. A tree transformed without its file has no source, and neither has a paragraph another plugin built: there the paragraph's text is read.
-    const definitions = parseAbbreviations(
-      node.children.length === 1 && only.type === "text"
-        ? only.value
-        : undefined,
-      start !== undefined && end !== undefined && end <= source.length
-        ? source.slice(start, end)
-        : undefined
-    );
-    if (!definitions) return;
+  const define = (definitions: Array<[string, string]>): void => {
     // The first definition of a term wins.
     for (const [term, title] of definitions) {
       if (!abbreviations.has(term)) abbreviations.set(term, title);
     }
-    nodesToRemove.push({ parent, index });
+  };
+
+  // The items of tight lists: a list is loose when it or any of its items is spread.
+  const tightItems = new Set<Parent>();
+  visit(tree, "list", (list) => {
+    if (list.spread || list.children.some((item) => item.spread)) return;
+    for (const item of list.children) tightItems.add(item);
   });
 
-  for (const { parent, index } of nodesToRemove.toReversed()) {
-    parent.children.splice(index, 1);
-  }
+  visit(tree, "paragraph", (node, index, parent): VisitorResult => {
+    /* v8 ignore next */
+    if (!parent || typeof index === "undefined") return;
+    // A paragraph another plugin built (an alert's body, the paragraph after a step's header) may have only its nodes' positions, or only lines.
+    const range = paragraphRange(node, source);
+    if (!range) {
+      // A tree transformed without its file has no source: there a paragraph of definition lines only is read from its text.
+      const [only] = node.children;
+      const definitions = parseAbbreviations(
+        node.children.length === 1 && only.type === "text"
+          ? only.value
+          : undefined
+      );
+      if (!definitions) return;
+      define(definitions);
+      parent.children.splice(index, 1);
+      return [SKIP, index];
+    }
+    // Which characters of a text node were escaped, read once for all the pieces cut from it.
+    const escaped = new Map<object, Set<number>>();
+    const escapesOf = (text: PhrasingContent): Set<number> => {
+      let found = escaped.get(text);
+      if (!found) {
+        found = textEscapes(text, source);
+        escaped.set(text, found);
+      }
+      return found;
+    };
+    // A definition is read from its source line, as markdown-it reads it, so inline syntax in a title does not make the line text, and a line of a paragraph can be one: it is cut out, and the lines around it stay as paragraphs of their own.
+    const cut = cutDefinitionLines(
+      node.children,
+      source,
+      range.start,
+      range.end,
+      (piece): Text => {
+        const text: Text = {
+          type: "text",
+          value: piece.value,
+          ...(piece.position ? { position: piece.position } : {})
+        };
+        carryEscapes(text, escapesOf(piece.node), piece.from);
+        return text;
+      }
+    );
+    if (!cut) return;
+    define(cut.definitions);
+    // In a tight list item or definition, markdown-it and Sätteri write the paragraphs around a definition line one straight after the other, where remark would put a line ending between them: one paragraph holding both renders as they do.
+    const tight =
+      tightItems.has(parent) ||
+      ((parent.type as string) === "defListDescription" &&
+        "spread" in parent &&
+        parent.spread === false);
+    const parts =
+      tight && cut.parts.length > 0 ? [cut.parts.flat()] : cut.parts;
+    // What an attribute block gave the paragraph goes with the part that ends it, where the block was written.
+    const paragraphs = parts.map((children, at): Paragraph => {
+      const from = children.find((child) => child.position)?.position?.start;
+      const to = children.findLast((child) => child.position)?.position?.end;
+      return {
+        type: "paragraph",
+        ...(at === parts.length - 1 && cut.keepsEnd && node.data
+          ? { data: node.data }
+          : {}),
+        children,
+        ...(from && to ? { position: { start: from, end: to } } : {})
+      };
+    });
+    parent.children.splice(index, 1, ...paragraphs);
+    return [SKIP, index + paragraphs.length];
+  });
 
   if (abbreviations.size === 0) return;
   const scan = createAbbreviationScan(abbreviations);

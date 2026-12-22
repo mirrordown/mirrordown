@@ -40,11 +40,12 @@ A backslash keeps a delimiter literal (`\||not hidden||`), and so does writing a
 
 Spans have to nest. When a spoiler crosses another span or crosses emphasis (`||a *b|| c*`), each engine resolves it its own way, and in remark and Sätteri the result depends on the order the plugins are listed in. Spoilers nest up to 50 deep; the pipes of deeper ones stay text.
 
+An image's alt text is its description as plain text, so a spoiler's pipes are dropped there in every engine (`![||a||](x.png)` has the alt text `a`), and escaped ones stay, but for those of a table cell.
+
 A spoiler takes no attributes: with the [`attrs`](/guide/plugins/attrs) plugin or Sätteri's `attributes` feature on, an attribute block written right after one (`||text||{.name}`) is read and dropped in every engine.
 
 A few things differ between the engines:
 
-- In image alt text (`![||a||](x.png)`), markdown-it drops the pipes and remark and Sätteri keep the text as written.
 - The remark plugin reads escapes from the source, so it needs the file: `processor.runSync(tree)` on a tree alone treats `\||` as `||`.
 - In a table cell, two backslashes before a pipe (`\\|`) are a backslash and an escaped pipe to markdown-it, and an escaped backslash and a cell separator to remark and Sätteri, so a row holding them splits into cells differently before any plugin runs.
 

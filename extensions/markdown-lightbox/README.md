@@ -36,7 +36,7 @@ In renderers without the plugin, the extra `!` renders as plain text and the ima
 
 The marker is read at the start of a line, after a space, or directly after other markup. After text it is not: `Look!![…](…)` and `(!![…](…))` are a `!` and a plain image. The marker cannot be escaped: `\!![…](…)` and `&#33;![…](…)` are still lightbox images. For a literal `!` before a plain image, put a space between them: `! ![…](…)`.
 
-The alt text is the engine's own, in the thumbnail and the dialog alike. Markers from other plugins in it (`!![--a--](x.png)`) differ as they do for any image: markdown-it drops them, and remark and Sätteri keep the text as written.
+The alt text is the description as plain text, in the thumbnail and the dialog alike: the markers of other plugins in it (`!![--a--](x.png)`) are dropped in every engine, as they are for any image.
 
 ### Repeated images share one dialog
 
