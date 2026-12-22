@@ -16,6 +16,9 @@ type TextVisitor = NonNullable<MdastPluginInstance["text"]>;
 type ImageVisitor = NonNullable<MdastPluginInstance["image"]>;
 type ImageReferenceVisitor = NonNullable<MdastPluginInstance["imageReference"]>;
 
+// A `||` in the source, or an escaped character of one or a character reference to it: those are literal, but a text node an earlier plugin wrote again no longer says so.
+const MAYBE_SPOILER = /\|\||\\\||&(?:#0*124|#x0*7c|vert|verbar|verticalline);/i;
+
 /**
  * The plugin's definition: only the keys it defines, with a synchronous visitor, so `markdownToHtml` returns its result directly.
  */
@@ -49,8 +52,10 @@ const MAX_DEPTH = 50;
  * Sätteri plugin for Discord-style spoiler syntax (`||text||`), rendering a JavaScript-free click-to-reveal spoiler: a `<label>` wrapping a visually-hidden checkbox and the content `<span>`, which CSS reveals when the box is checked. The scan is shared with the remark plugin and markdown-it's pairing rules through `@mirrordown/core`, and the output is byte-identical to `@mirrordown/mdit-spoiler`.
  */
 export const satteriSpoiler =
-  (): ((ctx: PluginFactoryContext) => SpoilerPlugin) =>
+  (): ((ctx: PluginFactoryContext) => SpoilerPlugin | null) =>
   ({ source, features }) => {
+    // A document without a marker has no node visited.
+    if (!MAYBE_SPOILER.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on: a block written right after a span is then the span's to take.
     const read =
       features.attributes === true
