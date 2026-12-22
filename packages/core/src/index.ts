@@ -120,6 +120,7 @@ export {
   type StepsTitleNode
 } from "./steps.js";
 export {
+  mayHoldTabs,
   processTabs,
   processTabsInChildren,
   stripAttrs,

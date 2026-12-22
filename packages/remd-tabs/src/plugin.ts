@@ -5,6 +5,7 @@ import type { Root } from "mdast";
 import type { Element, ElementContent, Properties } from "hast";
 import type { State, Handler } from "mdast-util-to-hast";
 import {
+  mayHoldTabs,
   processTabs,
   stripAttrs,
   tabLabelText,
@@ -23,6 +24,7 @@ export const remarkTabs: Plugin<[TabsOptions?], Root> = function (
 
   // Recognition is shared with the Sätteri plugin through `@mirrordown/core`; it also finds tabs nested inside step bodies and other block containers.
   return (tree, file) => {
+    if (!mayHoldTabs(tree)) return;
     processTabs(tree, containerClass, String(file));
   };
 };

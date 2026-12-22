@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
 import { markdownToHtml } from "satteri";
+import type { Root } from "mdast";
 import { tabs } from "../../packages/mdit-tabs/src";
 import { prompt } from "../../packages/mdit-prompt/src";
 import { remarkTabs, tabsHastHandlers } from "../../packages/remd-tabs/src";
@@ -78,6 +79,27 @@ describe(`tabs ids: groups are numbered in document order`, () => {
     // B is the third group here, not the second.
     expect(c?.[2]).toMatch(/^tabs-/);
     expect(c?.[2]).not.toBe(`tabs-4aafe541`);
+  });
+});
+
+// A document put together from parts that were each processed on their own (an include) repeats their first group's id until the plugin runs on the whole. It has no header left to find by then, so the plugin must not take it for a page without tabs.
+describe(`tabs ids: groups recognized before are numbered again`, () => {
+  it(`remark: two processed documents joined and processed again share no id`, () => {
+    const transform = unified().use(remarkParse).use(remarkTabs);
+    const process = (input: string): Root =>
+      transform.runSync(transform.parse(input), input);
+    const joined = transform.runSync({
+      type: `root`,
+      children: [
+        ...process(`% A\n> a`).children,
+        ...process(`% A\n> b`).children
+      ]
+    });
+    const ids = joined.children.map((node) =>
+      `blockId` in node ? node.blockId : undefined
+    );
+    expect(ids).toEqual([`tabs-fdb5a87f`, expect.stringMatching(/^tabs-/)]);
+    expect(ids[1]).not.toBe(ids[0]);
   });
 });
 
