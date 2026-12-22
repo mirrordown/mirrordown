@@ -50,6 +50,7 @@ export {
   type Flanking,
   type Neighbour
 } from "./flanking.js";
+export { SKIP, someNode, visit, type VisitAnswer } from "./visit.js";
 export { micromarkAfter, micromarkBefore } from "./flanking-micromark.js";
 export {
   HIGHLIGHT_MARKERS,
