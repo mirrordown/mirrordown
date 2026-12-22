@@ -94,8 +94,9 @@ const ms = (value) =>
 const times = (ratio) =>
   `${ratio >= 10 ? Math.round(ratio).toLocaleString(`en-US`) : ratio.toFixed(1)}×`;
 
-// The tables are data tables: a cell holds one number with its unit and nothing else, so the data-tables plugin can read it, color it and sort by it. The arrow (lower is better throughout) says which cells are compared: in the corner header the whole table, in a column's header that column, in a row's first cell that row.
+// The tables are data tables: a cell holds one number with its unit and nothing else, so the data-tables plugin can read it, color it and sort by it. Each table has the things compared as its rows and what is measured as its columns, with an arrow over each column that is ranked (lower is better), so a column's header sorts by it and its colors compare the rows. No table mixes kinds of scale: a reader has one legend to learn for each.
 const LOWER = `⬇️`;
+const EITHER = `↕️`;
 
 const milliseconds = (value) => (value === undefined ? `—` : `${ms(value)} ms`);
 
@@ -124,87 +125,56 @@ const featureName = (key) =>
 // A scaling shape's two sizes, smaller first: integer keys keep their numeric order.
 const sizes = (cells) => Object.keys(cells);
 
+// What a feature was seen to add: nothing, when the range its cost lies in reaches zero.
+const addedTime = (cell) =>
+  cell === undefined ? `—` : cell.low > 0 ? milliseconds(cell.added) : `0 ms`;
+
+// GFM is a feature of Mirrordown's only in markdown-it (`@mirrordown/mdit-gfm`). In remark and Sätteri it is the engine's own, which the engines table has, and remark's would stretch the features' scale to twice its length.
+const ownGfm = (key, id) => key !== `gfm` || id === `markdown-it`;
+
 const blocks = {
-  // A row with an arrow is compared along the row. The rows of words have none.
-  summary: (r) => {
-    const alone = r.alone.gfm;
-    const all = r.suite.all;
-    const native = (id) => {
-      const files = r.install[id].native;
-      return files.length === 0
-        ? `No, JavaScript only`
-        : `Yes, ${files.map((f) => megabytes(f.bytes)).join(` + `)} on ${r.machine.platform}`;
-    };
-    return table(engineHead(``), [
-      [
-        `Engine alone, GFM ${LOWER}`,
-        ...ids.map((id) => milliseconds(alone[id].median))
-      ],
-      [
-        `Whole preset ${LOWER}`,
-        ...ids.map((id) => milliseconds(all[id].median))
-      ],
-      [
-        `Whole preset ÷ engine alone ${LOWER}`,
-        ...ids.map((id) => times(all[id].median / alone[id].median))
-      ],
-      [
-        `Installed size, engine alone ${LOWER}`,
-        ...ids.map((id) => megabytes(r.install[id].bytes))
-      ],
-      [`Native binary`, ...ids.map(native)],
-      [
-        `Returns HTML synchronously`,
-        ...ids.map((id) => (r.synchronous[id] ? `Yes` : `No`))
-      ],
-      [
-        `Plugins work on`,
-        `Tokens, through parser rules`,
-        `mdast, then hast (syntax trees)`,
-        `mdast and hast, through visitors`
-      ]
-    ]);
-  },
-  // Times under a corner arrow are compared with the first of their row: the first engine.
-  alone: (r) =>
-    table(
-      engineHead(`Guide pages ${LOWER}`),
-      [
-        [`CommonMark`, r.alone.commonmark],
-        [`GFM`, r.alone.gfm]
-      ].map(([name, cells]) => [
-        name,
-        ...ids.map((id) => milliseconds(cells[id].median))
-      ])
-    ),
-  // One row an engine, so that the first of each row, which the others are compared with, is that engine alone.
-  suite: (r) =>
+  // One row an engine, one column a question: how fast alone, how fast with everything on, how much to install.
+  summary: (r) =>
     table(
       [
-        `Engine ${LOWER}`,
-        `Engine alone, GFM`,
-        `Preset, every feature off`,
-        `Whole preset, diagrams off`
+        `Engine`,
+        `Alone ${LOWER}`,
+        `With the whole suite ${LOWER}`,
+        `Installed ${LOWER}`
       ],
       ids.map((id) => [
         label(id),
-        ...[r.alone.gfm, r.suite.none, r.suite.all].map((cells) =>
-          milliseconds(cells[id].median)
+        milliseconds(r.alone.gfm[id].median),
+        milliseconds(r.suite.all[id].median),
+        megabytes(r.install[id].bytes)
+      ])
+    ),
+  engines: (r) =>
+    table(
+      [
+        `Engine`,
+        `CommonMark ${LOWER}`,
+        `GFM ${LOWER}`,
+        `Preset, features off ${LOWER}`,
+        `Whole preset ${LOWER}`
+      ],
+      ids.map((id) => [
+        label(id),
+        ...[r.alone.commonmark, r.alone.gfm, r.suite.none, r.suite.all].map(
+          (cells) => milliseconds(cells[id].median)
         )
       ])
     ),
-  // Against the preset with every feature off, not the engine alone: that run is set up exactly as each feature's run is, and is timed beside them. As a ratio and not the milliseconds added, because the engines' base times are far apart: remark's run-to-run noise is more milliseconds than a feature costs markdown-it, and would be colored as if it were a cost. As ratios it is 1.0×, the middle of the scale, on every engine.
+  // The milliseconds added, not a ratio: the engines' own times are far apart, and a ratio makes a feature that adds 5 ms to Sätteri's 2 look heavier than one that adds 40 to remark's 290. One scale covers the table, from the least added to the most, so the strongest color is where the most time goes in any engine.
   features: (r) =>
     table(
-      engineHead(`Feature ${LOWER}`),
-      Object.entries(r.features).map(([key, cells]) => [
-        `${featureName(key)}${ids.some((id) => cells[id] && !cells[id].actsAlone) ? ` ¹` : ``}`,
-        ...ids.map((id) =>
-          cells[id] === undefined
-            ? `—`
-            : times(cells[id].median / r.suite.none[id].median)
-        )
-      ])
+      engineHead(`Feature ${EITHER}`),
+      Object.entries(r.features)
+        .toSorted(([a], [b]) => a.toLowerCase().localeCompare(b.toLowerCase()))
+        .map(([key, cells]) => [
+          `${featureName(key)}${ids.some((id) => cells[id]?.actsAlone === false) ? ` ¹` : ``}`,
+          ...ids.map((id) => addedTime(ownGfm(key, id) ? cells[id] : undefined))
+        ])
     ),
   // How many times faster the time grew than the input did, so that growth in step with the input is 1×, where the plugin's scale for ratios has its middle.
   scaling: (r) =>
@@ -221,17 +191,6 @@ const blocks = {
         ];
       })
     ),
-  scalingTimes: (r) =>
-    table(
-      engineHead(`Shape ${LOWER}`),
-      Object.entries(r.scaling).map(([shape, cells]) => {
-        const [, large] = sizes(cells);
-        return [
-          shape,
-          ...ids.map((id) => milliseconds(cells[large][id].median))
-        ];
-      })
-    ),
   install: (r) =>
     table(
       [
@@ -245,9 +204,7 @@ const blocks = {
         const install = r.install[id];
         return [
           label(id),
-          Object.entries(r.versions[id])
-            .map(([name, version]) => `${name} ${version}`)
-            .join(`, `),
+          Object.keys(r.versions[id]).join(`, `),
           String(install.packages),
           megabytes(install.bytes),
           install.native.length === 0
@@ -268,7 +225,7 @@ const blocks = {
       `- Measured on ${r.date} with \`${r.command}\`${r.quick ? ` (a quick run: one round and short time budgets, not for publishing)` : ``}.`,
       `- ${r.machine.cpu}, ${r.machine.cores} logical cores, ${r.machine.memoryGB} GB; ${r.machine.os}; Node ${r.machine.node}.`,
       `- Input: ${r.input.pages} guide pages, ${Math.round(r.input.bytes / 1000)} kB in all. Scaling shapes are generated by the script.`,
-      `- ${r.rounds === 1 ? `One round` : `${r.rounds} rounds`}; each cell is the median of ${r.passes.min} to ${r.passes.max} timed passes.${r.rounds === 1 ? `` : ` Between rounds, the medians of the engine-alone and whole-preset rows moved by up to ${Math.round(spread * 100)}%.`}`,
+      `- ${r.rounds === 1 ? `One round` : `${r.rounds} rounds`}; each time is the median of ${r.passes.min} to ${r.passes.max} timed passes, and each feature's cost the median of ${r.pairs.min} to ${r.pairs.max} pairs of passes, with and without it.${r.rounds === 1 ? `` : ` Between rounds, the medians of the engine-alone and whole-preset rows moved by up to ${Math.round(spread * 100)}%.`}`,
       ...ids.map(
         (id) =>
           `- ${label(id)}: ${Object.entries(r.versions[id])

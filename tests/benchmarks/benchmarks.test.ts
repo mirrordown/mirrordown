@@ -14,9 +14,14 @@ import {
 interface Cell {
   median: number;
 }
+// What a feature adds: the middle of the differences between pairs of passes, with and without it, and the low end of the range that middle lies in.
+interface Added {
+  added: number;
+  low: number;
+}
 interface Results {
   versions: Record<string, Record<string, string>>;
-  features: Record<string, Record<string, Cell | undefined>>;
+  features: Record<string, Record<string, Added | undefined>>;
   alone: Record<string, Record<string, Cell>>;
   suite: Record<string, Record<string, Cell>>;
   scaling: Record<string, Record<string, Record<string, Cell>>>;
@@ -42,11 +47,15 @@ const majorMinor = (version: string | undefined): string | undefined =>
 describe("the Benchmarks page", () => {
   // A page that leaves out the newest plugin set tells the reader nothing about what it costs, and one that lists a removed set reports a cost nobody pays.
   it("has a row for each feature in each preset that has it, and no other: run `node scripts/benchmark.mjs`", () => {
-    const expected = features.flatMap((feature) =>
-      engines
-        .filter(({ id }) => inPreset(feature, id))
-        .map(({ id }) => `${feature.key} on ${id}`)
-    );
+    // GFM is an option of all three presets and not one of the features the presets' tests list, because each engine brings its own.
+    const expected = [
+      ...engines.map(({ id }) => `gfm on ${id}`),
+      ...features.flatMap((feature) =>
+        engines
+          .filter(({ id }) => inPreset(feature, id))
+          .map(({ id }) => `${feature.key} on ${id}`)
+      )
+    ];
     const recorded = Object.entries(results.features).flatMap(([key, cells]) =>
       Object.entries(cells)
         .filter(([, cell]) => cell !== undefined)
@@ -88,17 +97,10 @@ describe("the Benchmarks page", () => {
       `satteri`,
       `remark`
     ]);
-    // remark is the slowest in every row.
+    // remark is the slowest alone, with the suite, and on every shape of the scaling table. (Not in every row of the features table: a feature may cost another engine more.)
     const rows = [
       ...Object.values(results.alone),
       ...Object.values(results.suite),
-      ...Object.values(results.features).map((cells) =>
-        Object.fromEntries(
-          Object.entries(cells).filter(
-            (entry): entry is [string, Cell] => entry[1] !== undefined
-          )
-        )
-      ),
       ...Object.values(results.scaling).flatMap((bySize) =>
         Object.values(bySize)
       )
@@ -111,6 +113,30 @@ describe("the Benchmarks page", () => {
       median(results.suite.all, id) / median(results.alone.gfm, id);
     expect(cost(`satteri`)).toBeGreaterThan(
       10 * Math.max(cost(`markdown-it`), cost(`remark`))
+    );
+    // On Sätteri most features add more than the whole parse takes alone, and the four its parser handles itself are among the cheaper half.
+    const added = Object.entries(results.features).flatMap(([key, cells]) =>
+      cells.satteri && key !== `gfm`
+        ? [{ key, added: cells.satteri.low > 0 ? cells.satteri.added : 0 }]
+        : []
+    );
+    expect(
+      added.filter((cell) => cell.added > median(results.alone.gfm, `satteri`))
+        .length
+    ).toBeGreaterThan(added.length / 2);
+    const cheaperHalf = added
+      .toSorted((a, b) => a.added - b.added)
+      .slice(0, Math.ceil(added.length / 2))
+      .map(({ key }) => key);
+    expect(cheaperHalf).toEqual(
+      expect.arrayContaining([`sub`, `sup`, `definitionList`, `attrs`])
+    );
+    // On markdown-it most features cost too little for the run to tell from nothing.
+    const mdit = Object.values(results.features).flatMap((cells) =>
+      cells[`markdown-it`] ? [cells[`markdown-it`]] : []
+    );
+    expect(mdit.filter((cell) => cell.low <= 0).length).toBeGreaterThan(
+      mdit.length / 2
     );
     // On table rows and emphasis runs, four times the input makes remark's time grow far more than the input did (twice as much is the line drawn here), and more than either other engine's.
     for (const shape of [`Table rows`, `Emphasis runs in one paragraph`]) {
@@ -125,13 +151,16 @@ describe("the Benchmarks page", () => {
         Math.max(growth(`markdown-it`), growth(`satteri`))
       );
     }
-    // markdown-it is the smallest install and has no native code; remark installs the most packages and is pure JavaScript; Sätteri has a native binary.
+    // markdown-it installs few packages and no native code; remark installs the most packages and is pure JavaScript; Sätteri has a native binary, and is the largest install.
     const install = results.install;
+    expect(install[`markdown-it`].packages).toBeLessThan(
+      install.remark.packages / 5
+    );
     expect(
       engines
         .map(({ id }) => id)
-        .toSorted((a, b) => install[a].bytes - install[b].bytes)[0]
-    ).toBe(`markdown-it`);
+        .toSorted((a, b) => install[b].bytes - install[a].bytes)[0]
+    ).toBe(`satteri`);
     expect(
       engines
         .map(({ id }) => id)

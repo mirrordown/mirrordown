@@ -28,7 +28,7 @@ import {
 const HELP = `Benchmark the three engines and regenerate the Benchmarks page.
 
 Usage:
-  node scripts/benchmark.mjs            Measure (three rounds, about ten minutes), write the results and the page.
+  node scripts/benchmark.mjs            Measure (three rounds, about half an hour), write the results and the page.
   node scripts/benchmark.mjs --quick    One round with short time budgets, to try a change. Writes both too;
                                         do not commit its numbers.
   node scripts/benchmark.mjs --tables   Measure nothing: regenerate the page's tables from the committed results.
@@ -225,6 +225,25 @@ const cells = (name) =>
     Object.entries(passes[name]).map(([id, byRound]) => [id, stat(byRound)])
   );
 
+// What a feature adds: the middle of its pairs' differences over every round, and the range that middle lies in 19 times in 20 (the order statistics either side of it that a sign test allows, which assumes nothing about how the differences are spread). A feature whose range reaches zero was not seen to cost anything.
+const quantile = (sorted, share) => {
+  const at = (sorted.length - 1) * share;
+  const below = Math.floor(at);
+  const above = Math.ceil(at);
+  return sorted[below] + (sorted[above] - sorted[below]) * (at - below);
+};
+const cost = (byRound) => {
+  const all = byRound.flat().toSorted((a, b) => a - b);
+  const reach = 0.98 * Math.sqrt(all.length);
+  const at = (rank) => all[Math.min(Math.max(rank, 0), all.length - 1)];
+  return {
+    added: round4(quantile(all, 0.5)),
+    low: round4(at(Math.floor(all.length / 2 - reach) - 1)),
+    high: round4(at(Math.ceil(all.length / 2 + reach))),
+    pairs: all.length
+  };
+};
+
 const scaling = {};
 for (const name of Object.keys(passes).filter((key) =>
   key.startsWith(`scale|`)
@@ -233,9 +252,16 @@ for (const name of Object.keys(passes).filter((key) =>
   (scaling[shape] ??= {})[size] = cells(name);
 }
 
-const counts = Object.values(passes).flatMap((byEngine) =>
-  Object.values(byEngine).map((byRound) => byRound.flat().length)
-);
+const counts = Object.entries(passes)
+  .filter(([name]) => !name.startsWith(`added|`))
+  .flatMap(([, byEngine]) =>
+    Object.values(byEngine).map((byRound) => byRound.flat().length)
+  );
+const pairCounts = Object.entries(passes)
+  .filter(([name]) => name.startsWith(`added|`))
+  .flatMap(([, byEngine]) =>
+    Object.values(byEngine).map((byRound) => byRound.flat().length)
+  );
 const pages = guidePages();
 const results = {
   date: new Date().toISOString().slice(0, 10),
@@ -243,6 +269,7 @@ const results = {
   quick,
   rounds,
   passes: { min: Math.min(...counts), max: Math.max(...counts) },
+  pairs: { min: Math.min(...pairCounts), max: Math.max(...pairCounts) },
   minutes: round4((Date.now() - started) / 60_000),
   machine: {
     cpu: cpus()[0].model.trim(),
@@ -265,15 +292,18 @@ const results = {
   suite: { none: cells(`none`), all: cells(`all`) },
   features: Object.fromEntries(
     Object.keys(passes)
-      .filter((key) => key.startsWith(`feature `))
+      .filter((key) => key.startsWith(`added|`))
       .map((key) => {
-        const feature = key.slice(`feature `.length);
+        const feature = key.slice(`added|`.length);
         return [
           feature,
           Object.fromEntries(
-            Object.entries(cells(key)).map(([id, cell]) => [
+            Object.entries(passes[key]).map(([id, byRound]) => [
               id,
-              { ...cell, actsAlone: actsAlone[id][feature] }
+              // GFM is not timed alone against a sample: it has no row in the feature list.
+              feature === `gfm`
+                ? cost(byRound)
+                : { ...cost(byRound), actsAlone: actsAlone[id][feature] }
             ])
           )
         ];

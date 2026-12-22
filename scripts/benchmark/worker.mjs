@@ -79,13 +79,15 @@ const tiers = {
   commonmark: render.commonmark,
   gfm: render.gfm,
   all: render.preset({ mermaidPele: false }),
-  none: render.preset(allOff),
-  ...Object.fromEntries(
-    mine.map(({ key }) => [
-      `feature ${key}`,
-      render.preset({ ...allOff, [key]: true })
-    ])
-  )
+  none: render.preset(allOff)
+};
+// Each feature with the others off, for what it adds to `none`. GFM is an option of every preset and no row of the feature list (it is the engine's own in remark and Sätteri, and `@mirrordown/mdit-gfm` in markdown-it): its cost is `none` against the preset with GFM off too.
+const alone = Object.fromEntries(
+  mine.map(({ key }) => [key, render.preset({ ...allOff, [key]: true })])
+);
+const added = {
+  gfm: [render.preset({ ...allOff, gfm: false }), tiers.none],
+  ...Object.fromEntries(mine.map(({ key }) => [key, [tiers.none, alone[key]]]))
 };
 
 // Each setup must be what its name says before it is timed: a call that returns a Promise is not synchronous, a GFM table must come out as a table only where GFM is on, and the whole preset must have every feature on.
@@ -94,8 +96,17 @@ const fail = (message) => {
   process.exit(1);
 };
 const table = `| a |\n| - |\n| b |`;
-for (const [name, tier] of Object.entries(tiers)) {
+for (const [name, tier] of [
+  ...Object.entries(tiers),
+  ...Object.entries(alone),
+  [`the preset with GFM off`, added.gfm[0]]
+]) {
   if (typeof tier(table) !== `string`) fail(`${name} did not return a string`);
+}
+// Turning GFM off must turn something off: a footnote is GFM's in all three (markdown-it's own tables are not).
+const footnote = `a[^1]\n\n[^1]: b`;
+if (added.gfm[0](footnote) === tiers.none(footnote)) {
+  fail(`turning GFM off in the preset changed nothing`);
 }
 if (!tiers.gfm(table).includes(`<table`)) fail(`GFM made no table`);
 if (tiers.commonmark(table).includes(`<table`)) fail(`CommonMark made a table`);
@@ -112,7 +123,7 @@ for (const { key, input, marker, absentWhenOn } of mine) {
 const actsAlone = Object.fromEntries(
   mine.map(({ key, input, marker, absentWhenOn }) => [
     key,
-    tiers[`feature ${key}`](input).includes(marker) !== Boolean(absentWhenOn)
+    alone[key](input).includes(marker) !== Boolean(absentWhenOn)
   ])
 );
 
@@ -151,6 +162,39 @@ const time = (name, inputs, tier) => {
 };
 
 for (const [name, tier] of Object.entries(tiers)) time(name, pages, tier);
+
+// What a feature adds is the difference of two runs that are each many times larger, and a run's own time drifts: remark's by a tenth from one minute to the next, more than most features cost. Timed minutes apart, the difference is that drift. So the two runs are timed in turn, one pass of each, and the cost is read from the differences of the pairs. Which of the two goes first swaps with every pair, so neither always runs on what the other left behind.
+const pass = (tier) => {
+  const start = now();
+  for (const input of pages) tier(input);
+  return now() - start;
+};
+const pairBudget = quick ? 100 : 1500;
+const leastPairs = quick ? 2 : 10;
+const mostPairs = quick ? 2 : 30;
+for (const [key, [without, withIt]] of Object.entries(added)) {
+  pass(without);
+  pass(withIt);
+  const differences = [];
+  let spent = 0;
+  while (
+    differences.length < leastPairs ||
+    (differences.length < mostPairs && spent < pairBudget)
+  ) {
+    let off;
+    let on;
+    if (differences.length % 2) {
+      on = pass(withIt);
+      off = pass(without);
+    } else {
+      off = pass(without);
+      on = pass(withIt);
+    }
+    differences.push(on - off);
+    spent += on + off;
+  }
+  cases[`added|${key}`] = differences;
+}
 
 // Scaling: one shape repeated, at two sizes, with the engine's GFM on.
 const shapes = {
