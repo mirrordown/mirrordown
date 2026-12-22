@@ -16,6 +16,9 @@ type TextVisitor = NonNullable<MdastPluginInstance["text"]>;
 type ImageVisitor = NonNullable<MdastPluginInstance["image"]>;
 type ImageReferenceVisitor = NonNullable<MdastPluginInstance["imageReference"]>;
 
+// A `--` that something other than a space or another `-` follows, as the one that opens a deletion must be (frontmatter and a table's delimiter row have none), or an escaped `-` or a character reference to one: those are literal, but a text node an earlier plugin wrote again no longer says so.
+const MAYBE_DEL = /--[^-\t\n\r ]|\\-|&(?:#0*45|#x0*2d);/i;
+
 /**
  * The plugin's definition: only the keys it defines, with a synchronous visitor, so `markdownToHtml` returns its result directly.
  */
@@ -31,8 +34,10 @@ export interface DelPlugin {
  * Sätteri plugin for deletion syntax (`--text--`), wrapping each match in a `delete` node that renders as a `<del>` element. The scan is shared with the remark plugin and markdown-it's pairing rules through `@mirrordown/core`; it runs once per parent, the first time one of the parent's text nodes is visited.
  */
 export const satteriDel =
-  (): ((ctx: PluginFactoryContext) => DelPlugin) =>
+  (): ((ctx: PluginFactoryContext) => DelPlugin | null) =>
   ({ source, features }) => {
+    // A document without a marker has no node visited.
+    if (!MAYBE_DEL.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on: a block written right after a span is then the span's to take.
     const read =
       features.attributes === true
