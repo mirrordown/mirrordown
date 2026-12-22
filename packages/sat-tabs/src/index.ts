@@ -6,6 +6,7 @@ import {
   placeAttributeParagraphs,
   placeCutAttributes,
   processTabs,
+  splitSourceLines,
   stripAttrs,
   tabLabelText,
   type TabsItemNode,
@@ -45,25 +46,12 @@ export interface TabsPlugin {
 // A tab header (`%` to `%%%%%%`, optionally `+`, then a space) anywhere: headers can follow blockquote markers and list markers.
 const MAYBE_TABS = /%{1,6}\+? /;
 
-// The lines `start` and `end` fall on, whole. Read a character at a time out to the line endings, so each block costs its own lines.
-const lineSpan = (source: string, start: number, end: number): string => {
-  let from = start;
-  while (from > 0 && source[from - 1] !== `\n` && source[from - 1] !== `\r`) {
-    from--;
-  }
-  let to = end;
-  while (to < source.length && source[to] !== `\n` && source[to] !== `\r`) {
-    to++;
-  }
-  return source.slice(from, to);
-};
-
 // An author class (from attrs) joins the element's own; other author properties are added after the element's.
 const withAuthorProperties = (
   own: Record<string, unknown> & { className: string[] },
   author: Record<string, unknown> | undefined
 ): Record<string, unknown> => {
-  if (!author) return own;
+  if (!author || Object.keys(author).length === 0) return own;
   const { class: extraClass, className: extraClassName, ...rest } = author;
   const extra = [extraClass, extraClassName]
     .flat()
@@ -84,8 +72,11 @@ const element = (
  * Sätteri plugin for tabbed content blocks (`% Label` lines with `>` bodies), rendering the same radio-input tabs as `@mirrordown/remd-tabs` and `@mirrordown/mdit-tabs`. Recognition is shared with the remark plugin through `@mirrordown/core`; Sätteri has no hast handler hook, so the tabs render through `hName` nodes.
  */
 export const satteriTabs =
-  (options: TabsOptions = {}): ((ctx: PluginFactoryContext) => TabsPlugin) =>
+  (
+    options: TabsOptions = {}
+  ): ((ctx: PluginFactoryContext) => TabsPlugin | null) =>
   ({ source, features }) => {
+    if (!MAYBE_TABS.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on.
     const attributes = features.attributes === true;
     const { containerClass = `markdown-tabs` } = options;
@@ -182,8 +173,17 @@ export const satteriTabs =
       // Recognition places lines by their source positions, and leftover paragraphs keep their source lines.
       options: { position: true },
       before(root, ctx) {
-        if (!MAYBE_TABS.test(source)) return;
         // Recognition reads every node it is given, and building a node of Sätteri's tree in JavaScript is the cost. Top-level blocks that hold no header (no `%` and a space in their lines) and that no group can take are left out of what it is given: nothing in them can change. A group at the top level takes only blocks on the lines right after it, so a block can't be taken after a blank line, or after a block that is not a header and wasn't taken itself. One leaf stands in for each run of blocks left out, and ends a group as they do. A block with `data` is given, as what the parser or a plugin put there may be read.
+        const headers = new Set<number>();
+        for (const [index, line] of splitSourceLines(source).entries()) {
+          if (MAYBE_TABS.test(line)) headers.add(index + 1);
+        }
+        const holdsHeader = (first: number, last: number): boolean => {
+          for (let line = first; line <= last; line++) {
+            if (headers.has(line)) return true;
+          }
+          return false;
+        };
         const leftOut = new Map<MdastTarget, MdastTarget[]>();
         const given: MdastTarget[] = [];
         let run: MdastTarget[] | undefined;
@@ -203,7 +203,7 @@ export const satteriTabs =
             at?.start.offset !== undefined &&
             at.end.offset !== undefined &&
             child.data === undefined &&
-            !MAYBE_TABS.test(lineSpan(source, at.start.offset, at.end.offset));
+            !holdsHeader(at.start.line, at.end.line);
           previousUntaken = plain && (apart || previousUntaken);
           if (!previousUntaken) {
             run = undefined;
