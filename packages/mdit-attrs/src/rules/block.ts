@@ -74,7 +74,11 @@ export const createBlockRule = (options: DelimiterConfig): AttrRule => {
         return;
       }
 
-      addAttrs(openToken, content, range, options.allowed);
+      // A tight definition hides its paragraphs, as a tight list item does: the definition shows the attributes.
+      const parent = doc.parent(openToken);
+      const target =
+        openToken.hidden && parent?.type === "dd_open" ? parent : openToken;
+      addAttrs(target, content, range, options.allowed);
 
       // Strip the attr block from the last child's content
       const attrStart = content.lastIndexOf(options.left, range[0] - 1);

@@ -9,6 +9,7 @@ export { dropEmptyTail } from "./dropEmptyTail.js";
 // The line-level rule is shared with remd-attrs and the caption plugins through `@mirrordown/core`.
 export {
   containersKept,
+  definitionColumn,
   itemColumns,
   type LineContainer
 } from "@mirrordown/core";

@@ -106,7 +106,15 @@ export {
   type TabsListNode
 } from "./tabs.js";
 export { editableTree, type EditableTree, type TreeNode } from "./editable.js";
-export { placeCutAttributes, type ReadAttributes } from "./cut-attributes.js";
+export {
+  mergeProperties,
+  placeCutAttributes,
+  type ReadAttributes
+} from "./cut-attributes.js";
+export {
+  placeAttributeParagraphs,
+  takeAttributeParagraphs
+} from "./attribute-paragraphs.js";
 export {
   inlineSvgMarkup,
   svgSpriteId,
@@ -123,6 +131,7 @@ export {
 } from "./mermaid-pele.js";
 export {
   containersKept,
+  definitionColumn,
   itemColumns,
   type LineContainer
 } from "./line-containers.js";

@@ -10,6 +10,7 @@ import { sub } from "../../packages/mdit-sub/src";
 import { attrs } from "../../packages/mdit-attrs/src";
 import { remarkSub } from "../../packages/remd-sub/src";
 import { remarkAttrs } from "../../packages/remd-attrs/src";
+import { satteriBuiltinAttributes } from "../../packages/preset-satteri/src/builtin-attributes.js";
 import { normalizeHtml } from "../utils/index.js";
 
 const md = new MarkdownIt().use(sub).use(attrs);
@@ -56,26 +57,90 @@ describe("sub + attrs: sub and block attrs coexist", () => {
   it("remark", () => expect(remd(input)).toBe(expected));
 });
 
-// An engine limit: the markdown-it and remark attrs plugins put a block that follows a subscript on the `<sub>`, but Sätteri's built-in subscript node takes no attribute block, so there the braces stay text. Pinned so that a change in Sätteri is noticed.
-describe("sub + attrs: an attribute block right after a subscript", () => {
-  const input = "x~2~{.s} tail";
-  const expected = '<p>x<sub class="s">2</sub> tail</p>';
+// Sätteri's subscript node takes no attribute block: its parser leaves a block after one as text, or gives it to the paragraph when it ends the paragraph. The Sätteri preset adds an internal plugin that places it as the markdown-it and remark attrs plugins do; it runs here on its own.
+const satteri = (src: string, plugin = true) =>
+  normalizeHtml(
+    markdownToHtml(src, {
+      features: {
+        gfm: true,
+        subscript: true,
+        attributes: true,
+        frontmatter: false,
+        smartPunctuation: false
+      },
+      mdastPlugins: plugin ? [satteriBuiltinAttributes()] : []
+    }).html
+  );
 
-  it("markdown-it", () =>
-    expect(normalizeHtml(md.render(input))).toBe(expected));
-  it("remark", () => expect(remd(input)).toBe(expected));
-  it("sätteri leaves the block as text", () =>
-    expect(
-      normalizeHtml(
-        markdownToHtml(input, {
-          features: {
-            gfm: true,
-            subscript: true,
-            attributes: true,
-            frontmatter: false,
-            smartPunctuation: false
-          }
-        }).html
-      )
-    ).toBe("<p>x<sub>2</sub>{.s} tail</p>"));
+const engines: [string, (src: string) => string][] = [
+  ["markdown-it", (src) => normalizeHtml(md.render(src))],
+  ["remark", remd],
+  ["sätteri", (src) => satteri(src)]
+];
+
+// A block written right after a subscript, touching it, is the subscript's wherever it stands; a space before the block makes it the paragraph's when it ends one.
+describe.each(engines)(
+  "sub + attrs: a block right after a subscript goes on the <sub> (%s)",
+  (_, render) => {
+    it.each([
+      ["ending a paragraph", "x~2~{.k}", '<p>x<sub class="k">2</sub></p>'],
+      [
+        "in the middle of a paragraph",
+        "x~2~{.k} tail",
+        '<p>x<sub class="k">2</sub> tail</p>'
+      ],
+      ["ending a heading", "# x~2~{.k}", '<h1>x<sub class="k">2</sub></h1>'],
+      [
+        "ending a list item",
+        "- x~2~{.k}",
+        '<ul><li>x<sub class="k">2</sub></li></ul>'
+      ],
+      [
+        "in a table cell",
+        "| a |\n|---|\n| x~2~{.k} |",
+        '<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>x<sub class="k">2</sub></td></tr></tbody></table>'
+      ],
+      ["in emphasis", "*x~2~{.k}*", '<p><em>x<sub class="k">2</sub></em></p>'],
+      [
+        "two blocks, both",
+        "x~2~{.a}{#i}",
+        '<p>x<sub class="a" id="i">2</sub></p>'
+      ],
+      [
+        "two blocks, then text",
+        "x~2~{.a}{.b} tail",
+        '<p>x<sub class="a b">2</sub> tail</p>'
+      ],
+      [
+        "with CRLF line endings",
+        "x~2~{.k}\r\n",
+        '<p>x<sub class="k">2</sub></p>'
+      ],
+      [
+        "spaced, it is the paragraph's",
+        "x~2~ {.k}",
+        '<p class="k">x<sub>2</sub></p>'
+      ],
+      ["escaped, it stays text", "x~2~\\{.k}", "<p>x<sub>2</sub>{.k}</p>"],
+      [
+        "unclosed, it stays text",
+        "x~2~{.k tail",
+        "<p>x<sub>2</sub>{.k tail</p>"
+      ]
+    ])("%s", (_name, input, expected) => {
+      expect(render(input)).toBe(expected);
+    });
+  }
+);
+
+// Without the preset's plugin, Sätteri keeps its own reading. Pinned, so a change in Sätteri that makes the plugin redundant is noticed.
+describe("sub + attrs: Sätteri without the preset's plugin", () => {
+  it("gives a block ending the paragraph to the paragraph", () => {
+    expect(satteri("x~2~{.k}", false)).toBe('<p class="k">x<sub>2</sub></p>');
+  });
+  it("leaves a block in the middle of a paragraph as text", () => {
+    expect(satteri("x~2~{.k} tail", false)).toBe(
+      "<p>x<sub>2</sub>{.k} tail</p>"
+    );
+  });
 });

@@ -256,9 +256,26 @@ describe("steps + attrs: a block on its own line after the steps goes on the lis
       '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p><div class="markdown-steps-body"><p>body</p></div></li></ol>'
     ],
     [
+      "after several title-only steps",
+      "@1. A\n@1. B\n{.x}",
+      '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li><li class="markdown-steps-item" data-step="2"><p class="markdown-steps-title">B</p></li></ol>'
+    ],
+    // remark has resolved the escape, and recognition cut the line's text without the offset of its start: the source's line tells.
+    [
+      "escaped, it stays text",
+      "@1. A\n\\{.x}",
+      '<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li></ol><p>{.x}</p>'
+    ],
+    [
       "after a sub-step, on the outer list",
       "@1. A\n@@1. B\n{.x}",
       '<ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p><ol class="markdown-steps-list"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">B</p></li></ol></li></ol>'
+    ],
+    // In a body, written with its `>`: the body's paragraph is rebuilt from its lines, and keeps the end of the line the parser took the block from, so the nested group tells it from a block ending its header.
+    [
+      "of steps nested in a body, on the nested list",
+      "@1. e\n> @1. A\n> {.x}",
+      '<ol class="markdown-steps"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">e</p><div class="markdown-steps-body"><ol class="markdown-steps x"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p></li></ol></div></li></ol>'
     ]
   ];
   it.each(cases)("%s (markdown-it)", (_, input, expected) => {
@@ -269,6 +286,85 @@ describe("steps + attrs: a block on its own line after the steps goes on the lis
   });
   it.each(cases)("%s (sätteri)", (_, input, expected) => {
     expect(satAttrs(input)).toBe(expected);
+  });
+});
+
+// The document up to the steps' list: the blocks around it, with their attributes.
+const stepsOpening = (html: string): string =>
+  html.slice(0, html.indexOf("<li", html.indexOf("markdown-steps")));
+
+// A line after a blockquote written without its `>` lazily continues the paragraph there, and a block written on it is the blockquote's (see the attrs guide). Steps in a blockquote took the place of that paragraph, and the block is still the blockquote's: the outermost the line leaves, as for any lazy line. A list item it leaves gives it to the list. markdown-it ended the quote before the line and lost the block on an empty paragraph after it; remark gave it to the steps.
+describe("steps + attrs: a block on the line after steps in a blockquote, without the `>`", () => {
+  const cases: [string, string, string][] = [
+    [
+      "after a title-only step",
+      "> @1. A\n{.x}",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "after a body",
+      "> @1. A\n> > body\n{.x}",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "after a header written without the `>`",
+      "> @1. A\n@1. B\n{.x}",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "with CRLF line endings",
+      "> @1. A\r\n{.x}\r\n",
+      '<blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "leaving two blockquotes, on the outer",
+      "> > @1. A\n{.x}",
+      '<blockquote class="x"><blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "leaving the inner blockquote only",
+      "> > @1. A\n> {.x}",
+      '<blockquote><blockquote class="x"><ol class="markdown-steps">'
+    ],
+    [
+      "leaving a list item, on its list",
+      "- @1. A\n{.x}",
+      '<ul class="x"><li><ol class="markdown-steps">'
+    ],
+    [
+      "leaving a list item and a blockquote",
+      "- > @1. A\n{.x}",
+      '<ul class="x"><li><blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "written with the `>`, on the steps",
+      "> @1. A\n> {.x}",
+      '<blockquote><ol class="markdown-steps x">'
+    ],
+    [
+      "after a blank line, not on the blockquote",
+      "> @1. A\n\n{.x}",
+      '<blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "after a blank line in the blockquote, not on it",
+      "> @1. A\n>\n{.x}",
+      '<blockquote><ol class="markdown-steps">'
+    ],
+    [
+      "escaped, on nothing",
+      "> @1. A\n\\{.x}",
+      '<blockquote><ol class="markdown-steps">'
+    ]
+  ];
+  it.each(cases)("%s (markdown-it)", (_, input, expected) => {
+    expect(stepsOpening(normalizeHtml(md.render(input)))).toBe(expected);
+  });
+  it.each(cases)("%s (remark)", (_, input, expected) => {
+    expect(stepsOpening(remd(input))).toBe(expected);
+  });
+  it.each(cases)("%s (sätteri)", (_, input, expected) => {
+    expect(stepsOpening(satAttrs(input))).toBe(expected);
   });
 });
 
@@ -357,17 +453,49 @@ describe("steps + attrs: a title that is only an attribute block renders no titl
   it("sätteri", () => expect(satAttrs(input)).toBe(expected));
 });
 
-// Known difference, pinned so a change to it is noticed: after a blank line, Sätteri's own attribute syntax makes the block an empty paragraph with the attributes, for any block and not only for steps, where the attrs plugins of the other engines put it on the block before it.
-describe("steps + attrs: a block after a blank line, in Sätteri", () => {
-  const input = "@1. A\n> body\n\n{.x}";
-  it("stays an empty paragraph after the list", () => {
-    expect(satAttrs(input)).toMatch(/<\/ol><p class="x"><\/p>$/);
+// A block in a paragraph of its own after a blank line goes on the block before it, so after the steps it is the list's. Sätteri's parser reads such a paragraph as an empty one carrying the attributes, before the steps exist: the plugin takes them from it, so this holds without the preset.
+describe("steps + attrs: a block in a paragraph of its own after the steps goes on the list", () => {
+  const stepBody = '<div class="markdown-steps-body"><p>body</p></div>';
+  const list = (properties: string, content = stepBody): string =>
+    `<ol class="markdown-steps${properties}><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">A</p>${content}</li></ol>`;
+  const cases: [string, string, string][] = [
+    ["after a body", "@1. A\n> body\n\n{.x #y}", list(' x" id="y"')],
+    ["after a title-only step", "@1. A\n\n{.x}", list(' x"', "")],
+    [
+      "with text after it",
+      "@1. A\n> body\n\n{.x}\n\nnext",
+      `${list(' x"')}<p>next</p>`
+    ],
+    // Not all of its paragraph, the block opens the text's paragraph and stays text.
+    [
+      "followed by text on the next line, not the list's",
+      "@1. A\n> body\n\n{.x}\nnext",
+      `${list('"')}<p>{.x}\nnext</p>`
+    ],
+    [
+      "in a blockquote",
+      "> @1. A\n> > body\n>\n> {.x}",
+      `<blockquote>${list(' x"')}</blockquote>`
+    ],
+    [
+      "in a list item",
+      "- @1. A\n  > body\n\n  {.x}",
+      `<ul><li>${list(' x"')}</li></ul>`
+    ],
+    [
+      "several, joined in order",
+      "@1. A\n> body\n\n{.a #p}\n\n{.b #q}",
+      list(' a b" id="q"')
+    ]
+  ];
+  it.each(cases)("%s (markdown-it)", (_, input, expected) => {
+    expect(normalizeHtml(md.render(input))).toBe(expected);
   });
-  it("is the list's in markdown-it and remark", () => {
-    expect(normalizeHtml(md.render(input))).toContain(
-      '<ol class="markdown-steps x">'
-    );
-    expect(remd(input)).toContain('<ol class="markdown-steps x">');
+  it.each(cases)("%s (remark)", (_, input, expected) => {
+    expect(remd(input)).toBe(expected);
+  });
+  it.each(cases)("%s (sätteri)", (_, input, expected) => {
+    expect(satAttrs(input)).toBe(expected);
   });
 });
 

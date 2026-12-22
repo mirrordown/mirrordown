@@ -106,6 +106,10 @@ import {
   satteriUnwrapImages,
   type UnwrapImagesPlugin
 } from "@mirrordown/sat-unwrap-images";
+import {
+  satteriBuiltinAttributes,
+  type BuiltinAttributesPlugin
+} from "./builtin-attributes.js";
 
 /** Every feature is on by default: `false` turns one off, an options object configures it. */
 export interface MirrordownOptions {
@@ -164,6 +168,7 @@ export interface MirrordownPreset {
   mdastPlugins: Array<
     | Factory<AbbrPlugin>
     | Factory<BlockIdsPlugin>
+    | Factory<BuiltinAttributesPlugin>
     | Factory<CaptionPlugin>
     | Factory<CjkBreaksPlugin>
     | Factory<DelPlugin>
@@ -232,6 +237,8 @@ export const mirrordown = (
     // Prompt previews first: the plugins after them see a prompt's preview as part of the page. Then ruby: it re-reads its blocks from source, which nodes built by other plugins don't have. Task lists before the inline plugins: they read an item's text without its box, as they read the tasks GFM has read. Kbd before del, ins, mark and spoiler: a key's brackets isolate the delimiters inside it, as in markdown-it. Tabs after the inline plugins: a panel's aria-label is its label's text when tabs renders, so they must have run. Alerts after the inline plugins for the same reason (a title's aria-label), and after steps and tabs, whose headers take the marker line directly under them as body text. Caption after the containers whose blocks it captions, and cjk-breaks after everything.
     mdastPlugins: [
       ...(options.prompt === false ? [] : [satteriPromptPreview()]),
+      // With attribute blocks on, the blocks written for Sätteri's own definition lists, superscripts and subscripts, which its parser gives none. Early, as markdown-it's attrs plugin reads a block after a superscript before any container is built: `% x^2^{.k}` is the superscript's, not the tab label's.
+      ...(features.attributes === true ? [satteriBuiltinAttributes()] : []),
       ...(options.ruby === false ? [] : [satteriRuby(settings(options.ruby))]),
       ...(options.taskLists === false
         ? []

@@ -4,12 +4,21 @@ import {
   ICONS,
   MARKDOWN_PARAGRAPH,
   createAlertResolver,
+  createAttributeReader,
+  maskEscaped,
+  mergeProperties,
+  plainText,
   splitAlertParagraph,
+  takeAttributeParagraphs,
+  textEscapes,
+  unmaskEscaped,
   type AlertOptions,
-  type AlertType
+  type AlertType,
+  type PhrasingLike
 } from "@mirrordown/core";
 import {
   defineMdastPlugin,
+  markdownToMdast,
   type MdastPluginInstance,
   type PluginFactoryContext
 } from "satteri";
@@ -18,6 +27,67 @@ export type { AlertOptions, AlertType };
 export { ALERT_ALIASES, DEFAULT_TITLE, ICONS };
 
 type BlockquoteVisitor = NonNullable<MdastPluginInstance["blockquote"]>;
+
+// An attribute block as Sätteri reads one after text: the properties it gives the paragraph, if all of it is one.
+const readAttributes = createAttributeReader(markdownToMdast);
+
+// hast properties, as the parser writes them in `data.hProperties`.
+type Properties = Parameters<typeof mergeProperties>[1];
+
+// The properties the parser gave a node, if any.
+const propertiesOf = (
+  node: { data?: unknown } | undefined
+): Properties | undefined => {
+  const data = node?.data;
+  return typeof data === "object" &&
+    data !== null &&
+    "hProperties" in data &&
+    typeof data.hProperties === "object" &&
+    data.hProperties !== null
+    ? // What the parser wrote there: hast properties.
+      { ...data.hProperties }
+    : undefined;
+};
+
+// The title nodes without the attribute block that ends them, and that block's properties. The parser leaves a block in the middle of a paragraph as text, and the title line is followed by the body. An escaped brace opens nothing.
+const titleBlock = <N extends PhrasingLike>(
+  nodes: N[],
+  source: string
+): { nodes: N[]; properties: Properties } | undefined => {
+  const last = nodes.at(-1);
+  if (last?.type !== "text" || last.value === undefined) return undefined;
+  const masked = maskEscaped(last.value, textEscapes(last, source));
+  const open = masked.lastIndexOf("{");
+  const block = open === -1 ? "" : masked.slice(open).trimEnd();
+  const properties =
+    block !== "" && unmaskEscaped(block) === block
+      ? readAttributes(block)
+      : undefined;
+  if (!properties) return undefined;
+  // Masking changes lengths, so the rest is cut from the masked text.
+  const rest = unmaskEscaped(masked.slice(0, open)).trimEnd();
+  return {
+    nodes: [...nodes.slice(0, -1), ...(rest ? [{ ...last, value: rest }] : [])],
+    properties
+  };
+};
+
+// Properties an author gave an element the plugin builds: classes join its own, other attributes follow its own.
+const withAuthor = (
+  own: Record<string, unknown> & { className: string[] },
+  author: Properties | undefined
+): Record<string, unknown> => {
+  if (!author) return own;
+  const { className, ...attributes } = author;
+  return {
+    ...own,
+    className: [
+      ...own.className,
+      ...(Array.isArray(className) ? className : [])
+    ],
+    ...attributes
+  };
+};
 
 /**
  * The plugin's definition: only the keys it defines, with a synchronous visitor, so `markdownToHtml` returns its result directly.
@@ -35,7 +105,9 @@ export const satteriGithubAlerts =
   (
     options: AlertOptions = {}
   ): ((ctx: PluginFactoryContext) => GithubAlertsPlugin) =>
-  ({ source }) => {
+  ({ source, features }) => {
+    // Sätteri reads attribute blocks before plugins run, when the document's features turn them on.
+    const attributes = features.attributes === true;
     const { resolve, titleFor, iconFor, containerClass } =
       createAlertResolver(options);
     return defineMdastPlugin({
@@ -50,24 +122,45 @@ export const satteriGithubAlerts =
         const type = resolve(alert.keyword);
         if (!type) return;
 
-        const title = alert.titleText || titleFor(type);
+        // A block that ends the title line is the title's, as the attrs plugins of the other engines give it. With no body, the parser has read it off the end of the paragraph, unless it was written on a line of its own after the marker line: the paragraph then ends further down than its text.
+        let { titleNodes } = alert;
+        let titleProperties: Properties | undefined;
+        if (attributes && alert.bodyNodes.length > 0) {
+          const taken = titleBlock(titleNodes, source);
+          if (taken) {
+            titleNodes = taken.nodes;
+            titleProperties = taken.properties;
+          }
+        } else if (attributes) {
+          const textEnd = first.children.at(-1)?.position?.end.line;
+          const end = first.position?.end.line;
+          if (textEnd !== undefined && end !== undefined && end === textEnd) {
+            titleProperties = propertiesOf(first);
+          }
+        }
+        const titleText = plainText(titleNodes).trim();
+
+        const title = titleText || titleFor(type);
         const icon = iconFor(type);
         const titleNode = {
           type: "alertTitle",
           data: {
             hName: alert.fold ? "summary" : "p",
-            hProperties: {
-              className: [`${containerClass}-title`],
-              // markdown-it and remark label a title by its text without the spaces around it, which a default title can have; one that is only spaces keeps them.
-              ariaLabel: title.trim() || title,
-              [MARKDOWN_PARAGRAPH]: false
-            }
+            hProperties: withAuthor(
+              {
+                className: [`${containerClass}-title`],
+                // markdown-it and remark label a title by its text without the spaces around it, which a default title can have; one that is only spaces keeps them.
+                ariaLabel: title.trim() || title,
+                [MARKDOWN_PARAGRAPH]: false
+              },
+              titleProperties
+            )
           },
           children: [
             ...(icon ? [{ type: "html", value: icon }] : []),
             // A title without plain text (an image with no alt) is still the title; the default one then only labels it.
-            ...(alert.titleNodes.length > 0
-              ? alert.titleNodes
+            ...(titleNodes.length > 0
+              ? titleNodes
               : [{ type: "text", value: title }])
           ]
         };
@@ -76,17 +169,18 @@ export const satteriGithubAlerts =
             ? [{ ...first, children: alert.bodyNodes }, ...rest]
             : rest;
 
-        // Sätteri reads attribute blocks while it parses, and has put one written for the blockquote (on a line after it, without its `>`) on the node this one replaces: the alert keeps them, as it does in the other engines.
-        const data: unknown = node.data;
-        const written: Record<string, unknown> =
-          typeof data === "object" &&
-          data !== null &&
-          "hProperties" in data &&
-          typeof data.hProperties === "object" &&
-          data.hProperties !== null
-            ? { ...data.hProperties }
-            : {};
-        const { className, ...attributes } = written;
+        // Sätteri reads attribute blocks while it parses, and has put one written for the blockquote (on a line after it, without its `>`) on the node this one replaces: the alert keeps them, as it does in the other engines. A block in a paragraph of its own after a blank line is the alert's too, after those.
+        const parent = ctx.parent(node);
+        const index = ctx.indexOf(node);
+        const following =
+          index === undefined
+            ? undefined
+            : takeAttributeParagraphs(parent.children, index, (paragraph) => {
+                ctx.removeNode(paragraph);
+              });
+        const { className, ...written } = following
+          ? mergeProperties(propertiesOf(node), following)
+          : (propertiesOf(node) ?? {});
         ctx.replaceNode(node, {
           type: "alert",
           data: {
@@ -99,7 +193,7 @@ export const satteriGithubAlerts =
               dataAlert: type,
               ...(alert.metadata ? { dataAlertMetadata: alert.metadata } : {}),
               ...(alert.fold === "+" ? { open: true } : {}),
-              ...attributes
+              ...written
             }
           },
           children: [titleNode, ...body]

@@ -371,6 +371,9 @@ export const splitAtOpeningLine = (
   const tail = linesToParagraph(segsOf(lines.slice(at)));
   if (!head || !tail) return null;
   if (para.data) tail.data = para.data;
+  // The tail ends where the paragraph did, past its text when the parser took an attribute block from a line of its own there.
+  const end = para.position?.end;
+  if (tail.position && end) tail.position = { ...tail.position, end };
   return [head, tail];
 };
 

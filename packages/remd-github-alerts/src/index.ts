@@ -57,17 +57,30 @@ export const remarkGithubAlerts: Plugin<[AlertOptions?], Root> = (
 
       if (alert.bodyNodes.length > 0) {
         firstChild.children = alert.bodyNodes;
+        // `attrsLineStart` tells remark-attrs the body starts a line of its own, after the line break taken off with the title: a block that is all of it is on a line of its own, and placed as one.
+        firstChild.data = {
+          ...firstChild.data,
+          attrsLineStart: true
+        } as typeof firstChild.data;
       } else {
         node.children.splice(0, 1);
       }
 
       // The title is the alert's first child and renders through `hName`/`hProperties`, so it is there without `githubAlertsHastHandlers` too (which only add the icon), and its class is its own whatever the container's becomes.
       const title = alert.titleText || titleFor(type);
+      // A title without plain text (an image with no alt) is still the title; the default one then only labels it.
+      const titleChildren =
+        alert.titleNodes.length > 0
+          ? alert.titleNodes
+          : [{ type: "text", value: title }];
       const titleNode = {
         type: "alertTitle",
         data: {
           // The type's own title as configured, for a plugin that later empties the title (block-ids, taking a marker off it).
           defaultTitle: titleFor(type),
+          // remark-attrs gives a block that ends the title line to the title, as markdown-it's attrs plugin does, and trims it off these nodes, which are the title's own.
+          attrsRole: "containerItem",
+          attrsTitle: titleChildren,
           hName: alert.fold ? "summary" : "p",
           hProperties: {
             class: `${containerClass}-title`,
@@ -75,11 +88,7 @@ export const remarkGithubAlerts: Plugin<[AlertOptions?], Root> = (
             [MARKDOWN_PARAGRAPH]: false
           }
         },
-        // A title without plain text (an image with no alt) is still the title; the default one then only labels it.
-        children:
-          alert.titleNodes.length > 0
-            ? alert.titleNodes
-            : [{ type: "text", value: title }]
+        children: titleChildren
       };
       node.children.unshift(titleNode as unknown as BlockContent);
 
@@ -158,13 +167,27 @@ export const githubAlertsHastHandlers: Record<string, Handler> = {
     }
 
     // The title is the first child and renders by its own `data`; the icon goes in front of its content.
+    const titleNode = node.children[0] as {
+      children?: PhrasingLike[];
+      data?: { defaultTitle?: unknown };
+    };
+    // A title a plugin that ran after this one emptied (attrs, taking the block that was all of it) is the type's own, as a title written without text.
+    const fallback = titleNode.data?.defaultTitle;
+    if (
+      typeof fallback === "string" &&
+      titleNode.children?.every(
+        (child) => child.type === "text" && child.value === ""
+      )
+    ) {
+      titleNode.children = [{ type: "text", value: fallback }];
+    }
     const children = state.all(node);
     const [title] = children;
     const icon = svgToHast(data.alertIcon);
-    // The label is the title's plain text as it is now: a plugin that ran after this one may have taken an attribute block off it (`*Title*{.x}`), which a screen reader must not read out.
-    const label = plainText(
-      (node.children[0] as { children?: PhrasingLike[] }).children ?? []
-    ).trim();
+    // The label is the title's plain text as it is now: a plugin that ran after this one may have taken an attribute block off it (`*Title*{.x}`), which a screen reader must not read out. A title without plain text left is labelled by the type's own.
+    const label =
+      plainText(titleNode.children ?? []).trim() ||
+      (typeof fallback === "string" ? fallback : "");
     if (label && title?.type === "element") {
       title.properties["aria-label"] = label;
     }

@@ -143,9 +143,15 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
       {
         shift: 0,
         type: "inline",
+        // The paragraph is the block and nothing else: one followed by more text on the next line is that text's paragraph.
         children: [
           {
             index: 0,
+            type: "text",
+            content: (content: string) => check(content.trim(), "only") !== null
+          },
+          {
+            index: -1,
             type: "text",
             content: (content: string) => check(content.trim(), "only") !== null
           }
@@ -204,9 +210,15 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
       {
         shift: 0,
         type: "inline",
+        // The paragraph is the block and nothing else: one followed by more text on the next line is that text's paragraph.
         children: [
           {
             index: 0,
+            type: "text",
+            content: (content: string) => check(content.trim(), "only") !== null
+          },
+          {
+            index: -1,
             type: "text",
             content: (content: string) => check(content.trim(), "only") !== null
           }
@@ -256,11 +268,102 @@ export const createListRules = (options: DelimiterConfig): AttrRule[] => {
     }
   };
 
+  // A block on the line right after a container that ends a blockquote, written without the `>`, is the blockquote's: the line leaves the quote, as a line lazily continuing a paragraph there does (see the softbreak rule), and the container (steps, tabs) took the place of that paragraph. Of several quotes closing there, the outermost the line leaves, which is the one closing right before the paragraph.
+  const quotedContainerAttr: AttrRule = {
+    name: "quoted container attributes",
+    tests: [
+      {
+        shift: 0,
+        type: "inline",
+        // The paragraph is the block and nothing else: one followed by more text on the next line is that text's paragraph.
+        children: [
+          {
+            index: 0,
+            type: "text",
+            content: (content: string) => check(content.trim(), "only") !== null
+          },
+          {
+            index: -1,
+            type: "text",
+            content: (content: string) => check(content.trim(), "only") !== null
+          }
+        ]
+      },
+      {
+        shift: -1,
+        type: "paragraph_open"
+      },
+      {
+        shift: -2,
+        type: "blockquote_close"
+      }
+    ],
+    transform(tokens, index, _position, _range, doc) {
+      const inline = tokens[index];
+      const paragraph = tokens[doc.back(index, 1)];
+      const content = inline.children![0].content.trim();
+      const range = check(content, "only")!;
+
+      // The paragraph's lines are those of the panel it is tokenized from, if it is in one.
+      let source = doc.src;
+      for (
+        let token = doc.parent(paragraph);
+        token;
+        token = doc.parent(token)
+      ) {
+        const meta: unknown = token.meta;
+        if (
+          typeof meta === "object" &&
+          meta !== null &&
+          "attrsSource" in meta &&
+          typeof meta.attrsSource === "string"
+        ) {
+          source = meta.attrsSource;
+          break;
+        }
+      }
+      // After a blank line, in the quote (only its `>` markers) or out of it, the quote had ended before the line: the block is a paragraph's of its own.
+      const line = paragraph.map?.[0];
+      if (!line || /^[ \t>]*\r?$/.test(doc.lines(source)[line - 1] ?? "")) {
+        return;
+      }
+
+      // Past the quotes closing there, the container they end in.
+      const quoteClose = doc.back(index, 2);
+      let at = quoteClose;
+      while (at >= 0 && tokens[at].type === "blockquote_close") {
+        at = doc.back(at, 1);
+      }
+      const meta: unknown = at >= 0 ? tokens[at].meta : undefined;
+      if (
+        tokens[at]?.nesting !== -1 ||
+        typeof meta !== "object" ||
+        meta === null ||
+        !("attrsRole" in meta) ||
+        meta.attrsRole !== "container"
+      ) {
+        return;
+      }
+
+      // The blockquote that closes right before the paragraph.
+      let depth = 1;
+      for (let i = quoteClose - 1; i >= 0; i--) {
+        if (tokens[i].type === "blockquote_close") depth++;
+        else if (tokens[i].type === "blockquote_open" && --depth === 0) {
+          addAttrs(tokens[i], content, range, options.allowed);
+          doc.remove(index - 1, 3);
+          return;
+        }
+      }
+    }
+  };
+
   return [
     listItemEnd,
     customItemEnd,
     customItemEndDirect,
     listAttr,
-    customListAttr
+    customListAttr,
+    quotedContainerAttr
   ];
 };

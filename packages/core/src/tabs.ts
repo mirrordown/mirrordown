@@ -180,10 +180,20 @@ const extractHeaderPara = (
   requireDepthOne = true,
   prevDepth = 0,
   sourceLines?: readonly string[]
-): { tabs: RawTab[]; rest: PhrasingContent[][]; restLine: number } | null => {
+): {
+  tabs: RawTab[];
+  rest: PhrasingContent[][];
+  restLine: number;
+  // Attributes the parser read off the end of the paragraph (Sätteri) from a block on a line of its own after the last header: written after the tabs, they are the group's, as the attrs plugins of the other engines place them.
+  listProperties?: Properties | undefined;
+} | null => {
   const lines = paraToLines(para, sourceLines);
   const tabs: RawTab[] = [];
   let currentDepth = prevDepth;
+  // Whether the paragraph goes on past its last line's text: the parser took an attribute block from a line of its own.
+  const lastText = para.children.at(-1)?.position?.end.line;
+  const ownLine =
+    lastText !== undefined && (para.position?.end.line ?? lastText) > lastText;
 
   for (const [index, line] of lines.entries()) {
     // A header's line, without the hard break that can't follow it.
@@ -218,13 +228,16 @@ const extractHeaderPara = (
       labelText: tabLabelText(labelNodes),
       body: [],
       ...(depth > 1 ? { sub: true } : {}),
-      ...(index === lines.length - 1
+      ...(index === lines.length - 1 && !ownLine
         ? { hProperties: paragraphProperties(para) }
         : {})
     });
   }
 
-  return tabs.length > 0 ? { tabs, rest: [], restLine: 0 } : null;
+  if (tabs.length === 0) return null;
+  return ownLine
+    ? { tabs, rest: [], restLine: 0, listProperties: paragraphProperties(para) }
+    : { tabs, rest: [], restLine: 0 };
 };
 
 // Lines left over after a group ends become ordinary paragraphs, split before
@@ -519,6 +532,11 @@ const splitBlockquote = (
     if (bodyLines.length > 0) {
       const bodyPara = linesToParagraph(bodyLines);
       if (bodyPara && para?.data) bodyPara.data = para.data;
+      // It ends where the paragraph did, past its text when the parser took an attribute block from a line of its own there: a group nested in the panel reads that line from it.
+      const end = para?.position?.end;
+      if (bodyPara?.position && end) {
+        bodyPara.position = { ...bodyPara.position, end };
+      }
       if (bodyPara) currentSegment.body.push(bodyPara);
     }
   };
@@ -815,7 +833,7 @@ export const processTabsInChildren = (
         let currentTabIdx = rawTabs.length - 1;
         let prevEndLine = node.position?.end.line ?? 0;
         // Attributes for the group itself (see where a blockquote's are read).
-        let listProperties: Properties | undefined;
+        let listProperties = headerPara.listProperties;
 
         while (rest.length === 0 && j < children.length) {
           const sibling = children[j];
@@ -1066,6 +1084,7 @@ export const processTabsInChildren = (
             );
             if (contHeaders) {
               rawTabs.push(...contHeaders.tabs);
+              listProperties = contHeaders.listProperties ?? listProperties;
               rest = contHeaders.rest;
               restLine = contHeaders.restLine;
               currentTabIdx = rawTabs.length - 1;

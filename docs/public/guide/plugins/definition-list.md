@@ -43,6 +43,8 @@ A term fits on one line: a marker after a paragraph of two or more lines continu
 
 Each definition is tight or loose on its own. A definition is loose, and wraps its content in `<p>`, when a blank line comes directly before its marker or separates blocks inside it. Otherwise its paragraphs render unwrapped. A marker with nothing after it produces an empty `<dd>`.
 
+With the [`attrs`](/guide/plugins/attrs) plugin, a block at the end of a term goes on the `<dt>`, and one at the end of a definition's last line (`: A red fruit {.k}`) on the `<dd>`. A block on its own line after the list, outdented, or in a paragraph of its own after a blank line, goes on the `<dl>`. With Sätteri, that last one needs the [Sätteri preset](https://github.com/mirrordown/mirrordown/tree/main/packages/preset-satteri); without it, the block is that empty paragraph's.
+
 ### Sätteri
 
 Sätteri reads definition lists itself, so there is no Mirrordown package for it: turn on its `definitionList` feature (`markdownToHtml(source, { features: { definitionList: true } })`), as the Sätteri preset does. It renders what the two plugins render, except in two corners:

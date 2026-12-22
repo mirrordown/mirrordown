@@ -34,7 +34,7 @@ A backslash keeps a caret literal (`x\^2\^`). A caret right after `[` opens a su
 
 - Spans have to nest. When a superscript crosses a span another plugin builds (`==a ^b== c^`), each engine resolves it its own way. Crossing emphasis (`^a *b^ c*`) renders the same in all three.
 - A run of two or more carets is plain text in markdown-it and remark. Sätteri pairs two runs of the same length, so `^^a^^` is a superscript there.
-- Sätteri's superscript takes no attribute block: `x^2^{.s} y` sets the class with the markdown-it and remark attrs plugins and keeps the braces as text on Sätteri, where a block at the end of a paragraph, heading or list item sets the class on that element instead.
+- With the [`attrs`](/guide/plugins/attrs) plugin, a block right after a superscript, `x^2^{.s}`, goes on the `<sup>`. Sätteri's own superscript does so through the [Sätteri preset](https://github.com/mirrordown/mirrordown/tree/main/packages/preset-satteri); without it, the braces stay text, or at the end of a paragraph, heading or list item set the class on that element.
 
 ## Install
 

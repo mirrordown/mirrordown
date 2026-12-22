@@ -84,11 +84,9 @@ With the [`attrs`](/guide/plugins/attrs) plugin, or Sätteri's built-in `attribu
 {#setup-note .wide}
 ````
 
-List the attrs plugin after the alerts plugin. The engines differ in three places:
+A block in a paragraph of its own after the alert and a blank line goes on the alert too, and so does a block on the line after an alert with no body. List the attrs plugin after the alerts plugin.
 
-- A block after a blank line (`> [!NOTE]`, the body, a blank line, then `{#setup-note}`) goes on the alert in markdown-it and remark. Sätteri reads that line as an empty paragraph of its own, so use the form above there.
-- A block that ends the title line, as in `> [!NOTE] Title {.wide}`, goes on the title in markdown-it and is printed as text in remark and Sätteri. Put the block on its own line instead.
-- An alert with no body takes a block from the next line only on Sätteri. In markdown-it and remark, `> [!NOTE]` followed by `{.wide}` leaves an empty paragraph inside the alert.
+A block that ends the title line, as in `> [!NOTE] Title {.wide}` or `Title{.wide}`, goes on the title element, and the title's text and `aria-label` leave it out. After the marker alone, `> [!NOTE] {.wide}`, it goes on the title, which shows the default title. A marker is followed by a space or the end of its line: `> [!NOTE]{.wide}` is no alert but a blockquote, whose paragraph takes the block.
 
 ## Configuration
 
