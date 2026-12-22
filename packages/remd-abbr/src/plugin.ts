@@ -1,22 +1,47 @@
 // Custom abbr node type isn't in the mdast union; cast bridges parent.type check.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import { visit, CONTINUE, SKIP } from "unist-util-visit";
-import type { VisitorResult } from "unist-util-visit";
 import type { Plugin, Transformer } from "unified";
 import type { Parent } from "unist";
-import type { Paragraph, Root, Text, PhrasingContent } from "mdast";
+import type {
+  List,
+  Nodes,
+  Paragraph,
+  Root,
+  Text,
+  PhrasingContent
+} from "mdast";
 import {
+  SKIP,
   carryEscapes,
   createAbbreviationScan,
   cutDefinitionLines,
   paragraphRange,
   parseAbbreviations,
-  textEscapes
+  someNode,
+  textEscapes,
+  visit
 } from "@mirrordown/core";
+
+// Whether a line of `text` holds a definition line's `*[` and, after it, its `]:`. A document where neither the source nor any text (all there is to read where a paragraph has no place in the source) has such a line defines nothing.
+const mayDefine = (text: string): boolean =>
+  text.includes("*[") &&
+  text.split(/\r\n|\r|\n/).some((line) => {
+    const at = line.indexOf("*[");
+    return at !== -1 && line.includes("]:", at);
+  });
 
 const transformer: Transformer<Root> = (tree, file) => {
   const abbreviations = new Map<string, string>();
   const source = String(file);
+  if (
+    !mayDefine(source) &&
+    !someNode<Nodes>(
+      tree,
+      (node) => node.type === "text" && mayDefine(node.value)
+    )
+  ) {
+    return;
+  }
 
   const define = (definitions: Array<[string, string]>): void => {
     // The first definition of a term wins.
@@ -27,12 +52,12 @@ const transformer: Transformer<Root> = (tree, file) => {
 
   // The items of tight lists: a list is loose when it or any of its items is spread.
   const tightItems = new Set<Parent>();
-  visit(tree, "list", (list) => {
+  visit(tree, "list", (list: List) => {
     if (list.spread || list.children.some((item) => item.spread)) return;
     for (const item of list.children) tightItems.add(item);
   });
 
-  visit(tree, "paragraph", (node, index, parent): VisitorResult => {
+  visit(tree, "paragraph", (node: Paragraph, index, parent?: Parent) => {
     /* v8 ignore next */
     if (!parent || typeof index === "undefined") return;
     // A paragraph another plugin built (an alert's body, the paragraph after a step's header) may have only its nodes' positions, or only lines.
@@ -81,7 +106,7 @@ const transformer: Transformer<Root> = (tree, file) => {
     // In a tight list item or definition, markdown-it and Sätteri write the paragraphs around a definition line one straight after the other, where remark would put a line ending between them: one paragraph holding both renders as they do.
     const tight =
       tightItems.has(parent) ||
-      ((parent.type as string) === "defListDescription" &&
+      (parent.type === "defListDescription" &&
         "spread" in parent &&
         parent.spread === false);
     const parts =
@@ -106,10 +131,10 @@ const transformer: Transformer<Root> = (tree, file) => {
   if (abbreviations.size === 0) return;
   const scan = createAbbreviationScan(abbreviations);
 
-  visit(tree, "text", (node: Text, index, parent): VisitorResult => {
+  visit(tree, "text", (node: Text, index, parent?: Parent) => {
     /* v8 ignore next */
     if (!parent || typeof index === "undefined") return;
-    if ((parent as unknown as { type: string }).type === "abbr") return;
+    if (parent.type === "abbr") return;
     const parts = scan(node.value);
     if (!parts) return;
     // The pieces have no source position, so each keeps a record of which of its characters were escaped: a span plugin that runs later still tells `\==` from `==`.
@@ -130,8 +155,8 @@ const transformer: Transformer<Root> = (tree, file) => {
             data: { hName: "abbr", hProperties: { title: part.title } }
           } as unknown as PhrasingContent);
     });
-    (parent as Parent).children.splice(index, 1, ...children);
-    return [CONTINUE, index + children.length];
+    parent.children.splice(index, 1, ...children);
+    return index + children.length;
   });
 };
 
