@@ -42,6 +42,7 @@ export {
   type UrlRun
 } from "./autolink-literals.js";
 export { createDelimitedTransform, type DelimiterMarker } from "./delimited.js";
+export { splitSourceLines } from "./lazy.js";
 export {
   cjkFriendlyEnabled,
   delimiterFlanking,

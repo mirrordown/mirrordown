@@ -67,7 +67,7 @@ const remark =
     );
 
 // The plugins' own synchronous types, so `markdownToHtml` returns its result directly.
-type Factory<P> = (ctx: PluginFactoryContext) => P;
+type Factory<P> = (ctx: PluginFactoryContext) => P | null;
 const satteri =
   (
     ...plugins: (

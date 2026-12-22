@@ -67,8 +67,11 @@ const isSubSteps = (child: MdastTarget): boolean =>
  * Sätteri plugin for numbered step sequences (`@1. Title` lines with `>` bodies), rendering the same ordered step lists as `@mirrordown/remd-steps` and `@mirrordown/mdit-steps`. Recognition is shared with the remark plugin through `@mirrordown/core`; Sätteri has no hast handler hook, so the lists render through `hName` nodes.
  */
 export const satteriSteps =
-  (options: StepsOptions = {}): ((ctx: PluginFactoryContext) => StepsPlugin) =>
+  (
+    options: StepsOptions = {}
+  ): ((ctx: PluginFactoryContext) => StepsPlugin | null) =>
   ({ source, features }) => {
+    if (!MAYBE_STEPS.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on.
     const attributes = features.attributes === true;
     const { containerClass = `markdown-steps` } = options;
@@ -163,7 +166,8 @@ export const satteriSteps =
       // Recognition keeps the source lines of paragraphs left over after a group.
       options: { position: true },
       before(root, ctx) {
-        if (!MAYBE_STEPS.test(source)) return;
+        // Asked for its answer's side effect: Sätteri then reads the tree at once, and `children` holds its nodes and not stubs that each look their node up field by field, as every one is copied.
+        ctx.indexOf(root);
         const { tree, writeBack } = editableTree<MdastTarget>(
           root,
           build,

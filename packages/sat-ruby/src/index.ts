@@ -18,7 +18,6 @@ import {
 } from "@mirrordown/core";
 
 type TextVisitor = NonNullable<MdastPluginInstance["text"]>;
-type BeforeHook = NonNullable<MdastPluginInstance["before"]>;
 
 /** Options for the {@link satteriRuby} plugin. */
 export interface RubyOptions {
@@ -31,12 +30,11 @@ export interface RubyOptions {
 }
 
 /**
- * The plugin's definition: only the keys it defines, with synchronous visitors, so `markdownToHtml` returns its result directly.
+ * The plugin's definition: only the keys it defines, with a synchronous visitor, so `markdownToHtml` returns its result directly.
  */
 export interface RubyPlugin {
   name: string;
   options: { position: boolean };
-  before: (...args: Parameters<BeforeHook>) => void;
   text: (...args: Parameters<TextVisitor>) => void;
 }
 
@@ -61,7 +59,11 @@ const OPAQUE = new Set([`inlineCode`, `inlineMath`, `html`, `image`]);
 const RUBY = /^\{(?<base>[^|}\r\n][^|{}\r\n]*)\|(?<reading>[^}\r\n]+)\}/;
 const RUBY_IN_TEXT =
   /\{(?<base>[^|}\r\n][^|{}\r\n]*)\|(?<reading>[^}\r\n]+)\}/g;
-const MAYBE_RUBY = /\{[^|{}\r\n]+\|[^}\r\n]+\}/;
+// A ruby in the source, or a character reference to one of its three characters: those are literal, but a text node an earlier plugin wrote again no longer says so.
+const MAYBE_RUBY =
+  /\{[^|}\r\n][^|{}\r\n]*\|[^}\r\n]+\}|&(?:#0*12[345]|#x0*7[bcd]|lcub|lbrace|vert|verbar|verticalline|rcub|rbrace);/i;
+// A ruby whose base does not open with a `{`: only a document with one has its labels listed.
+const LISTS_LABELS = /\{[^|{}\r\n]+\|[^}\r\n]+\}/;
 // A ruby's stand-in while its surroundings are re-parsed. The outer characters are punctuation, as the braces they replace are, so emphasis beside a ruby flanks the way it does in the other engines; the private-use characters inside keep the pair from matching anything an author would write.
 const OPEN = `⸨${String.fromCharCode(0xe0_00)}`;
 const CLOSE = `${String.fromCharCode(0xe0_01)}⸩`;
@@ -152,10 +154,14 @@ const rpNode = (value: string): Custom =>
  * Sätteri plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements with the same output as `@mirrordown/remd-ruby` and `@mirrordown/mdit-ruby`. `|` is a hard delimiter: the base and the reading are parsed as separate inline content, so no construct straddles them. Sätteri parses before plugins run, so the plugin finds rubies in each block's source and re-parses the content around them with each ruby held as a placeholder. List it before plugins that build nodes over the same text (the preset does): it re-reads its blocks from source, so what a plugin listed before it built inside the braces is lost.
  */
 export const satteriRuby =
-  (options: RubyOptions = {}): ((ctx: PluginFactoryContext) => RubyPlugin) =>
+  (
+    options: RubyOptions = {}
+  ): ((ctx: PluginFactoryContext) => RubyPlugin | null) =>
   ({ source, features }) => {
     const { rp } = options;
     checkRp(rp);
+    // A document without a ruby has no text visited.
+    if (!MAYBE_RUBY.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on: a block written right after a ruby is then the ruby's to take.
     const read =
       features.attributes === true
@@ -242,18 +248,34 @@ export const satteriRuby =
             ]
           : [node];
       });
-    // Link and footnote labels defined anywhere in the document. A re-parsed slice stands alone, and so does a base or a reading, so each gets a placeholder definition for each label; only recognition matters, since the spliced-back reference still resolves against the document's own definitions.
-    let definitions = ``;
+    // Link and footnote labels defined anywhere in the document. A re-parsed slice stands alone, and so does a base or a reading, so each gets a placeholder definition for each label; only recognition matters, since the spliced-back reference still resolves against the document's own definitions. Listing them reads the whole tree, so they are listed when the first slice is parsed, from the `root` its text was visited in.
+    let root: MdastTarget | undefined;
+    let listed: string | undefined;
+    const definitions = (): string => {
+      if (listed !== undefined) return listed;
+      const labels: string[] = [];
+      const walk = (node: MdastTarget): void => {
+        if (node.type === `definition` && `label` in node) {
+          labels.push(`[${String(node.label)}]: #`);
+        } else if (node.type === `footnoteDefinition` && `label` in node) {
+          labels.push(`[^${String(node.label)}]: #`);
+        }
+        if (`children` in node) node.children.forEach(walk);
+      };
+      if (root && LISTS_LABELS.test(source)) walk(root);
+      listed = labels.length > 0 ? `\n\n${labels.join(`\n`)}` : ``;
+      return listed;
+    };
     const parseInline = (raw: string, inCell: boolean): MdastTarget[] => {
       const text = tidy(raw);
       if (!text) return [];
-      const first = parseChildren(text + definitions)[0];
+      const first = parseChildren(text + definitions())[0];
       if (first?.type === `paragraph` && `children` in first) {
         return rebuild(first.children, text, inCell);
       }
       // A base or a reading that opens with a tag is an HTML block when it stands alone, where in the document it is inline content, as markdown-it reads it. Parsed after a character, which is then dropped, it is a paragraph.
       if (first?.type === `html`) {
-        const again = parseChildren(START + text + definitions)[0];
+        const again = parseChildren(START + text + definitions())[0];
         const [lead, ...rest] =
           again?.type === `paragraph` && `children` in again
             ? rebuild(again.children, START + text, inCell)
@@ -339,21 +361,6 @@ export const satteriRuby =
     return defineMdastPlugin({
       name: `ruby`,
       options: { position: true },
-      before(root) {
-        definitions = ``;
-        if (!MAYBE_RUBY.test(source)) return;
-        const labels: string[] = [];
-        const walk = (node: MdastTarget): void => {
-          if (node.type === `definition` && `label` in node) {
-            labels.push(`[${String(node.label)}]: #`);
-          } else if (node.type === `footnoteDefinition` && `label` in node) {
-            labels.push(`[^${String(node.label)}]: #`);
-          }
-          if (`children` in node) node.children.forEach(walk);
-        };
-        walk(root);
-        definitions = labels.length > 0 ? `\n\n${labels.join(`\n`)}` : ``;
-      },
       text(node, ctx) {
         if (!node.value.includes(`{`)) return;
         let block: MdastTarget | undefined = ctx.parent(node);
@@ -362,6 +369,9 @@ export const satteriRuby =
         }
         if (!block || seen.has(block) || !(`children` in block)) return;
         seen.add(block);
+        if (!root) {
+          for (let up = ctx.parent(block); up; up = ctx.parent(up)) root = up;
+        }
         const children: readonly MdastTarget[] = block.children;
         const inCell = block.type === `tableCell`;
 
@@ -440,17 +450,17 @@ export const satteriRuby =
           const trail = slice.slice(lead.length + content.length);
           // Every line after the first continues a paragraph, whatever it starts with (`>`, `-`, `#`, a fence). Parsed alone it would open a block and end the paragraph, so each is indented four columns, where nothing can open: the parser drops the indentation again.
           const body = content.replaceAll(/\r\n?|\n/g, `$&${CONTINUATION}`);
-          let parsed = body + definitions;
+          let parsed = body + definitions();
           let reparsed = parseChildren(parsed)[0];
           // A slice that ends in an attribute block loses it to the paragraph it is re-parsed as, though in the document, where the content goes on or the block isn't the last, it is text: parsed again with a character after it, which is then dropped, it stays text.
           if (reparsed?.data && `hProperties` in reparsed.data) {
-            const again = parseChildren(body + END + definitions)[0];
+            const again = parseChildren(body + END + definitions())[0];
             const kept = again && `children` in again ? again.children : [];
             const lastKept = kept.at(-1);
             const value =
               lastKept?.type === `text` ? lastKept.value : undefined;
             if (again && lastKept && value?.endsWith(END)) {
-              parsed = body + END + definitions;
+              parsed = body + END + definitions();
               reparsed = withChildren(again, [
                 ...kept.slice(0, -1),
                 { ...lastKept, value: value.slice(0, -END.length) }

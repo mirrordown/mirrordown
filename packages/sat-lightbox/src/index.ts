@@ -21,6 +21,9 @@ type ElementVisitor = Extract<
   { filter: string[] }
 >;
 
+// A marked image as written: the marker right before the image's own `!`, or as a character reference (`&#33;`, `&excl;`).
+const MAYBE_MARKED = /!!\[|&(?:#0*33|#x0*21|excl);/i;
+
 // The `<figcaption>` of the figure an image is the content of.
 const figureCaption = (parent: Parent): Element | undefined =>
   isCaptionFigure(parent)
@@ -69,8 +72,9 @@ export interface LightboxOptions {
 export const satteriLightbox =
   (
     options: LightboxOptions = {}
-  ): ((ctx: PluginFactoryContext) => LightboxPlugin) =>
-  () => {
+  ): ((ctx: PluginFactoryContext) => LightboxPlugin | null) =>
+  ({ source }) => {
+    if (!MAYBE_MARKED.test(source)) return null;
     // Whether an image has text ending in the marker before it: without one, no image is opted in and the tree is not walked.
     let marked = false;
     return defineHastPlugin({
