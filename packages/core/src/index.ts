@@ -60,8 +60,9 @@ export {
   type HighlightVariant,
   type MarkOptions
 } from "./highlight-markers.js";
-export { createKbdTransform } from "./kbd.js";
+export { createKbdTransform, mayHoldKeys } from "./kbd.js";
 export {
+  mayHoldSpans,
   scanSpans,
   type Positioned,
   type ScanContext,

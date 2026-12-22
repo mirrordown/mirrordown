@@ -1,12 +1,13 @@
-import { visit } from "unist-util-visit";
 import type { Plugin, Transformer } from "unified";
-import type { Data, Parent, PhrasingContent, Root } from "mdast";
+import type { Data, Parent, PhrasingContent, Root, RootContent } from "mdast";
 import {
   bareLinkText,
   createKbdTransform,
   gfmAutolinksEnabled,
   insideLinks,
-  maskTreeEscapes
+  maskTreeEscapes,
+  mayHoldKeys,
+  visit
 } from "@mirrordown/core";
 
 /** Optional data carried by a {@link Kbd} node. */
@@ -22,6 +23,7 @@ export interface Kbd extends Parent {
 const transformerFor =
   (data: object): Transformer<Root> =>
   (tree, file) => {
+    if (!mayHoldKeys(tree)) return;
     // Escapes are resolved before this runs; mask escaped characters so a backslash-escaped bracket is not matched, as in markdown-it.
     const source = String(file);
     const restoreEscapes = maskTreeEscapes(tree, source);
@@ -45,8 +47,9 @@ const transformerFor =
     const autolinks = gfmAutolinksEnabled(data);
     const linked = autolinks ? insideLinks(tree) : undefined;
     // A link is visited as well as text: its brackets can be a key's (`[[a]](b)`), and its parent may hold no text at all.
-    const inline = [`text`, `link`, `linkReference`];
-    visit(tree, inline, (_node, _index, parent: Parent | undefined) => {
+    const inline = new Set([`text`, `link`, `linkReference`]);
+    visit(tree, (node, _index, parent: Parent | undefined) => {
+      if (!inline.has(node.type)) return;
       // Keys the scan built have already had their content scanned. A bare URL is one piece of text, as markdown-it reads it: no key starts inside one.
       if (
         !parent ||
@@ -69,7 +72,8 @@ const transformerFor =
     });
     restoreEscapes();
     // An image's alt is its description's text, which markdown-it writes without the spans' markers.
-    visit(tree, [`image`, `imageReference`] as const, (node) => {
+    visit(tree, (node: RootContent) => {
+      if (node.type !== `image` && node.type !== `imageReference`) return;
       const alt = transform.alt(node, source);
       if (alt !== undefined) node.alt = alt;
     });

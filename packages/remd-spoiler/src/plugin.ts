@@ -1,6 +1,5 @@
-import { visit } from "unist-util-visit";
 import type { Plugin, Transformer } from "unified";
-import type { Data, Parent, PhrasingContent, Root } from "mdast";
+import type { Data, Parent, PhrasingContent, Root, RootContent } from "mdast";
 import type { Element, ElementContent, Properties } from "hast";
 import {
   bareLinkText,
@@ -8,7 +7,9 @@ import {
   createDelimitedTransform,
   gfmAutolinksEnabled,
   insideLinks,
-  maskTreeEscapes
+  maskTreeEscapes,
+  mayHoldSpans,
+  visit
 } from "@mirrordown/core";
 
 // A spoiler nested deeper than this stays text, as in the markdown-it and Sätteri plugins: Sätteri rejects a document whose content nests deeper than 128 levels, and a spoiler is two levels there (the label and the content span).
@@ -104,6 +105,7 @@ export const remarkSpoiler: Plugin<[], Root> = function () {
   );
 
   const transformer: Transformer<Root> = (tree, file) => {
+    if (!mayHoldSpans(tree, `||`)) return;
     // Escapes are resolved before this runs; mask escaped characters so a backslash-escaped delimiter is not matched, as in markdown-it.
     const source = String(file);
     const restoreEscapes = maskTreeEscapes(tree, source);
@@ -112,43 +114,39 @@ export const remarkSpoiler: Plugin<[], Root> = function () {
     const autolinks = gfmAutolinksEnabled(data);
     const linked = autolinks ? insideLinks(tree) : undefined;
     // A bare URL's link is visited for a run at its edges, which its parent's scan reads.
-    visit(
-      tree,
-      [`text`, `link`],
-      (node, _index, parent: Parent | undefined) => {
-        if (node.type === `link` && bareLinkText(node) === undefined) return;
-        // Spoilers the scan built have already had their content scanned.
-        // A bare URL is one piece of text, as markdown-it reads it: no span starts inside one.
-        if (
-          !parent ||
-          seen.has(parent) ||
-          transform.built(parent) ||
-          bareLinkText(parent) !== undefined
-        ) {
-          return;
-        }
-        seen.add(parent);
-        // A text node's parent holds phrasing content.
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-        const children = parent.children as PhrasingContent[];
-        const next = transform(children, parent.type, source, {
-          autolinks: autolinks && !linked?.has(parent)
-        });
-        if (next !== children) parent.children = [...next];
-        // Walk the restructured children from the start; this parent is done.
-        return 0;
+    visit(tree, (node: RootContent, _index, parent: Parent | undefined) => {
+      if (node.type !== `text` && bareLinkText(node) === undefined) return;
+      // Spoilers the scan built have already had their content scanned.
+      // A bare URL is one piece of text, as markdown-it reads it: no span starts inside one.
+      if (
+        !parent ||
+        seen.has(parent) ||
+        transform.built(parent) ||
+        bareLinkText(parent) !== undefined
+      ) {
+        return;
       }
-    );
+      seen.add(parent);
+      // A text node's parent holds phrasing content.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      const children = parent.children as PhrasingContent[];
+      const next = transform(children, parent.type, source, {
+        autolinks: autolinks && !linked?.has(parent)
+      });
+      if (next !== children) parent.children = [...next];
+      // Walk the restructured children from the start; this parent is done.
+      return 0;
+    });
     restoreEscapes();
     // An image's alt is its description's text, which markdown-it writes without the spans' markers. In a table cell `\|` is the table's way to write a pipe, and so a spoiler's there, not an escape.
-    const images = [`image`, `imageReference`] as const;
     const inCells = new WeakSet<object>();
     visit(tree, `tableCell`, (cell) => {
-      visit(cell, images, (node) => {
+      visit(cell, (node) => {
         inCells.add(node);
       });
     });
-    visit(tree, images, (node) => {
+    visit(tree, (node: RootContent) => {
+      if (node.type !== `image` && node.type !== `imageReference`) return;
       const alt = transform.alt(node, source, inCells.has(node));
       if (alt !== undefined) node.alt = alt;
     });

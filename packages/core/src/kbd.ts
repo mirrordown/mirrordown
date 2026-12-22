@@ -9,6 +9,7 @@ import {
   type SpanNodes,
   type SpanTransform
 } from "./spans.js";
+import { someNode } from "./visit.js";
 
 // The scan behind `[[key]]`, shared by the remark and Sätteri plugins. It follows markdown-it-kbd's tokenizer: from a `[[`, it walks forward counting nested `[[` and `]]` until the depth returns to zero, gives up at a line ending, and parses the content again for nested keys. It works on one parent's children: text is scanned character by character, other nodes are opaque. markdown-it-kbd scans source text ahead of the link rule, so two things are done to read the tree the same way: a link whose opening bracket is half of a `[[` is laid out as its source characters again (see `flatten`), and nesting stops at markdown-it's limit. One difference is inherent: markdown-it-kbd claims `[[*a]]*` before emphasis is resolved, while remark and Sätteri have parsed the emphasis before a plugin runs.
 
@@ -41,6 +42,19 @@ const isLineEnding = (unit: Unit<PhrasingLike> | undefined): boolean =>
 
 const chars = <N>(value: string): Array<Unit<N>> =>
   Array.from(value, (char) => ({ char }));
+
+/** Whether `tree` holds a `[[` a key could open with, read from its texts and its images' alts: both brackets in one text, or one of them a link's (`[[a](b)]]`, `[[[a]](b)`), which `flatten` lays out after a text that ends in `[` or when the link's own text starts with one. When it holds none, a plugin has nothing to mask, scan or restore. */
+export const mayHoldKeys = (tree: PhrasingLike): boolean =>
+  someNode(tree, ({ type, value, alt, children }) => {
+    if (type === `text`) {
+      return Boolean(value?.includes(`[[`)) || Boolean(value?.endsWith(`[`));
+    }
+    if (type === `link` || type === `linkReference`) {
+      const first = children?.[0];
+      return first?.type === `text` && Boolean(first.value?.startsWith(`[`));
+    }
+    return Boolean(alt?.includes(`[[`));
+  });
 
 /**
  * Build the `[[key]]` scan. `source` is the document the nodes' positions refer to; with it, a key wins over an inline link that shares its opening brackets. Set `mask` when the text of the nodes passed in is not masked below the top level (Sätteri, whose nodes are read-only), so the scan masks the text of a link it lays out.

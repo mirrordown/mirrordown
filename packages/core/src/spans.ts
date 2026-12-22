@@ -21,6 +21,7 @@ import {
   claimTrailingAttributes,
   leadingAttributes
 } from "./span-attributes.js";
+import { someNode } from "./visit.js";
 
 // The plumbing shared by core's inline span scans (`delimited.ts`, `kbd.ts`): tracking the nodes a scan builds, and masking escaped characters for engines whose nodes are read-only.
 
@@ -442,6 +443,15 @@ export const scanSpans = <N extends PhrasingLike, P extends SpanParent<N>>(
   }
   setChildren(parent, children);
 };
+
+/** Whether a text of `tree` or an image's alt holds `opener`, a string no span forms without: when none does, a plugin has nothing to mask, scan or restore. The test reads the values with their escapes resolved, so an escaped opener passes it, and the scan then turns it down. */
+export const mayHoldSpans = (tree: PhrasingLike, opener: string): boolean =>
+  someNode(
+    tree,
+    ({ type, value, alt }) =>
+      (type === `text` && Boolean(value?.includes(opener))) ||
+      Boolean(alt?.includes(opener))
+  );
 
 /** A scan, given node builders that record what they build. */
 export type SpanScan<N extends PhrasingLike> = (
