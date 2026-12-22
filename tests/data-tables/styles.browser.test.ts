@@ -18,16 +18,18 @@ const useStyles = (text: string): void => {
 afterEach(() => useStyles(css));
 useStyles(css);
 
-const TABLE = `| Name | Score ⬆️ | Change ↕️ |\n| --- | --- | --- |\n| a | 1 | +1 |\n| b | 2 | 0 |\n| c | 3 | — |`;
+// Two kinds of scale, so two tables: a table has one ramp, and one that held both columns would bring them to the plainest kind they share.
+const TABLES = `| Name | Score ⬆️ |\n| --- | --- |\n| a | 1 |\n| b | 2 |\n| c | 3 |\n\n| Name | Change ↕️ |\n| --- | --- |\n| a | +1 |\n| b | 0 |\n| c | — |`;
 
 const render = (declarations = ``): HTMLElement => {
   const host = document.createElement(`div`);
   host.setAttribute(`style`, `color: rgb(10, 20, 30); ${declarations}`);
-  host.innerHTML = new MarkdownIt().use(dataTables).render(TABLE);
+  host.innerHTML = new MarkdownIt().use(dataTables).render(TABLES);
   document.body.append(host);
-  const frame = host.querySelector<HTMLElement>(`.markdown-data-table`);
-  if (!frame) throw new Error(`no data table`);
-  return frame;
+  if (host.querySelectorAll(`.markdown-data-table`).length !== 2) {
+    throw new Error(`not two data tables`);
+  }
+  return host;
 };
 const cell = (frame: HTMLElement, selector: string): HTMLElement => {
   const found = frame.querySelector<HTMLElement>(selector);
