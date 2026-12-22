@@ -1,4 +1,4 @@
-import type Token from "markdown-it/lib/token.mjs";
+import type { Token } from "@mirrordown/core/markdown-it";
 import type { DelimiterRange } from "../types.js";
 import type { RuleTest } from "../helper/testRule.js";
 

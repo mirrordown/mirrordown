@@ -1,7 +1,9 @@
-// Token.meta is typed `any` by markdown-it; the reads below check its shape.
-import type { PluginSimple } from "markdown-it";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+// Token.meta holds unknown values in markdown-it's types; the reads below check its shape.
+import type {
+  PluginSimple,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 import {
   blankAfterMarker,
   cutMarker,
@@ -246,7 +248,7 @@ export const blockIds: PluginSimple = (md) => {
         }
         const label = block.attrGet(`aria-label`);
         if (label !== null) {
-          const marked = trimBlankEnd(label);
+          const marked = trimBlankEnd(String(label));
           const stripped = marked.endsWith(`^${id}`)
             ? marked.slice(0, -id.length - 1).trim()
             : label;

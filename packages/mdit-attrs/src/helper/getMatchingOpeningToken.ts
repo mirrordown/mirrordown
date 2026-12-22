@@ -1,4 +1,4 @@
-import type Token from "markdown-it/lib/token.mjs";
+import type { Token } from "@mirrordown/core/markdown-it";
 
 /**
  * Given a closing or self-closing token at `index`, returns its matching

@@ -1,4 +1,4 @@
-import type { PluginWithOptions } from "markdown-it";
+import type { PluginWithOptions } from "@mirrordown/core/markdown-it";
 import {
   createFileTree,
   FILE_TREE_LANGUAGE,
@@ -26,7 +26,13 @@ export const fileTree: PluginWithOptions<FileTreeOptions> = (
       .split(/\s+/)[0];
     const html =
       token && lang === FILE_TREE_LANGUAGE
-        ? render(token.content, token.attrs ?? [])
+        ? render(
+            token.content,
+            token.attrs?.map(([name, value]): [string, string] => [
+              name,
+              String(value)
+            ]) ?? []
+          )
         : undefined;
     if (html !== undefined) return `${html}\n`;
     return renderFence

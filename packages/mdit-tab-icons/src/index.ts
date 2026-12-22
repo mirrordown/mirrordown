@@ -1,5 +1,4 @@
-import type { PluginWithOptions } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type { PluginWithOptions, Token } from "@mirrordown/core/markdown-it";
 import {
   createTabIconResolver,
   tabIconMarkup,
@@ -23,7 +22,7 @@ export const tabIcons: PluginWithOptions<TabIconsOptions> = (
     for (const [index, token] of tokens.entries()) {
       if (token.type !== `tabs_open`) continue;
       // Only the groups with the tabs plugin's class, as the rehype and Sätteri plugins find them.
-      const classes = token.attrGet(`class`)?.split(` `) ?? [];
+      const classes = token.attrGet(`class`)?.toString().split(` `) ?? [];
       if (!classes.includes(containerClass)) continue;
       // This group's own labels and panels, in order; a group nested in a panel has its own.
       const labels: Token[] = [];
@@ -43,7 +42,7 @@ export const tabIcons: PluginWithOptions<TabIconsOptions> = (
 
       for (const [i, inline] of labels.entries()) {
         const panel = panels[i];
-        const text = panel?.attrGet(`aria-label`) ?? inline.content;
+        const text = panel?.attrGet(`aria-label`)?.toString() ?? inline.content;
         // Without the empty text token markdown-it leaves before markup that starts a label, so the first child is the one the other engines see.
         const children = (inline.children ?? []).filter(
           (child) => child.type !== `text` || child.content !== ``

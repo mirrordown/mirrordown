@@ -298,6 +298,7 @@ describe("attrs/options: an unknown rule name is refused", () => {
 
   it("markdown-it", () => {
     expect(() =>
+      // @ts-expect-error: a name outside the union, as untyped JavaScript can pass
       new MarkdownIt().use(attrs, { rule: ["heading", "bogus"] })
     ).toThrow(new TypeError(message));
   });

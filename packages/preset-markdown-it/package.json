@@ -58,11 +58,11 @@
     "@mirrordown/mdit-unwrap-images": "workspace:^"
   },
   "devDependencies": {
-    "@types/markdown-it": "catalog:",
+    "@mirrordown/core": "workspace:^",
     "markdown-it": "catalog:"
   },
   "peerDependencies": {
-    "markdown-it": "^14.0.0"
+    "markdown-it": "^14.0.0 || ^15.0.0"
   },
   "engines": {
     "node": ">=24.0.0"

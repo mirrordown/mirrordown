@@ -1,8 +1,7 @@
-// Token.meta is typed `any` by markdown-it; the casts below read/write our own
+// Token.meta holds unknown values in markdown-it's types; the casts below read/write our own
 // mermaidPele entry on it.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import type { PluginWithOptions } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type { PluginWithOptions, Token } from "@mirrordown/core/markdown-it";
 import { render, type RenderOptions } from "pele";
 import {
   mermaidFailure,
@@ -61,7 +60,10 @@ export const mermaidPele: PluginWithOptions<MermaidPeleOptions> = (
       try {
         html = mermaidSvg(
           render(source, { ...pele, idPrefix: idPrefix(source) }).svg,
-          token.attrs ?? []
+          token.attrs?.map(([name, value]): [string, string] => [
+            name,
+            String(value)
+          ]) ?? []
         );
       } catch (error) {
         if (!errorFallback) {

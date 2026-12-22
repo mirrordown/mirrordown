@@ -53,7 +53,7 @@
     "@mirrordown/remd-tags": "workspace:^",
     "@mirrordown/remd-task-lists": "workspace:^",
     "@mirrordown/remd-unwrap-images": "workspace:^",
-    "mdast-util-to-hast": "^13.0.0",
+    "mdast-util-to-hast": "^13.2.2",
     "remark-gfm": "catalog:"
   },
   "devDependencies": {

@@ -1,7 +1,6 @@
 // Defensive optional chains on array[i] accesses are kept.
 /* oxlint-disable typescript/no-unnecessary-condition */
-import type { PluginWithOptions } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type { PluginWithOptions, Token } from "@mirrordown/core/markdown-it";
 import {
   ALERT_ALIASES,
   DEFAULT_TITLE,

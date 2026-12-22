@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import MarkdownIt from "markdown-it";
+import MarkdownIt, { type Env } from "markdown-it";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
@@ -16,7 +16,7 @@ import { remarkAbbr } from "../../packages/remd-abbr/src";
 import { satteriAbbr } from "../../packages/sat-abbr/src";
 import { normalizeHtml } from "../utils/index.js";
 
-const mdit = (input: string, env: object = {}): string =>
+const mdit = (input: string, env: Env = {}): string =>
   normalizeHtml(new MarkdownIt().use(abbr).render(input, env));
 
 const remd = (input: string): string =>

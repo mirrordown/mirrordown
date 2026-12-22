@@ -159,11 +159,11 @@ mdit-<name>/
   },
   "files": ["dist"],
   "peerDependencies": {
-    "markdown-it": "^14.0.0"
+    "markdown-it": "^14.0.0 || ^15.0.0"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2",
-    "markdown-it": "^14.0.0"
+    "@mirrordown/core": "workspace:^",
+    "markdown-it": "catalog:"
   },
   "bumpy": {
     "buildCommand": "vp pack",
@@ -181,9 +181,7 @@ mdit-<name>/
   must match exactly — `.js`/`.d.ts` will fail to resolve at runtime
 - `peerDependencies` lists `markdown-it`; consumers must provide it
 - `devDependencies` mirrors peerDependencies so the package can be built/tested locally
-- `@types/markdown-it` is required in `devDependencies` — `markdown-it` v14's package
-  exports do not include a `types` condition, so `moduleResolution: "Bundler"` cannot
-  find types without the `@types/` package. Add it to every mdit package and to `tests/`.
+- markdown-it's types come from `@mirrordown/core/markdown-it`, a types-only module that derives them from markdown-it's default export, so they hold with 15's own types and with 14's `@types/markdown-it`. The package's `vite.config.ts` inlines them into its declarations (`deps.dts.alwaysBundle`), so a published `index.d.mts` imports nothing from markdown-it but its default export. Never import a `markdown-it/lib/*` path: 15 does not export them
 - `bumpy.buildCommand` runs `vp pack` before publishing; `bumpy.publishCommand` syncs
   `jsr.json`, publishes to npm, then publishes to JSR. Requires `allowCustomCommands: true`
   in `.bumpy/_config.json`.

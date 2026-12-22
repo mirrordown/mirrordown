@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { unwrapImages } from "@mirrordown/mdit-unwrap-images";
 
 export const activate = (): {

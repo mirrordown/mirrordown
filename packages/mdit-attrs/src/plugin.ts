@@ -1,5 +1,8 @@
-import type { PluginWithOptions } from "markdown-it";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginWithOptions,
+  RenderRule,
+  Token
+} from "@mirrordown/core/markdown-it";
 import type { AttrsOptions, DelimiterRange } from "./types.js";
 import { createRules } from "./rules/index.js";
 import type { AttrDocument } from "./rules/types.js";
@@ -111,7 +114,8 @@ export const attrs: PluginWithOptions<AttrsOptions> = (
 
   // A fence whose class slot the fence rule reserved renders as
   // `class=" language-x"`; drop the leading space.
-  const renderFence = md.renderer.rules.fence;
+  // Unset if a plugin removed it, though markdown-it's types have every rule.
+  const renderFence = md.renderer.rules.fence as RenderRule | undefined;
   if (renderFence) {
     md.renderer.rules.fence = (tokens, idx, opts, env, self): string => {
       const html = renderFence(tokens, idx, opts, env, self);

@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { sub } from "@mirrordown/mdit-sub";
 
 export const activate = (): {

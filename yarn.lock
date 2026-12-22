@@ -1440,6 +1440,11 @@ __metadata:
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
     micromark-util-types: "catalog:"
+  peerDependencies:
+    markdown-it: ^14.0.0 || ^15.0.0
+  peerDependenciesMeta:
+    markdown-it:
+      optional: true
   languageName: unknown
   linkType: soft
 
@@ -1483,7 +1488,8 @@ __metadata:
     "@varlock/bumpy": "npm:^1.15.0"
     "@vitest/browser-playwright": "catalog:"
     "@vscode/vsce": "npm:^3.9.2"
-    markdown-it: "npm:^14.2.0"
+    markdown-it: "npm:^15.0.3"
+    markdown-it-14: "npm:markdown-it@^14.3.0"
     markdown-it-cjk-breaks: "npm:^2.0.1"
     markdown-it-cjk-friendly: "npm:^3.0.0"
     micromark-extension-cjk-friendly-util: "npm:^3.0.1"
@@ -1510,10 +1516,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-abbr@workspace:packages/mdit-abbr"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1522,10 +1528,9 @@ __metadata:
   resolution: "@mirrordown/mdit-attrs@workspace:packages/mdit-attrs"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1533,10 +1538,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-autolink-headings@workspace:packages/mdit-autolink-headings"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1545,10 +1550,9 @@ __metadata:
   resolution: "@mirrordown/mdit-block-ids@workspace:packages/mdit-block-ids"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1557,10 +1561,9 @@ __metadata:
   resolution: "@mirrordown/mdit-caption@workspace:packages/mdit-caption"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1569,10 +1572,9 @@ __metadata:
   resolution: "@mirrordown/mdit-cjk-breaks@workspace:packages/mdit-cjk-breaks"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1581,10 +1583,9 @@ __metadata:
   resolution: "@mirrordown/mdit-cjk-friendly@workspace:packages/mdit-cjk-friendly"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1593,10 +1594,9 @@ __metadata:
   resolution: "@mirrordown/mdit-copy-code@workspace:packages/mdit-copy-code"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1604,10 +1604,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-definition-list@workspace:packages/mdit-definition-list"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1615,10 +1615,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-del@workspace:packages/mdit-del"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1627,10 +1627,9 @@ __metadata:
   resolution: "@mirrordown/mdit-file-tree@workspace:packages/mdit-file-tree"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1639,10 +1638,9 @@ __metadata:
   resolution: "@mirrordown/mdit-github-alerts@workspace:packages/mdit-github-alerts"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1651,10 +1649,9 @@ __metadata:
   resolution: "@mirrordown/mdit-image-size@workspace:packages/mdit-image-size"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1663,11 +1660,10 @@ __metadata:
   resolution: "@mirrordown/mdit-inline-svg@workspace:packages/mdit-inline-svg"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
     svgo: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1675,10 +1671,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-ins@workspace:packages/mdit-ins"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1686,10 +1682,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-kbd@workspace:packages/mdit-kbd"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1697,10 +1693,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-lightbox@workspace:packages/mdit-lightbox"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1709,10 +1705,9 @@ __metadata:
   resolution: "@mirrordown/mdit-mark@workspace:packages/mdit-mark"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1721,11 +1716,10 @@ __metadata:
   resolution: "@mirrordown/mdit-mermaid-pele@workspace:packages/mdit-mermaid-pele"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
     pele: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1734,10 +1728,9 @@ __metadata:
   resolution: "@mirrordown/mdit-prompt@workspace:packages/mdit-prompt"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1745,10 +1738,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-ruby@workspace:packages/mdit-ruby"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1756,10 +1749,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-sectionize@workspace:packages/mdit-sectionize"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1767,11 +1760,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-slug@workspace:packages/mdit-slug"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     github-slugger: "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1779,10 +1772,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-spoiler@workspace:packages/mdit-spoiler"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1790,10 +1783,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-squeeze-paragraphs@workspace:packages/mdit-squeeze-paragraphs"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1802,10 +1795,9 @@ __metadata:
   resolution: "@mirrordown/mdit-steps@workspace:packages/mdit-steps"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1813,10 +1805,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-sub@workspace:packages/mdit-sub"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1824,10 +1816,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-sup@workspace:packages/mdit-sup"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1836,10 +1828,9 @@ __metadata:
   resolution: "@mirrordown/mdit-tab-icons@workspace:packages/mdit-tab-icons"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1847,10 +1838,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-tabs@workspace:packages/mdit-tabs"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1859,10 +1850,9 @@ __metadata:
   resolution: "@mirrordown/mdit-tags@workspace:packages/mdit-tags"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1871,10 +1861,9 @@ __metadata:
   resolution: "@mirrordown/mdit-task-lists@workspace:packages/mdit-task-lists"
   dependencies:
     "@mirrordown/core": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1882,10 +1871,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/mdit-unwrap-images@workspace:packages/mdit-unwrap-images"
   dependencies:
-    "@types/markdown-it": "catalog:"
+    "@mirrordown/core": "workspace:^"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1893,6 +1882,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/preset-markdown-it@workspace:packages/preset-markdown-it"
   dependencies:
+    "@mirrordown/core": "workspace:^"
     "@mirrordown/mdit-abbr": "workspace:^"
     "@mirrordown/mdit-attrs": "workspace:^"
     "@mirrordown/mdit-autolink-headings": "workspace:^"
@@ -1925,10 +1915,9 @@ __metadata:
     "@mirrordown/mdit-tags": "workspace:^"
     "@mirrordown/mdit-task-lists": "workspace:^"
     "@mirrordown/mdit-unwrap-images": "workspace:^"
-    "@types/markdown-it": "catalog:"
     markdown-it: "catalog:"
   peerDependencies:
-    markdown-it: ^14.0.0
+    markdown-it: ^14.0.0 || ^15.0.0
   languageName: unknown
   linkType: soft
 
@@ -1970,7 +1959,7 @@ __metadata:
     "@mirrordown/remd-unwrap-images": "workspace:^"
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
-    mdast-util-to-hast: "npm:^13.0.0"
+    mdast-util-to-hast: "npm:^13.2.2"
     remark-gfm: "catalog:"
     unified: "catalog:"
   peerDependencies:
@@ -2102,7 +2091,7 @@ __metadata:
   dependencies:
     "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
-    micromark-core-commonmark: "npm:^2.0.0"
+    micromark-core-commonmark: "npm:^2.0.4"
     micromark-util-types: "catalog:"
     unified: "catalog:"
   peerDependencies:
@@ -2129,8 +2118,8 @@ __metadata:
   dependencies:
     "@types/hast": "catalog:"
     mdast-util-from-markdown: "catalog:"
-    mdast-util-to-hast: "npm:^13.0.0"
-    micromark-core-commonmark: "npm:^2.0.0"
+    mdast-util-to-hast: "npm:^13.2.2"
+    micromark-core-commonmark: "npm:^2.0.4"
     micromark-factory-space: "npm:^2.0.0"
     micromark-util-character: "catalog:"
     micromark-util-chunked: "npm:^2.0.0"
@@ -2442,7 +2431,7 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
-    mdast-util-to-hast: "npm:^13.0.0"
+    mdast-util-to-hast: "npm:^13.2.2"
     unified: "catalog:"
     unist-util-visit: "catalog:"
   peerDependencies:
@@ -4579,6 +4568,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"argparse@npm:^3.0.3":
+  version: 3.0.4
+  resolution: "argparse@npm:3.0.4"
+  checksum: 10/682c0e8ff7a17b86bc48f46b83977f3207f70bef1e1bbe8653db92bf9860388536ff1728709b805f8df8ff4b561cfaec4bf912614b4c152acd05036fa22eb267
+  languageName: node
+  linkType: hard
+
 "aria-query@npm:5.3.0":
   version: 5.3.0
   resolution: "aria-query@npm:5.3.0"
@@ -5505,7 +5501,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"entities@npm:^4.2.0, entities@npm:^4.4.0":
+"entities@npm:^4.2.0, entities@npm:^4.4.0, entities@npm:^4.5.0":
   version: 4.5.0
   resolution: "entities@npm:4.5.0"
   checksum: 10/ede2a35c9bce1aeccd055a1b445d41c75a14a2bb1cd22e242f20cf04d236cdcd7f9c859eb83f76885327bfae0c25bf03303665ee1ce3d47c5927b98b0e3e3d48
@@ -5523,6 +5519,13 @@ __metadata:
   version: 7.0.1
   resolution: "entities@npm:7.0.1"
   checksum: 10/3c0c58d869c45148463e96d21dee2d1b801bd3fe4cf47aa470cd26dfe81d59e9e0a9be92ae083fa02fa441283c883a471486e94538dcfb8544428aa80a55271b
+  languageName: node
+  linkType: hard
+
+"entities@npm:^8.1.0":
+  version: 8.1.0
+  resolution: "entities@npm:8.1.0"
+  checksum: 10/bd2fadbcabcf2cbd5de6b8155289acec9394d004fc095b9c7b3fdb4135468d8823a6de12275b07085e5dc077a142ede24e71098ffeb064000312d2a6960330a2
   languageName: node
   linkType: hard
 
@@ -6987,12 +6990,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"linkify-it@npm:^5.0.1":
-  version: 5.0.1
-  resolution: "linkify-it@npm:5.0.1"
+"linkify-it@npm:^5.0.2":
+  version: 5.0.4
+  resolution: "linkify-it@npm:5.0.4"
   dependencies:
     uc.micro: "npm:^2.0.0"
-  checksum: 10/47933d11cda495fd31e3bb3c086358305362f4413ffa289500d1e48164acb221b3be6bde6404b86dba93b7fe701c95f318bee285f7613092cd7f28a9e97261e7
+  checksum: 10/66bffd552e7428753814259289bfe922d69d589ad869922c76dca1ab1854839f41b3576504d1dc9cb1c28e7141d3da96276c794deb521ac815270fd75fc1a74a
+  languageName: node
+  linkType: hard
+
+"linkify-it@npm:^6.1.0":
+  version: 6.1.2
+  resolution: "linkify-it@npm:6.1.2"
+  dependencies:
+    uc.micro: "npm:^3.0.0"
+  checksum: 10/697b4f260063d73ecc5ee1c6644c4c9c29fee7e2e29446febfbe810192fef0b8997034168d0b1ea561deaa3e5742752b3cfdb415d146610a8730c7c6cd7f039f
   languageName: node
   linkType: hard
 
@@ -7130,8 +7142,8 @@ __metadata:
   resolution: "markdown-abbr@workspace:extensions/markdown-abbr"
   dependencies:
     "@mirrordown/mdit-abbr": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7140,8 +7152,8 @@ __metadata:
   resolution: "markdown-attributes@workspace:extensions/markdown-attrs"
   dependencies:
     "@mirrordown/mdit-attrs": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7151,8 +7163,8 @@ __metadata:
   dependencies:
     "@mirrordown/mdit-autolink-headings": "workspace:*"
     "@mirrordown/mdit-slug": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7161,8 +7173,8 @@ __metadata:
   resolution: "markdown-block-ids@workspace:extensions/markdown-block-ids"
   dependencies:
     "@mirrordown/mdit-block-ids": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7171,8 +7183,8 @@ __metadata:
   resolution: "markdown-caption@workspace:extensions/markdown-caption"
   dependencies:
     "@mirrordown/mdit-caption": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7181,8 +7193,8 @@ __metadata:
   resolution: "markdown-cjk-breaks@workspace:extensions/markdown-cjk-breaks"
   dependencies:
     "@mirrordown/mdit-cjk-breaks": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7191,8 +7203,8 @@ __metadata:
   resolution: "markdown-cjk-friendly@workspace:extensions/markdown-cjk-friendly"
   dependencies:
     "@mirrordown/mdit-cjk-friendly": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7201,8 +7213,8 @@ __metadata:
   resolution: "markdown-definition-list@workspace:extensions/markdown-definition-list"
   dependencies:
     "@mirrordown/mdit-definition-list": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7211,8 +7223,8 @@ __metadata:
   resolution: "markdown-del@workspace:extensions/markdown-del"
   dependencies:
     "@mirrordown/mdit-del": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7221,8 +7233,8 @@ __metadata:
   resolution: "markdown-denden-furigana@workspace:extensions/markdown-denden-furigana"
   dependencies:
     "@mirrordown/mdit-ruby": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7238,8 +7250,8 @@ __metadata:
   resolution: "markdown-file-tree@workspace:extensions/markdown-file-tree"
   dependencies:
     "@mirrordown/mdit-file-tree": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7248,8 +7260,8 @@ __metadata:
   resolution: "markdown-github-alerts@workspace:extensions/markdown-github-alerts"
   dependencies:
     "@mirrordown/mdit-github-alerts": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7266,10 +7278,26 @@ __metadata:
   resolution: "markdown-ins@workspace:extensions/markdown-ins"
   dependencies:
     "@mirrordown/mdit-ins": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
+
+"markdown-it-14@npm:markdown-it@^14.3.0":
+  version: 14.3.3
+  resolution: "markdown-it@npm:14.3.3"
+  dependencies:
+    argparse: "npm:^2.0.1"
+    entities: "npm:^4.5.0"
+    linkify-it: "npm:^5.0.2"
+    mdurl: "npm:^2.0.0"
+    punycode.js: "npm:^2.3.1"
+    uc.micro: "npm:^2.1.0"
+  bin:
+    markdown-it: bin/markdown-it.mjs
+  checksum: 10/ab96ec39766d59ed234304ef01108a13793b735dc1032a00f5bd89a20fb030f8c9305ac7b76f1f59a10257a4e456cdffd5f7c568e6ef9d99fe7f1fe2074395df
+  languageName: node
+  linkType: hard
 
 "markdown-it-cjk-breaks@npm:^2.0.1":
   version: 2.0.1
@@ -7295,22 +7323,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"markdown-it@npm:^14.0.0, markdown-it@npm:^14.2.0":
-  version: 14.2.0
-  resolution: "markdown-it@npm:14.2.0"
-  dependencies:
-    argparse: "npm:^2.0.1"
-    entities: "npm:^4.4.0"
-    linkify-it: "npm:^5.0.1"
-    mdurl: "npm:^2.0.0"
-    punycode.js: "npm:^2.3.1"
-    uc.micro: "npm:^2.1.0"
-  bin:
-    markdown-it: bin/markdown-it.mjs
-  checksum: 10/f5cdb7ca9c8115114137201590b2697ee6ca69d2d4701a0313696629d5de4022525eedcad31800263c70f04dfba0a8eae835b6aa84b65e94ae32d63d04e66211
-  languageName: node
-  linkType: hard
-
 "markdown-it@npm:^14.1.0":
   version: 14.1.1
   resolution: "markdown-it@npm:14.1.1"
@@ -7327,13 +7339,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"markdown-it@npm:^15.0.3":
+  version: 15.0.3
+  resolution: "markdown-it@npm:15.0.3"
+  dependencies:
+    argparse: "npm:^3.0.3"
+    entities: "npm:^8.1.0"
+    linkify-it: "npm:^6.1.0"
+    mdurl: "npm:^2.1.0"
+    punycode.js: "npm:^2.3.1"
+    uc.micro: "npm:^3.0.0"
+  bin:
+    markdown-it: bin/markdown-it.mjs
+  checksum: 10/a8a9d3305dfced367cffce7cdce25ab44cfe292a7496d7956681f91648e3affe736c36f52008c93cfa9bea9597cf2ffaddee37815390998d0b6b9262639cb0b3
+  languageName: node
+  linkType: hard
+
 "markdown-keyboard@workspace:extensions/markdown-kbd":
   version: 0.0.0-use.local
   resolution: "markdown-keyboard@workspace:extensions/markdown-kbd"
   dependencies:
     "@mirrordown/mdit-kbd": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7342,8 +7370,8 @@ __metadata:
   resolution: "markdown-lightbox@workspace:extensions/markdown-lightbox"
   dependencies:
     "@mirrordown/mdit-lightbox": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7352,8 +7380,8 @@ __metadata:
   resolution: "markdown-mark@workspace:extensions/markdown-mark"
   dependencies:
     "@mirrordown/mdit-mark": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7362,8 +7390,8 @@ __metadata:
   resolution: "markdown-mermaid-pele@workspace:extensions/markdown-mermaid-pele"
   dependencies:
     "@mirrordown/mdit-mermaid-pele": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7372,8 +7400,8 @@ __metadata:
   resolution: "markdown-obsidian-image-size@workspace:extensions/markdown-image-size"
   dependencies:
     "@mirrordown/mdit-image-size": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7388,8 +7416,8 @@ __metadata:
   resolution: "markdown-prompt@workspace:extensions/markdown-prompt"
   dependencies:
     "@mirrordown/mdit-prompt": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7398,8 +7426,8 @@ __metadata:
   resolution: "markdown-sectionize@workspace:extensions/markdown-sectionize"
   dependencies:
     "@mirrordown/mdit-sectionize": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7408,8 +7436,8 @@ __metadata:
   resolution: "markdown-spoiler@workspace:extensions/markdown-spoiler"
   dependencies:
     "@mirrordown/mdit-spoiler": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7418,8 +7446,8 @@ __metadata:
   resolution: "markdown-squeeze-paragraphs@workspace:extensions/markdown-squeeze-paragraphs"
   dependencies:
     "@mirrordown/mdit-squeeze-paragraphs": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7428,8 +7456,8 @@ __metadata:
   resolution: "markdown-steps@workspace:extensions/markdown-steps"
   dependencies:
     "@mirrordown/mdit-steps": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7438,8 +7466,8 @@ __metadata:
   resolution: "markdown-subscript@workspace:extensions/markdown-sub"
   dependencies:
     "@mirrordown/mdit-sub": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7448,8 +7476,8 @@ __metadata:
   resolution: "markdown-superscript@workspace:extensions/markdown-sup"
   dependencies:
     "@mirrordown/mdit-sup": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7458,8 +7486,8 @@ __metadata:
   resolution: "markdown-tab-icons@workspace:extensions/markdown-tab-icons"
   dependencies:
     "@mirrordown/mdit-tab-icons": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7475,8 +7503,8 @@ __metadata:
   resolution: "markdown-tabs@workspace:extensions/markdown-tabs"
   dependencies:
     "@mirrordown/mdit-tabs": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7485,8 +7513,8 @@ __metadata:
   resolution: "markdown-task-lists@workspace:extensions/markdown-task-lists"
   dependencies:
     "@mirrordown/mdit-task-lists": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7495,8 +7523,8 @@ __metadata:
   resolution: "markdown-unwrap-images@workspace:extensions/markdown-unwrap-images"
   dependencies:
     "@mirrordown/mdit-unwrap-images": "workspace:*"
-    "@types/markdown-it": "catalog:"
     "@types/vscode": "npm:^1.125.0"
+    markdown-it: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -7530,9 +7558,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mdast-util-from-markdown@npm:^2.0.0, mdast-util-from-markdown@npm:^2.0.3":
-  version: 2.0.3
-  resolution: "mdast-util-from-markdown@npm:2.0.3"
+"mdast-util-from-markdown@npm:^2.0.0, mdast-util-from-markdown@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "mdast-util-from-markdown@npm:2.1.0"
   dependencies:
     "@types/mdast": "npm:^4.0.0"
     "@types/unist": "npm:^3.0.0"
@@ -7546,7 +7574,7 @@ __metadata:
     micromark-util-symbol: "npm:^2.0.0"
     micromark-util-types: "npm:^2.0.0"
     unist-util-stringify-position: "npm:^4.0.0"
-  checksum: 10/96f2bfb3b240c3d20a57db5d215faed795abf495c65ca2a4d61c0cf796011bc980619aa032d7984b05b67c15edc0eccd12a004a848952d3a598d108cf14901ab
+  checksum: 10/03bd172a9e6a89e5f1dea57723679f43999e251149ed2c20cc9bc49ed05f5bbf8727923b69fd8bcfd529f41d383e76122fd58379cb6848783e99fbec3b81948f
   languageName: node
   linkType: hard
 
@@ -7709,9 +7737,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mdast-util-to-hast@npm:^13.0.0":
-  version: 13.2.1
-  resolution: "mdast-util-to-hast@npm:13.2.1"
+"mdast-util-to-hast@npm:^13.0.0, mdast-util-to-hast@npm:^13.2.2":
+  version: 13.2.2
+  resolution: "mdast-util-to-hast@npm:13.2.2"
   dependencies:
     "@types/hast": "npm:^3.0.0"
     "@types/mdast": "npm:^4.0.0"
@@ -7722,7 +7750,7 @@ __metadata:
     unist-util-position: "npm:^5.0.0"
     unist-util-visit: "npm:^5.0.0"
     vfile: "npm:^6.0.0"
-  checksum: 10/8fddf5e66ea24dc85c8fe1cc2acd8fbe36e9d4f21b06322e156431fd71385eab9d2d767646f50276ca4ce3684cb967c4e226c60c3fff3428feb687ccb598fa39
+  checksum: 10/760d5706eebfe122f00d608cec54ce6bb60a4340dcc093ee1ddf01121f40a09d38e6aaf329bc3e60893ba49957eeee1e211d6e06f0781975d20aee6f0c82b107
   languageName: node
   linkType: hard
 
@@ -7826,6 +7854,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"mdurl@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "mdurl@npm:2.1.0"
+  checksum: 10/b7db2c0aa0479e11c5454b8a6ae055326bd9180b83e58696f89e862b84a0f5c7c80e497be650f205c0807b4567f6ee3e09238a76c8f1217f1fd750a1f6f2146d
+  languageName: node
+  linkType: hard
+
 "merge2@npm:^1.3.0":
   version: 1.4.1
   resolution: "merge2@npm:1.4.1"
@@ -7833,27 +7868,28 @@ __metadata:
   languageName: node
   linkType: hard
 
-"micromark-core-commonmark@npm:^2.0.0":
-  version: 2.0.3
-  resolution: "micromark-core-commonmark@npm:2.0.3"
+"micromark-core-commonmark@npm:^2.0.0, micromark-core-commonmark@npm:^2.0.4":
+  version: 2.0.4
+  resolution: "micromark-core-commonmark@npm:2.0.4"
   dependencies:
     decode-named-character-reference: "npm:^1.0.0"
     devlop: "npm:^1.0.0"
     micromark-factory-destination: "npm:^2.0.0"
     micromark-factory-label: "npm:^2.0.0"
-    micromark-factory-space: "npm:^2.0.0"
+    micromark-factory-space: "npm:^2.1.0"
     micromark-factory-title: "npm:^2.0.0"
     micromark-factory-whitespace: "npm:^2.0.0"
     micromark-util-character: "npm:^2.0.0"
     micromark-util-chunked: "npm:^2.0.0"
     micromark-util-classify-character: "npm:^2.0.0"
+    micromark-util-edit-map: "npm:^1.0.0"
     micromark-util-html-tag-name: "npm:^2.0.0"
     micromark-util-normalize-identifier: "npm:^2.0.0"
     micromark-util-resolve-all: "npm:^2.0.0"
     micromark-util-subtokenize: "npm:^2.0.0"
     micromark-util-symbol: "npm:^2.0.0"
-    micromark-util-types: "npm:^2.0.0"
-  checksum: 10/2b98b9eba1463850ebd8f338f966bd2113dafe764b490ebee3dccab3764d3c48b53fe67673297530e56bf54f58de27dfd1952ed79c5b4e32047cb7f29bd807f2
+    micromark-util-types: "npm:^2.0.3"
+  checksum: 10/722b9167df5c922af059b1836d4160b2bf7228933e42a7c5e08e78f3b4500985f0b2cc12c05b883c57ef94adbd2bd1cf3670b9ce5b1ff1dea5abe1ada51d5be2
   languageName: node
   linkType: hard
 
@@ -8120,13 +8156,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"micromark-factory-space@npm:^2.0.0":
-  version: 2.0.1
-  resolution: "micromark-factory-space@npm:2.0.1"
+"micromark-factory-space@npm:^2.0.0, micromark-factory-space@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "micromark-factory-space@npm:2.1.0"
   dependencies:
     micromark-util-character: "npm:^2.0.0"
     micromark-util-types: "npm:^2.0.0"
-  checksum: 10/1bd68a017c1a66f4787506660c1e1c5019169aac3b1cb075d49ac5e360e0b2065e984d4e1d6e9e52a9d44000f2fa1c98e66a743d7aae78b4b05616bf3242ed71
+  checksum: 10/55d9c3c14bb79d6d205a8c15078f77806419b534c96590ba9add3b7997248366a4d18212ea7e5dd6cd6782020b88bb9716c2b50144ec0e78912448cea4013843
   languageName: node
   linkType: hard
 
@@ -8215,6 +8251,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"micromark-util-edit-map@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "micromark-util-edit-map@npm:1.0.0"
+  dependencies:
+    micromark-util-types: "npm:^2.0.0"
+  checksum: 10/aff3c196cb15f54e017a5b5924cd651d670a679f9c44fb6ab2b6bfc6ee7ea4fb03465674b4bfef41d601baee7d4d6605605135f61e5588f914005f70e711412f
+  languageName: node
+  linkType: hard
+
 "micromark-util-encode@npm:^2.0.0":
   version: 2.0.1
   resolution: "micromark-util-encode@npm:2.0.1"
@@ -8292,10 +8337,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"micromark-util-types@npm:^2.0.0, micromark-util-types@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "micromark-util-types@npm:2.0.2"
-  checksum: 10/a9eb067bd9384eab61942285d53738aa22f3fef4819eaf20249bec6ec13f1e4da2800230fd0ceb7e705108987aa9062fe3e9a8e5e48aa60180db80b9489dc3e2
+"micromark-util-types@npm:^2.0.0, micromark-util-types@npm:^2.0.2, micromark-util-types@npm:^2.0.3":
+  version: 2.0.3
+  resolution: "micromark-util-types@npm:2.0.3"
+  checksum: 10/6e451c6d884669dba29395dbcd2c209801c5afa5b0e191d2a67846a4ed6e6efc9b775a92111056e5cfe98249cc49d7b82d71be9a10b5aee752902da1465d4841
   languageName: node
   linkType: hard
 
@@ -8995,10 +9040,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pele@npm:^1.12.0":
-  version: 1.12.0
-  resolution: "pele@npm:1.12.0"
-  checksum: 10/14a0b90b02e69b66c805030c466fdd703e6e03390ac1a4e90c6154bbd523556d9433cab38840ceb5614bd4aea745a6224f90ee1e086a9111ad07a30c33e09aa2
+"pele@npm:^1.13.0":
+  version: 1.13.0
+  resolution: "pele@npm:1.13.0"
+  checksum: 10/0bff53b682e6ada96faf960043171a299f30714ebdfbd86d32e18d4b80fe83df9fcdfd3c36f168f7f173f1cfc92a2195ce0ed32a0c693d8ad2a589a7e808a39e
   languageName: node
   linkType: hard
 
@@ -9880,7 +9925,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sax@npm:>=0.6.0, sax@npm:^1.5.0":
+"sax@npm:>=0.6.0":
   version: 1.6.0
   resolution: "sax@npm:1.6.0"
   checksum: 10/0909cedcd9f011ceeac80c0240a92d64ef712cf6c04e0f6ee236a8d812f86a59f61bee6bb5da28d75306db050b99e0593051ea77351795822253b984af6cf044
@@ -10376,23 +10421,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"svgo@npm:^4.0.1":
-  version: 4.0.1
-  resolution: "svgo@npm:4.0.1"
-  dependencies:
-    commander: "npm:^11.1.0"
-    css-select: "npm:^5.1.0"
-    css-tree: "npm:^3.0.1"
-    css-what: "npm:^6.1.0"
-    csso: "npm:^5.0.5"
-    picocolors: "npm:^1.1.1"
-    sax: "npm:^1.5.0"
-  bin:
-    svgo: ./bin/svgo.js
-  checksum: 10/8791aa12f3d1a5b3da12a67c2f880917512eaf32dad40563ae474deefff0630a4ce2259e06730f02150756ac77cc8b06598d30fb3ed3f02f085e6cbfbd344fb6
-  languageName: node
-  linkType: hard
-
 "svgo@npm:^4.1.0":
   version: 4.1.0
   resolution: "svgo@npm:4.1.0"
@@ -10727,6 +10755,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"uc.micro@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "uc.micro@npm:3.0.0"
+  checksum: 10/780ac93f6dbce82e621821430331d7b1378313ec2cf27c2e9b1cd71f9658940bade498d7eab418d6f8eca21c157b3e44baea7f290cf12574d925d269cd7c0ac0
+  languageName: node
+  linkType: hard
+
 "ufo@npm:^1.6.1, ufo@npm:^1.6.3, ufo@npm:^1.6.4":
   version: 1.6.4
   resolution: "ufo@npm:1.6.4"
@@ -10928,17 +10963,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"unist-util-visit-parents@npm:^6.0.0":
-  version: 6.0.2
-  resolution: "unist-util-visit-parents@npm:6.0.2"
-  dependencies:
-    "@types/unist": "npm:^3.0.0"
-    unist-util-is: "npm:^6.0.0"
-  checksum: 10/aa16e97e45bd1d641e1f933d2fb3bf0800865350eaeb5cc0317ab511075480fb4ac5e2a55f57dd72d27311e8ba29fd23908848bd83479849c626be1f7dabcae5
-  languageName: node
-  linkType: hard
-
-"unist-util-visit-parents@npm:^6.1.0":
+"unist-util-visit-parents@npm:^6.0.0, unist-util-visit-parents@npm:^6.1.0":
   version: 6.1.0
   resolution: "unist-util-visit-parents@npm:6.1.0"
   dependencies:
@@ -10948,18 +10973,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"unist-util-visit@npm:^5.0.0, unist-util-visit@npm:^5.1.0":
-  version: 5.1.0
-  resolution: "unist-util-visit@npm:5.1.0"
-  dependencies:
-    "@types/unist": "npm:^3.0.0"
-    unist-util-is: "npm:^6.0.0"
-    unist-util-visit-parents: "npm:^6.0.0"
-  checksum: 10/340fc1929062d21156200284105caad79cc188bd98f285b60aba887492a70e6e6cadbc7e383a68909c7e0fdd83f855cb9f4184ad8e5aa153eb2d810445aea8e5
-  languageName: node
-  linkType: hard
-
-"unist-util-visit@npm:^5.2.0":
+"unist-util-visit@npm:^5.0.0, unist-util-visit@npm:^5.2.0":
   version: 5.2.0
   resolution: "unist-util-visit@npm:5.2.0"
   dependencies:

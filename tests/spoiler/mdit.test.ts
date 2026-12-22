@@ -33,7 +33,10 @@ describe("spoiler/mdit", () => {
   );
 });
 
-const stops = (instance: MarkdownIt, src: string): number[] => {
+const stops = (
+  instance: InstanceType<typeof MarkdownIt>,
+  src: string
+): number[] => {
   const seen = new Set<number>();
   instance.inline.ruler.after("text", "probe", (state) => {
     seen.add(state.pos);

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
-import type { PluginSimple } from "markdown-it";
 import { unified, type Pluggable } from "unified";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
@@ -40,7 +39,7 @@ import { satteriTabs, type TabsPlugin } from "../../packages/sat-tabs/src";
 import { normalizeHtml } from "../utils/index.js";
 
 const mdit =
-  (...plugins: PluginSimple[]) =>
+  (...plugins: ((md: InstanceType<typeof MarkdownIt>) => void)[]) =>
   (input: string): string => {
     const md = new MarkdownIt();
     for (const plugin of plugins) md.use(plugin);

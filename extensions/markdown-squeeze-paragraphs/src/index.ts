@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { squeezeParagraphs } from "@mirrordown/mdit-squeeze-paragraphs";
 
 export const activate = (): {

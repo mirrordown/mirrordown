@@ -1,8 +1,10 @@
 // markdown-it block state subclassing requires casting state.constructor; no narrower type exists.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import type { PluginWithOptions } from "markdown-it";
-import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginWithOptions,
+  StateBlock,
+  Token
+} from "@mirrordown/core/markdown-it";
 import type { TabFrame, TabsBlock, TabsOptions } from "./types.js";
 import {
   parseTabHeader,
@@ -148,16 +150,17 @@ function emitFrames(
         // Token maps inside the body index its lines, without the `>` markers.
         sectionOpen.meta = { attrsSource: bodyContent };
         const oldParentType = state.parentType;
-        state.parentType = "blockquote" as typeof state.parentType;
+        state.parentType = "blockquote";
         const oldLineMax = state.lineMax;
 
         // The body's last line ends with a line ending, as every line of a blockquote's content does: a fence or indented code the end of the panel closes keeps its last line's.
-        const childState = new (state.constructor as typeof StateBlock)(
-          `${bodyContent}\n`,
-          state.md,
-          state.env,
-          state.tokens
-        );
+        const childState =
+          new (state.constructor as typeof state.md.block.State)(
+            `${bodyContent}\n`,
+            state.md,
+            state.env,
+            state.tokens
+          );
         // Panel tokens nest inside the tabs tokens, so core rules that only act at the top level (such as sectionize) leave them alone.
         childState.level = state.level;
         // A blank line written without the panel's `>` ends the blocks before it, as CommonMark ends a blockquote there (the other engines get two blockquotes). So each run of lines between such blank lines is tokenized on its own: a list or a fence doesn't continue across one.
@@ -217,7 +220,10 @@ export const tabs: PluginWithOptions<TabsOptions> = (md, options = {}) => {
       .replaceAll(/ (?<attribute>hidden|checked)=""/g, " $<attribute>");
 
   // A label's plain text, as the remark and Sätteri plugins compute it: the rendered label without its tags and with markdown-it's escapes undone, so the aria-label is escaped once when rendered, and without a trailing attrs block. It's rendered from the label's own tokens with the document's env, so it reads what the label shows: a link through a reference definition counts as its text.
-  const plainLabel = (label: Token | undefined, env: unknown): string =>
+  const plainLabel = (
+    label: Token | undefined,
+    env: StateBlock["env"]
+  ): string =>
     stripAttrs(
       md.renderer
         .renderInline(label?.children ?? [], md.options, env)

@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { slug } from "@mirrordown/mdit-slug";
 import { autolinkHeadings } from "@mirrordown/mdit-autolink-headings";
 

@@ -1,8 +1,8 @@
-import type MDit from "markdown-it";
 import type {
-  default as StateInline,
-  Delimiter
-} from "markdown-it/lib/rules_inline/state_inline.mjs";
+  Delimiter,
+  MarkdownIt as MDit,
+  StateInline
+} from "@mirrordown/core/markdown-it";
 
 // A pair nested deeper than this stays text, as in the remark and Sätteri plugins: Sätteri rejects a document whose content nests deeper than 128 levels, and a spoiler is two levels there (the label and the content span).
 const MAX_DEPTH = 50;
@@ -173,7 +173,6 @@ export function spoiler(md: MDit): void {
       state.delimiters.push({
         marker,
         length: 0, // disable "rule of 3" length checks meant for emphasis
-        // @ts-expect-error jump is not in the Delimiter type but is used by markdown-it
         jump: i / 2, // 1 delimiter = 2 characters
         token: state.tokens.length - 1,
         end: -1,

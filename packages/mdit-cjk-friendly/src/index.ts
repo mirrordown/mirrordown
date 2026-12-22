@@ -1,5 +1,4 @@
-import type MarkdownIt from "markdown-it";
-import type { Scanned } from "markdown-it/lib/rules_inline/state_inline.mjs";
+import type { MarkdownIt, Scanned } from "@mirrordown/core/markdown-it";
 import {
   codePointBefore,
   delimiterFlanking,

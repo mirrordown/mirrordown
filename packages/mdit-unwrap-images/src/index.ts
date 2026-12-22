@@ -1,5 +1,4 @@
-import type Token from "markdown-it/lib/token.mjs";
-import type { PluginSimple } from "markdown-it";
+import type { PluginSimple, Token } from "@mirrordown/core/markdown-it";
 
 // HTML's inter-element whitespace, as `isImageParagraph` in `@mirrordown/core` counts it for the rehype and Sätteri plugins.
 const WHITESPACE = /^[ \t\n\f\r]*$/;
@@ -26,13 +25,14 @@ const classes = (value: string | undefined): string[] =>
 // The token form of the attribute rule in `unwrapImageParagraph` (`@mirrordown/core`): the image's own attributes win, the classes are joined, the image's own first, without duplicates, and a new attribute follows the image's own in the paragraph's order. Keep the two in step.
 const withParagraphAttrs = (
   image: Token,
-  paragraph: ReadonlyArray<[string, string]>
+  paragraph: ReadonlyArray<[string, string | number]>
 ): Array<[string, string]> => {
   const attrs = (image.attrs ?? []).map(([name, value]): [string, string] => [
     name,
-    value
+    String(value)
   ]);
-  for (const [name, value] of paragraph) {
+  for (const [name, raw] of paragraph) {
+    const value = String(raw);
     const own = attrs.find(([key]) => key === name);
     if (name === "class") {
       const joined = [

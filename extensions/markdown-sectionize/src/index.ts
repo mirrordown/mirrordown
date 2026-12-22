@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { sectionize } from "@mirrordown/mdit-sectionize";
 
 export const activate = (): {

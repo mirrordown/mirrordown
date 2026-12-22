@@ -33,7 +33,7 @@ import { normalizeHtml } from "../utils/index.js";
 type Render = (input: string) => string;
 
 const mdit =
-  (md: MarkdownIt): Render =>
+  (md: InstanceType<typeof MarkdownIt>): Render =>
   (input) =>
     normalizeHtml(md.render(input));
 

@@ -1,6 +1,8 @@
-import type { PluginWithOptions } from "markdown-it";
-import type { RenderRule } from "markdown-it/lib/renderer.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginWithOptions,
+  RenderRule,
+  Token
+} from "@mirrordown/core/markdown-it";
 
 export interface AutolinkHeadingsOptions {
   /** Where to place the link relative to the heading (default: `"prepend"`). */
@@ -16,7 +18,7 @@ const headingId = (tokens: Token[], idx: number): string | null => {
   for (let i = idx - 1; i >= 0; i -= 1) {
     if (tokens[i]?.type === "heading_open") {
       // An empty id (a heading with no text) has nothing to link to.
-      const id = tokens[i]?.attrGet("id");
+      const id = tokens[i]?.attrGet("id")?.toString();
       return id === undefined || id === "" ? null : id;
     }
   }
@@ -71,7 +73,7 @@ export const autolinkHeadings: PluginWithOptions<AutolinkHeadingsOptions> = (
 
   md.renderer.rules.heading_open = (tokens, idx, opts, env, self): string => {
     const open = defaultOpen(tokens, idx, opts, env, self);
-    const id = tokens[idx]?.attrGet("id");
+    const id = tokens[idx]?.attrGet("id")?.toString();
     if (!id) return open;
     if (behavior === "prepend") return open + emptyLink(id);
     if (behavior === "wrap") return `${open}<a ${linkAttrs(id)}>`;

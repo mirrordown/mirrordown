@@ -1,6 +1,8 @@
-import type { PluginWithOptions } from "markdown-it";
-import type StateCore from "markdown-it/lib/rules_core/state_core.mjs";
-import type Token from "markdown-it/lib/token.mjs";
+import type {
+  PluginWithOptions,
+  StateCore,
+  Token
+} from "@mirrordown/core/markdown-it";
 import {
   createTagCollector,
   scanTags,
@@ -42,7 +44,8 @@ export const tags: PluginWithOptions<TagsOptions> = (md, options) => {
   md.core.ruler.after(`linkify`, `tags`, (state: StateCore) => {
     const collector = createTagCollector();
     // `md.parse(source)` called without an `env` has nowhere to keep them.
-    if (state.env) state.env.tags = collector.tags;
+    const env = state.env as StateCore["env"] | undefined;
+    if (env) env.tags = collector.tags;
     for (const block of state.tokens) {
       if (block.type !== `inline` || !block.children) continue;
       const children = block.children;

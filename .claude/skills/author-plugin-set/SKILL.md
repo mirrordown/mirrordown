@@ -196,7 +196,7 @@ Run the full suite; `mdit`, `remd` and `sat` must be identical on every shared c
 
 - **JSR slow types.** In each package: `vp dlx jsr publish --dry-run --allow-dirty`
   must report no slow types. Exports need explicit types (they already do if you
-  typed `lightbox: PluginSimple` / `rehypeLightbox: Plugin<[], Root>`).
+  typed `lightbox: PluginSimple` from `@mirrordown/core/markdown-it` / `rehypeLightbox: Plugin<[], Root>`).
 - **Strict TypeScript.** Add `noUncheckedIndexedAccess` and
   `exactOptionalPropertyTypes` to the package `tsconfig.json` (rolled out
   per-package). Fix by _restructuring_, not asserting: iterate with `for…of` and a

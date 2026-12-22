@@ -19,8 +19,9 @@ const gfmCases = parseFixture(
 );
 
 const md = new MarkdownIt().use(tags);
-// markdown-it has tables on by default; `linkify` stands in for GFM's bare URLs.
+// markdown-it has tables on by default; `linkify` stands in for GFM's bare URLs, which include `www.` links without a scheme: markdown-it 15 leaves those out unless fuzzy links are turned on.
 const mdGfm = new MarkdownIt({ linkify: true }).use(tags);
+mdGfm.linkify.set({ fuzzyLink: true });
 
 describe("tags/mdit", () => {
   it.each(cmCases)("tags (markdown-it): $name", ({ input, expected }) => {

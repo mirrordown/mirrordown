@@ -1,4 +1,4 @@
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { kbd } from "@mirrordown/mdit-kbd";
 
 export const activate = (): {
