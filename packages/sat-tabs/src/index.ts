@@ -58,17 +58,6 @@ const lineSpan = (source: string, start: number, end: number): string => {
   return source.slice(from, to);
 };
 
-// A node's own fields, without reading its children, which builds them.
-const withoutChildren = (node: object): Record<string, unknown> => {
-  const fields: Record<string, unknown> = {};
-  for (const key of Object.keys(node)) {
-    if (key !== `children`) {
-      fields[key] = (node as Record<string, unknown>)[key];
-    }
-  }
-  return fields;
-};
-
 // An author class (from attrs) joins the element's own; other author properties are added after the element's.
 const withAuthorProperties = (
   own: Record<string, unknown> & { className: string[] },
@@ -194,46 +183,56 @@ export const satteriTabs =
       options: { position: true },
       before(root, ctx) {
         if (!MAYBE_TABS.test(source)) return;
-        // Recognition reads every node it is given, and building a node of Sätteri's tree in JavaScript is the cost. A top-level block that holds no header (no `%` and a space in its lines) and that no group can take is given to it empty, a stand-in for the block: nothing in it can change, and around it recognition sees what it saw before. A group at the top level takes only blocks on the lines right after it, so a block can't be taken after a blank line, or after a block that is not a header and wasn't taken itself. A block with `data` keeps it, as what the parser or a plugin put there may be read.
-        const standIns = new Map<MdastTarget, MdastTarget>();
-        const real = (node: MdastTarget): MdastTarget =>
-          standIns.get(node) ?? node;
-        let previous: MdastTarget | undefined;
+        // Recognition reads every node it is given, and building a node of Sätteri's tree in JavaScript is the cost. Top-level blocks that hold no header (no `%` and a space in their lines) and that no group can take are left out of what it is given: nothing in them can change. A group at the top level takes only blocks on the lines right after it, so a block can't be taken after a blank line, or after a block that is not a header and wasn't taken itself. One leaf stands in for each run of blocks left out, and ends a group as they do. A block with `data` is given, as what the parser or a plugin put there may be read.
+        const leftOut = new Map<MdastTarget, MdastTarget[]>();
+        const given: MdastTarget[] = [];
+        let run: MdastTarget[] | undefined;
+        let previousEnd: number | undefined;
         let previousUntaken = true;
-        const children = root.children.map((child): MdastTarget => {
+        // Asked for its answer's side effect: Sätteri then reads the tree at once, and `children` holds its nodes. They are otherwise stubs that each look their node up field by field, which costs more when every one is read, as here.
+        ctx.indexOf(root);
+        for (const child of root.children) {
           const at = child.position;
-          const before = previous?.position;
           const apart =
-            previous === undefined ||
-            (before !== undefined &&
+            given.length === 0 ||
+            (previousEnd !== undefined &&
               at !== undefined &&
-              at.start.line > before.end.line + 1);
-          previous = child;
+              at.start.line > previousEnd + 1);
+          previousEnd = at?.end.line;
           const plain =
             at?.start.offset !== undefined &&
             at.end.offset !== undefined &&
             child.data === undefined &&
             !MAYBE_TABS.test(lineSpan(source, at.start.offset, at.end.offset));
           previousUntaken = plain && (apart || previousUntaken);
-          if (!previousUntaken || !(`children` in child)) return child;
-          const standIn = {
-            ...withoutChildren(child),
-            children: []
-          } as unknown as MdastTarget;
-          standIns.set(standIn, child);
-          return standIn;
-        });
-        const top = { ...withoutChildren(root), children } as MdastTarget;
-        standIns.set(top, root as unknown as MdastTarget);
+          if (!previousUntaken) {
+            run = undefined;
+            given.push(child);
+          } else if (run) {
+            run.push(child);
+          } else {
+            run = [child];
+            const standIn: MdastTarget = { type: `thematicBreak` };
+            leftOut.set(standIn, run);
+            given.push(standIn);
+          }
+        }
+        const top = { type: `root`, children: given } as unknown as MdastTarget;
         const { tree, writeBack } = editableTree<MdastTarget>(
           top,
           build,
           (node, list) => {
-            ctx.setProperty(real(node), `children`, list.map(real));
+            if (node === top) {
+              ctx.setProperty(
+                root,
+                `children`,
+                list.flatMap((child) => leftOut.get(child) ?? [child])
+              );
+            } else ctx.setProperty(node, `children`, list);
           },
           (node, data) => {
             ctx.setProperty(
-              real(node),
+              node,
               `data`,
               data as Record<string, unknown> | null
             );
