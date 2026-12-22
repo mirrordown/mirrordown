@@ -17,6 +17,9 @@ type ImageReferenceVisitor = NonNullable<MdastPluginInstance["imageReference"]>;
 type LinkVisitor = NonNullable<MdastPluginInstance["link"]>;
 type LinkReferenceVisitor = NonNullable<MdastPluginInstance["linkReference"]>;
 
+// A `[[` in the source, or an escaped character of one or a character reference to it: those are literal, but a text node an earlier plugin wrote again no longer says so.
+const MAYBE_KBD = /\[\[|\\\[|&(?:#0*91|#x0*5b|lsqb|lbrack);/i;
+
 /**
  * The plugin's definition: only the keys it defines, with a synchronous visitor, so `markdownToHtml` returns its result directly.
  */
@@ -34,8 +37,10 @@ export interface KbdPlugin {
  * Sätteri plugin for keyboard-key syntax (`[[Ctrl]]`), wrapping each key in a custom `kbd` node that renders as a `<kbd>` element. The scan is shared with the remark plugin and markdown-it-kbd's rules through `@mirrordown/core`; it runs once per parent, the first time one of the parent's text nodes is visited.
  */
 export const satteriKbd =
-  (): ((ctx: PluginFactoryContext) => KbdPlugin) =>
+  (): ((ctx: PluginFactoryContext) => KbdPlugin | null) =>
   ({ source, features }) => {
+    // A document without a marker has no node visited.
+    if (!MAYBE_KBD.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on: a block written right after a span is then the span's to take.
     const read =
       features.attributes === true
