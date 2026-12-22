@@ -1,0 +1,3137 @@
+/*
+  Data tables — default stylesheet
+  --------------------------------
+  Its rules live inside @layer markdown-data-tables, so any unlayered consumer
+  CSS overrides them without needing !important.
+
+  A table whose header holds a direction arrow is wrapped in a frame:
+
+    <div class="markdown-data-table">
+      <div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+        <table>…</table>
+      </div>
+      <div class="markdown-data-table-legend" aria-hidden="true">…</div>
+    </div>
+
+  The table scrolls inside the frame when it is too wide, its first column
+  staying put. Each colored cell has data-scale, one of four kinds, and
+  data-step: sequential and sequential-neutral run from step 0 to 15,
+  diverging and diverging-neutral from 0 (the worst, or the lowest under ↕️)
+  to 14, with 7 in the middle, drawn dashed and unfilled as the baseline. A
+  column of numbers has data-numeric, a number data-value, and a missing
+  value in a column of numbers data-missing. The HTML holds no color.
+
+  Each kind has a palette of its own, Spectrum's data visualization colors by
+  default, and each step is a public token, set on the frame or any
+  ancestor:
+
+    --markdown-data-tables-sequential-<0-15>           cerulean
+    --markdown-data-tables-sequential-neutral-<0-15>   viridis
+    --markdown-data-tables-diverging-<0-14>            red-blue
+    --markdown-data-tables-diverging-neutral-<0-14>    orange-yellow-seafoam
+
+  Step 7 of a diverging palette is never drawn but stays, so a palette pastes
+  whole. The frame's own colors are public tokens too, with defaults close to
+  GitHub's Primer in light and dark:
+
+    --markdown-data-tables-surface   the table's own background
+    --markdown-data-tables-header    the header row's background
+    --markdown-data-tables-hover     a hovered row's background
+    --markdown-data-tables-border    the frame's border and the lines between rows
+    --markdown-data-tables-muted     the legend's text, a baseline's and a missing value's
+    --markdown-data-tables-focus     the focus ring
+
+  Any CSS color notation works, and each color falls back to its default on
+  its own: a partial override keeps the rest, and an invalid value is ignored.
+
+  How a step is drawn: only a token's hue is used, and whether it is gray.
+  oklch() takes the hue and caps the chroma, which keeps hues true; lch()
+  then sets CIE lightness, which depends on luminance alone, so every hue
+  lands at the same luminance. Each cell makes three colors from its token
+  and its place along the scale (--_data-tables-t): its fill, the number on
+  it in the fill's hue, and the outline of a best value, also in its hue. The
+  constants below were solved with APCA for every hue, gray included, on the
+  default surface: a number on its fill reaches Lc 75 in light and Lc 68 in
+  dark, the palest fill stands Lc 15 off the surface, a best value's outline
+  stands Lc 45 off its fill, and every color stays inside sRGB. So the limits
+  hold for any palette a site supplies, as long as the surface is the default
+  and the numbers are about 16px. The colors follow the page's color-scheme.
+
+  A browser without relative color syntax draws no fills: the numbers keep
+  the page's text color, a best value stays bold and outlined, and the
+  legend's ramps are left out.
+*/
+
+/*
+  How an invalid value falls back: the frame holds each color's default in a
+  registered private property and its children read the public token into
+  it again (a palette's defaults are the properties' initial values, so the
+  frame reads them). A registered color property given something that isn't
+  a color, or nothing, inherits instead, so it keeps the default. The frame's
+  border is drawn by its ::after, which reads the tokens as a child does.
+  The registrations are global, so they're named after the plugin.
+*/
+@property --_data-tables-sequential-0 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(98.08% 0.0286 156.66);
+}
+@property --_data-tables-sequential-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(92.62% 0.045 173.6);
+}
+@property --_data-tables-sequential-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(87.16% 0.0632 181.03);
+}
+@property --_data-tables-sequential-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(80.93% 0.0958 186.18);
+}
+@property --_data-tables-sequential-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(76.67% 0.0862 190.78);
+}
+@property --_data-tables-sequential-5 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(71.59% 0.0876 200.13);
+}
+@property --_data-tables-sequential-6 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(66.23% 0.0901 209.56);
+}
+@property --_data-tables-sequential-7 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(61.17% 0.0949 218.66);
+}
+@property --_data-tables-sequential-8 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(56.29% 0.0943 226.81);
+}
+@property --_data-tables-sequential-9 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(51.19% 0.0951 236.87);
+}
+@property --_data-tables-sequential-10 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(46.26% 0.0966 245.46);
+}
+@property --_data-tables-sequential-11 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(41.31% 0.1023 253.76);
+}
+@property --_data-tables-sequential-12 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(36.48% 0.1093 261.97);
+}
+@property --_data-tables-sequential-13 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(31.57% 0.1191 269.43);
+}
+@property --_data-tables-sequential-14 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(26.81% 0.1277 275.76);
+}
+@property --_data-tables-sequential-15 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(22.14% 0.1327 281.28);
+}
+@property --_data-tables-sequential-neutral-0 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(91.77% 0.1859 102.11);
+}
+@property --_data-tables-sequential-neutral-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(87.12% 0.1927 114.89);
+}
+@property --_data-tables-sequential-neutral-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(82.49% 0.193 126.57);
+}
+@property --_data-tables-sequential-neutral-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(77.9% 0.1842 137.01);
+}
+@property --_data-tables-sequential-neutral-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(73.61% 0.1667 147.17);
+}
+@property --_data-tables-sequential-neutral-5 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(69.43% 0.1447 157.82);
+}
+@property --_data-tables-sequential-neutral-6 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(65.42% 0.1225 169.39);
+}
+@property --_data-tables-sequential-neutral-7 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(61.4% 0.102 183.82);
+}
+@property --_data-tables-sequential-neutral-8 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(57.43% 0.0884 200.98);
+}
+@property --_data-tables-sequential-neutral-9 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(53.5% 0.0816 220.2);
+}
+@property --_data-tables-sequential-neutral-10 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(49.73% 0.0842 241.41);
+}
+@property --_data-tables-sequential-neutral-11 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(45.7% 0.0952 261.93);
+}
+@property --_data-tables-sequential-neutral-12 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(41.95% 0.1095 278.63);
+}
+@property --_data-tables-sequential-neutral-13 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(37.76% 0.1264 293.62);
+}
+@property --_data-tables-sequential-neutral-14 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(33.42% 0.1354 305.83);
+}
+@property --_data-tables-sequential-neutral-15 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(28.5% 0.1366 318.11);
+}
+@property --_data-tables-diverging-0 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(26.29% 0.1025 4.97);
+}
+@property --_data-tables-diverging-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(36.8% 0.1272 8.15);
+}
+@property --_data-tables-diverging-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(47.45% 0.1507 11.42);
+}
+@property --_data-tables-diverging-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(57.92% 0.1705 13.36);
+}
+@property --_data-tables-diverging-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(67.67% 0.1397 8.46);
+}
+@property --_data-tables-diverging-5 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(77.57% 0.0998 2.78);
+}
+@property --_data-tables-diverging-6 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(87.12% 0.0638 351.91);
+}
+@property --_data-tables-diverging-7 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(96.72% 0.0225 314.71);
+}
+@property --_data-tables-diverging-8 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(86.32% 0.0457 271.7);
+}
+@property --_data-tables-diverging-9 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(75.8% 0.0702 255.38);
+}
+@property --_data-tables-diverging-10 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(65.41% 0.0965 249.05);
+}
+@property --_data-tables-diverging-11 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(55.08% 0.1144 248.15);
+}
+@property --_data-tables-diverging-12 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(44.39% 0.1096 257.61);
+}
+@property --_data-tables-diverging-13 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(34.99% 0.1027 260.46);
+}
+@property --_data-tables-diverging-14 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(24.45% 0.0914 266.35);
+}
+@property --_data-tables-diverging-neutral-0 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(28.91% 0.1186 29.23);
+}
+@property --_data-tables-diverging-neutral-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(39.3% 0.1212 36.96);
+}
+@property --_data-tables-diverging-neutral-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(49.7% 0.1305 46.02);
+}
+@property --_data-tables-diverging-neutral-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(59.81% 0.1386 54.59);
+}
+@property --_data-tables-diverging-neutral-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(69.8% 0.1461 61.91);
+}
+@property --_data-tables-diverging-neutral-5 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(79.98% 0.1355 69.93);
+}
+@property --_data-tables-diverging-neutral-6 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(89.53% 0.0955 79.95);
+}
+@property --_data-tables-diverging-neutral-7 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(99.2% 0.0402 107.11);
+}
+@property --_data-tables-diverging-neutral-8 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(88.44% 0.0501 165.44);
+}
+@property --_data-tables-diverging-neutral-9 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(77.52% 0.0809 186.57);
+}
+@property --_data-tables-diverging-neutral-10 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(67.11% 0.0955 193.35);
+}
+@property --_data-tables-diverging-neutral-11 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(55.57% 0.086 201.19);
+}
+@property --_data-tables-diverging-neutral-12 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(46.68% 0.0777 197.21);
+}
+@property --_data-tables-diverging-neutral-13 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(36.79% 0.0626 197.93);
+}
+@property --_data-tables-diverging-neutral-14 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(26.59% 0.0452 197.14);
+}
+@property --_data-tables-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-header {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_data-tables-focus {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer markdown-data-tables {
+  .markdown-data-table {
+    --_data-tables-sequential-0: var(--markdown-data-tables-sequential-0);
+    --_data-tables-sequential-1: var(--markdown-data-tables-sequential-1);
+    --_data-tables-sequential-2: var(--markdown-data-tables-sequential-2);
+    --_data-tables-sequential-3: var(--markdown-data-tables-sequential-3);
+    --_data-tables-sequential-4: var(--markdown-data-tables-sequential-4);
+    --_data-tables-sequential-5: var(--markdown-data-tables-sequential-5);
+    --_data-tables-sequential-6: var(--markdown-data-tables-sequential-6);
+    --_data-tables-sequential-7: var(--markdown-data-tables-sequential-7);
+    --_data-tables-sequential-8: var(--markdown-data-tables-sequential-8);
+    --_data-tables-sequential-9: var(--markdown-data-tables-sequential-9);
+    --_data-tables-sequential-10: var(--markdown-data-tables-sequential-10);
+    --_data-tables-sequential-11: var(--markdown-data-tables-sequential-11);
+    --_data-tables-sequential-12: var(--markdown-data-tables-sequential-12);
+    --_data-tables-sequential-13: var(--markdown-data-tables-sequential-13);
+    --_data-tables-sequential-14: var(--markdown-data-tables-sequential-14);
+    --_data-tables-sequential-15: var(--markdown-data-tables-sequential-15);
+    --_data-tables-sequential-neutral-0: var(
+      --markdown-data-tables-sequential-neutral-0
+    );
+    --_data-tables-sequential-neutral-1: var(
+      --markdown-data-tables-sequential-neutral-1
+    );
+    --_data-tables-sequential-neutral-2: var(
+      --markdown-data-tables-sequential-neutral-2
+    );
+    --_data-tables-sequential-neutral-3: var(
+      --markdown-data-tables-sequential-neutral-3
+    );
+    --_data-tables-sequential-neutral-4: var(
+      --markdown-data-tables-sequential-neutral-4
+    );
+    --_data-tables-sequential-neutral-5: var(
+      --markdown-data-tables-sequential-neutral-5
+    );
+    --_data-tables-sequential-neutral-6: var(
+      --markdown-data-tables-sequential-neutral-6
+    );
+    --_data-tables-sequential-neutral-7: var(
+      --markdown-data-tables-sequential-neutral-7
+    );
+    --_data-tables-sequential-neutral-8: var(
+      --markdown-data-tables-sequential-neutral-8
+    );
+    --_data-tables-sequential-neutral-9: var(
+      --markdown-data-tables-sequential-neutral-9
+    );
+    --_data-tables-sequential-neutral-10: var(
+      --markdown-data-tables-sequential-neutral-10
+    );
+    --_data-tables-sequential-neutral-11: var(
+      --markdown-data-tables-sequential-neutral-11
+    );
+    --_data-tables-sequential-neutral-12: var(
+      --markdown-data-tables-sequential-neutral-12
+    );
+    --_data-tables-sequential-neutral-13: var(
+      --markdown-data-tables-sequential-neutral-13
+    );
+    --_data-tables-sequential-neutral-14: var(
+      --markdown-data-tables-sequential-neutral-14
+    );
+    --_data-tables-sequential-neutral-15: var(
+      --markdown-data-tables-sequential-neutral-15
+    );
+    --_data-tables-diverging-0: var(--markdown-data-tables-diverging-0);
+    --_data-tables-diverging-1: var(--markdown-data-tables-diverging-1);
+    --_data-tables-diverging-2: var(--markdown-data-tables-diverging-2);
+    --_data-tables-diverging-3: var(--markdown-data-tables-diverging-3);
+    --_data-tables-diverging-4: var(--markdown-data-tables-diverging-4);
+    --_data-tables-diverging-5: var(--markdown-data-tables-diverging-5);
+    --_data-tables-diverging-6: var(--markdown-data-tables-diverging-6);
+    --_data-tables-diverging-7: var(--markdown-data-tables-diverging-7);
+    --_data-tables-diverging-8: var(--markdown-data-tables-diverging-8);
+    --_data-tables-diverging-9: var(--markdown-data-tables-diverging-9);
+    --_data-tables-diverging-10: var(--markdown-data-tables-diverging-10);
+    --_data-tables-diverging-11: var(--markdown-data-tables-diverging-11);
+    --_data-tables-diverging-12: var(--markdown-data-tables-diverging-12);
+    --_data-tables-diverging-13: var(--markdown-data-tables-diverging-13);
+    --_data-tables-diverging-14: var(--markdown-data-tables-diverging-14);
+    --_data-tables-diverging-neutral-0: var(
+      --markdown-data-tables-diverging-neutral-0
+    );
+    --_data-tables-diverging-neutral-1: var(
+      --markdown-data-tables-diverging-neutral-1
+    );
+    --_data-tables-diverging-neutral-2: var(
+      --markdown-data-tables-diverging-neutral-2
+    );
+    --_data-tables-diverging-neutral-3: var(
+      --markdown-data-tables-diverging-neutral-3
+    );
+    --_data-tables-diverging-neutral-4: var(
+      --markdown-data-tables-diverging-neutral-4
+    );
+    --_data-tables-diverging-neutral-5: var(
+      --markdown-data-tables-diverging-neutral-5
+    );
+    --_data-tables-diverging-neutral-6: var(
+      --markdown-data-tables-diverging-neutral-6
+    );
+    --_data-tables-diverging-neutral-7: var(
+      --markdown-data-tables-diverging-neutral-7
+    );
+    --_data-tables-diverging-neutral-8: var(
+      --markdown-data-tables-diverging-neutral-8
+    );
+    --_data-tables-diverging-neutral-9: var(
+      --markdown-data-tables-diverging-neutral-9
+    );
+    --_data-tables-diverging-neutral-10: var(
+      --markdown-data-tables-diverging-neutral-10
+    );
+    --_data-tables-diverging-neutral-11: var(
+      --markdown-data-tables-diverging-neutral-11
+    );
+    --_data-tables-diverging-neutral-12: var(
+      --markdown-data-tables-diverging-neutral-12
+    );
+    --_data-tables-diverging-neutral-13: var(
+      --markdown-data-tables-diverging-neutral-13
+    );
+    --_data-tables-diverging-neutral-14: var(
+      --markdown-data-tables-diverging-neutral-14
+    );
+    --_data-tables-surface: light-dark(
+      oklch(100% 0 0),
+      oklch(17.63% 0.014 258.36)
+    );
+    --_data-tables-header: light-dark(
+      oklch(97.82% 0.0034 247.86),
+      oklch(21.98% 0.0182 255.71)
+    );
+    --_data-tables-hover: light-dark(
+      oklch(96.95% 0.0045 258.32),
+      oklch(24.55% 0.0217 257.28)
+    );
+    --_data-tables-border: light-dark(
+      oklch(88.12% 0.013 244.27),
+      oklch(38.37% 0.0179 254.74)
+    );
+    --_data-tables-muted: light-dark(
+      oklch(41.32% 0.0162 251.74),
+      oklch(85.69% 0.0141 247.99)
+    );
+    --_data-tables-focus: light-dark(
+      oklch(53.99% 0.1906 257.48),
+      oklch(66.32% 0.1692 255.92)
+    );
+
+    /* The solved constants: where a fill runs from its faint end (--_data-tables-t: 0) to its strong end (1), and where the number and the best value's outline sit. soft is the oklch lightness the hue and chroma are read at, chroma their cap, star the CIE lightness the color is given. A light number's chroma rises around the hues that hold more of it when dark (blue through red). */
+    --_data-tables-light-soft-faint: 0.91;
+    --_data-tables-light-soft-strong: 0.85;
+    --_data-tables-light-chroma-faint: 0.035;
+    --_data-tables-light-chroma-strong: 0.066;
+    --_data-tables-light-star-faint: 89.2;
+    --_data-tables-light-star-strong: 83.9;
+    --_data-tables-light-ink-soft: 0.25;
+    --_data-tables-light-ink-chroma: 0.041;
+    --_data-tables-light-ink-bump: 0.07;
+    --_data-tables-light-ink-peak: 320;
+    --_data-tables-light-ink-star: 12.5;
+    --_data-tables-light-ring-soft: 0.5;
+    --_data-tables-light-ring-chroma: 0.082;
+    --_data-tables-light-ring-star: 42;
+    --_data-tables-dark-soft-faint: 0.44;
+    --_data-tables-dark-soft-strong: 0.59;
+    --_data-tables-dark-chroma-faint: 0.035;
+    --_data-tables-dark-chroma-strong: 0.09;
+    --_data-tables-dark-star-faint: 36.2;
+    --_data-tables-dark-star-strong: 46.4;
+    --_data-tables-dark-ink-soft: 0.94;
+    --_data-tables-dark-ink-chroma: 0.024;
+    --_data-tables-dark-ink-star: 94;
+    --_data-tables-dark-ring-soft: 0.9;
+    --_data-tables-dark-ring-chroma: 0.044;
+    --_data-tables-dark-ring-star: 89;
+
+    position: relative;
+    isolation: isolate;
+    margin-block: 1em;
+    padding: 1px;
+    border-radius: 6px;
+    overflow: clip;
+
+    /* The frame's border, over its content so the cells' backgrounds don't hide it. ::after, since hosts mark blocks with ::before: VS Code's preview borders a hovered block's. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border: 1px solid var(--_data-tables-border);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+  }
+
+  .markdown-data-table > *,
+  .markdown-data-table::after {
+    --_data-tables-surface: var(--markdown-data-tables-surface);
+    --_data-tables-header: var(--markdown-data-tables-header);
+    --_data-tables-hover: var(--markdown-data-tables-hover);
+    --_data-tables-border: var(--markdown-data-tables-border);
+    --_data-tables-muted: var(--markdown-data-tables-muted);
+    --_data-tables-focus: var(--markdown-data-tables-focus);
+  }
+
+  .markdown-data-table-scroll {
+    overflow-x: auto;
+    background: var(--_data-tables-surface);
+
+    &:focus-visible {
+      outline: 2px solid var(--_data-tables-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  .markdown-data-table table {
+    inline-size: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    line-height: 1.4;
+  }
+
+  .markdown-data-table th {
+    padding: 8px 12px;
+    border-block-end: 1px solid var(--_data-tables-border);
+    background: var(--_data-tables-header);
+    font-size: 0.8125em;
+    font-weight: 600;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .markdown-data-table td {
+    position: relative;
+    isolation: isolate;
+    padding: 8px 12px;
+    border-block-start: 1px solid var(--_data-tables-border);
+    background: var(--_data-tables-surface);
+  }
+
+  .markdown-data-table tbody tr:first-child td {
+    border-block-start: 0;
+  }
+
+  .markdown-data-table tbody tr:hover td {
+    background: var(--_data-tables-hover);
+  }
+
+  .markdown-data-table [data-numeric] {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* The rows' names stay in view as the table scrolls. */
+  .markdown-data-table :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    white-space: nowrap;
+  }
+
+  .markdown-data-table td:first-child {
+    font-weight: 500;
+  }
+
+  /* A colored cell: a soft fill inset in the cell, and the number in the fill's hue. */
+  .markdown-data-table td:is([data-step], [data-missing])::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    border-radius: 4px;
+  }
+
+  .markdown-data-table td[data-scale="sequential"][data-step="0"] {
+    --_data-tables-base: var(--_data-tables-sequential-0);
+    --_data-tables-t: 0;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="1"] {
+    --_data-tables-base: var(--_data-tables-sequential-1);
+    --_data-tables-t: 0.0667;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="2"] {
+    --_data-tables-base: var(--_data-tables-sequential-2);
+    --_data-tables-t: 0.1333;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="3"] {
+    --_data-tables-base: var(--_data-tables-sequential-3);
+    --_data-tables-t: 0.2;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="4"] {
+    --_data-tables-base: var(--_data-tables-sequential-4);
+    --_data-tables-t: 0.2667;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="5"] {
+    --_data-tables-base: var(--_data-tables-sequential-5);
+    --_data-tables-t: 0.3333;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="6"] {
+    --_data-tables-base: var(--_data-tables-sequential-6);
+    --_data-tables-t: 0.4;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="7"] {
+    --_data-tables-base: var(--_data-tables-sequential-7);
+    --_data-tables-t: 0.4667;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="8"] {
+    --_data-tables-base: var(--_data-tables-sequential-8);
+    --_data-tables-t: 0.5333;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="9"] {
+    --_data-tables-base: var(--_data-tables-sequential-9);
+    --_data-tables-t: 0.6;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="10"] {
+    --_data-tables-base: var(--_data-tables-sequential-10);
+    --_data-tables-t: 0.6667;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="11"] {
+    --_data-tables-base: var(--_data-tables-sequential-11);
+    --_data-tables-t: 0.7333;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="12"] {
+    --_data-tables-base: var(--_data-tables-sequential-12);
+    --_data-tables-t: 0.8;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="13"] {
+    --_data-tables-base: var(--_data-tables-sequential-13);
+    --_data-tables-t: 0.8667;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="14"] {
+    --_data-tables-base: var(--_data-tables-sequential-14);
+    --_data-tables-t: 0.9333;
+  }
+  .markdown-data-table td[data-scale="sequential"][data-step="15"] {
+    --_data-tables-base: var(--_data-tables-sequential-15);
+    --_data-tables-t: 1;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="0"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-0);
+    --_data-tables-t: 0;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="1"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-1);
+    --_data-tables-t: 0.0667;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="2"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-2);
+    --_data-tables-t: 0.1333;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="3"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-3);
+    --_data-tables-t: 0.2;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="4"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-4);
+    --_data-tables-t: 0.2667;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="5"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-5);
+    --_data-tables-t: 0.3333;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="6"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-6);
+    --_data-tables-t: 0.4;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="7"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-7);
+    --_data-tables-t: 0.4667;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="8"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-8);
+    --_data-tables-t: 0.5333;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="9"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-9);
+    --_data-tables-t: 0.6;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="10"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-10);
+    --_data-tables-t: 0.6667;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="11"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-11);
+    --_data-tables-t: 0.7333;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="12"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-12);
+    --_data-tables-t: 0.8;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="13"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-13);
+    --_data-tables-t: 0.8667;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="14"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-14);
+    --_data-tables-t: 0.9333;
+  }
+  .markdown-data-table td[data-scale="sequential-neutral"][data-step="15"] {
+    --_data-tables-base: var(--_data-tables-sequential-neutral-15);
+    --_data-tables-t: 1;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="0"] {
+    --_data-tables-base: var(--_data-tables-diverging-0);
+    --_data-tables-t: 1;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="1"] {
+    --_data-tables-base: var(--_data-tables-diverging-1);
+    --_data-tables-t: 0.8571;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="2"] {
+    --_data-tables-base: var(--_data-tables-diverging-2);
+    --_data-tables-t: 0.7143;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="3"] {
+    --_data-tables-base: var(--_data-tables-diverging-3);
+    --_data-tables-t: 0.5714;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="4"] {
+    --_data-tables-base: var(--_data-tables-diverging-4);
+    --_data-tables-t: 0.4286;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="5"] {
+    --_data-tables-base: var(--_data-tables-diverging-5);
+    --_data-tables-t: 0.2857;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="6"] {
+    --_data-tables-base: var(--_data-tables-diverging-6);
+    --_data-tables-t: 0.1429;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="8"] {
+    --_data-tables-base: var(--_data-tables-diverging-8);
+    --_data-tables-t: 0.1429;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="9"] {
+    --_data-tables-base: var(--_data-tables-diverging-9);
+    --_data-tables-t: 0.2857;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="10"] {
+    --_data-tables-base: var(--_data-tables-diverging-10);
+    --_data-tables-t: 0.4286;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="11"] {
+    --_data-tables-base: var(--_data-tables-diverging-11);
+    --_data-tables-t: 0.5714;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="12"] {
+    --_data-tables-base: var(--_data-tables-diverging-12);
+    --_data-tables-t: 0.7143;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="13"] {
+    --_data-tables-base: var(--_data-tables-diverging-13);
+    --_data-tables-t: 0.8571;
+  }
+  .markdown-data-table td[data-scale="diverging"][data-step="14"] {
+    --_data-tables-base: var(--_data-tables-diverging-14);
+    --_data-tables-t: 1;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="0"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-0);
+    --_data-tables-t: 1;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="1"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-1);
+    --_data-tables-t: 0.8571;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="2"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-2);
+    --_data-tables-t: 0.7143;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="3"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-3);
+    --_data-tables-t: 0.5714;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="4"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-4);
+    --_data-tables-t: 0.4286;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="5"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-5);
+    --_data-tables-t: 0.2857;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="6"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-6);
+    --_data-tables-t: 0.1429;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="8"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-8);
+    --_data-tables-t: 0.1429;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="9"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-9);
+    --_data-tables-t: 0.2857;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="10"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-10);
+    --_data-tables-t: 0.4286;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="11"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-11);
+    --_data-tables-t: 0.5714;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="12"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-12);
+    --_data-tables-t: 0.7143;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="13"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-13);
+    --_data-tables-t: 0.8571;
+  }
+  .markdown-data-table td[data-scale="diverging-neutral"][data-step="14"] {
+    --_data-tables-base: var(--_data-tables-diverging-neutral-14);
+    --_data-tables-t: 1;
+  }
+
+  .markdown-data-table td[data-step] {
+    font-weight: 500;
+    color: var(--_data-tables-ink, currentColor);
+
+    &::before {
+      background: var(--_data-tables-fill, none);
+    }
+  }
+
+  /* The middle of a diverging scale: the baseline, dashed and unfilled. */
+  .markdown-data-table td[data-scale^="diverging"][data-step="7"] {
+    color: var(--_data-tables-muted);
+
+    &::before {
+      border: 1px dashed var(--_data-tables-border);
+      background: none;
+    }
+  }
+
+  /* The best value: bold and outlined, so the mark is not color alone; its cell also ends with a visually hidden "(best)". */
+  .markdown-data-table td[data-best] {
+    font-weight: 700;
+
+    &::before {
+      box-shadow: inset 0 0 0 2px var(--_data-tables-ring, currentColor);
+    }
+  }
+
+  .markdown-data-table td[data-missing] {
+    color: var(--_data-tables-muted);
+
+    &::before {
+      background: repeating-linear-gradient(
+        -45deg,
+        color-mix(in oklch, var(--_data-tables-muted) 22%, transparent) 0 4px,
+        transparent 4px 8px
+      );
+    }
+  }
+
+  .markdown-data-best,
+  .markdown-data-live {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: clip;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The arrow stays in the HTML as the emoji the author typed; an icon is drawn in its place. */
+  .markdown-data-arrow {
+    margin-inline-start: 4px;
+    color: var(--_data-tables-muted);
+    font-size: 0;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      inline-size: 14px;
+      block-size: 14px;
+      vertical-align: -2px;
+      background: currentColor;
+      mask: var(--_data-tables-icon) center / contain no-repeat;
+    }
+  }
+
+  .markdown-data-arrow[data-arrow="up"] {
+    --_data-tables-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 11.5l4-4 3 3 6-6M10.5 4.5h4v4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .markdown-data-arrow[data-arrow="down"] {
+    --_data-tables-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 4.5l4 4 3-3 6 6M10.5 11.5h4v-4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .markdown-data-arrow[data-arrow="neutral"] {
+    --_data-tables-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 13.5V10M8 13.5V6M13 13.5V2.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  /* Sorting: the optional client script wraps each header's content in a button. */
+  .markdown-data-sort {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin: -4px -6px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in oklch, currentColor 9%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--_data-tables-focus);
+      outline-offset: 0;
+    }
+  }
+
+  .markdown-data-sort-icon {
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    margin-inline-start: 2px;
+    background: var(--_data-tables-muted);
+    opacity: 0.6;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 6.5l3-3 3 3M5 9.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .markdown-data-table th[aria-sort] .markdown-data-sort-icon {
+    background: currentColor;
+    opacity: 1;
+  }
+
+  .markdown-data-table th[aria-sort="ascending"] .markdown-data-sort-icon {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 13V3.5M4 7.5l4-4 4 4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .markdown-data-table th[aria-sort="descending"] .markdown-data-sort-icon {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3v9.5M4 8.5l4 4 4-4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .markdown-data-sort {
+      transition: background-color 120ms;
+    }
+  }
+
+  /* The legend, after the table body: what each ramp and swatch the table uses means. */
+  .markdown-data-table-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    padding: 8px 12px;
+    border-block-start: 1px solid var(--_data-tables-border);
+    background: var(--_data-tables-surface);
+    color: var(--_data-tables-muted);
+    font-size: 0.8125em;
+    line-height: 1.4;
+  }
+
+  .markdown-data-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .markdown-data-ramp {
+    inline-size: 64px;
+    block-size: 10px;
+    border-radius: 2px;
+  }
+
+  .markdown-data-swatch {
+    inline-size: 20px;
+    block-size: 12px;
+    border-radius: 3px;
+  }
+
+  .markdown-data-swatch[data-swatch="baseline"] {
+    border: 1px dashed var(--_data-tables-border);
+  }
+
+  .markdown-data-swatch[data-swatch="best"] {
+    box-shadow: inset 0 0 0 2px var(--_data-tables-ring, currentColor);
+  }
+
+  .markdown-data-swatch[data-swatch="missing"] {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklch, var(--_data-tables-muted) 22%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  /* The colors, where the browser can make them. Without relative color syntax or light-dark() nothing here applies: the numbers keep the page's text color, a best value is outlined in it, and the legend leaves out its ramps. */
+  @supports (
+    (color: lch(from oklch(from red l min(c, 0.1) h) l c h)) and
+      (color: light-dark(red, red))
+  ) {
+    .markdown-data-table td[data-step] {
+      --_data-tables-fill: light-dark(
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-base)
+                calc(
+                  var(--_data-tables-light-soft-faint) +
+                    (
+                      var(--_data-tables-light-soft-strong) -
+                        var(--_data-tables-light-soft-faint)
+                    ) *
+                    var(--_data-tables-t)
+                )
+                min(
+                  c * 4,
+                  calc(
+                    var(--_data-tables-light-chroma-faint) +
+                      (
+                        var(--_data-tables-light-chroma-strong) -
+                          var(--_data-tables-light-chroma-faint)
+                      ) *
+                      var(--_data-tables-t)
+                  )
+                )
+                h
+            )
+            calc(
+              var(--_data-tables-light-star-faint) +
+                (
+                  var(--_data-tables-light-star-strong) -
+                    var(--_data-tables-light-star-faint)
+                ) *
+                var(--_data-tables-t)
+            )
+            c h
+        ),
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-base)
+                calc(
+                  var(--_data-tables-dark-soft-faint) +
+                    (
+                      var(--_data-tables-dark-soft-strong) -
+                        var(--_data-tables-dark-soft-faint)
+                    ) *
+                    var(--_data-tables-t)
+                )
+                min(
+                  c * 4,
+                  calc(
+                    var(--_data-tables-dark-chroma-faint) +
+                      (
+                        var(--_data-tables-dark-chroma-strong) -
+                          var(--_data-tables-dark-chroma-faint)
+                      ) *
+                      var(--_data-tables-t)
+                  )
+                )
+                h
+            )
+            calc(
+              var(--_data-tables-dark-star-faint) +
+                (
+                  var(--_data-tables-dark-star-strong) -
+                    var(--_data-tables-dark-star-faint)
+                ) *
+                var(--_data-tables-t)
+            )
+            c h
+        )
+      );
+      --_data-tables-ink: light-dark(
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-base) var(--_data-tables-light-ink-soft)
+                min(
+                  c * 4,
+                  calc(
+                    var(--_data-tables-light-ink-chroma) +
+                      var(--_data-tables-light-ink-bump) *
+                      max(
+                        0,
+                        cos(
+                          h * 1deg - var(--_data-tables-light-ink-peak) * 1deg
+                        )
+                      )
+                  )
+                )
+                h
+            )
+            var(--_data-tables-light-ink-star) c h
+        ),
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-base) var(--_data-tables-dark-ink-soft)
+                min(c * 4, var(--_data-tables-dark-ink-chroma)) h
+            )
+            var(--_data-tables-dark-ink-star) c h
+        )
+      );
+      --_data-tables-ring: light-dark(
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-base) var(--_data-tables-light-ring-soft)
+                min(c * 4, var(--_data-tables-light-ring-chroma)) h
+            )
+            var(--_data-tables-light-ring-star) c h
+        ),
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-base) var(--_data-tables-dark-ring-soft)
+                min(c * 4, var(--_data-tables-dark-ring-chroma)) h
+            )
+            var(--_data-tables-dark-ring-star) c h
+        )
+      );
+    }
+
+    .markdown-data-ramp[data-ramp="sequential"] {
+      background: linear-gradient(
+        to right,
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-0)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-0)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-3)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.2
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.2
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.2
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-3)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.2
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.2
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.2
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-6)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.4
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.4
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.4
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-6)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.4
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.4
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.4
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-9)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.6
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.6
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.6
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-9)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.6
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.6
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.6
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-12)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.8
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.8
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.8
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-12)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.8
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.8
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.8
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-15)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-15)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          )
+        )
+      );
+    }
+
+    .markdown-data-ramp[data-ramp="sequential-neutral"] {
+      background: linear-gradient(
+        to right,
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-0)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-0)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-3)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.2
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.2
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.2
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-3)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.2
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.2
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.2
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-6)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.4
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.4
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.4
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-6)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.4
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.4
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.4
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-9)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.6
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.6
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.6
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-9)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.6
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.6
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.6
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-12)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.8
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.8
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.8
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-12)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.8
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.8
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.8
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-15)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-sequential-neutral-15)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          )
+        )
+      );
+    }
+
+    .markdown-data-ramp[data-ramp="diverging"] {
+      background: linear-gradient(
+        to right,
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-14)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-14)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-11)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-11)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          )
+        ),
+        light-dark(
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-8)
+                    calc(
+                      var(--_data-tables-light-soft-faint) +
+                        (
+                          var(--_data-tables-light-soft-strong) -
+                            var(--_data-tables-light-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-light-chroma-faint) +
+                          (
+                            var(--_data-tables-light-chroma-strong) -
+                              var(--_data-tables-light-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-light-star-faint) +
+                    (
+                      var(--_data-tables-light-star-strong) -
+                        var(--_data-tables-light-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            ),
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-8)
+                    calc(
+                      var(--_data-tables-dark-soft-faint) +
+                        (
+                          var(--_data-tables-dark-soft-strong) -
+                            var(--_data-tables-dark-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-dark-chroma-faint) +
+                          (
+                            var(--_data-tables-dark-chroma-strong) -
+                              var(--_data-tables-dark-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-dark-star-faint) +
+                    (
+                      var(--_data-tables-dark-star-strong) -
+                        var(--_data-tables-dark-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            )
+          )
+          50%,
+        light-dark(
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-6)
+                    calc(
+                      var(--_data-tables-light-soft-faint) +
+                        (
+                          var(--_data-tables-light-soft-strong) -
+                            var(--_data-tables-light-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-light-chroma-faint) +
+                          (
+                            var(--_data-tables-light-chroma-strong) -
+                              var(--_data-tables-light-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-light-star-faint) +
+                    (
+                      var(--_data-tables-light-star-strong) -
+                        var(--_data-tables-light-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            ),
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-6)
+                    calc(
+                      var(--_data-tables-dark-soft-faint) +
+                        (
+                          var(--_data-tables-dark-soft-strong) -
+                            var(--_data-tables-dark-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-dark-chroma-faint) +
+                          (
+                            var(--_data-tables-dark-chroma-strong) -
+                              var(--_data-tables-dark-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-dark-star-faint) +
+                    (
+                      var(--_data-tables-dark-star-strong) -
+                        var(--_data-tables-dark-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            )
+          )
+          50%,
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-3)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-3)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-0)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-0)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          )
+        )
+      );
+    }
+
+    .markdown-data-ramp[data-ramp="diverging-neutral"] {
+      background: linear-gradient(
+        to right,
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-0)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-0)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-3)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-3)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          )
+        ),
+        light-dark(
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-neutral-6)
+                    calc(
+                      var(--_data-tables-light-soft-faint) +
+                        (
+                          var(--_data-tables-light-soft-strong) -
+                            var(--_data-tables-light-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-light-chroma-faint) +
+                          (
+                            var(--_data-tables-light-chroma-strong) -
+                              var(--_data-tables-light-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-light-star-faint) +
+                    (
+                      var(--_data-tables-light-star-strong) -
+                        var(--_data-tables-light-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            ),
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-neutral-6)
+                    calc(
+                      var(--_data-tables-dark-soft-faint) +
+                        (
+                          var(--_data-tables-dark-soft-strong) -
+                            var(--_data-tables-dark-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-dark-chroma-faint) +
+                          (
+                            var(--_data-tables-dark-chroma-strong) -
+                              var(--_data-tables-dark-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-dark-star-faint) +
+                    (
+                      var(--_data-tables-dark-star-strong) -
+                        var(--_data-tables-dark-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            )
+          )
+          50%,
+        light-dark(
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-neutral-8)
+                    calc(
+                      var(--_data-tables-light-soft-faint) +
+                        (
+                          var(--_data-tables-light-soft-strong) -
+                            var(--_data-tables-light-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-light-chroma-faint) +
+                          (
+                            var(--_data-tables-light-chroma-strong) -
+                              var(--_data-tables-light-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-light-star-faint) +
+                    (
+                      var(--_data-tables-light-star-strong) -
+                        var(--_data-tables-light-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            ),
+            lch(
+              from
+                oklch(
+                  from var(--_data-tables-diverging-neutral-8)
+                    calc(
+                      var(--_data-tables-dark-soft-faint) +
+                        (
+                          var(--_data-tables-dark-soft-strong) -
+                            var(--_data-tables-dark-soft-faint)
+                        ) *
+                        0.1429
+                    )
+                    min(
+                      c * 4,
+                      calc(
+                        var(--_data-tables-dark-chroma-faint) +
+                          (
+                            var(--_data-tables-dark-chroma-strong) -
+                              var(--_data-tables-dark-chroma-faint)
+                          ) *
+                          0.1429
+                      )
+                    )
+                    h
+                )
+                calc(
+                  var(--_data-tables-dark-star-faint) +
+                    (
+                      var(--_data-tables-dark-star-strong) -
+                        var(--_data-tables-dark-star-faint)
+                    ) *
+                    0.1429
+                )
+                c h
+            )
+          )
+          50%,
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-11)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-11)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      0.5714
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        0.5714
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  0.5714
+              )
+              c h
+          )
+        ),
+        light-dark(
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-14)
+                  calc(
+                    var(--_data-tables-light-soft-faint) +
+                      (
+                        var(--_data-tables-light-soft-strong) -
+                          var(--_data-tables-light-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-light-chroma-faint) +
+                        (
+                          var(--_data-tables-light-chroma-strong) -
+                            var(--_data-tables-light-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-light-star-faint) +
+                  (
+                    var(--_data-tables-light-star-strong) -
+                      var(--_data-tables-light-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          ),
+          lch(
+            from
+              oklch(
+                from var(--_data-tables-diverging-neutral-14)
+                  calc(
+                    var(--_data-tables-dark-soft-faint) +
+                      (
+                        var(--_data-tables-dark-soft-strong) -
+                          var(--_data-tables-dark-soft-faint)
+                      ) *
+                      1
+                  )
+                  min(
+                    c * 4,
+                    calc(
+                      var(--_data-tables-dark-chroma-faint) +
+                        (
+                          var(--_data-tables-dark-chroma-strong) -
+                            var(--_data-tables-dark-chroma-faint)
+                        ) *
+                        1
+                    )
+                  )
+                  h
+              )
+              calc(
+                var(--_data-tables-dark-star-faint) +
+                  (
+                    var(--_data-tables-dark-star-strong) -
+                      var(--_data-tables-dark-star-faint)
+                  ) *
+                  1
+              )
+              c h
+          )
+        )
+      );
+    }
+
+    .markdown-data-swatch[data-swatch="best"] {
+      --_data-tables-ring: light-dark(
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-sequential-15)
+                var(--_data-tables-light-ring-soft)
+                min(c * 4, var(--_data-tables-light-ring-chroma)) h
+            )
+            var(--_data-tables-light-ring-star) c h
+        ),
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-sequential-15)
+                var(--_data-tables-dark-ring-soft)
+                min(c * 4, var(--_data-tables-dark-ring-chroma)) h
+            )
+            var(--_data-tables-dark-ring-star) c h
+        )
+      );
+      background: light-dark(
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-sequential-15)
+                calc(
+                  var(--_data-tables-light-soft-faint) +
+                    (
+                      var(--_data-tables-light-soft-strong) -
+                        var(--_data-tables-light-soft-faint)
+                    ) *
+                    1
+                )
+                min(
+                  c * 4,
+                  calc(
+                    var(--_data-tables-light-chroma-faint) +
+                      (
+                        var(--_data-tables-light-chroma-strong) -
+                          var(--_data-tables-light-chroma-faint)
+                      ) *
+                      1
+                  )
+                )
+                h
+            )
+            calc(
+              var(--_data-tables-light-star-faint) +
+                (
+                  var(--_data-tables-light-star-strong) -
+                    var(--_data-tables-light-star-faint)
+                ) *
+                1
+            )
+            c h
+        ),
+        lch(
+          from
+            oklch(
+              from var(--_data-tables-sequential-15)
+                calc(
+                  var(--_data-tables-dark-soft-faint) +
+                    (
+                      var(--_data-tables-dark-soft-strong) -
+                        var(--_data-tables-dark-soft-faint)
+                    ) *
+                    1
+                )
+                min(
+                  c * 4,
+                  calc(
+                    var(--_data-tables-dark-chroma-faint) +
+                      (
+                        var(--_data-tables-dark-chroma-strong) -
+                          var(--_data-tables-dark-chroma-faint)
+                      ) *
+                      1
+                  )
+                )
+                h
+            )
+            calc(
+              var(--_data-tables-dark-star-faint) +
+                (
+                  var(--_data-tables-dark-star-strong) -
+                    var(--_data-tables-dark-star-faint)
+                ) *
+                1
+            )
+            c h
+        )
+      );
+    }
+  }
+
+  @supports not (
+    (color: lch(from oklch(from red l min(c, 0.1) h) l c h)) and
+      (color: light-dark(red, red))
+  ) {
+    .markdown-data-key:has(> .markdown-data-ramp) {
+      display: none;
+    }
+  }
+
+  /* In forced colors the system's colors replace every fill: the emoji come back in place of the icons, the legend leaves out its ramps, and a best value and a gap are told apart by a border and hatching in the text's color. */
+  @media (forced-colors: active) {
+    .markdown-data-arrow {
+      font-size: inherit;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .markdown-data-key:has(> .markdown-data-ramp) {
+      display: none;
+    }
+
+    .markdown-data-table td[data-best]::before,
+    .markdown-data-swatch[data-swatch="best"] {
+      border: 2px solid CanvasText;
+    }
+
+    .markdown-data-table td[data-missing]::before,
+    .markdown-data-swatch[data-swatch="missing"] {
+      forced-color-adjust: none;
+      background: repeating-linear-gradient(
+        -45deg,
+        CanvasText 0 1px,
+        transparent 1px 6px
+      );
+    }
+
+    .markdown-data-sort-icon {
+      forced-color-adjust: none;
+      background: ButtonText;
+      opacity: 1;
+    }
+  }
+}

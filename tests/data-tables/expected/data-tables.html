@@ -1,0 +1,1078 @@
+<!-- @case: times in a whole-table scope compare each with its row's first -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Bundle time <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">esbuild</th>
+<th data-numeric="">parcel 2</th>
+<th data-numeric="">rollup 4 + terser</th>
+<th data-numeric="">webpack 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 × three.js</td>
+<td data-numeric="" data-value="0.39" data-scale="diverging" data-step="7">0.39s</td>
+<td data-numeric="" data-value="14.91" data-scale="diverging" data-step="2">14.91s</td>
+<td data-numeric="" data-value="34.1" data-scale="diverging" data-step="0">34.10s</td>
+<td data-numeric="" data-value="41.21" data-scale="diverging" data-step="0">41.21s</td>
+</tr>
+<tr>
+<td>one copy</td>
+<td data-numeric="" data-value="0.04" data-scale="diverging" data-step="7">40ms</td>
+<td data-numeric="" data-value="1.5" data-scale="diverging" data-step="2">1.5s</td>
+<td data-numeric="" data-value="3.4" data-scale="diverging" data-step="0">3.4s</td>
+<td data-numeric="" data-value="4.1" data-scale="diverging" data-step="0">4.1s</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Faster <span class="markdown-data-ramp" data-ramp="diverging"></span> Slower</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="baseline"></span> baseline</span></div>
+</div>
+
+<!-- @case: a zero time, or a zero reference, is left uncolored -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Size <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">before</th>
+<th data-numeric="">after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1000000" data-scale="diverging" data-step="7">1 MB</td>
+<td data-numeric="" data-value="0">0 B</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="0">0 B</td>
+<td data-numeric="" data-value="2000000">2 MB</td>
+</tr>
+<tr>
+<td>c</td>
+<td data-numeric="" data-value="2000000" data-scale="diverging" data-step="7">2 MB</td>
+<td data-numeric="" data-value="1000000" data-scale="diverging" data-step="14">1 MB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Better <span class="markdown-data-ramp" data-ramp="diverging"></span> Worse</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="baseline"></span> baseline</span></div>
+</div>
+
+<!-- @case: ratios diverge around 1x on a log scale -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>suite <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">Octane</th>
+<th data-numeric="">React 19</th>
+<th data-numeric="">Preact 10</th>
+<th data-numeric="">Solid 2.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>js-framework</td>
+<td data-numeric="" data-value="1" data-scale="diverging" data-step="7">1x</td>
+<td data-numeric="" data-value="2.5" data-scale="diverging" data-step="4">2.5x</td>
+<td data-numeric="" data-value="2.4" data-scale="diverging" data-step="5">2.4x</td>
+<td data-numeric="" data-value="1.1" data-scale="diverging" data-step="7">1.1x</td>
+</tr>
+<tr>
+<td>memo-wall</td>
+<td data-numeric="" data-value="1" data-scale="diverging" data-step="7">1x</td>
+<td data-numeric="" data-value="6.1" data-scale="diverging" data-step="2">6.1x</td>
+<td data-numeric="" data-value="7.6" data-scale="diverging" data-step="1">7.6x</td>
+<td data-numeric="" data-value="0.4" data-scale="diverging" data-step="10">0.40x</td>
+</tr>
+<tr>
+<td>async-waterfall</td>
+<td data-numeric="" data-value="1" data-scale="diverging" data-step="7">1x</td>
+<td data-numeric="" data-value="12" data-scale="diverging" data-step="0">12x</td>
+<td data-numeric="" data-value="9" data-scale="diverging" data-step="1">9.0x</td>
+<td data-numeric="" data-missing="">—</td>
+</tr>
+<tr>
+<td>bundle-size</td>
+<td data-numeric="" data-value="1" data-scale="diverging" data-step="7">1×</td>
+<td data-numeric="" data-value="0.97" data-scale="diverging" data-step="7">0.97×</td>
+<td data-numeric="" data-value="0.59" data-scale="diverging" data-step="8">0.59×</td>
+<td data-numeric="" data-value="0.7" data-scale="diverging" data-step="8">0.70×</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Better <span class="markdown-data-ramp" data-ramp="diverging"></span> Worse</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="baseline"></span> baseline</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="missing"></span> no data</span></div>
+</div>
+
+<!-- @case: signed changes diverge around 0, with the minus sign U+2212 -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th data-numeric="">Change <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>material-ui build time</td>
+<td data-numeric="" data-value="-10" data-scale="diverging" data-step="9">−10%</td>
+</tr>
+<tr>
+<td>Outlook Web build time</td>
+<td data-numeric="" data-value="-18" data-scale="diverging" data-step="10">−18%</td>
+</tr>
+<tr>
+<td>typescript npm Package Size</td>
+<td data-numeric="" data-value="-41" data-scale="diverging" data-step="14">−41%</td>
+</tr>
+<tr>
+<td>hypothetical regression</td>
+<td data-numeric="" data-value="5" data-scale="diverging" data-step="6">+5%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Better <span class="markdown-data-ramp" data-ramp="diverging"></span> Worse</span></div>
+</div>
+
+<!-- @case: a negative value is enough to diverge -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th><span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕️</span></th>
+<th data-numeric="">Sepal length</th>
+<th data-numeric="">Sepal width</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sepal length</td>
+<td data-numeric="" data-value="1" data-scale="diverging-neutral" data-step="14">1.00</td>
+<td data-numeric="" data-value="-0.12" data-scale="diverging-neutral" data-step="6">−0.12</td>
+</tr>
+<tr>
+<td>Sepal width</td>
+<td data-numeric="" data-value="-0.12" data-scale="diverging-neutral" data-step="6">−0.12</td>
+<td data-numeric="" data-value="1" data-scale="diverging-neutral" data-step="14">1.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Lower <span class="markdown-data-ramp" data-ramp="diverging-neutral"></span> Higher</span></div>
+</div>
+
+<!-- @case: unsigned percentages run from 0 to 100, flipped by down -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th data-numeric="">Relative to TS 4.9 <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>material-ui build time</td>
+<td data-numeric="" data-value="90" data-scale="sequential" data-step="1">90%</td>
+</tr>
+<tr>
+<td>Playwright build time</td>
+<td data-numeric="" data-value="88" data-scale="sequential" data-step="2">88%</td>
+</tr>
+<tr>
+<td>typescript npm Package Size</td>
+<td data-numeric="" data-value="59" data-scale="sequential" data-step="6" data-best="">59%<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: each column with an arrow has its own scale and best -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th data-numeric="">Acc@1 <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+<th data-numeric="">Params <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">GFLOPS <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ResNet18 V1</td>
+<td data-numeric="" data-value="69.758" data-scale="sequential" data-step="0">69.758</td>
+<td data-numeric="" data-value="11700000" data-scale="sequential" data-step="15" data-best="">11.7M<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="1.81" data-scale="sequential" data-step="15" data-best="">1.81<span class="markdown-data-best"> (best)</span></td>
+<td>small</td>
+</tr>
+<tr>
+<td>ResNet50 V2</td>
+<td data-numeric="" data-value="80.858" data-scale="sequential" data-step="15">80.858</td>
+<td data-numeric="" data-value="25600000" data-scale="sequential" data-step="12">25.6M</td>
+<td data-numeric="" data-value="4.09" data-scale="sequential" data-step="13">4.09</td>
+<td></td>
+</tr>
+<tr>
+<td>ViT B/16 V1</td>
+<td data-numeric="" data-value="81.072" data-scale="sequential" data-step="15" data-best="">81.072<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="86600000" data-scale="sequential" data-step="0">86.6M</td>
+<td data-numeric="" data-value="17.56" data-scale="sequential" data-step="0">17.56</td>
+<td>large</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: a row's arrow scales that row -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>2025</th>
+<th data-numeric="">Jan</th>
+<th data-numeric="">Feb</th>
+<th data-numeric="">Mar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vite <span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕️</span></td>
+<td data-numeric="" data-value="80400000" data-scale="sequential-neutral" data-step="0">80.4M</td>
+<td data-numeric="" data-value="85400000" data-scale="sequential-neutral" data-step="4">85.4M</td>
+<td data-numeric="" data-value="97700000" data-scale="sequential-neutral" data-step="15">97.7M</td>
+</tr>
+<tr>
+<td>webpack</td>
+<td data-numeric="" data-value="112900000">112.9M</td>
+<td data-numeric="" data-value="116500000">116.5M</td>
+<td data-numeric="" data-value="124800000">124.8M</td>
+</tr>
+<tr>
+<td>parcel <span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕️</span></td>
+<td data-numeric="" data-value="800000" data-scale="sequential-neutral" data-step="0">0.8M</td>
+<td data-numeric="" data-value="800000" data-scale="sequential-neutral" data-step="0">0.8M</td>
+<td data-numeric="" data-value="1000000" data-scale="sequential-neutral" data-step="15">1.0M</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Lower <span class="markdown-data-ramp" data-ramp="sequential-neutral"></span> Higher</span></div>
+</div>
+
+<!-- @case: a column beats a row, and a row beats the table -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th><span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+<th data-numeric="">a</th>
+<th data-numeric="">b <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">c</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+</tr>
+<tr>
+<td>two <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="7">2</td>
+<td data-numeric="" data-value="4" data-scale="sequential" data-step="0">4</td>
+</tr>
+<tr>
+<td>three</td>
+<td data-numeric="" data-value="3" data-scale="sequential" data-step="15" data-best="">3<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="3" data-scale="sequential" data-step="0">3</td>
+<td data-numeric="" data-value="3" data-scale="sequential" data-step="15" data-best="">3<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: a column in another unit takes no part in the table's scale, and both share one ramp -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Bundle <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">cold</th>
+<th data-numeric="">warm</th>
+<th data-numeric="">Size <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1s<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2s</td>
+<td data-numeric="" data-value="5000000" data-scale="sequential" data-step="0">5 MB</td>
+</tr>
+<tr>
+<td>two</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2s</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1s<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="3000000" data-scale="sequential" data-step="15" data-best="">3 MB<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: columns of every kind of scale share the plainest ramp -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Ratio <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">Change <span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕️</span></th>
+<th data-numeric="">Score <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+<th data-numeric="">Count <span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential-neutral" data-step="0" data-best="">1x<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="1" data-scale="sequential-neutral" data-step="15">+1</td>
+<td data-numeric="" data-value="1" data-scale="sequential-neutral" data-step="0">1</td>
+<td data-numeric="" data-value="10" data-scale="sequential-neutral" data-step="0">10</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential-neutral" data-step="15">2x</td>
+<td data-numeric="" data-value="-1" data-scale="sequential-neutral" data-step="0">−1</td>
+<td data-numeric="" data-value="2" data-scale="sequential-neutral" data-step="8">2</td>
+<td data-numeric="" data-value="20" data-scale="sequential-neutral" data-step="8">20</td>
+</tr>
+<tr>
+<td>c</td>
+<td data-numeric="" data-missing="">—</td>
+<td data-numeric="" data-value="0" data-scale="sequential-neutral" data-step="8">0</td>
+<td data-numeric="" data-value="3" data-scale="sequential-neutral" data-step="15" data-best="">3<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="30" data-scale="sequential-neutral" data-step="15">30</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Lower <span class="markdown-data-ramp" data-ramp="sequential-neutral"></span> Higher</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="missing"></span> no data</span></div>
+</div>
+
+<!-- @case: a column of numbers and missing marks is numeric, sorted by value -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Time <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="0.005" data-scale="sequential" data-step="15" data-best="">5 ms<span class="markdown-data-best"> (best)</span></td>
+<td>fast</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2 s</td>
+<td>—</td>
+</tr>
+<tr>
+<td>c</td>
+<td data-numeric="" data-missing="">N/A</td>
+<td>slow</td>
+</tr>
+<tr>
+<td>d</td>
+<td data-numeric="" data-missing="">–</td>
+<td></td>
+</tr>
+<tr>
+<td>e</td>
+<td data-numeric="" data-missing="">-</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="missing"></span> no data</span></div>
+</div>
+
+<!-- @case: a column of numbers without an arrow is numeric too, and the first column never is -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th data-numeric="">Score <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+<th data-numeric="">Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-value="2024">2024</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+<td data-numeric="" data-value="1024">1,024</td>
+</tr>
+<tr>
+<td data-value="2025">2025</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="12">12</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: every form of the arrows with a better end -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆</span></th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">↑</span></th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇</span></th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">↓</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: both forms of the arrow with no better end -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕️</span></th>
+<th data-numeric=""><span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential-neutral" data-step="0">1</td>
+<td data-numeric="" data-value="1" data-scale="sequential-neutral" data-step="0">1</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential-neutral" data-step="15">2</td>
+<td data-numeric="" data-value="2" data-scale="sequential-neutral" data-step="15">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Lower <span class="markdown-data-ramp" data-ramp="sequential-neutral"></span> Higher</span></div>
+</div>
+
+<!-- @case: a row of times and a row of ratios share one ramp -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th></th>
+<th data-numeric="">one</th>
+<th data-numeric="">two</th>
+<th data-numeric="">three</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></td>
+<td data-numeric="" data-value="0.02" data-scale="sequential" data-step="14">20 ms</td>
+<td data-numeric="" data-value="0.3" data-scale="sequential" data-step="0">300 ms</td>
+<td data-numeric="" data-value="0.004" data-scale="sequential" data-step="15" data-best="">4 ms<span class="markdown-data-best"> (best)</span></td>
+</tr>
+<tr>
+<td>Against the first <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="14">1x</td>
+<td data-numeric="" data-value="15" data-scale="sequential" data-step="0">15x</td>
+<td data-numeric="" data-value="0.2" data-scale="sequential" data-step="15" data-best="">0.2x<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: an arrow with no better end beside one with: low to high, and the best stays marked -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Time <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">Params <span class="markdown-data-arrow" data-arrow="neutral" role="img" aria-label="no better or worse">↕️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="0.001" data-scale="sequential-neutral" data-step="0" data-best="">1 ms<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="10" data-scale="sequential-neutral" data-step="0">10</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="0.002" data-scale="sequential-neutral" data-step="8">2 ms</td>
+<td data-numeric="" data-value="30" data-scale="sequential-neutral" data-step="15">30</td>
+</tr>
+<tr>
+<td>c</td>
+<td data-numeric="" data-value="0.003" data-scale="sequential-neutral" data-step="15">3 ms</td>
+<td data-numeric="" data-value="20" data-scale="sequential-neutral" data-step="8">20</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Lower <span class="markdown-data-ramp" data-ramp="sequential-neutral"></span> Higher</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: times and ratios on one diverging ramp read as better and worse -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th><span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+<th data-numeric="">base</th>
+<th data-numeric="">next</th>
+<th data-numeric="">Ratio <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="diverging" data-step="7">1s</td>
+<td data-numeric="" data-value="2" data-scale="diverging" data-step="0">2s</td>
+<td data-numeric="" data-value="2" data-scale="diverging" data-step="0">2x</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="diverging" data-step="7">2s</td>
+<td data-numeric="" data-value="1" data-scale="diverging" data-step="14">1s</td>
+<td data-numeric="" data-value="0.5" data-scale="diverging" data-step="14">0.5x</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Better <span class="markdown-data-ramp" data-ramp="diverging"></span> Worse</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="baseline"></span> baseline</span></div>
+</div>
+
+<!-- @case: only the first arrow in a cell counts -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Time <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span> not ⬆️</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: an arrow in a code span is text -->
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th><code>⬆️</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>1</td>
+</tr>
+<tr>
+<td>b</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: an arrow after a code span holding one -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric=""><code>↓</code> means lower <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">↑</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: an arrow inside emphasis and a link is wrapped where it stands -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric=""><strong>Score <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></strong></th>
+<th data-numeric=""><a href="https://example.com">Time <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">↓</span></a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: an arrow written as character references -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Score <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: an arrow in a body cell after the first is text -->
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>1 ⬆️</td>
+</tr>
+<tr>
+<td>b</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: a table with no arrow is unchanged -->
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>1</td>
+</tr>
+<tr>
+<td>b</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: an arrow over text colors nothing and stays text -->
+
+<table>
+<thead>
+<tr>
+<th>Name ⬆️</th>
+<th>Notes ⬇️</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>fast</td>
+</tr>
+<tr>
+<td>b</td>
+<td>slow</td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: a scope of mixed families colors nothing -->
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value ⬆️</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>5 MB</td>
+</tr>
+<tr>
+<td>b</td>
+<td>3s</td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: all-equal values color nothing -->
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Score ⬆️</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>5</td>
+</tr>
+<tr>
+<td>b</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: all-equal percentages still color, with no best -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Share <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="50" data-scale="sequential" data-step="8">50%</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="50" data-scale="sequential" data-step="8">50%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span></div>
+</div>
+
+<!-- @case: every tie for the best is marked -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Errors <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+</tr>
+<tr>
+<td>c</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+
+<!-- @case: missing values, text, code and images in a scope -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Value <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1200" data-scale="sequential" data-step="0">1,200</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-missing="">—</td>
+</tr>
+<tr>
+<td>c</td>
+<td data-numeric="" data-missing="">n/a</td>
+</tr>
+<tr>
+<td>d</td>
+<td data-numeric="" data-value="3400" data-scale="sequential" data-step="15" data-best=""><code>3,400</code><span class="markdown-data-best"> (best)</span></td>
+</tr>
+<tr>
+<td>e</td>
+<td data-numeric="" data-missing=""><img src="five.png" alt="5"></td>
+</tr>
+<tr>
+<td>f</td>
+<td data-numeric="" data-value="2500" data-scale="sequential" data-step="9">2.5 K</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="missing"></span> no data</span></div>
+</div>
+
+<!-- @case: a header with no body colors nothing -->
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Score ⬆️</th>
+</tr>
+</thead>
+</table>
+
+<!-- @case: a short row is read by column -->
+
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">x <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+<th data-numeric="">y <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+<td data-numeric="" data-missing=""></td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="8">2</td>
+<td data-numeric="" data-value="3" data-scale="sequential" data-step="0">3</td>
+</tr>
+<tr>
+<td>c</td>
+<td data-numeric="" data-value="3" data-scale="sequential" data-step="15" data-best="">3<span class="markdown-data-best"> (best)</span></td>
+<td data-numeric="" data-value="4" data-scale="sequential" data-step="15" data-best="">4<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="missing"></span> no data</span></div>
+</div>
+
+<!-- @case: in a blockquote -->
+
+<blockquote>
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Score <span class="markdown-data-arrow" data-arrow="up" role="img" aria-label="higher is better">⬆️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="0">1</td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="15" data-best="">2<span class="markdown-data-best"> (best)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+</blockquote>
+
+<!-- @case: in a list -->
+
+<ul>
+<li>
+<p>A list item:</p>
+<div class="markdown-data-table">
+<div class="markdown-data-table-scroll" role="region" tabindex="0" aria-label="Data table">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th data-numeric="">Score <span class="markdown-data-arrow" data-arrow="down" role="img" aria-label="lower is better">⬇️</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td data-numeric="" data-value="1" data-scale="sequential" data-step="15" data-best="">1<span class="markdown-data-best"> (best)</span></td>
+</tr>
+<tr>
+<td>b</td>
+<td data-numeric="" data-value="2" data-scale="sequential" data-step="0">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="markdown-data-table-legend" aria-hidden="true"><span class="markdown-data-key">Worse <span class="markdown-data-ramp" data-ramp="sequential"></span> Better</span><span class="markdown-data-key"><span class="markdown-data-swatch" data-swatch="best"></span> best</span></div>
+</div>
+</li>
+</ul>

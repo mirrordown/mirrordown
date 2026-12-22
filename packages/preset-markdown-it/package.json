@@ -32,6 +32,7 @@
     "@mirrordown/mdit-cjk-breaks": "workspace:^",
     "@mirrordown/mdit-cjk-friendly": "workspace:^",
     "@mirrordown/mdit-copy-code": "workspace:^",
+    "@mirrordown/mdit-data-tables": "workspace:^",
     "@mirrordown/mdit-definition-list": "workspace:^",
     "@mirrordown/mdit-del": "workspace:^",
     "@mirrordown/mdit-file-tree": "workspace:^",

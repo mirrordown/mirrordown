@@ -1,0 +1,43 @@
+{
+  "name": "markdown-data-tables",
+  "displayName": "Markdown Data Tables",
+  "version": "0.0.0",
+  "description": "Colors the numbers of a table in VSCode's markdown preview when a header cell holds a direction arrow: ⬆️ higher is better, ⬇️ lower is better, ↕️ neither",
+  "categories": [
+    "Other"
+  ],
+  "license": "MIT",
+  "author": "Drake Costa <drake@saeris.io> (https://saeris.gg)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mirrordown/mirrordown.git"
+  },
+  "publisher": "saeris",
+  "main": "./dist/index.cjs",
+  "browser": "./dist/index.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "devDependencies": {
+    "@mirrordown/mdit-data-tables": "workspace:*",
+    "@types/vscode": "^1.125.0",
+    "markdown-it": "catalog:"
+  },
+  "contributes": {
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": [
+      "./dist/data-tables.css"
+    ]
+  },
+  "activationEvents": [],
+  "engines": {
+    "vscode": "^1.125.0"
+  },
+  "bumpy": {
+    "buildCommand": "vp pack && vp exec postcss src/data-tables.css --output dist/data-tables.css && vp exec vsce package --no-dependencies",
+    "publishCommand": "vp exec vsce publish --no-dependencies",
+    "skipNpmPublish": true
+  }
+}

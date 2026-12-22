@@ -45,6 +45,8 @@ const currentPath = pagePath(Astro.request.url);
 <script>
   // The guides' code blocks' copy buttons: the preset renders them hidden, and this shows them and copies.
   import "@mirrordown/sat-copy-code/client";
+  // The data tables' sort buttons: without it the tables keep the order they were written in.
+  import "@mirrordown/sat-data-tables/client";
   // The file trees' keyboard navigation: without it they are nested lists whose folders open and close.
   import "@mirrordown/sat-file-tree/client";
   // The prompts' copy buttons, and copying for the services that open for the reader to paste.

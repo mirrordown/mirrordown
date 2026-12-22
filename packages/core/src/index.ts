@@ -218,6 +218,35 @@ export {
   isNonEmojiVariationSelector
 } from "./cjk.js";
 export {
+  DATA_ARROW_CLASS,
+  DATA_BEST_CLASS,
+  DATA_KEY_CLASS,
+  DATA_RAMP_CLASS,
+  DATA_SWATCH_CLASS,
+  DATA_TABLE_CLASS,
+  DATA_TABLE_LEGEND_CLASS,
+  DATA_TABLE_SCROLL_CLASS,
+  DATA_TABLES_LABELS,
+  MAYBE_DATA_ARROW,
+  dataLegend,
+  dataTablesLabels,
+  findDataArrow,
+  readDataNumber,
+  readDataTable,
+  type DataArrow,
+  type DataArrowMatch,
+  type DataCell,
+  type DataFamily,
+  type DataLegendKey,
+  type DataLegendPart,
+  type DataNumber,
+  type DataScale,
+  type DataTableAnnotations,
+  type DataTableInput,
+  type DataTablesLabels,
+  type DataTablesOptions
+} from "./data-tables/index.js";
+export {
   cjkBreakRemoved,
   removeCjkBreaks,
   type CjkBreakNode,
