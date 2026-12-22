@@ -3,12 +3,19 @@
 // Tokenizer + fromMarkdown handlers + mdast post-processing all live here;
 // bridging the three layers requires casts the per-layer types can't infer.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
-import { visit } from "unist-util-visit";
+import { visit } from "@mirrordown/core";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { markdownLineEnding } from "micromark-util-character";
 import type { Plugin, Transformer } from "unified";
 import type { Data } from "unist";
-import type { Root, Nodes, PhrasingContent } from "mdast";
+import type {
+  Definition,
+  FootnoteDefinition,
+  Root,
+  Nodes,
+  PhrasingContent,
+  TableCell
+} from "mdast";
 import type {
   Construct,
   Extension as MicromarkExtension,
@@ -221,10 +228,10 @@ const makeRp = (text: string): Rp => ({
 // Only recognition matters: the reference a fragment is parsed to resolves against the document's own definitions when the tree is rendered.
 const definitionsOf = (tree: Root): string => {
   const labels: string[] = [];
-  visit(tree, "definition", (node) => {
+  visit(tree, "definition", (node: Definition) => {
     labels.push(`[${node.label ?? node.identifier}]: #`);
   });
-  visit(tree, "footnoteDefinition", (node) => {
+  visit(tree, "footnoteDefinition", (node: FootnoteDefinition) => {
     labels.push(`[^${node.label ?? node.identifier}]: #`);
   });
   return labels.length > 0 ? `\n\n${labels.join("\n")}` : "";
@@ -280,7 +287,7 @@ export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
     if (!holdsRuby(tree)) return;
     const definitions = definitionsOf(tree);
     const inTableCell = new Set<Ruby>();
-    visit(tree, "tableCell", (cell) => {
+    visit(tree, "tableCell", (cell: TableCell) => {
       visit(cell, "ruby", (node: Ruby) => {
         inTableCell.add(node);
       });

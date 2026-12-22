@@ -2245,12 +2245,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/remd-ruby@workspace:packages/remd-ruby"
   dependencies:
+    "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     mdast-util-from-markdown: "catalog:"
     micromark-util-character: "catalog:"
     micromark-util-types: "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown

@@ -20,9 +20,9 @@
     }
   },
   "dependencies": {
+    "@mirrordown/core": "workspace:^",
     "mdast-util-from-markdown": "catalog:",
-    "micromark-util-character": "catalog:",
-    "unist-util-visit": "catalog:"
+    "micromark-util-character": "catalog:"
   },
   "devDependencies": {
     "@types/mdast": "catalog:",
