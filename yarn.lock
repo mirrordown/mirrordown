@@ -2007,9 +2007,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@mirrordown/remd-autolink-headings@workspace:packages/remd-autolink-headings"
   dependencies:
+    "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
