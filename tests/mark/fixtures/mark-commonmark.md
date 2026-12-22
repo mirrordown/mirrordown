@@ -330,3 +330,11 @@ foo==🔴bar== and foo ==🔴bar==baz
 <!-- @case: label: nested highlights each take their own variant -->
 
 ==🐛a ==⚠️b== c==
+
+<!-- @case: without GFM: a bare URL in the span stays text -->
+
+==see www.a.com==
+
+<!-- @case: without GFM: an angle-bracket URL in the span stays a link -->
+
+==see <http://a.com>==

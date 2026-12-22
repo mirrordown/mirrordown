@@ -303,25 +303,77 @@ describe("presets: the plugins together", () => {
       );
     });
 
-    // remark and Sätteri run the `==`, `++`, `--` and `||` spans over the tree after GFM has made a bare URL a link, so they form inside its text. markdown-it's span rules read the source while the URL is read, and a URL is one piece of text there.
-    it("a span written inside a bare URL is formed only in remark and Sätteri", () => {
-      const input = "see www.a.com/==x== now";
+    // GFM's bare URLs and the span plugins meet where a URL needs a parser of its own, and where markdown-it reads a URL in its first pass that remark and Sätteri only see in the second.
+    it("an angle-bracket URL right after a key is linked only in markdown-it", () => {
+      // remark and Sätteri read `[[k]](<http://a.com>)` as a link whose destination is in brackets, and the kbd plugin takes it apart into text: the brackets are text there, and only the URL between them is found again. markdown-it reads the key first, and `<http://a.com>` after it is an autolink.
+      const input = "[[k]](<http://a.com>)";
       expect(md(input)).toBe(
-        '<p>see <a href="http://www.a.com/==x==">www.a.com/==x==</a> now</p>'
+        '<p><kbd>k</kbd>(<a href="http://a.com">http://a.com</a>)</p>'
       );
       expect(rm(input)).toBe(
-        '<p>see <a href="http://www.a.com/==x==">www.a.com/<mark>x</mark></a> now</p>'
+        '<p><kbd>k</kbd>(&lt;<a href="http://a.com">http://a.com</a>>)</p>'
       );
       expect(sat(input)).toBe(rm(input));
     });
 
-    // `[[k]](url)` is a link in GFM, whose text is `[k]`, and remark's and Sätteri's kbd plugins take the link apart into a key and the text after it, so the URL, a link's destination, stays text. markdown-it's kbd rule reads `[[k]]` before any link, and the URL after it is a bare URL.
-    it("a URL in brackets right after a key is linked only in markdown-it", () => {
-      const input = "[[k]](www.a.com)";
-      expect(md(input)).toBe(
-        '<p><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a>)</p>'
+    it("a URL a key takes out of a link ends where GFM's second pass ends it in remark and Sätteri", () => {
+      // markdown-it reads the text after `[[k]]` with GFM's first pass, which ends a `www.` URL at `<`, lets `[[j` trail it and gives a closing `__` back as text. remark and Sätteri find the URL in the text the kbd plugin took out of the link, after its keys, with the second pass, which keeps the `<` and the `__` and finds the key first.
+      expect(md("[[k]](www.a.com/a<b)")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/a">www.a.com/a</a>&lt;b)</p>'
       );
-      expect(rm(input)).toBe("<p><kbd>k</kbd>(www.a.com)</p>");
+      expect(rm("[[k]](www.a.com/a<b)")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/a%3Cb">www.a.com/a&lt;b</a>)</p>'
+      );
+      expect(sat("[[k]](www.a.com/a<b)")).toBe(rm("[[k]](www.a.com/a<b)"));
+      expect(md("[[k]](www.a.com/[[j]])")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/%5B%5Bj">www.a.com/[[j</a>]])</p>'
+      );
+      expect(rm("[[k]](www.a.com/[[j]])")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/">www.a.com/</a><kbd>j</kbd>)</p>'
+      );
+      expect(sat("[[k]](www.a.com/[[j]])")).toBe(rm("[[k]](www.a.com/[[j]])"));
+      expect(md("[[k]](www.a.com/__a__)")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/__a">www.a.com/__a</a>__)</p>'
+      );
+      expect(rm("[[k]](www.a.com/__a__)")).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com/__a__">www.a.com/__a__</a>)</p>'
+      );
+      expect(sat("[[k]](www.a.com/__a__)")).toBe(rm("[[k]](www.a.com/__a__)"));
+    });
+
+    it("a key holding a URL, with an attribute block after it, is a key only in markdown-it and Sätteri", () => {
+      // micromark's first pass reads `]]{.k` into the URL, so remark has no `]]` left to close the key; `]]` is not one of the runs a URL gives back. markdown-it reads the key before the URL, and Sätteri has taken the attribute block before the URL is read.
+      const input = "[[see www.a.com]]{.k}";
+      expect(md(input)).toBe(
+        '<p><kbd class="k">see <a href="http://www.a.com">www.a.com</a></kbd></p>'
+      );
+      expect(sat(input)).toBe(md(input));
+      expect(rm(input)).toBe(
+        '<p>[[see <a href="http://www.a.com%5D%5D%7B.k">www.a.com]]{.k</a>}</p>'
+      );
+    });
+
+    it("an attribute block after an address goes to the paragraph in Sätteri", () => {
+      // Sätteri reads the block while it parses, before the address is a link, and gives it to the paragraph; markdown-it and remark give it to the link.
+      const input = "a@b.co{.k}";
+      expect(md(input)).toBe(
+        '<p><a href="mailto:a@b.co" class="k">a@b.co</a></p>'
+      );
+      expect(rm(input)).toBe(md(input));
+      expect(sat(input)).toBe(
+        '<p class="k"><a href="mailto:a@b.co">a@b.co</a></p>'
+      );
+    });
+
+    it("a span inside a URL in a ruby's base forms only in markdown-it", () => {
+      // markdown-it reads a ruby's base with a nested inline parse, where GFM's first pass does not run, so the highlight forms before the second pass links what is left. remark and Sätteri read the URL whole, as they do outside a ruby.
+      const input = "{www.a.com/==x==|r}";
+      expect(md(input)).toBe(
+        '<p><ruby><a href="http://www.a.com/">www.a.com/</a><mark>x</mark><rt>r</rt></ruby></p>'
+      );
+      expect(rm(input)).toBe(
+        '<p><ruby><a href="http://www.a.com/==x==">www.a.com/==x==</a><rt>r</rt></ruby></p>'
+      );
       expect(sat(input)).toBe(rm(input));
     });
 
@@ -331,6 +383,74 @@ describe("presets: the plugins together", () => {
       expect(md(input)).toContain('<th style="text-align:center">a</th>');
       expect(rm(input)).toContain('<th align="center">a</th>');
       expect(sat(input)).toContain('<th style="text-align: center">a</th>');
+    });
+  });
+
+  // A span around a bare URL ends the URL where its closing run starts, and the plugins that read positions or text after the spans still find what they need: a shortened link keeps the place of the text it came from.
+  describe("a span around a bare URL, with the plugins around it", () => {
+    it("gives an attribute block after the closing run to the span", () => {
+      expect(rendered("==see www.a.com=={.k}")).toBe(
+        '<p><mark class="k">see <a href="http://www.a.com">www.a.com</a></mark></p>'
+      );
+    });
+
+    it("gives a block after a space to the paragraph", () => {
+      expect(rendered("==see www.a.com== {.k}")).toBe(
+        '<p class="k"><mark>see <a href="http://www.a.com">www.a.com</a></mark></p>'
+      );
+    });
+
+    // Steps and tabs read the attribute block on the line after their last body line by its position, which the shortened link and the cut text keep.
+    it("leaves the block under a tab group to the group", () => {
+      const html = rendered("% e\n> ==see www.a.com==\n{.k}");
+      expect(html).toContain('<div class="markdown-tabs k"');
+      expect(html).toContain(
+        '<p><mark>see <a href="http://www.a.com">www.a.com</a></mark></p>'
+      );
+    });
+
+    it("leaves the block under a step list to the list", () => {
+      expect(rendered("@1. s\n> ++see www.a.com++\n{.k}")).toBe(
+        '<ol class="markdown-steps k"><li class="markdown-steps-item" data-step="1"><p class="markdown-steps-title">s</p><div class="markdown-steps-body"><p><ins>see <a href="http://www.a.com">www.a.com</a></ins></p></div></li></ol>'
+      );
+    });
+
+    it("labels an alert's title with the URL's text, without the run", () => {
+      expect(rendered("> [!NOTE] ==see www.a.com==\n> b")).toBe(
+        alert(
+          "note",
+          "see www.a.com",
+          '<mark>see <a href="http://www.a.com">www.a.com</a></mark>',
+          "<p>b</p>"
+        )
+      );
+    });
+
+    it("finds an abbreviation beside the URL", () => {
+      expect(rendered("==see www.a.com==\n\n*[see]: S")).toBe(
+        '<p><mark><abbr title="S">see</abbr> <a href="http://www.a.com">www.a.com</a></mark></p>'
+      );
+    });
+
+    // The span does not reach into emphasis the parser has already read: remark and Sätteri have no strong to close once the URL has taken the `**`, and markdown-it leaves what trails the shorter URL as text no rule reads, so the three agree on literal asterisks.
+    it("leaves asterisks the URL let trail it as text", () => {
+      expect(rendered("==**see www.a.com**==")).toBe(
+        '<p><mark>**see <a href="http://www.a.com">www.a.com</a>**</mark></p>'
+      );
+    });
+
+    // Only the four runs of mark, ins, del and spoiler end a URL. Sub and sup are left as GFM reads them.
+    it("leaves a caret run to the URL", () => {
+      expect(rendered("x^http://a.com^")).toBe(
+        '<p>x^<a href="http://a.com%5E">http://a.com^</a></p>'
+      );
+    });
+
+    // The author's way to write a URL that ends in a delimiter inside a span.
+    it("keeps the run in a URL written in angle brackets", () => {
+      expect(rendered("==see <https://a.com/?t=YWJj==>==")).toBe(
+        '<p><mark>see <a href="https://a.com/?t=YWJj==">https://a.com/?t=YWJj==</a></mark></p>'
+      );
     });
   });
 

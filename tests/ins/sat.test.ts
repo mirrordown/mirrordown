@@ -35,3 +35,15 @@ describe("ins/sat", () => {
     expect(render(input, true)).toBe(expected);
   });
 });
+
+// GFM reads a bare URL greedily, so a span's closing run written right after a URL would be the URL's and the span would never close. A run that closes a span opened before the URL ends the URL instead, no span opens inside a URL's text, and text the span cuts is read for URLs again, so an author gets the same span and the same link in the three engines.
+const urlCases = parseFixture(
+  read("fixtures/ins-urls.md"),
+  read("expected/ins-urls.html")
+);
+
+describe("ins/sat beside a bare URL", () => {
+  it.each(urlCases)("$name", ({ input, expected }) => {
+    expect(render(input, true)).toBe(expected);
+  });
+});

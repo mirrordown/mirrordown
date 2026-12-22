@@ -252,3 +252,11 @@ http://1.2.3.4
 <!-- @case: the second pass reads the domain's last two segments -->
 
 -www.a_b.com -www.a.b_c
+
+<!-- @case: without a span plugin, a closing run after a URL is the URL's -->
+
+==see www.a.com== ++http://a.com++ ||www.b.com||
+
+<!-- @case: without a span plugin, an opening run before an address is the address's -->
+
+++a@b.co++ --c@d.co--

@@ -148,3 +148,15 @@ a--😀b--
 
 --a--
 ---
+
+<!-- @case: without GFM: a bare URL in the span stays text -->
+
+--see www.a.com--
+
+<!-- @case: without GFM: an address in the span stays text -->
+
+--a@b.co--
+
+<!-- @case: without GFM: an angle-bracket URL in the span stays a link -->
+
+--see <http://a.com>--

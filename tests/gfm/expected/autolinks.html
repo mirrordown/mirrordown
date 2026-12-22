@@ -198,3 +198,9 @@
 
 <!-- @case: the second pass reads the domain's last two segments -->
 <p>-www.a_b.com -www.a.b_c</p>
+
+<!-- @case: without a span plugin, a closing run after a URL is the URL's -->
+<p>==see <a href="http://www.a.com==">www.a.com==</a> ++<a href="http://a.com++">http://a.com++</a> ||<a href="http://www.b.com%7C%7C">www.b.com||</a></p>
+
+<!-- @case: without a span plugin, an opening run before an address is the address's -->
+<p><a href="mailto:++a@b.co">++a@b.co</a>++ --c@d.co--</p>

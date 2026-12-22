@@ -23,6 +23,24 @@ export {
   type AlertType,
   type PhrasingLike
 } from "./github-alerts/index.js";
+export {
+  Scanner,
+  bareLinkText,
+  closingRun,
+  cutLiteral,
+  gfmAutolinksEnabled,
+  insideLinks,
+  literalAt,
+  mayStart,
+  openingRun,
+  passAt,
+  restAddress,
+  segments,
+  type Literal,
+  type LiteralPass,
+  type Segment,
+  type UrlRun
+} from "./autolink-literals.js";
 export { createDelimitedTransform, type DelimiterMarker } from "./delimited.js";
 export {
   cjkFriendlyEnabled,
@@ -45,6 +63,7 @@ export { createKbdTransform } from "./kbd.js";
 export {
   scanSpans,
   type Positioned,
+  type ScanContext,
   type SpanHost,
   type SpanNodes,
   type SpanParent,

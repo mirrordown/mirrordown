@@ -31,6 +31,8 @@ In renderers without the plugin, `||…||` renders as plain text.
 
 A backslash keeps a delimiter literal (`\||not hidden||`), and so does writing a pipe as a character reference (`&#124;`). A table cell is the exception: a pipe there has to be written `\|`, so a spoiler in a cell is written `\|\|hidden\|\|`.
 
+Where GFM makes a bare URL a link, a `||` at the URL's end closes a spoiler opened before the URL, and the link ends before it (`||see www.example.com||`); a `||` that closes nothing stays part of the URL, and no spoiler opens inside one (`https://example.com/a||b||c` is one link). To keep `||` at the end of a URL in a spoiler, write the URL in angle brackets: `||see <https://example.com/a||>||`.
+
 Spans have to nest. When a spoiler crosses another span or crosses emphasis (`||a *b|| c*`), each engine resolves it its own way, and in remark and Sätteri the result depends on the order the plugins are listed in. Spoilers nest up to 50 deep; the pipes of deeper ones stay text.
 
 An image's alt text is its description as plain text, so a spoiler's pipes are dropped there in every engine (`![||a||](x.png)` has the alt text `a`), and escaped ones stay, but for those of a table cell.

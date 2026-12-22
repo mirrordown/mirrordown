@@ -1,0 +1,102 @@
+<!-- @case: a closing run ends a www URL -->
+<p><del>see <a href="http://www.a.com">www.a.com</a></del></p>
+
+<!-- @case: a closing run ends a protocol URL -->
+<p><del>see <a href="https://a.com/x">https://a.com/x</a></del></p>
+
+<!-- @case: the URL alone in the span -->
+<p><del><a href="http://www.a.com">www.a.com</a></del></p>
+
+<!-- @case: the URL at the start of the document, text after -->
+<p><del><a href="http://www.a.com">www.a.com</a></del> and more</p>
+
+<!-- @case: the URL in a span after a letter -->
+<p>x<del><a href="http://www.a.com">www.a.com</a></del></p>
+
+<!-- @case: what GFM lets trail the shorter URL is text in the span -->
+<p><del>see <a href="http://www.a.com">www.a.com</a>.</del></p>
+
+<!-- @case: a quote ends the URL and stays escaped -->
+<p><del>see <a href="http://www.a.com/%22x">www.a.com/"x</a>'</del></p>
+
+<!-- @case: a shortened href is normalized -->
+<p><del>see <a href="http://a.com/%25">http://a.com/%</a></del></p>
+
+<!-- @case: a run that closes nothing stays in the URL -->
+<p>see <a href="https://a.com/?t=YWJj--">https://a.com/?t=YWJj--</a></p>
+
+<!-- @case: a span closed earlier leaves the run to the URL -->
+<p><del>a</del> see <a href="http://www.a.com--">www.a.com--</a></p>
+
+<!-- @case: a run inside the URL is the URL's -->
+<p>--see <a href="http://www.a.com/a--b">www.a.com/a--b</a></p>
+
+<!-- @case: a run with URL text after it is the URL's -->
+<p>--see <a href="http://www.a.com--x">www.a.com--x</a></p>
+
+<!-- @case: only the first URL's run closes the span -->
+<p><del>see <a href="http://www.a.com">www.a.com</a></del> and <a href="http://b.com--">http://b.com--</a></p>
+
+<!-- @case: two spans close two runs -->
+<p><del><del>see <a href="http://www.a.com">www.a.com</a></del></del></p>
+
+<!-- @case: no span starts inside a bare URL -->
+<p>see <a href="http://www.a.com/--x--">www.a.com/--x--</a> now</p>
+
+<!-- @case: a link the author wrote takes spans in its text -->
+<p><a href="www.a.com"><del>a</del></a></p>
+
+<!-- @case: no URL is linked in the text of a written link -->
+<p><a href="/x"><del>see www.a.com</del></a></p>
+
+<!-- @case: angle brackets keep the run in the URL -->
+<p><del>see <a href="https://a.com/?t=YWJj--">https://a.com/?t=YWJj--</a></del></p>
+
+<!-- @case: a backslash before the run is the URL's, not an escape -->
+<p><del>see <a href="http://www.a.com%5C">www.a.com\</a></del></p>
+
+<!-- @case: a character reference is not a run -->
+<p>--see <a href="http://www.a.com&amp;#61;&amp;#61">www.a.com&amp;#61;&amp;#61</a>;</p>
+
+<!-- @case: javascript: is not linked -->
+<p><del>see javascript:alert(1)</del></p>
+
+<!-- @case: an address in the span -->
+<p><del>see <a href="mailto:a@b.co">a@b.co</a></del></p>
+
+<!-- @case: the span ends a line -->
+<p><del>see <a href="http://www.a.com">www.a.com</a></del>
+next</p>
+
+<!-- @case: in a heading -->
+<h1><del>see <a href="http://www.a.com">www.a.com</a></del></h1>
+
+<!-- @case: in a blockquote -->
+<blockquote><p><del>see <a href="http://www.a.com">www.a.com</a></del></p></blockquote>
+
+<!-- @case: in a list item -->
+<ul><li><del>see <a href="http://www.a.com">www.a.com</a></del></li></ul>
+
+<!-- @case: in a code span the run is code -->
+<p><code>--see www.a.com--</code></p>
+
+<!-- @case: in a table cell -->
+<table><thead><tr><th>h</th></tr></thead><tbody><tr><td><del>see <a href="http://www.a.com">www.a.com</a></del></td></tr></tbody></table>
+
+<!-- @case: an opening run before an address that closes -->
+<p><del><a href="mailto:a@b.co">a@b.co</a></del></p>
+
+<!-- @case: an opening run before an address in a sentence -->
+<p>x <del><a href="mailto:a@b.co">a@b.co</a></del> y</p>
+
+<!-- @case: an opening run before an address, text after it in the span -->
+<p><del><a href="mailto:a@b.co">a@b.co</a> and more</del></p>
+
+<!-- @case: an opening run that opens nothing stays in the address -->
+<p><a href="mailto:--a@b.co">--a@b.co</a></p>
+
+<!-- @case: a longer opening run keeps its first marker -->
+<p>-<del><a href="mailto:a@b.co">a@b.co</a></del>-</p>
+
+<!-- @case: the marker inside the address is the address's -->
+<p><del><a href="mailto:a-b@c.co">a-b@c.co</a></del></p>

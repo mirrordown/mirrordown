@@ -1,4 +1,5 @@
 import {
+  bareLinkText,
   createAttributeReader,
   createDelimitedTransform,
   scanSpans
@@ -43,6 +44,8 @@ export const satteriIns =
       `+`,
       {
         text: (value) => ({ type: `text`, value }),
+        // A link GFM would make of a bare URL.
+        link: (url, children) => ({ type: `link`, url, children }),
         wrap: (children) => ({
           type: `insert`,
           data: { hName: `ins` },
@@ -68,12 +71,17 @@ export const satteriIns =
       },
       text(node, ctx) {
         if (!node.value.includes(`++`)) return;
-        const parent = ctx.parent(node);
-        if (seen.has(parent)) return;
+        // The text of a bare URL is read by its parent's scan, for a run at its edges.
+        const holder = ctx.parent(node);
+        const parent =
+          bareLinkText(holder) === undefined ? holder : ctx.parent(holder);
+        if (!parent || seen.has(parent)) return;
         seen.add(parent);
         scanSpans(transform, parent, {
           source,
           read,
+          // GFM, and with it its bare URLs, is on unless turned off.
+          autolinks: features.gfm !== false,
           parent: (of) => ctx.parent(of),
           setChildren: (of, children) => {
             ctx.setProperty(of, `children`, children);

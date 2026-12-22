@@ -1,0 +1,84 @@
+<!-- @case: a closing run ends a www URL -->
+<p><mark>see <a href="http://www.a.com">www.a.com</a></mark></p>
+
+<!-- @case: a closing run ends a protocol URL -->
+<p><mark>see <a href="https://a.com/x">https://a.com/x</a></mark></p>
+
+<!-- @case: the URL alone in the span -->
+<p><mark><a href="http://www.a.com">www.a.com</a></mark></p>
+
+<!-- @case: the URL at the start of the document, text after -->
+<p><mark><a href="http://www.a.com">www.a.com</a></mark> and more</p>
+
+<!-- @case: the URL in a span after a letter -->
+<p>x<mark><a href="http://www.a.com">www.a.com</a></mark></p>
+
+<!-- @case: what GFM lets trail the shorter URL is text in the span -->
+<p><mark>see <a href="http://www.a.com">www.a.com</a>.</mark></p>
+
+<!-- @case: a quote ends the URL and stays escaped -->
+<p><mark>see <a href="http://www.a.com/%22x">www.a.com/"x</a>'</mark></p>
+
+<!-- @case: a shortened href is normalized -->
+<p><mark>see <a href="http://a.com/%25">http://a.com/%</a></mark></p>
+
+<!-- @case: a run that closes nothing stays in the URL -->
+<p>see <a href="https://a.com/?t=YWJj==">https://a.com/?t=YWJj==</a></p>
+
+<!-- @case: a span closed earlier leaves the run to the URL -->
+<p><mark>a</mark> see <a href="http://www.a.com==">www.a.com==</a></p>
+
+<!-- @case: a run inside the URL is the URL's -->
+<p>==see <a href="http://www.a.com/a==b">www.a.com/a==b</a></p>
+
+<!-- @case: a run with URL text after it is the URL's -->
+<p>==see <a href="http://www.a.com==x">www.a.com==x</a></p>
+
+<!-- @case: only the first URL's run closes the span -->
+<p><mark>see <a href="http://www.a.com">www.a.com</a></mark> and <a href="http://b.com==">http://b.com==</a></p>
+
+<!-- @case: two spans close two runs -->
+<p><mark><mark>see <a href="http://www.a.com">www.a.com</a></mark></mark></p>
+
+<!-- @case: no span starts inside a bare URL -->
+<p>see <a href="http://www.a.com/==x==">www.a.com/==x==</a> now</p>
+
+<!-- @case: a link the author wrote takes spans in its text -->
+<p><a href="www.a.com"><mark>a</mark></a></p>
+
+<!-- @case: no URL is linked in the text of a written link -->
+<p><a href="/x"><mark>see www.a.com</mark></a></p>
+
+<!-- @case: angle brackets keep the run in the URL -->
+<p><mark>see <a href="https://a.com/?t=YWJj==">https://a.com/?t=YWJj==</a></mark></p>
+
+<!-- @case: a backslash before the run is the URL's, not an escape -->
+<p><mark>see <a href="http://www.a.com%5C">www.a.com\</a></mark></p>
+
+<!-- @case: a character reference is not a run -->
+<p>==see <a href="http://www.a.com&amp;#61;&amp;#61">www.a.com&amp;#61;&amp;#61</a>;</p>
+
+<!-- @case: javascript: is not linked -->
+<p><mark>see javascript:alert(1)</mark></p>
+
+<!-- @case: an address in the span -->
+<p><mark>see <a href="mailto:a@b.co">a@b.co</a></mark></p>
+
+<!-- @case: the span ends a line -->
+<p><mark>see <a href="http://www.a.com">www.a.com</a></mark>
+next</p>
+
+<!-- @case: in a heading -->
+<h1><mark>see <a href="http://www.a.com">www.a.com</a></mark></h1>
+
+<!-- @case: in a blockquote -->
+<blockquote><p><mark>see <a href="http://www.a.com">www.a.com</a></mark></p></blockquote>
+
+<!-- @case: in a list item -->
+<ul><li><mark>see <a href="http://www.a.com">www.a.com</a></mark></li></ul>
+
+<!-- @case: in a code span the run is code -->
+<p><code>==see www.a.com==</code></p>
+
+<!-- @case: in a table cell -->
+<table><thead><tr><th>h</th></tr></thead><tbody><tr><td><mark>see <a href="http://www.a.com">www.a.com</a></mark></td></tr></tbody></table>

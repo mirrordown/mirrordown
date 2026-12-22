@@ -61,3 +61,31 @@ describe("mark/remd", () => {
     );
   });
 });
+
+// GFM reads a bare URL greedily, so a span's closing run written right after a URL would be the URL's and the span would never close. A run that closes a span opened before the URL ends the URL instead, no span opens inside a URL's text, and text the span cuts is read for URLs again, so an author gets the same span and the same link in the three engines.
+const urlCases = parseFixture(
+  read("fixtures/mark-urls.md"),
+  read("expected/mark-urls.html")
+);
+
+describe("mark/remd beside a bare URL", () => {
+  it.each(urlCases)("$name", ({ input, expected }) => {
+    expect(normalizeHtml(String(gfmProcessor.processSync(input)))).toBe(
+      expected
+    );
+  });
+
+  // The plugin asks the processor whether remark-gfm reads bare URLs when the tree is transformed, not when it is attached, so the two may be listed in either order.
+  it("works listed before remark-gfm", () => {
+    const first = unified()
+      .use(remarkParse)
+      .use(remarkMark)
+      .use(remarkGfm)
+      .use(remarkRehype)
+      .use(rehypeStringify);
+    const input = "==see www.a.com==";
+    expect(String(first.processSync(input))).toBe(
+      String(gfmProcessor.processSync(input))
+    );
+  });
+});

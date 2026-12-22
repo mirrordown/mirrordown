@@ -78,7 +78,6 @@ In markdown-it and remark the rule is one function in `@mirrordown/core`, which 
 
 Each engine keeps its own idea of whitespace and punctuation, and the amendment only adds its CJK clauses to it, but for the one thing above: remark reads a character outside the Basic Multilingual Plane beside a run whole, as markdown-it and Sätteri do. So the other differences the engines have without the plugin stay:
 
-- micromark lets a `*` run flank a `_` and a `_` run flank a `*` (`a*_b_*` is nested emphasis in remark), and keeps doing so. `remark-cjk-friendly` drops that rule.
 - remark and Sätteri build `==`, `++`, `--` and `||` after their parser has paired emphasis and `~`, so a span of ours that crosses one of those resolves differently from markdown-it, which pairs them all together.
 - A variation selector right after a NUL (`a\0︀**"b"**`) belongs to U+FFFD in markdown-it and Sätteri, which have replaced the NUL in their text, and to nothing in remark, where micromark keeps the NUL apart; the two reference packages differ the same way.
 - Sätteri's subscript closes after any character but whitespace (`a~a.~a` is a subscript there), and with subscript on, so does its `~~`. Where the rule lets a `~` open beside CJK text, Sätteri can then pair it with a `~` the other engines would not close: `字~.“~󠄀𠮷~` (an ideographic variation selector before `𠮷`) gives `字<sub>.“</sub>󠄀𠮷~` there and `字~.“<sub>󠄀𠮷</sub>` in the other two.

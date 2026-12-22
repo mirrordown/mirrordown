@@ -128,7 +128,13 @@ const shapes = [
     make: (n: number) => `www.a.com${`.a`.repeat(n)}!`,
     small: 10_000
   },
-  { name: `~`, make: (n: number) => `~`.repeat(n), small: 50_000 }
+  { name: `~`, make: (n: number) => `~`.repeat(n), small: 50_000 },
+  // One run of text the text rule reads whole, with a URL every few characters: where the run ends is read once, not again after each URL.
+  {
+    name: `URLs in one run of text`,
+    make: (n: number) => `www.a.com `.repeat(n),
+    small: 5000
+  }
 ];
 
 describe.each(shapes)(`four times as many $name`, ({ make, small }) => {

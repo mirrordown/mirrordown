@@ -89,3 +89,9 @@ b]]</p>
 
 <!-- @case: an extra opening bracket stays outside the key -->
 <p>[<kbd>a</kbd></p>
+
+<!-- @case: without GFM: a URL in brackets after a key stays text -->
+<p><kbd>k</kbd>(www.a.com)</p>
+
+<!-- @case: without GFM: an angle-bracket URL after a key -->
+<p><kbd>k</kbd> <a href="http://a.com">http://a.com</a></p>
