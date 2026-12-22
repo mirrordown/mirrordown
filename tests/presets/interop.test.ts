@@ -283,27 +283,46 @@ describe("presets: the plugins together", () => {
       expect(sat(input)).toBe(defined);
     });
 
-    // markdown-it has no footnotes of its own and the preset adds no dependency for them: `[^1]: Note.` is a link reference definition there.
-    it("footnotes are GFM's, which the markdown-it preset does not have", () => {
-      const input = "Text[^1] and x^2^.\n\n[^1]: Note.";
-      expect(md(input)).toBe(
-        '<p>Text<a href="Note.">^1</a> and x<sup>2</sup>.</p>'
+    // No longer differences, kept here as the cases that used to be ones: markdown-it read `[^1]: Note.` as a link reference definition and left bare URLs as text, until the preset added mdit-gfm.
+    it("footnotes are GFM's, in every preset", () => {
+      expect(rendered("Text[^1] and x^2^.\n\n[^1]: Note.")).toBe(
+        '<p>Text<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup> and x<sup>2</sup>.</p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label"><a class="anchor" aria-hidden="true" tabindex="-1" href="#footnote-label"></a>Footnotes</h2><ol><li id="user-content-fn-1"><p>Note. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li></ol></section>'
       );
-      const footnotes = rm(input);
-      expect(footnotes).toContain(
-        '<p>Text<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup> and x<sup>2</sup>.</p><section data-footnotes class="footnotes">'
-      );
-      expect(sat(input)).toBe(footnotes);
     });
 
-    // The rest of GFM that markdown-it does not read by default. The preset leaves markdown-it's parser configuration alone. (Task lists were pinned here too, until the task-lists set gave markdown-it GFM's: see above.)
     it("bare URLs are GFM's too", () => {
-      const url = "see www.example.com now";
-      expect(md(url)).toBe(`<p>${url}</p>`);
-      expect(rm(url)).toBe(
+      expect(rendered("see www.example.com now")).toBe(
         '<p>see <a href="http://www.example.com">www.example.com</a> now</p>'
       );
-      expect(sat(url)).toBe(rm(url));
+    });
+
+    // GFM's strikethrough is `<del>` in every preset, and the preset keeps single tildes for subscript: a run of three tildes is text.
+    it("strikes through with `<del>` and leaves `~` to subscript", () => {
+      expect(rendered("~~gone~~ and H~2~O and ~~~x~~~")).toBe(
+        "<p><del>gone</del> and H<sub>2</sub>O and ~~~x~~~</p>"
+      );
+    });
+
+    // remark and Sätteri run the `==`, `++`, `--` and `||` spans over the tree after GFM has made a bare URL a link, so they form inside its text. markdown-it's span rules read the source while the URL is read, and a URL is one piece of text there.
+    it("a span written inside a bare URL is formed only in remark and Sätteri", () => {
+      const input = "see www.a.com/==x== now";
+      expect(md(input)).toBe(
+        '<p>see <a href="http://www.a.com/==x==">www.a.com/==x==</a> now</p>'
+      );
+      expect(rm(input)).toBe(
+        '<p>see <a href="http://www.a.com/==x==">www.a.com/<mark>x</mark></a> now</p>'
+      );
+      expect(sat(input)).toBe(rm(input));
+    });
+
+    // `[[k]](url)` is a link in GFM, whose text is `[k]`, and remark's and Sätteri's kbd plugins take the link apart into a key and the text after it, so the URL, a link's destination, stays text. markdown-it's kbd rule reads `[[k]]` before any link, and the URL after it is a bare URL.
+    it("a URL in brackets right after a key is linked only in markdown-it", () => {
+      const input = "[[k]](www.a.com)";
+      expect(md(input)).toBe(
+        '<p><kbd>k</kbd>(<a href="http://www.a.com">www.a.com</a>)</p>'
+      );
+      expect(rm(input)).toBe("<p><kbd>k</kbd>(www.a.com)</p>");
+      expect(sat(input)).toBe(rm(input));
     });
 
     // Each engine writes a column's alignment its own way; none is a plugin's doing.
@@ -333,6 +352,44 @@ describe("presets: the plugins together", () => {
     it("and without icons", () => {
       expect(rendered("> [!NOTE] #urgent fix\n> body")).toContain(
         `aria-label="#urgent fix">${tag} fix</p>`
+      );
+    });
+  });
+
+  // markdown-it's footnotes are tokens the preset's later plugins read like any others: the Footnotes heading is a heading to slug, autolink-headings and sectionize, which mdit-gfm has to come before, and a note's text is inline text to every inline plugin.
+  describe("footnotes from GFM with the other plugins", () => {
+    it("gives the Footnotes heading its anchor, inside the section it ends", () => {
+      expect(rendered("# Title\n\nText[^1]\n\n[^1]: Note.")).toBe(
+        '<section data-depth="1"><h1 id="title"><a class="anchor" aria-hidden="true" tabindex="-1" href="#title"></a>Title</h1><p>Text<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup></p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label"><a class="anchor" aria-hidden="true" tabindex="-1" href="#footnote-label"></a>Footnotes</h2><ol><li id="user-content-fn-1"><p>Note. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li></ol></section></section>'
+      );
+    });
+
+    it("reads abbreviations, tags, spans and block ids in a note", () => {
+      const input =
+        "*[HTML]: Hyper Text\n\nA[^1] #tag\n\n[^1]: HTML ==m== ++i++ ~~d~~ [[K]] ||s|| #in ^blk";
+      expect(rendered(input)).toBe(
+        `<p>A<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup> <a class="tag" href="#tag">#tag</a></p><section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label"><a class="anchor" aria-hidden="true" tabindex="-1" href="#footnote-label"></a>Footnotes</h2><ol><li id="user-content-fn-1"><p id="^blk"><abbr title="Hyper Text">HTML</abbr> <mark>m</mark> <ins>i</ins> <del>d</del> <kbd>K</kbd> ${spoiler("s")} <a class="tag" href="#in">#in</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p></li></ol></section>`
+      );
+    });
+
+    // A reference is no text of the title or label it is written in: an accessible name and a tab group's id are made from the text around it. markdown-it rendered a tab's label to find its text, and read the reference's number into it. A heading's slug is the exception in every engine: it is made from the heading as rendered, number included.
+    it.each([
+      ["a heading", "# Title[^1]\n\n[^1]: n", 'id="title1"'],
+      ["a tab's label", "% One[^1]\n> a\n\n[^1]: n", 'aria-label="One"'],
+      ["a step's title", "@1. Step[^1]\n> a\n\n[^1]: n", "Step<sup>"],
+      ["an alert's title", "> [!NOTE] T[^1]\n> b\n\n[^1]: n", 'aria-label="T"'],
+      ["a caption", "text\n~: cap[^1]\n\n[^1]: n", "cap<sup>"],
+      ["a term", "Term[^1]\n: d\n\n[^1]: n", "<dt>Term<sup>"]
+    ])("reads a reference in %s alike", (_name, input, holds) => {
+      expect(rm(input)).toBe(md(input));
+      expect(sat(input)).toBe(md(input));
+      expect(md(input)).toContain(holds);
+    });
+
+    it("keeps an alert in a note, and a reference in an alert", () => {
+      const input = "> [!NOTE]\n> A[^1]\n\n[^1]: n\n\n    > [!TIP]\n    > t";
+      expect(rendered(input)).toBe(
+        `${alert("note", "Note", "Note", '<p>A<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup></p>')}<section data-footnotes class="footnotes"><h2 class="sr-only" id="footnote-label"><a class="anchor" aria-hidden="true" tabindex="-1" href="#footnote-label"></a>Footnotes</h2><ol><li id="user-content-fn-1"><p>n</p>${alert("tip", "Tip", "Tip", "<p>t</p>")}<a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></li></ol></section>`
       );
     });
   });

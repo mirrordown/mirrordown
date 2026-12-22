@@ -84,6 +84,12 @@ To use the whole suite, install one preset instead of each plugin: every feature
 | `## Heading` → id   | heading `id` slug                                                               | [mdit-slug](packages/mdit-slug)                           | [remd-slug](packages/remd-slug)                           | [sat-slug](packages/sat-slug)                           | —                                                                   |
 | `## Heading` → link | [`<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a) | [mdit-autolink-headings](packages/mdit-autolink-headings) | [remd-autolink-headings](packages/remd-autolink-headings) | [sat-autolink-headings](packages/sat-autolink-headings) | [markdown-autolink-headings](extensions/markdown-autolink-headings) |
 
+### GitHub Flavored Markdown
+
+| Syntax                                  | HTML                                                        | markdown-it                   | remark                                               | Sätteri        | VSCode |
+| --------------------------------------- | ----------------------------------------------------------- | ----------------------------- | ---------------------------------------------------- | -------------- | ------ |
+| `[^1]`, `www.example.com`, `~~struck~~` | footnotes, bare-URL links and `<del>`, as remark-gfm writes | [mdit-gfm](packages/mdit-gfm) | [remark-gfm](https://github.com/remarkjs/remark-gfm) | built-in `gfm` | —      |
+
 ### Chinese, Japanese and Korean text
 
 | Syntax                                     | HTML                                                                       | markdown-it                                     | remark                                          | Sätteri                                   | VSCode                                                    |
@@ -155,6 +161,7 @@ The plugins in this collection are forked and modernized from the following upst
 - [Obsidian](https://obsidian.md/help/tags) — the `#tag` syntax `tags` reads, following the rules in [Gordon Brander's Obsidian Flavored Markdown spec](https://github.com/gordonbrander/obsidian-markdown)
 - [Obsidian](https://obsidian.md/help/syntax#External+images) — the image size syntax `image-size` reads
 - [Obsidian Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) and the themes whose status markers it documents — the six task markers `task-lists` reads beyond GFM's; their icons are [Lucide](https://lucide.dev)'s
+- [remark-gfm](https://github.com/remarkjs/remark-gfm) and [micromark](https://github.com/micromark/micromark-extension-gfm)'s GFM extensions — the footnotes, bare-URL links and strikethrough `gfm` gives markdown-it, measured against remark-gfm, Sätteri and the [GFM specification](https://github.github.com/gfm/) in the tests
 - [markdown-it-cjk-breaks](https://github.com/markdown-it/markdown-it-cjk-breaks) — the rule `cjk-breaks` follows for which line breaks to remove, measured against it in the tests
 - [CommonMark CJK-friendly Amendments](https://github.com/tats-u/markdown-cjk-friendly) — the specification `cjk-friendly` implements and the test corpus it passes, measured against its markdown-it and remark packages in the tests
 

@@ -7,6 +7,7 @@ import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
 import { markdownToHtml } from "satteri";
 import { cjkBreaks } from "../../packages/mdit-cjk-breaks/src";
+import { gfm } from "../../packages/mdit-gfm/src";
 import { remarkMark } from "../../packages/remd-mark/src";
 import { remarkTags } from "../../packages/remd-tags/src";
 import { remarkCjkBreaks } from "../../packages/remd-cjk-breaks/src";
@@ -39,10 +40,12 @@ describe(`cjk-breaks where the engines' HTML differs anyway`, () => {
     expect(trimmed(satteri(true))(input)).toBe(`<p><del>日本</del>語</p>`);
   });
 
-  // markdown-it reads no footnotes without a plugin; in remark and Sätteri (GFM) a footnote reference is not a character.
+  // Footnotes are GFM's (mdit-gfm in markdown-it); a footnote reference is not a character.
   it(`a footnote reference is not a character`, () => {
     const input = `日本[^1]\n語\n\n[^1]: 注`;
-    for (const render of [remark(true), satteri(true)]) {
+    const md = new MarkdownIt().use(gfm).use(cjkBreaks);
+    const markdownItGfm = (text: string) => comparable(md.render(text));
+    for (const render of [markdownItGfm, remark(true), satteri(true)]) {
       expect(render(input)).toContain(`</sup>\n語</p>`);
     }
   });

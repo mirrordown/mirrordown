@@ -1,0 +1,200 @@
+<!-- @case: www -->
+<p><a href="http://www.example.com">www.example.com</a></p>
+
+<!-- @case: www with a path -->
+<p>Visit <a href="http://www.commonmark.org/help">www.commonmark.org/help</a> for more information.</p>
+
+<!-- @case: trailing punctuation is not part of the link -->
+<p>see <a href="http://www.a.com">www.a.com</a>. and <a href="http://www.b.com">www.b.com</a>, and <a href="http://www.c.com">www.c.com</a>?!</p>
+
+<!-- @case: http and https -->
+<p><a href="http://a.com">http://a.com</a> and <a href="https://a.com/x?y=1&#x26;z=2">https://a.com/x?y=1&#x26;z=2</a></p>
+
+<!-- @case: the scheme in capitals -->
+<p><a href="HTTP://a.com">HTTP://a.com</a></p>
+
+<!-- @case: other schemes are text -->
+<p>ftp://a.com</p>
+
+<!-- @case: a port and a path -->
+<p><a href="http://a.com:80/x">http://a.com:80/x</a></p>
+
+<!-- @case: parentheses that balance stay in -->
+<p><a href="http://www.google.com/search?q=Markup+(business)">www.google.com/search?q=Markup+(business)</a></p>
+
+<!-- @case: a closing parenthesis too many is left out -->
+<p><a href="http://www.google.com/search?q=Markup+(business)">www.google.com/search?q=Markup+(business)</a>))</p>
+
+<!-- @case: inside parentheses -->
+<p>(<a href="http://www.google.com/search?q=Markup+(business)">www.google.com/search?q=Markup+(business)</a>)</p>
+
+<!-- @case: an opening parenthesis inside -->
+<p><a href="http://www.google.com/search?q=(business))+ok">www.google.com/search?q=(business))+ok</a></p>
+
+<!-- @case: a trailing character reference is left out -->
+<p><a href="http://www.google.com/search?q=commonmark">www.google.com/search?q=commonmark</a>&#x26;hl;</p>
+
+<!-- @case: an ampersand that is no reference stays in -->
+<p><a href="http://www.google.com/search?q=commonmark&#x26;hl">www.google.com/search?q=commonmark&#x26;hl</a></p>
+
+<!-- @case: a less-than sign ends the link -->
+<p><a href="http://www.commonmark.org/he">www.commonmark.org/he</a>&#x3C;lp</p>
+
+<!-- @case: an underscore in the last two segments is no domain -->
+<p>www.a_b.c and http://a.b_c</p>
+
+<!-- @case: an underscore earlier in the domain is one -->
+<p><a href="http://a_b.c.d">http://a_b.c.d</a></p>
+
+<!-- @case: a host without a dot -->
+<p><a href="http://localhost">http://localhost</a></p>
+
+<!-- @case: an address -->
+<p><a href="mailto:foo@bar.baz">foo@bar.baz</a></p>
+
+<!-- @case: an address with a plus, a dash and dots -->
+<p>hello@mail+xyz.example isn't valid, but <a href="mailto:hello+xyz@mail.example">hello+xyz@mail.example</a> is.</p>
+
+<!-- @case: an address with dots, dashes and underscores -->
+<p><a href="mailto:a.b-c_d@a.b">a.b-c_d@a.b</a></p>
+
+<!-- @case: an address needs a dot in its domain -->
+<p>a@b</p>
+
+<!-- @case: an address ending in a dash or an underscore is none -->
+<p>a@b.c- and a@b.c_</p>
+
+<!-- @case: a dot after an address is not part of it -->
+<p><a href="mailto:a.b-c_d@a.b">a.b-c_d@a.b</a>.</p>
+
+<!-- @case: mailto and xmpp -->
+<p>mailto:<a href="mailto:foo@bar.baz">foo@bar.baz</a> and xmpp:<a href="mailto:foo@bar.baz">foo@bar.baz</a>/txt</p>
+
+<!-- @case: after a letter it is text -->
+<p>xhttp://a.com xwww.a.com 1www.a.com</p>
+
+<!-- @case: after a slash an address is text -->
+<p>/a@b.co x/a@b.co</p>
+
+<!-- @case: inside emphasis -->
+<p><em><a href="http://www.a.com">www.a.com</a></em> <em><a href="http://www.a.com">www.a.com</a></em> <strong><a href="https://a.com">https://a.com</a></strong></p>
+
+<!-- @case: inside strikethrough -->
+<p><del><a href="http://www.a.com">www.a.com</a></del></p>
+
+<!-- @case: emphasis right after a URL is part of it -->
+<p><a href="https://a.com**x">https://a.com**x</a>**</p>
+
+<!-- @case: underscores and asterisks inside a path -->
+<p><a href="http://a.com/*b">http://a.com/*b</a>* <a href="http://a.com/_b">http://a.com/_b</a>_</p>
+
+<!-- @case: non-ASCII in the host and the path -->
+<p><a href="http://%E6%97%A5%E6%9C%AC.jp/%E6%9C%AC">http://日本.jp/本</a></p>
+
+<!-- @case: after a CJK character -->
+<p>日本<a href="http://a.com">http://a.com</a> 日本www.a.com</p>
+
+<!-- @case: a CJK full stop is part of the path -->
+<p><a href="http://a.com%E3%80%82%E6%AC%A1">http://a.com。次</a></p>
+
+<!-- @case: an ellipsis is part of the path -->
+<p><a href="http://a.com%E2%80%A6">http://a.com…</a></p>
+
+<!-- @case: percent escapes are kept -->
+<p><a href="http://a.com/%20%C3%A9">http://a.com/%20é</a></p>
+
+<!-- @case: the text of a link is not linked again -->
+<p><a href="u">www.a.com</a></p>
+
+<!-- @case: a link destination is not text -->
+<p><a href="www.a.com">x</a></p>
+
+<!-- @case: an image description is not linked -->
+<p><img src="u" alt="www.a.com"></p>
+
+<!-- @case: in a code span it is code -->
+<p><code>www.a.com</code></p>
+
+<!-- @case: after an unclosed bracket -->
+<p>[<a href="http://a.com">http://a.com</a></p>
+
+<!-- @case: inside brackets that are no link -->
+<p>[x <a href="http://a.com">http://a.com</a>] y</p>
+
+<!-- @case: a closing bracket at the end is left out -->
+<p><a href="https://a.com">https://a.com</a>]</p>
+
+<!-- @case: brackets after a URL -->
+<p><a href="https://a.com%5Bx">https://a.com[x</a>]</p>
+
+<!-- @case: quotes inside a path -->
+<p><a href="http://a.com/%22q">http://a.com/"q</a>"</p>
+
+<!-- @case: an apostrophe at the end is left out -->
+<p><a href="http://a.com">http://a.com</a>'</p>
+
+<!-- @case: a backslash before www is text -->
+<p>\<a href="http://www.a.com">www.a.com</a></p>
+
+<!-- @case: a backslash before a scheme -->
+<p>a\<a href="https://a.com">https://a.com</a></p>
+
+<!-- @case: an escaped dot breaks the host -->
+<p><a href="http://www.a.com">www.a.com</a></p>
+
+<!-- @case: an escaped colon breaks the scheme -->
+<p><a href="https://a.com">https://a.com</a></p>
+
+<!-- @case: a bare scheme or www is text -->
+<p>http:// <a href="http://www">www</a>. www http://.</p>
+
+<!-- @case: in a heading -->
+<h1><a href="http://www.a.com">www.a.com</a></h1>
+
+<!-- @case: in table cells -->
+<table>
+<thead>
+<tr>
+<th><a href="http://www.a.com">www.a.com</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mailto:a@b.co">a@b.co</a></td>
+</tr>
+</tbody>
+</table>
+
+<!-- @case: one per line -->
+<p><a href="http://www.a.com">www.a.com</a>
+<a href="http://b.com">http://b.com</a></p>
+
+<!-- @case: a user in the URL -->
+<p><a href="http://user@a.com">http://user@a.com</a></p>
+
+<!-- @case: a reference definition's destination is not linked -->
+
+
+<!-- @case: after a pipe -->
+<p>a|<a href="https://a.com">https://a.com</a></p>
+
+<!-- @case: an ampersand that is no reference before trailing punctuation -->
+<p><a href="http://www.a&#x26;">www.a&#x26;</a>~).</p>
+
+<!-- @case: a character reference without its semicolon -->
+<p><a href="http://a.com/b&#x26;copy">http://a.com/b&#x26;copy</a></p>
+
+<!-- @case: a character reference with its semicolon -->
+<p><a href="http://a.com/b">http://a.com/b</a>©</p>
+
+<!-- @case: an IPv6 host is not one -->
+<p>http://[::1]/</p>
+
+<!-- @case: an IPv4 host -->
+<p><a href="http://1.2.3.4">http://1.2.3.4</a></p>
+
+<!-- @case: a URL found on the second pass -->
+<p>"<a href="http://www.a.com">www.a.com</a>" -<a href="http://www.b.com">www.b.com</a></p>
+
+<!-- @case: the second pass reads the domain's last two segments -->
+<p>-www.a_b.com -www.a.b_c</p>

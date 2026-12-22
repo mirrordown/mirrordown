@@ -210,6 +210,25 @@
     margin-block: 2rem;
   }
 
+  /* ── Footnotes (GFM) ───────────────────────────────────────── */
+
+  /* The notes' heading is for screen readers: GFM gives it this class and leaves hiding it to the page. */
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .footnotes {
+    margin-block-start: 2rem;
+    padding-block-start: 1rem;
+    border-top: 1px solid var(--color-border, #e5e7eb);
+    font-size: 0.875em;
+  }
+
   /* ── Images ────────────────────────────────────────────────── */
 
   img {

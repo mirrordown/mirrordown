@@ -181,7 +181,7 @@ The presets list it in this place.
 
 - **A tab at the end of a line.** markdown-it keeps a tab before a line ending in the text (as commonmark.js does), and remark and Sätteri drop it (as micromark does), so `日本語⇥⏎日本語` keeps its break in markdown-it, where the character before it is the tab, and loses it in the other two. Without the plugin the engines already differ by that tab.
 - **`breaks: true` in markdown-it** turns every line break into a `<br>`. Each is then a hard break, and the plugin leaves them all.
-- **Footnotes.** markdown-it reads no footnotes without a plugin; in remark with GFM and in Sätteri a footnote reference is not a character.
+- **Footnotes.** With GFM (remark-gfm, Sätteri's `gfm` feature, or `@mirrordown/mdit-gfm` in markdown-it), a footnote reference is not a character.
 - **Escapes.** In remark and Sätteri the plugin rebuilds the text of a paragraph it removes a break from, and records which characters were escaped (`\*`) or written as character references, so a plugin listed after it still reads them as text. remark's plugin needs the file's value for this, as `process` gives it.
 
 ## Differences from markdown-it-cjk-breaks
