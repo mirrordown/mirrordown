@@ -28,15 +28,16 @@ export const editableTree = <N extends TreeNode>(
   const originals = new Map<N, { node: N; children: readonly N[] }>();
 
   const copy = (node: N): N => {
-    const children = node.children as readonly N[] | undefined;
-    if (!children) {
-      const leaf = { ...node };
-      originals.set(leaf, { node, children: [] });
-      return leaf;
+    // Field by field: a spread of one of Sätteri's nodes, which are frozen and read their children through a getter, takes longer.
+    const made: Record<string, unknown> = { type: node.type };
+    for (const key in node) {
+      if (key !== `children`) made[key] = node[key];
     }
-    const branch = { ...node, children: children.map(copy) };
-    originals.set(branch, { node, children });
-    return branch;
+    const children = node.children as readonly N[] | undefined;
+    if (children) made.children = children.map(copy);
+    const copied = made as N;
+    originals.set(copied, { node, children: children ?? [] });
+    return copied;
   };
 
   const writeBack = (node: N): N => {

@@ -19,13 +19,30 @@ type ParagraphAttributes = NonNullable<Paragraph["data"]> & {
 /** A line ending as CommonMark reads one: a line feed, a carriage return, or both. */
 const LINE_ENDING = /\r\n|\r|\n/;
 
-/** A document's source split into its lines, so a line number counts the lines the parser's positions count, whichever line endings the document uses. */
-export const splitSourceLines = (source: string): string[] =>
-  source.split(LINE_ENDING);
+// The last document split, and its lines.
+let split: { source: string; lines: readonly string[] } | undefined;
+
+/** A document's source split into its lines, so a line number counts the lines the parser's positions count, whichever line endings the document uses. The lines of the last document are kept, since several plugins in turn read those of the same one. */
+export const splitSourceLines = (source: string): readonly string[] => {
+  if (split?.source !== source) {
+    // A line feed alone is much the fastest to split at, and nearly every document has no other.
+    split = {
+      source,
+      lines: source.split(source.includes("\r") ? LINE_ENDING : "\n")
+    };
+  }
+  return split.lines;
+};
 
 /** The `>` markers a source line starts with. */
-export const markerCount = (line: string): number =>
-  (/^[ \t>]*/.exec(line)?.[0] ?? "").split(">").length - 1;
+export const markerCount = (line: string): number => {
+  let count = 0;
+  for (const char of line) {
+    if (char === ">") count++;
+    else if (char !== " " && char !== "\t") break;
+  }
+  return count;
+};
 
 /** The `>` markers of a blockquote's own lines: those before it on its first line, and its own (that line can open nested blockquotes too). */
 export const blockquoteMarkers = (
@@ -51,6 +68,14 @@ export interface MarkedLine {
 export interface SourceLine extends MarkedLine {
   line: number;
 }
+
+/** Whether a paragraph is one line, as `paraToLines` splits it: asked first where only a later line matters, since most paragraphs are and splitting one builds its nodes again. */
+export const isOneLine = (para: Paragraph): boolean =>
+  para.children.every(
+    (child) =>
+      child.type !== "break" &&
+      (child.type !== "text" || !LINE_ENDING.test(child.value))
+  );
 
 // A paragraph's lines, each with the source line it starts on, where that's known: the line of the first content on it. A line here isn't always the one after the line before it, since inline content that spans lines (emphasis, a code span, a link) keeps them together as one.
 const numberedLines = (
@@ -364,6 +389,7 @@ export const splitAtOpeningLine = (
   opens: (text: string, node: Text) => boolean,
   column?: number
 ): Paragraph[] | null => {
+  if (isOneLine(para)) return null;
   const lines = paraToSourceLines(para, sourceLines);
   if (!lines) return null;
   const at = lines.findIndex(({ segs, markers, line }, index) => {
@@ -440,6 +466,7 @@ export const endGroupsAtMarkers = (
       const item = quote ? child : child.children?.at(-1);
       const found = lastParagraph(item);
       if (quote && !(found && leaving.has(found.para))) continue;
+      if (found && !leaving.has(found.para) && isOneLine(found.para)) continue;
       const lines = found && paraToSourceLines(found.para, sourceLines);
       if (!item || !found || !lines) continue;
       const { para, parent } = found;

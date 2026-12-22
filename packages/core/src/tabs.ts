@@ -18,6 +18,7 @@ import {
   endGroupsAtMarkers,
   headerLineContent,
   INDENTED_BLOCKS,
+  isOneLine,
   itemContentColumn,
   keepQuoteAttributes,
   markerLevels,
@@ -191,6 +192,10 @@ const extractHeaderPara = (
   // Attributes the parser read off the end of the paragraph (Sätteri) from a block on a line of its own after the last header: written after the tabs, they are the group's, as the attrs plugins of the other engines place them.
   listProperties?: Properties | undefined;
 } | null => {
+  // Most paragraphs start with no header, and are not split into lines to see it.
+  const start = para.children[0];
+  if (start?.type !== "text") return null;
+  if (start.value !== "" && !SOURCE_HEADER_RE.test(start.value)) return null;
   const lines = paraToLines(para, sourceLines);
   const tabs: RawTab[] = [];
   let currentDepth = prevDepth;
@@ -608,10 +613,10 @@ const splitBlockquote = (
     }
 
     // Check if this paragraph contains tab headers mixed with body text
-    const markers = lineMarkers(child, sourceLines);
+    const marked = sourceLines ? paraToSourceLines(child, sourceLines) : null;
     splitLines(
-      paraToLines(child, sourceLines),
-      markers ? (index): number => markers[index] ?? 0 : undefined,
+      marked ? marked.map(({ segs }) => segs) : paraToLines(child, sourceLines),
+      marked ? (index): number => marked[index]?.markers ?? 0 : undefined,
       child,
       last
     );
@@ -631,7 +636,8 @@ const endsAtUnmarkedLine = (
   while (last && last.type !== "paragraph") {
     last = last.children?.at(-1) as typeof last;
   }
-  const lines = last && paraToSourceLines(last as Paragraph, sourceLines);
+  if (!last || isOneLine(last as Paragraph)) return false;
+  const lines = paraToSourceLines(last as Paragraph, sourceLines);
   if (base === undefined || !lines) return false;
   return lines.some(({ segs, markers }, index) => {
     const first = headerLineContent(segs, sourceLines)[0];
@@ -802,6 +808,8 @@ export const processTabsInChildren = (
   // Where the content of the list item the children are in starts (see `itemContentColumn`).
   column?: number
 ): void => {
+  // A group starts with a paragraph.
+  if (children.every((child) => child?.type !== "paragraph")) return;
   const newChildren: typeof children = [];
   let i = 0;
 

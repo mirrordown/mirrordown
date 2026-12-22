@@ -65,7 +65,6 @@ export const placeCutAttributes = (
   sourceLines: readonly string[],
   read: ReadAttributes
 ): void => {
-  const parents = new Map<Node, Parent>();
   const cut: Paragraph[] = [];
   const items: TitledItem[] = [];
   const walk = (node: Node): void => {
@@ -86,12 +85,20 @@ export const placeCutAttributes = (
       items.push(node as unknown as TitledItem);
     }
     if (!("children" in node)) return;
-    for (const child of node.children) {
-      parents.set(child, node);
-      walk(child);
-    }
+    node.children.forEach(walk);
   };
   walk(root);
+
+  // The parent of every node, listed for the first block found: most documents have none.
+  let parents: Map<Node, Parent> | undefined;
+  const listParents = (node: Node, into: Map<Node, Parent>): typeof into => {
+    if (!("children" in node)) return into;
+    for (const child of node.children) {
+      into.set(child, node);
+      listParents(child, into);
+    }
+    return into;
+  };
 
   for (const para of cut) {
     const children: PhrasingContent[] = para.children;
@@ -111,6 +118,7 @@ export const placeCutAttributes = (
     // A block after an element on its line was the element's to take.
     if (before === "" && !ownLine) continue;
 
+    parents ??= listParents(root, new Map());
     const ancestors: Parent[] = [];
     for (let p = parents.get(para); p; p = parents.get(p)) ancestors.unshift(p);
     const parent = ancestors.at(-1);
