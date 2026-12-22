@@ -3,7 +3,6 @@
 // optional chains on array[i] accesses are kept (an empty blockquote has none).
 /* oxlint-disable typescript/no-unsafe-type-assertion */
 /* oxlint-disable typescript/no-unnecessary-condition */
-import { visit } from "unist-util-visit";
 import type { Plugin } from "unified";
 import type { Root, Blockquote, BlockContent } from "mdast";
 import type { Element, ElementContent, Properties } from "hast";
@@ -16,6 +15,7 @@ import {
   createAlertResolver,
   plainText,
   splitAlertParagraph,
+  visit,
   type AlertOptions,
   type AlertType,
   type PhrasingLike
