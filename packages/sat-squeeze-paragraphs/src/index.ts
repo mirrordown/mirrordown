@@ -5,6 +5,9 @@ import {
   type PluginFactoryContext
 } from "satteri";
 
+// A character no rule counts as whitespace: JavaScript's `\s` holds every character the rules do (the inter-element whitespace of hast), so a text with one of these is never whitespace to them.
+const VISIBLE = /\S/;
+
 type ElementVisitor = Extract<
   NonNullable<HastVisitorInstance["element"]>,
   { filter: string[] }
@@ -31,6 +34,8 @@ export const satteriSqueezeParagraphs =
       element: {
         filter: [`p`],
         visit(node, ctx) {
+          // An empty paragraph holds no text but whitespace. Its text is read in one call, which settles nearly every paragraph without building its children; the rule decides the rest.
+          if (VISIBLE.test(ctx.textContent(node))) return;
           if (isEmptyParagraph(node)) ctx.removeNode(node);
         }
       }

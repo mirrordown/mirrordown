@@ -1,6 +1,7 @@
 import { hastAttributes } from "@mirrordown/core";
 import {
   createFileTree,
+  FILE_TREE_LANGUAGE,
   fileTreeBlock,
   type FileTreeIconOptions,
   type FileTreeOptions,
@@ -41,16 +42,26 @@ export const satteriFileTree = (
     defineHastPlugin({
       name: `file-tree`,
       element: {
-        filter: [`pre`],
+        // A tree's `<code>` carries its class, so visiting `<code>` elements finds trees without reading any `<pre>`'s children, and only a tree's `<pre>` is read whole. The class check is loose; `fileTreeBlock` still decides.
+        filter: [`code`],
         visit(node, ctx) {
-          const block = fileTreeBlock(node);
+          if (
+            !String(node.properties.className ?? ``).includes(
+              `language-${FILE_TREE_LANGUAGE}`
+            )
+          ) {
+            return;
+          }
+          const pre = ctx.parent(node);
+          if (pre.type !== `element`) return;
+          const block = fileTreeBlock(pre);
           if (!block) return;
           const html = render(
             block.source,
             hastAttributes(block.element.properties)
           );
           if (html !== undefined) {
-            ctx.replaceNode(node, { type: `raw`, value: html });
+            ctx.replaceNode(pre, { type: `raw`, value: html });
           }
         }
       }

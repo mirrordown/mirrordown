@@ -95,6 +95,15 @@ describe.each([
     );
   });
 
+  // A function given as `test` decides by the heading's place: it is given the heading's index among its parent's children, and the parent.
+  it("test as a function is given the heading's index and parent", () => {
+    const html = run("# One\n\n> ## Two\n", {
+      test: (_element, index, parent) => index === 0 && parent?.type === "root"
+    });
+    expect(html).toContain('href="#one"');
+    expect(html).not.toContain('href="#two"');
+  });
+
   it("test limits which headings are linked", () => {
     expect(run("# One\n\n## Two", { test: "h2" })).toBe(
       '<h1 id="one">One</h1><h2 id="two"><a class="anchor" aria-hidden="true" tabindex="-1" href="#two"></a>Two</h2>'

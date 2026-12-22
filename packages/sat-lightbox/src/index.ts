@@ -16,6 +16,10 @@ type HastNode = Parameters<AfterHook>[0]["children"][number];
 type Element = Extract<HastNode, { type: "element" }>;
 type Text = Extract<HastNode, { type: "text" }>;
 type Parent = Parameters<AfterHook>[0] | Element;
+type ElementVisitor = Extract<
+  NonNullable<HastVisitorInstance["element"]>,
+  { filter: string[] }
+>;
 
 // The `<figcaption>` of the figure an image is the content of.
 const figureCaption = (parent: Parent): Element | undefined =>
@@ -33,6 +37,10 @@ const figureCaption = (parent: Parent): Element | undefined =>
  */
 export interface LightboxPlugin {
   name: string;
+  element: {
+    filter: string[];
+    visit: (...args: Parameters<ElementVisitor["visit"]>) => void;
+  };
   after: (...args: Parameters<AfterHook>) => void;
 }
 
@@ -62,11 +70,27 @@ export const satteriLightbox =
   (
     options: LightboxOptions = {}
   ): ((ctx: PluginFactoryContext) => LightboxPlugin) =>
-  () =>
-    defineHastPlugin({
+  () => {
+    // Whether an image has text ending in the marker before it: without one, no image is opted in and the tree is not walked.
+    let marked = false;
+    return defineHastPlugin({
       name: `lightbox`,
+      element: {
+        filter: [`img`],
+        visit(image, ctx) {
+          if (marked) return;
+          const index = ctx.indexOf(image);
+          const before =
+            index === undefined
+              ? undefined
+              : ctx.parent(image).children[index - 1];
+          marked =
+            before?.type === `text` && LIGHTBOX_MARKER.test(before.value);
+        }
+      },
       // A src's id depends on every reference to it (an author id on any one wins), so the plugin collects all opted-in images before changing any.
       after(root, ctx) {
+        if (!marked) return;
         const opted: Opted[] = [];
         // id -> the src of the lightbox image that owns it (undefined: another element does).
         const owner = new Map<string, string | undefined>();
@@ -172,3 +196,4 @@ export const satteriLightbox =
         );
       }
     });
+  };

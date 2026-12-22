@@ -115,6 +115,8 @@ export const satteriGithubAlerts =
       // Positions and the source tell an escaped marker (`\[!NOTE]`) from a real one.
       options: { position: true },
       blockquote(node, ctx) {
+        // An alert's marker opens the text of the quote's first paragraph, which opens the quote's text. Sätteri gives that text without building the quote's nodes, so most quotes are passed over before their children are read.
+        if (!ctx.textContent(node).trimStart().startsWith(`[!`)) return;
         const [first, ...rest] = node.children;
         if (first?.type !== "paragraph") return;
         const alert = splitAlertParagraph(first.children, source);

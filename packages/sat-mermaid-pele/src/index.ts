@@ -20,6 +20,10 @@ type ElementVisitor = Extract<
 >;
 type Element = Parameters<ElementVisitor["visit"]>[0];
 
+// An element's classes as one string, for a quick check that a class name may be among them.
+const classes = (node: Element): string =>
+  String(node.properties.className ?? ``);
+
 /** Options for {@link satteriMermaidPele}: Pele's render options, besides the id prefix, which is set per diagram. */
 export interface SatteriMermaidPeleOptions extends Omit<
   RenderOptions,
@@ -70,10 +74,18 @@ export const satteriMermaidPele = (
       // Positions locate a diagram that fails to render.
       options: { position: true },
       element: {
-        filter: [`pre`],
+        // A diagram's `<code>` carries its class, so the `<code>` visit finds diagrams without reading any `<pre>`'s children, and only a diagram's `<pre>` is read whole. The pre visit takes a `<pre class="mermaid">`; the class checks are loose, and `mermaidDiagram` still decides.
+        filter: [`pre`, `code`],
         visit(node, ctx) {
-          const diagram = mermaidDiagram(node);
-          if (!diagram) return;
+          const own = node.tagName === `pre`;
+          if (!classes(node).includes(own ? `mermaid` : `language-mermaid`)) {
+            return;
+          }
+          const pre = own ? node : ctx.parent(node);
+          if (pre.type !== `element`) return;
+          const diagram = mermaidDiagram(pre);
+          // The pre visit takes the diagrams that are the `<pre>` itself, and the `<code>` visit the rest, so each is rendered once, in document order.
+          if (!diagram || (diagram.element === pre) !== own) return;
           const { source, element } = diagram;
           let replacement: HastNode | null | undefined;
           try {
@@ -86,12 +98,12 @@ export const satteriMermaidPele = (
             };
           } catch (error) {
             if (!errorFallback) {
-              throw mermaidFailure(error, node.position?.start.line);
+              throw mermaidFailure(error, pre.position?.start.line);
             }
-            replacement = errorFallback(node, source, error, ctx);
+            replacement = errorFallback(pre, source, error, ctx);
           }
-          if (replacement) ctx.replaceNode(node, replacement);
-          else ctx.removeNode(node);
+          if (replacement) ctx.replaceNode(pre, replacement);
+          else ctx.removeNode(pre);
         }
       }
     });

@@ -45,6 +45,30 @@ export interface TabsPlugin {
 // A tab header (`%` to `%%%%%%`, optionally `+`, then a space) anywhere: headers can follow blockquote markers and list markers.
 const MAYBE_TABS = /%{1,6}\+? /;
 
+// The lines `start` and `end` fall on, whole. Read a character at a time out to the line endings, so each block costs its own lines.
+const lineSpan = (source: string, start: number, end: number): string => {
+  let from = start;
+  while (from > 0 && source[from - 1] !== `\n` && source[from - 1] !== `\r`) {
+    from--;
+  }
+  let to = end;
+  while (to < source.length && source[to] !== `\n` && source[to] !== `\r`) {
+    to++;
+  }
+  return source.slice(from, to);
+};
+
+// A node's own fields, without reading its children, which builds them.
+const withoutChildren = (node: object): Record<string, unknown> => {
+  const fields: Record<string, unknown> = {};
+  for (const key of Object.keys(node)) {
+    if (key !== `children`) {
+      fields[key] = (node as Record<string, unknown>)[key];
+    }
+  }
+  return fields;
+};
+
 // An author class (from attrs) joins the element's own; other author properties are added after the element's.
 const withAuthorProperties = (
   own: Record<string, unknown> & { className: string[] },
@@ -170,15 +194,46 @@ export const satteriTabs =
       options: { position: true },
       before(root, ctx) {
         if (!MAYBE_TABS.test(source)) return;
+        // Recognition reads every node it is given, and building a node of Sätteri's tree in JavaScript is the cost. A top-level block that holds no header (no `%` and a space in its lines) and that no group can take is given to it empty, a stand-in for the block: nothing in it can change, and around it recognition sees what it saw before. A group at the top level takes only blocks on the lines right after it, so a block can't be taken after a blank line, or after a block that is not a header and wasn't taken itself. A block with `data` keeps it, as what the parser or a plugin put there may be read.
+        const standIns = new Map<MdastTarget, MdastTarget>();
+        const real = (node: MdastTarget): MdastTarget =>
+          standIns.get(node) ?? node;
+        let previous: MdastTarget | undefined;
+        let previousUntaken = true;
+        const children = root.children.map((child): MdastTarget => {
+          const at = child.position;
+          const before = previous?.position;
+          const apart =
+            previous === undefined ||
+            (before !== undefined &&
+              at !== undefined &&
+              at.start.line > before.end.line + 1);
+          previous = child;
+          const plain =
+            at?.start.offset !== undefined &&
+            at.end.offset !== undefined &&
+            child.data === undefined &&
+            !MAYBE_TABS.test(lineSpan(source, at.start.offset, at.end.offset));
+          previousUntaken = plain && (apart || previousUntaken);
+          if (!previousUntaken || !(`children` in child)) return child;
+          const standIn = {
+            ...withoutChildren(child),
+            children: []
+          } as unknown as MdastTarget;
+          standIns.set(standIn, child);
+          return standIn;
+        });
+        const top = { ...withoutChildren(root), children } as MdastTarget;
+        standIns.set(top, root as unknown as MdastTarget);
         const { tree, writeBack } = editableTree<MdastTarget>(
-          root,
+          top,
           build,
-          (node, children) => {
-            ctx.setProperty(node, `children`, children);
+          (node, list) => {
+            ctx.setProperty(real(node), `children`, list.map(real));
           },
           (node, data) => {
             ctx.setProperty(
-              node,
+              real(node),
               `data`,
               data as Record<string, unknown> | null
             );

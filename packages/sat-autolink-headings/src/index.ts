@@ -11,9 +11,8 @@ type ElementVisitor = Extract<
 type Element = Parameters<ElementVisitor["visit"]>[0];
 type ElementContent = Element["children"][number];
 type Properties = Element["properties"];
-type Parent = NonNullable<
-  ReturnType<Parameters<ElementVisitor["visit"]>[1]["parent"]>
->;
+type Context = Parameters<ElementVisitor["visit"]>[1];
+type Parent = NonNullable<ReturnType<Context["parent"]>>;
 
 /** A static value, or a function that builds it from the heading element. */
 type Build<T> = T | ((element: Element) => T);
@@ -94,6 +93,7 @@ export const satteriAutolinkHeadings =
       (inject
         ? { className: ["anchor"], ariaHidden: "true", tabIndex: -1 }
         : { className: ["anchor"] });
+    // Only a function reads the heading's index and parent: finding them takes a snapshot of the whole tree.
     const is =
       test === undefined
         ? (): boolean => true
@@ -101,11 +101,10 @@ export const satteriAutolinkHeadings =
           ? (element: Element): boolean => element.tagName === test
           : Array.isArray(test)
             ? (element: Element): boolean => test.includes(element.tagName)
-            : (
-                element: Element,
-                index: number | undefined,
-                parent: Parent | undefined
-              ): boolean => Boolean(test(element, index, parent));
+            : (element: Element, ctx: Context): boolean =>
+                Boolean(
+                  test(element, ctx.indexOf(element), ctx.parent(element))
+                );
     const contentOf = (element: Element): ElementContent[] => {
       if (content === undefined) return [];
       const nodes = build(content, element);
@@ -128,7 +127,7 @@ export const satteriAutolinkHeadings =
         visit(node, ctx) {
           // An empty id (a heading with no text) has nothing to link to.
           if (!node.properties.id) return;
-          if (!is(node, ctx.indexOf(node), ctx.parent(node))) return;
+          if (!is(node, ctx)) return;
           // `setProperty` changes the document's heading, not the object this visitor holds. The link and the option callbacks must see the heading with its new properties, as the rehype plugin's do (an `id` set here is the one the link points at), so they are given a copy that has them.
           let element: Element = node;
           if (headingProperties) {

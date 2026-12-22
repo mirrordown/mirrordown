@@ -61,3 +61,12 @@ describe("abbr: definition lines in a paragraph are cut in linear time", () => {
     expect(time(paragraph(8000)) / time(paragraph(2000))).toBeLessThan(8);
   });
 });
+
+// One line of `*[` openings that never close: Sätteri looks for a definition line in the source before it reads the tree, and that look must cost the line once, not once for each opening.
+const openings = (count: number): string => "*[a ".repeat(count);
+
+describe("abbr: a line of definition openings is read in linear time", () => {
+  it.each(cost)("%s", GROWTH_CHECK, (_engine, time) => {
+    expect(time(openings(20_000)) / time(openings(5000))).toBeLessThan(8);
+  });
+});
