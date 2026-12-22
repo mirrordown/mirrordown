@@ -230,6 +230,11 @@ const definitionsOf = (tree: Root): string => {
   return labels.length > 0 ? `\n\n${labels.join("\n")}` : "";
 };
 
+// Most documents have no annotation, and one walk tells.
+const holdsRuby = (node: Nodes): boolean =>
+  node.type === "ruby" ||
+  ("children" in node && node.children.some((child) => holdsRuby(child)));
+
 /** remark plugin for ruby annotation syntax (`{base|reading}`), rendering `<ruby>` elements. */
 // oxlint-disable-next-line func-style -- typed as unified's `Plugin`, and uses `this`: a declaration would change the exported type
 export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
@@ -272,6 +277,7 @@ export const remarkRuby: Plugin<[RubyOptions?], Root> = function (
   }
 
   const transformer: Transformer<Root> = (tree) => {
+    if (!holdsRuby(tree)) return;
     const definitions = definitionsOf(tree);
     const inTableCell = new Set<Ruby>();
     visit(tree, "tableCell", (cell) => {

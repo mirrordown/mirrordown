@@ -50,6 +50,7 @@ export {
   type Flanking,
   type Neighbour
 } from "./flanking.js";
+export { SKIP, someNode, visit, type VisitAnswer } from "./visit.js";
 export { micromarkAfter, micromarkBefore } from "./flanking-micromark.js";
 export {
   HIGHLIGHT_MARKERS,
@@ -59,8 +60,9 @@ export {
   type HighlightVariant,
   type MarkOptions
 } from "./highlight-markers.js";
-export { createKbdTransform } from "./kbd.js";
+export { createKbdTransform, mayHoldKeys } from "./kbd.js";
 export {
+  mayHoldSpans,
   scanSpans,
   type Positioned,
   type ScanContext,

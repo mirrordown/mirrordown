@@ -1985,7 +1985,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -1999,7 +1998,6 @@ __metadata:
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2112,7 +2110,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2179,7 +2176,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2192,7 +2188,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2205,7 +2200,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/hast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2218,7 +2212,6 @@ __metadata:
     "@mirrordown/core": "workspace:^"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2248,7 +2241,6 @@ __metadata:
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2288,7 +2280,6 @@ __metadata:
     "@types/hast": "catalog:"
     github-slugger: "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
@@ -2302,7 +2293,6 @@ __metadata:
     "@types/hast": "catalog:"
     "@types/mdast": "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown

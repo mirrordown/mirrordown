@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import MarkdownIt from "markdown-it";
+import type { Paragraph } from "mdast";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
@@ -313,5 +314,36 @@ describe("attrs/options: an unknown rule name is refused", () => {
         .use(rehypeStringify)
         .processSync("# H {.h}")
     ).toThrow(new TypeError(message));
+  });
+});
+
+// remd-attrs looks for the opening delimiter in the document before its rules read anything. These are the blocks it could overlook, as no text holds the whole delimiter.
+describe("attrs/options: a block outside the text of the document is found", () => {
+  it.each(instances({ left: " {" }))(
+    "%s: a delimiter that starts with the space after a code block's language",
+    (_engine, render) => {
+      expect(render("```js {.k}\ncode\n```")).toContain(
+        'class="k language-js"'
+      );
+    }
+  );
+
+  it("remark: the title a container item keeps in its data only", () => {
+    const data = {
+      attrsRole: "containerItem",
+      attrsTitle: [{ type: "text", value: "Title {.k}" }]
+    };
+    const item: Paragraph = {
+      type: "paragraph",
+      children: [{ type: "text", value: "Body" }]
+    };
+    Object.assign(item, { data });
+    unified()
+      .use(remarkAttrs)
+      .runSync({ type: "root", children: [item] });
+    expect(data).toMatchObject({
+      attrsTitle: [{ type: "text", value: "Title" }],
+      hProperties: { class: "k" }
+    });
   });
 });

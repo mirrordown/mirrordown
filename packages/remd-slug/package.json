@@ -20,8 +20,7 @@
     }
   },
   "dependencies": {
-    "github-slugger": "catalog:",
-    "unist-util-visit": "catalog:"
+    "github-slugger": "catalog:"
   },
   "devDependencies": {
     "@types/hast": "catalog:",

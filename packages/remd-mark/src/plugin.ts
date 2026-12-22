@@ -1,6 +1,5 @@
-import { visit } from "unist-util-visit";
 import type { Plugin, Transformer } from "unified";
-import type { Data, Parent, PhrasingContent, Root } from "mdast";
+import type { Data, Parent, PhrasingContent, Root, RootContent } from "mdast";
 import {
   bareLinkText,
   cjkFriendlyEnabled,
@@ -9,6 +8,8 @@ import {
   insideLinks,
   createHighlightMarkers,
   maskTreeEscapes,
+  mayHoldSpans,
+  visit,
   type MarkOptions
 } from "@mirrordown/core";
 
@@ -60,6 +61,7 @@ export const remarkMark: Plugin<[MarkOptions?], Root> = function (
   );
 
   const transformer: Transformer<Root> = (tree, file) => {
+    if (!mayHoldSpans(tree, `==`)) return;
     // Escapes are resolved before this runs; mask escaped characters so a
     // backslash-escaped delimiter is not matched, as in markdown-it.
     const source = String(file);
@@ -69,36 +71,33 @@ export const remarkMark: Plugin<[MarkOptions?], Root> = function (
     const autolinks = gfmAutolinksEnabled(data);
     const linked = autolinks ? insideLinks(tree) : undefined;
     // A bare URL's link is visited for a run at its edges, which its parent's scan reads.
-    visit(
-      tree,
-      [`text`, `link`],
-      (node, _index, parent: Parent | undefined) => {
-        if (node.type === `link` && bareLinkText(node) === undefined) return;
-        // Marks the scan built have already had their content scanned.
-        // A bare URL is one piece of text, as markdown-it reads it: no span starts inside one.
-        if (
-          !parent ||
-          seen.has(parent) ||
-          transform.built(parent) ||
-          bareLinkText(parent) !== undefined
-        ) {
-          return;
-        }
-        seen.add(parent);
-        // A text node's parent holds phrasing content.
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-        const children = parent.children as PhrasingContent[];
-        const next = transform(children, parent.type, source, {
-          autolinks: autolinks && !linked?.has(parent)
-        });
-        if (next !== children) parent.children = [...next];
-        // Walk the restructured children from the start; this parent is done.
-        return 0;
+    visit(tree, (node: RootContent, _index, parent: Parent | undefined) => {
+      if (node.type !== `text` && bareLinkText(node) === undefined) return;
+      // Marks the scan built have already had their content scanned.
+      // A bare URL is one piece of text, as markdown-it reads it: no span starts inside one.
+      if (
+        !parent ||
+        seen.has(parent) ||
+        transform.built(parent) ||
+        bareLinkText(parent) !== undefined
+      ) {
+        return;
       }
-    );
+      seen.add(parent);
+      // A text node's parent holds phrasing content.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      const children = parent.children as PhrasingContent[];
+      const next = transform(children, parent.type, source, {
+        autolinks: autolinks && !linked?.has(parent)
+      });
+      if (next !== children) parent.children = [...next];
+      // Walk the restructured children from the start; this parent is done.
+      return 0;
+    });
     restoreEscapes();
     // An image's alt is its description's text, which markdown-it writes without the spans' markers.
-    visit(tree, [`image`, `imageReference`] as const, (node) => {
+    visit(tree, (node: RootContent) => {
+      if (node.type !== `image` && node.type !== `imageReference`) return;
       const alt = transform.alt(node, source);
       if (alt !== undefined) node.alt = alt;
     });

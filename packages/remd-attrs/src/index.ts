@@ -3,7 +3,6 @@
 // accesses are also kept (noUncheckedIndexedAccess is off project-wide).
 /* oxlint-disable typescript/no-unsafe-type-assertion */
 /* oxlint-disable typescript/no-unnecessary-condition */
-import { SKIP } from "unist-util-visit";
 import type { Plugin, Transformer } from "unified";
 import type {
   Root,
@@ -17,18 +16,20 @@ import type {
 import type { Properties } from "hast";
 import type { Node, Parent } from "unist";
 import {
+  SKIP,
   containersKept,
   definitionColumn,
   escapedIndices,
   itemColumns,
+  someNode,
   textEscapes,
+  visit,
   type LineContainer
 } from "@mirrordown/core";
 import { applyAttrs } from "./applyAttrs.js";
 import { readAttrs } from "./getAttrs.js";
 import { getDelimiterChecker } from "./getDelimiterChecker.js";
 import type { AttrsOptions, DelimiterRange } from "./types.js";
-import { visit } from "./visit.js";
 
 export type {
   AttrsOptions,
@@ -53,6 +54,19 @@ const tightDefinition = (node: Node | undefined): boolean =>
 const isContainer = (node: Node | undefined): boolean =>
   (node as { data?: { attrsRole?: string } } | undefined)?.data?.attrsRole ===
   "container";
+
+// Whether anything the rules read for a block holds `opening`, the first character of the opening delimiter: a text, a code block's info string, or the title a container item keeps in its data. Without it no rule finds one, and none needs to walk the tree.
+const mayHoldBlocks = (tree: Root, opening: string): boolean =>
+  someNode<Node>(tree, (node) => {
+    const { value, lang, meta, data } = node as Partial<Code> & {
+      data?: { attrsTitle?: unknown };
+    };
+    return node.type === "text"
+      ? Boolean(value?.includes(opening))
+      : node.type === "code"
+        ? Boolean(lang?.includes(opening)) || Boolean(meta?.includes(opening))
+        : data?.attrsTitle !== undefined;
+  });
 
 type RuleSet = Set<string>;
 
@@ -145,7 +159,11 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
   const rules = resolveRules(rule);
   const check = getDelimiterChecker(left, right);
 
+  // A delimiter may start with the space between a code block's language and its meta, which neither holds.
+  const opening = left.trimStart().charAt(0);
+
   const transformer: Transformer<Root> = (tree, file) => {
+    if (!mayHoldBlocks(tree, opening)) return;
     // remark resolves `\{` and `&#123;` before any plugin runs, so a text node's value can't tell an escaped delimiter from a real one. markdown-it and Sätteri keep a block as text when a delimiter, or anything inside it, is escaped or written as a character reference; here the source the node was read from tells the same: the block must be written there as it reads. A node with no position is one another plugin built: a span plugin records which characters of the text it rebuilt were escaped (`data.escaped`, read by `textEscapes`), and a block holding one of them stays text. Without a record the node is taken at its word.
     const source = String(file.value);
     const written = (
@@ -348,7 +366,7 @@ export const remarkAttrs: Plugin<[AttrsOptions?], Root> = (options = {}) => {
       };
       // Paragraphs a block was all of, once it went elsewhere: they leave their parents after the walk.
       const emptied: Array<{ node: Node; parent: Parent }> = [];
-      visit(tree, (node: Node, index, up) => {
+      visit(tree, (node: Node, index, up?: Parent) => {
         if (node.type !== "paragraph" && node.type !== "heading") return;
         const children = (node as Paragraph).children;
         const last = children.at(-1);

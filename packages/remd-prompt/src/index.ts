@@ -1,9 +1,9 @@
 // The plugins bridge the processor's untyped parse, the prompt's custom mdast nodes and hast's `raw` nodes, which mdast and hast's types don't hold; the assertions are reviewed and intentional.
 /* oxlint-disable typescript/no-unsafe-type-assertion */
 import type { Element, ElementContent, Root } from "hast";
-import type { Code, Root as MdastRoot, RootContent } from "mdast";
+import type { Code, Parent, Root as MdastRoot, RootContent } from "mdast";
 import type { Plugin } from "unified";
-import { SKIP, visit } from "unist-util-visit";
+import { SKIP, visit } from "@mirrordown/core";
 import {
   createPrompt,
   placePromptPositions,
@@ -52,7 +52,7 @@ export const remarkPrompt: Plugin<[], MdastRoot> = function () {
   const processor = this;
   return (tree, file) => {
     const source = typeof file.value === `string` ? file.value : undefined;
-    visit(tree, `code`, (node: Code, index, parent) => {
+    visit(tree, `code`, (node: Code, index, parent?: Parent) => {
       if (
         node.lang !== PROMPT_LANGUAGE ||
         node.value.trim() === `` ||
@@ -106,7 +106,7 @@ export const rehypePrompt: Plugin<[PromptOptions?], Root> = (options = {}) => {
   const render = createPrompt(options);
   return (tree) => {
     const ids = promptIds();
-    visit(tree, `element`, (node, index, parent) => {
+    visit(tree, `element`, (node: Element, index, parent?: Root | Element) => {
       if (!isWrapper(node) || !parent || index === undefined) return;
       const [pre, preview] = node.children;
       const block = pre && promptBlock(pre);
