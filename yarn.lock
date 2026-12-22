@@ -1468,6 +1468,7 @@ __metadata:
     satteri: "catalog:"
     typescript: "npm:^6.0.3"
     unified: "npm:^11.0.5"
+    unist-util-visit: "catalog:"
     vite-plus: "catalog:"
     vitest: "catalog:"
   languageName: unknown
