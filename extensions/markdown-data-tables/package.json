@@ -1,7 +1,7 @@
 {
   "name": "markdown-data-tables",
   "displayName": "Markdown Data Tables",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Colors the numbers of a table in VSCode's markdown preview when a header cell holds a direction arrow: ⬆️ higher is better, ⬇️ lower is better, ↕️ neither",
   "categories": [
     "Other"

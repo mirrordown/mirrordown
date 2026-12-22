@@ -13,6 +13,49 @@
 
 
 
+
+## 0.3.0
+<sub>2026-12-22</sub>
+
+- *(minor)*
+  Two new preview extensions, for the `cjk-breaks` and `cjk-friendly` plugins, and the pack includes them.
+
+  - **Markdown CJK Line Breaks** (`saeris.markdown-cjk-breaks`). A line break inside Chinese or Japanese text is removed in the preview, where it would show as a space.
+
+    ```markdown
+    吾輩は猫である。
+    名前はまだ無い。
+    ```
+
+    Was, in the preview, `吾輩は猫である。 名前はまだ無い。`, with a space where the line ended. Now `吾輩は猫である。名前はまだ無い。`. Korean text, a break beside a Latin word, hard breaks and code are left as they are. With VS Code's `markdown.preview.breaks` setting on, every line break is a hard break, so the extension changes nothing.
+
+  - **Markdown CJK-Friendly Emphasis** (`saeris.markdown-cjk-friendly`). Emphasis, strikethrough and the pack's other inline elements open and close beside Chinese, Japanese and Korean punctuation.
+
+    ```markdown
+    **テスト。**テスト
+
+    これは==「重要」==です
+    ```
+
+    Was text in the preview, asterisks and equals signs included. Now `<strong>テスト。</strong>テスト` and, with Markdown Mark installed, `これは<mark>「重要」</mark>です`. It works with the other extensions in whatever order VS Code loads them.
+
+  - **The pack lists both**, 30 extensions in all.
+- *(minor)*
+  A new preview extension, for the `data-tables` plugin, and the pack includes it.
+
+  - **Markdown Data Tables** (`saeris.markdown-data-tables`). A table whose header holds `⬆️`, `⬇️` or `↕️` has its numbers colored in the preview, in a frame with a legend under it, the best value outlined, in the editor's light or dark theme. The preview's own table borders, padding and alignment are kept off these tables, so they look as they do on a page. The sort script isn't part of the extension: the preview's tables keep their written order.
+
+    ```markdown
+    | Model | Acc@1 ⬆️ |
+    | --- | --- |
+    | ResNet18 | 69.8 |
+    | ConvNeXt | 82.5 |
+    ```
+
+    Renders with 69.8 on the faintest fill and 82.5 on the strongest, bold and outlined as the best, and a legend reading "Worse, Better, best". A table with no arrow is left as it is.
+
+  - **The pack lists it**, 31 extensions in all.
+
 ## 0.2.1
 <sub>2026-11-25</sub>
 
