@@ -70,6 +70,7 @@ mirrordown({
 | `autolinkHeadings`  | anchor links on headings                    | `@mirrordown/sat-autolink-headings`  |
 | `blockIds`          | `^id` at the end of a block                 | `@mirrordown/sat-block-ids`          |
 | `caption`           | `~: caption` after a block                  | `@mirrordown/sat-caption`            |
+| `cjkBreaks`         | line breaks in Chinese and Japanese text    | `@mirrordown/sat-cjk-breaks`         |
 | `copyCode`          | a copy button on code blocks                | `@mirrordown/sat-copy-code`          |
 | `definitionList`    | `Term` / `: Definition`                     | Sätteri's `definitionList` feature   |
 | `del`               | `--deleted--`                               | `@mirrordown/sat-del`                |

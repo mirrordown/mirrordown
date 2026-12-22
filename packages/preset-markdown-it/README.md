@@ -62,6 +62,8 @@ md.use(mirrordown, {
 | `autolinkHeadings`  | anchor links on headings                    | `@mirrordown/mdit-autolink-headings`  |
 | `blockIds`          | `^id` at the end of a block                 | `@mirrordown/mdit-block-ids`          |
 | `caption`           | `~: caption` after a block                  | `@mirrordown/mdit-caption`            |
+| `cjkBreaks`         | line breaks in Chinese and Japanese text    | `@mirrordown/mdit-cjk-breaks`         |
+| `cjkFriendly`       | `**強調。**` beside CJK punctuation         | `@mirrordown/mdit-cjk-friendly`       |
 | `copyCode`          | a copy button on code blocks                | `@mirrordown/mdit-copy-code`          |
 | `definitionList`    | `Term` / `: Definition`                     | `@mirrordown/mdit-definition-list`    |
 | `del`               | `--deleted--`                               | `@mirrordown/mdit-del`                |
