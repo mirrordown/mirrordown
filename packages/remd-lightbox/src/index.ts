@@ -1,12 +1,12 @@
-import { visit } from "unist-util-visit";
 import {
   LIGHTBOX_MARKER,
   isCaptionFigure,
   lightboxDialog,
   lightboxId,
-  lightboxTrigger
+  lightboxTrigger,
+  visit
 } from "@mirrordown/core";
-import type { Root, Element, ElementContent, RootContent } from "hast";
+import type { Root, Element, ElementContent, RootContent, Text } from "hast";
 import type { Plugin } from "unified";
 
 /** Options for {@link rehypeLightbox}. */
@@ -45,17 +45,33 @@ const figureCaption = (parent: Root | Element): Element | undefined =>
 export const rehypeLightbox: Plugin<[LightboxOptions?], Root> =
   (options = {}) =>
   (tree) => {
+    // The images right after a text that ends in the marker. Most documents have none, and one walk tells.
+    const marked: Array<{
+      parent: Root | Element;
+      index: number;
+      img: Element;
+      marker: Text;
+    }> = [];
+    visit(tree, "element", (img: Element, index, parent?: Root | Element) => {
+      if (img.tagName !== "img" || !parent || !index) return;
+      const marker = parent.children[index - 1];
+      if (marker?.type === "text" && LIGHTBOX_MARKER.test(marker.value)) {
+        marked.push({ parent, index, img, marker });
+      }
+    });
+    if (marked.length === 0) return;
+
     // Images anywhere inside a link are skipped: a <button> can't nest in an <a>,
     // and the link is the explicit click intent. The marker stays literal.
     const inLink = new Set<Element>();
-    visit(tree, "element", (node) => {
+    visit(tree, "element", (node: Element) => {
       if (node.tagName !== "a") return;
-      visit(node, "element", (el) => {
+      visit(node, "element", (el: Element) => {
         if (el.tagName === "img") inLink.add(el);
       });
     });
 
-    // Collect opted-in images and strip the `!` marker from the preceding text.
+    // Collect the opted-in images and strip the `!` marker from the preceding text.
     const opted: Array<{
       parent: Root | Element;
       index: number;
@@ -65,39 +81,27 @@ export const rehypeLightbox: Plugin<[LightboxOptions?], Root> =
       caption: Element | undefined;
     }> = [];
     const emptiedParents = new Set<Root | Element>();
-    visit(tree, "element", (node, index, parent) => {
-      if (
-        node.tagName !== "img" ||
-        inLink.has(node) ||
-        parent === undefined ||
-        index === undefined ||
-        index === 0
-      ) {
-        return;
-      }
-      const prev = parent.children[index - 1];
-      if (prev?.type !== "text" || !LIGHTBOX_MARKER.test(prev.value)) return;
-      prev.value = prev.value.replace(/!$/, "");
-      if (prev.value === "") emptiedParents.add(parent);
+    for (const { parent, index, img, marker } of marked) {
+      if (inLink.has(img)) continue;
+      marker.value = marker.value.replace(/!$/, "");
+      if (marker.value === "") emptiedParents.add(parent);
       opted.push({
         parent,
         index,
-        img: node,
-        src: typeof node.properties.src === "string" ? node.properties.src : "",
+        img,
+        src: typeof img.properties.src === "string" ? img.properties.src : "",
         authorId:
-          typeof node.properties.id === "string"
-            ? node.properties.id
-            : undefined,
+          typeof img.properties.id === "string" ? img.properties.id : undefined,
         caption: options.caption ? figureCaption(parent) : undefined
       });
-    });
+    }
     if (opted.length === 0) return;
 
     // An author `{#id}` names its image's dialog unless the id is already taken, by another element or by an earlier lightbox image with a different src: a taken id is ignored, so every trigger opens a dialog that shows its own image. Without an id of its own an image shares the first one given to its src, else the stable hash.
     const optedImages = new Set(opted.map(({ img }) => img));
     // id -> the src of the lightbox image that owns it (undefined: another element does).
     const owner = new Map<string, string | undefined>();
-    visit(tree, "element", (node) => {
+    visit(tree, "element", (node: Element) => {
       const { id } = node.properties;
       if (typeof id === "string" && !optedImages.has(node)) {
         owner.set(id, undefined);
