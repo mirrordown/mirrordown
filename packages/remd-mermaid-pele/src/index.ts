@@ -1,6 +1,5 @@
 import type { Element, ElementContent, Root } from "hast";
 import type { Plugin } from "unified";
-import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 import { render, type RenderOptions } from "pele";
 import {
@@ -8,7 +7,8 @@ import {
   mermaidDiagram,
   mermaidFailure,
   mermaidIdPrefixes,
-  mermaidSvg
+  mermaidSvg,
+  visit
 } from "@mirrordown/core";
 
 /** Options for {@link rehypeMermaidPele}: Pele's render options, besides the id prefix, which is set per diagram. */
@@ -60,7 +60,7 @@ export const rehypeMermaidPele: Plugin<[RehypeMermaidPeleOptions?], Root> = (
   const { prefix = `mermaid`, errorFallback, ...pele } = options;
   return (tree, file) => {
     const idPrefix = mermaidIdPrefixes(prefix);
-    visit(tree, `element`, (node, index, parent) => {
+    visit(tree, `element`, (node: Element, index, parent?: Root | Element) => {
       if (parent === undefined || index === undefined) return;
       const diagram = mermaidDiagram(node);
       if (!diagram) return;

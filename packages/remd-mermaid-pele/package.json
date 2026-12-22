@@ -23,8 +23,7 @@
   },
   "dependencies": {
     "@mirrordown/core": "workspace:^",
-    "pele": "catalog:",
-    "unist-util-visit": "catalog:"
+    "pele": "catalog:"
   },
   "devDependencies": {
     "@types/hast": "catalog:",

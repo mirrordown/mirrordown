@@ -2223,7 +2223,6 @@ __metadata:
     "@types/hast": "catalog:"
     pele: "catalog:"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
     vfile: "npm:^6.0.3"
   peerDependencies:
     unified: ^11.0.0
