@@ -28,7 +28,7 @@ import {
 const HELP = `Benchmark the three engines and regenerate the Benchmarks page.
 
 Usage:
-  node scripts/benchmark.mjs            Measure (three rounds, about half an hour), write the results and the page.
+  node scripts/benchmark.mjs            Measure (three rounds, about twenty minutes), write the results and the page.
   node scripts/benchmark.mjs --quick    One round with short time budgets, to try a change. Writes both too;
                                         do not commit its numbers.
   node scripts/benchmark.mjs --tables   Measure nothing: regenerate the page's tables from the committed results.
