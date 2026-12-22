@@ -62,6 +62,8 @@ const RUBY_IN_TEXT =
 // A ruby in the source, or a character reference to one of its three characters: those are literal, but a text node an earlier plugin wrote again no longer says so.
 const MAYBE_RUBY =
   /\{[^|}\r\n][^|{}\r\n]*\|[^}\r\n]+\}|&(?:#0*12[345]|#x0*7[bcd]|lcub|lbrace|vert|verbar|verticalline|rcub|rbrace);/i;
+// A ruby whose base does not open with a `{`: only a document with one has its labels listed.
+const LISTS_LABELS = /\{[^|{}\r\n]+\|[^}\r\n]+\}/;
 // A ruby's stand-in while its surroundings are re-parsed. The outer characters are punctuation, as the braces they replace are, so emphasis beside a ruby flanks the way it does in the other engines; the private-use characters inside keep the pair from matching anything an author would write.
 const OPEN = `⸨${String.fromCharCode(0xe0_00)}`;
 const CLOSE = `${String.fromCharCode(0xe0_01)}⸩`;
@@ -260,7 +262,7 @@ export const satteriRuby =
         }
         if (`children` in node) node.children.forEach(walk);
       };
-      if (root) walk(root);
+      if (root && LISTS_LABELS.test(source)) walk(root);
       listed = labels.length > 0 ? `\n\n${labels.join(`\n`)}` : ``;
       return listed;
     };
