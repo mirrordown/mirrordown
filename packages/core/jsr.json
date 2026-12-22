@@ -11,6 +11,7 @@
   "imports": {
     "micromark-util-types": "npm:micromark-util-types@^2",
     "mdast": "npm:@types/mdast@^4",
-    "hast": "npm:@types/hast@^3"
+    "hast": "npm:@types/hast@^3",
+    "markdown-it": "npm:markdown-it@^15"
   }
 }
