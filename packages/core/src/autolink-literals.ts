@@ -422,7 +422,10 @@ const schemeLength = (value: string, index: number): number => {
   return value.startsWith(`://`, at) ? at + 3 - index : 0;
 };
 
-// `(https?:\/\/|www(?=\.))([-.\w]+)([^ \t\r\n]*)`, matched case-insensitively from `from`, with remark's `findUrl` deciding each match: a refused match lets the search go on from the next character. Every match inside one domain ends where that domain ends, and every one in a word where the word ends, so both ends are kept for the next match to reuse.
+// Where a URL may start: what `isWww` and `schemeLength` accept. Without the `u` flag, case-insensitive matching maps no other character to these ASCII letters, as `| 0x20` and `toLowerCase` on them do not either.
+const URL_START = /www\.|https?:\/\//gi;
+
+// `(https?:\/\/|www(?=\.))([-.\w]+)([^ \t\r\n]*)`, matched case-insensitively from `from`, with remark's `findUrl` deciding each match: a refused match lets the search go on from the next character. The search jumps from one place a URL may start to the next, as most text has none. Every match inside one domain ends where that domain ends, and every one in a word where the word ends, so both ends are kept for the next match to reuse.
 const nextUrl = (
   value: string,
   from: number,
@@ -432,9 +435,12 @@ const nextUrl = (
   let domainTo = -1;
   let wordTo = -1;
   for (let index = from; index < value.length; index++) {
+    URL_START.lastIndex = index;
+    const start = URL_START.exec(value);
+    if (!start) return undefined;
+    index = start.index;
     const www = isWww(value, index);
     const scheme = www ? 0 : schemeLength(value, index);
-    if (!www && scheme === 0) continue;
     const domainStart = www ? index + 3 : index + scheme;
     if (!isDomainCharacter(value.charCodeAt(domainStart))) continue;
     if (!previousOk(value, index, false)) continue;

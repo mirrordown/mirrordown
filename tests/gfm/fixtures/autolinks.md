@@ -260,3 +260,11 @@ http://1.2.3.4
 <!-- @case: without a span plugin, an opening run before an address is the address's -->
 
 ++a@b.co++ --c@d.co--
+
+<!-- @case: www in capitals on the first pass, which takes an asterisk in the path from emphasis -->
+
+WWW.A.COM*B*
+
+<!-- @case: an address after a letter outside ASCII, which only the first pass links -->
+
+日a@b.co

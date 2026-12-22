@@ -92,8 +92,13 @@ interface EdgeRun {
   href: string;
 }
 
+// What every literal `literalAt` reads holds: `www.`, `http://` or `https://`, or an address's `@` between a character it may hold and a domain whose first dot is followed by a letter or a digit. A text without any of these holds no literal, and is not looked through.
+const MAY_HOLD_LITERAL = /www\.|https?:\/\/|[-+.\w]@[-\w]*\.[a-z\d]/i;
+
 /** Per inline parse: brackets that may still open a link's text, and raw `<a>` tags still open. */
 interface InlineContext {
+  /** Whether the text may hold a literal at all. */
+  mayHold: boolean;
   brackets: number;
   text: InlineRule;
   scanner: Scanner;
@@ -350,6 +355,7 @@ export const autolinks = (md: MarkdownIt): void => {
     let found = contexts.get(state);
     if (!found) {
       found = {
+        mayHold: MAY_HOLD_LITERAL.test(state.src),
         brackets: 0,
         text: textRule(state.md),
         scanner: new Scanner(state.src, state.posMax),
@@ -458,6 +464,7 @@ export const autolinks = (md: MarkdownIt): void => {
   const rule: InlineRule = (state, silent) => {
     if (silent || state.linkLevel > 0 || depth > 1) return false;
     const found = context(state);
+    if (!found.mayHold) return false;
     // One scanner for the text, so what it learned at one place (where a domain ends, where trailing punctuation does not) holds at the next.
     if (found.scanner.max !== state.posMax) {
       found.scanner = new Scanner(state.src, state.posMax);
