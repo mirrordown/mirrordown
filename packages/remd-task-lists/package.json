@@ -22,8 +22,7 @@
   },
   "dependencies": {
     "@mirrordown/core": "workspace:^",
-    "mdast-util-to-hast": "^13.2.2",
-    "unist-util-visit": "catalog:"
+    "mdast-util-to-hast": "^13.2.2"
   },
   "devDependencies": {
     "@types/hast": "catalog:",

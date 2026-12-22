@@ -2393,7 +2393,6 @@ __metadata:
     "@types/mdast": "catalog:"
     mdast-util-to-hast: "npm:^13.2.2"
     unified: "catalog:"
-    unist-util-visit: "catalog:"
   peerDependencies:
     unified: ^11.0.0
   languageName: unknown
