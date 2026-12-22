@@ -158,7 +158,7 @@ export interface MirrordownOptions {
 }
 
 /** A plugin factory: Sätteri calls it once per document, so per-document state starts fresh. */
-type Factory<P> = (ctx: PluginFactoryContext) => P;
+type Factory<P> = (ctx: PluginFactoryContext) => P | null;
 
 /**
  * The suite as Sätteri compile options, for `markdownToHtml(source, mirrordown())` or Astro's `satteri(mirrordown())`. The plugin lists name the plugins' own synchronous types, so `markdownToHtml` returns its result directly rather than a Promise.

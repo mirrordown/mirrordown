@@ -39,33 +39,33 @@ const remark = (before?: string): ((input: string) => string) => {
   return (input) => normalizeHtml(String(processor.processSync(input)));
 };
 
-const satteri = (before?: string): ((input: string) => string) => {
-  const preset = satteriPreset(options);
-  // A Sätteri plugin is named by the definition its factory returns.
-  const context = {
-    source: ``,
-    data: {},
-    features: {},
-    sourceFormat: `markdown`,
-    fileURL: undefined
-  } satisfies PluginFactoryContext;
-  const name = (factory: (typeof preset.mdastPlugins)[number]): string =>
-    factory(context).name;
-  const plugins = preset.mdastPlugins.filter(
-    (factory) => before === undefined || name(factory) !== `cjk-breaks`
-  );
-  if (before !== undefined) {
-    plugins.splice(
-      plugins.findIndex((factory) => name(factory) === before),
-      0,
-      satteriCjkBreaks()
+const satteri =
+  (before?: string): ((input: string) => string) =>
+  (input) => {
+    const preset = satteriPreset(options);
+    // A Sätteri plugin is named by the definition its factory returns, which is none for a document without its syntax: each is asked with the document it is to render.
+    const context = {
+      source: input,
+      data: {},
+      features: {},
+      sourceFormat: `markdown`,
+      fileURL: undefined
+    } satisfies PluginFactoryContext;
+    const name = (
+      factory: (typeof preset.mdastPlugins)[number]
+    ): string | undefined => factory(context)?.name;
+    const plugins = preset.mdastPlugins.filter(
+      (factory) => before === undefined || name(factory) !== `cjk-breaks`
     );
-  }
-  return (input) =>
-    normalizeHtml(
+    if (before !== undefined) {
+      const at = plugins.findIndex((factory) => name(factory) === before);
+      expect(at).not.toBe(-1);
+      plugins.splice(at, 0, satteriCjkBreaks());
+    }
+    return normalizeHtml(
       markdownToHtml(input, { ...preset, mdastPlugins: plugins }).html
     );
-};
+  };
 
 const sets: readonly {
   set: string;
