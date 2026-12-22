@@ -113,6 +113,7 @@ export {
   type TagsOptions
 } from "./tags.js";
 export {
+  mayHoldSteps,
   processSteps,
   processStepsInChildren,
   type StepsItemNode,

@@ -6,6 +6,7 @@ import type { Element, ElementContent, Properties } from "hast";
 import type { State, Handler } from "mdast-util-to-hast";
 import {
   MARKDOWN_PARAGRAPH,
+  mayHoldSteps,
   processSteps,
   type StepsItemNode,
   type StepsListNode,
@@ -44,6 +45,7 @@ export const remarkSteps: Plugin<[StepsOptions?], Root> = function (
 
   // Recognition is shared with the Sätteri plugin through `@mirrordown/core`; it also finds steps nested inside tab bodies and other block containers.
   return (tree, file) => {
+    if (!mayHoldSteps(tree)) return;
     processSteps(tree, containerClass, String(file));
     markBodies(tree);
   };
