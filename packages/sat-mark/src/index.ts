@@ -40,20 +40,27 @@ export const satteriMark = (
       features.attributes === true
         ? createAttributeReader(markdownToMdast)
         : undefined;
-    const transform = createDelimitedTransform<MdastTarget>(`=`, {
-      text: (value) => ({ type: `text`, value }),
-      wrap: (children) => {
-        // Under the key Sätteri's attribute blocks write, so a `data-highlight` in one replaces it.
-        const variant = markers.take(children);
-        return {
-          type: `mark`,
-          data: variant
-            ? { hName: `mark`, hProperties: { "data-highlight": variant } }
-            : { hName: `mark` },
-          children
-        };
-      }
-    });
+    // Sätteri's `cjkFriendlyEmphasis` feature makes its own `*`, `_`, `~~`, `~` and `^` flank by the CJK-friendly amendment; this span's runs follow the same switch, as the remark plugins follow remd-cjk-friendly.
+    const cjkFriendly = features.cjkFriendlyEmphasis === true;
+    const transform = createDelimitedTransform<MdastTarget>(
+      `=`,
+      {
+        text: (value) => ({ type: `text`, value }),
+        wrap: (children) => {
+          // Under the key Sätteri's attribute blocks write, so a `data-highlight` in one replaces it.
+          const variant = markers.take(children);
+          return {
+            type: `mark`,
+            data: variant
+              ? { hName: `mark`, hProperties: { "data-highlight": variant } }
+              : { hName: `mark` },
+            children
+          };
+        }
+      },
+      undefined,
+      () => cjkFriendly
+    );
     const seen = new WeakSet<object>();
     return defineMdastPlugin({
       name: `mark`,

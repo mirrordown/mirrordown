@@ -13,9 +13,9 @@ import {
   HOSTILE_TIME_LIMIT,
   hostileCases
 } from "../utils/hostile.js";
-import { asDel, markdownIt, remark } from "./engines.js";
+import { asDel, markdownIt, remark, satteri } from "./engines.js";
 
-// Every delimiter the rule reaches, written beside CJK punctuation, through both engines with the plugin and without it: none of it may throw, hang, or make the engines disagree.
+// Every delimiter the rule reaches, written beside CJK punctuation, through all three engines with the rule on and off: none of it may throw, hang, or make the engines disagree.
 
 const timed = (run: () => void): number => {
   const started = performance.now();
@@ -39,8 +39,12 @@ const delimiters = [
   { name: `superscript`, run: `^`, marker: `^`, grow: false }
 ];
 
-const on = [markdownIt(), remark()];
-const off = [markdownIt({ cjk: false }), remark({ cjk: false })];
+const on = [markdownIt(), remark(), satteri()];
+const off = [
+  markdownIt({ cjk: false }),
+  remark({ cjk: false }),
+  satteri({ cjk: false })
+];
 const render = (input: string): string[] =>
   on.map((engine) => comparable(asDel(engine(input))));
 
@@ -70,6 +74,7 @@ describe.each(delimiters)(
       });
       expect(withIt - without).toBeLessThan(HOSTILE_TIME_LIMIT);
       expect(html[1]).toBe(html[0]);
+      expect(html[2]).toBe(html[0]);
     });
   }
 );
@@ -89,6 +94,7 @@ describe.each(delimiters)(
     it.each(shapes(run))("render alike: %j", (shape) => {
       const html = render(shape.repeat(500));
       expect(html[1]).toBe(html[0]);
+      expect(html[2]).toBe(html[0]);
     });
   }
 );

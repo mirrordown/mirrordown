@@ -44,15 +44,13 @@ describe("gfm: where remark and Sätteri differ", () => {
     });
   });
 
-  // A label with a space is no footnote label, so `[^x y]: s` is a link reference definition, as CommonMark reads it, and `[^x y]` a link to it. markdown-it reads it so with its own rules, as remark does; Sätteri drops the definition and leaves the reference as text.
+  // A label with a space is no footnote label, so `[^x y]: s` is a link reference definition, as CommonMark reads it, and `[^x y]` a link to it. markdown-it reads it so with its own rules, as remark does, and as Sätteri does from 0.12 (it dropped the definition and left the reference as text before).
   describe("a bracketed caret label with a space", () => {
     const input = "a[^x y]\n\n[^x y]: s";
-    it("is a link reference in markdown-it, as in remark", () => {
+    it("is a link reference in all three", () => {
       expect(markdownIt(input)).toBe(`<p>a<a href="s">^x y</a></p>`);
       expect(remark(input)).toBe(markdownIt(input));
-    });
-    it("is text in Sätteri", () => {
-      expect(satteri(input)).toBe(`<p>a[^x y]</p>`);
+      expect(satteri(input)).toBe(markdownIt(input));
     });
   });
 
@@ -70,18 +68,18 @@ describe("gfm: where remark and Sätteri differ", () => {
 });
 
 describe("gfm: where micromark's reading is a quirk markdown-it does not copy", () => {
-  // micromark checks a footnote's continuation indent by reading the last indent event, so a definition nested right inside another reads its parent's four columns as its own: a line indented four columns continues both. Sätteri copies it. markdown-it reads GFM's rule, each definition needing four columns of its own, so the line belongs to the outer footnote.
+  // micromark checks a footnote's continuation indent by reading the last indent event, so a definition nested right inside another reads its parent's four columns as its own: a line indented four columns continues both. markdown-it reads GFM's rule, each definition needing four columns of its own, so the line belongs to the outer footnote, and so does Sätteri from 0.12 (it copied micromark before).
   const input = "x[^a][^1]\n\n[^1]: [^A]:\n    text";
-  it("gives the line to the outer footnote in markdown-it", () => {
+  it("gives the line to the outer footnote in markdown-it and Sätteri", () => {
     expect(markdownIt(input)).toContain(
       `<li id="user-content-fn-1"><p>text <a href="#user-content-fnref-1"`
     );
+    expect(satteri(input)).toBe(markdownIt(input));
   });
-  it("gives the line to the inner footnote in remark and Sätteri", () => {
+  it("gives the line to the inner footnote in remark", () => {
     expect(remark(input)).toContain(
       `<li id="user-content-fn-a"><p>text <a href="#user-content-fnref-a"`
     );
-    expect(satteri(input)).toBe(remark(input));
   });
 });
 

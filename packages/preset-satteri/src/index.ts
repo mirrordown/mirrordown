@@ -118,6 +118,8 @@ export interface MirrordownOptions {
   blockIds?: boolean;
   caption?: boolean;
   cjkBreaks?: boolean;
+  /** Sätteri's built-in `cjkFriendlyEmphasis` feature, which applies to the Mirrordown delimiters too. */
+  cjkFriendly?: boolean;
   copyCode?: boolean | CopyCodeOptions;
   /** Sätteri's built-in `definitionList` feature. */
   definitionList?: boolean;
@@ -210,6 +212,7 @@ export const mirrordown = (
     smartPunctuation: false,
     subscript: options.sub !== false,
     superscript: options.sup !== false,
+    cjkFriendlyEmphasis: options.cjkFriendly !== false,
     ...options.features
   };
 

@@ -34,10 +34,9 @@ Each definition is tight or loose on its own. A definition is loose, and wraps i
 
 ### Sätteri
 
-Sätteri reads definition lists itself, so there is no Mirrordown package for it: turn on its `definitionList` feature (`markdownToHtml(source, { features: { definitionList: true } })`), as the Sätteri preset does. It renders what the two plugins render, except in three corners:
+Sätteri reads definition lists itself, so there is no Mirrordown package for it: turn on its `definitionList` feature (`markdownToHtml(source, { features: { definitionList: true } })`), as the Sätteri preset does. It renders what the two plugins render, except in two corners:
 
 - After a marker with nothing on its line, the plugins take indented content after a blank line into that definition. Sätteri ends the list there.
-- In a blockquote, a definition whose marker follows a blank line is loose in the plugins and tight in Sätteri.
 - After a list nested in a definition, a blank line and more content give a `<p>` in the plugins and unwrapped text in Sätteri.
 
 ### Styling

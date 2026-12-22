@@ -16,7 +16,6 @@ import { remarkAttrs } from "../../packages/remd-attrs/src";
 import { satteriSpoiler } from "../../packages/sat-spoiler/src";
 import { normalizeHtml } from "../utils/index.js";
 import {
-  escapedPipeCellCase,
   spanAttrsCases,
   spanAttrsOffCases,
   type SpanSyntax
@@ -123,14 +122,3 @@ describe.each(spanAttrsOffCases(syntax))(
     it("sätteri", () => expect(sat(input, false)).toBe(expected));
   }
 );
-
-// Engine limit (Sätteri): the cell's own block is never read when the cell holds an escaped pipe, which a spoiler in a table always does.
-describe("spoiler + attrs, engine limit: in a table cell, a block after a space is the cell's", () => {
-  const { input, expected, satteri } = escapedPipeCellCase(syntax);
-
-  it("markdown-it", () =>
-    expect(normalizeHtml(md.render(input))).toBe(expected));
-  it("remark", () => expect(remd(input)).toBe(expected));
-  it("sätteri leaves the block as text", () =>
-    expect(sat(input)).toBe(satteri));
-});

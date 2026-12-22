@@ -21,7 +21,7 @@ describe.each(pipelines())("task-lists: line endings (%s)", (_name, render) => {
     ],
     ["keeps a CRLF inside the text", "- [?] a\r\n  b", list(question(" a\nb"))],
     [
-      // Sätteri reads `[x]` directly followed by CRLF as text, so every marker is, in every engine.
+      // The plugin reads every marker directly followed by CRLF as text, in every engine; both GFMs read `[x]` there as a task (below).
       "reads a box directly followed by CRLF as text",
       "- [?]\r\n  text",
       "<ul><li>[?]\ntext</li></ul>"
@@ -39,6 +39,16 @@ describe.each(pipelines())("task-lists: line endings (%s)", (_name, render) => {
     [
       "reads `[x]` followed by a lone CR as a task",
       "- [x]\r  text",
+      list(done(" text"))
+    ],
+    [
+      "reads `[x]` followed by a space and a line ending as a task",
+      "- [x] \n  text",
+      list(done(" text"))
+    ],
+    [
+      "reads `[x]` followed by a tab and a line ending as a task",
+      "- [x]\t\n  text",
       list(done(" text"))
     ],
     [
@@ -70,34 +80,29 @@ describe("task-lists: where remark-gfm and Sätteri read `[x]` differently", () 
     expect(remarkGfm(input)).toBe(list(done(" text")));
   });
 
-  it("a box directly followed by CRLF is a task only to remark-gfm, which keeps the LF", () => {
+  // The plugin reads the box as text there, as Sätteri's GFM once did; both GFMs now read it as a task.
+  it("a box directly followed by CRLF is a task to both GFMs: remark-gfm keeps the LF, Sätteri's GFM drops it", () => {
     const input = "- [x]\r\n  text";
     const text = "<ul><li>[x]\ntext</li></ul>";
     for (const render of plugin) expect(comparable(render(input))).toBe(text);
-    expect(comparable(satteriGfm(input))).toBe(text);
+    expect(satteriGfm(input)).toBe(list(done(" text")));
     expect(remarkGfm(input)).toBe(list(done(" \ntext")));
   });
 
-  it("whitespace and a line ending after the box: Sätteri's GFM keeps the next line's indent and drops a hard break", () => {
-    for (const [input, expected] of [
-      ["- [x] \n  text", done(" text")],
-      ["- [x]\t\n  text", done(" text")],
-      ["- [x]  \n  text", done(" <br>\ntext")]
-    ] as const) {
-      for (const render of [...plugin, remarkGfm]) {
-        expect(render(input)).toBe(list(expected));
-      }
-      expect(satteriGfm(input)).toBe(list(done("   text")));
+  it("trailing spaces after the box: Sätteri's GFM drops the hard break", () => {
+    const input = "- [x]  \n  text";
+    for (const render of [...plugin, remarkGfm]) {
+      expect(render(input)).toBe(list(done(" <br>\ntext")));
     }
+    expect(satteriGfm(input)).toBe(list(done(" text")));
   });
 
-  it("a space and CRLF after the box: remark-gfm keeps the LF, Sätteri's GFM the next line's indent", () => {
+  it("a space and CRLF after the box: remark-gfm keeps the LF", () => {
     const input = "- [x] \r\n  text";
-    for (const render of plugin) {
+    for (const render of [...plugin, satteriGfm]) {
       expect(render(input)).toBe(list(done(" text")));
     }
     expect(remarkGfm(input)).toBe(list(done(" \ntext")));
-    expect(satteriGfm(input)).toBe(list(done("   text")));
   });
 
   // Not a paragraph, so not a task by rule (GFM's spec, remark-gfm); Sätteri's GFM reads the box before it sees the underline.
@@ -109,7 +114,7 @@ describe("task-lists: where remark-gfm and Sätteri read `[x]` differently", () 
     }
     expect(satteriGfm(input)).toBe(
       list(
-        '<li class="task-list-item"><input type="checkbox" checked disabled> <h1>heading</h1></li>'
+        '<li class="task-list-item"><input type="checkbox" checked disabled><h1>heading</h1></li>'
       )
     );
   });

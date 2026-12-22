@@ -77,12 +77,11 @@ A single tilde is left to the [`sub`](/guide/plugins/sub) plugin, so `H~2~O` is 
 remark-gfm and Sätteri do not always agree with each other. Where they differ, markdown-it follows one of them:
 
 - **A footnote reference inside a link's text.** `[a[^1]](/x)` is no link in markdown-it and Sätteri; remark makes a link that holds the reference's link, which a browser cannot nest.
-- **A label with a space.** `[^x y]: note` is a link reference definition, as CommonMark reads it, and `[^x y]` a link to it, in markdown-it and remark; Sätteri leaves both as text.
+- **A footnote's definition directly inside another.** A line indented four columns after it belongs to the outer note in markdown-it and Sätteri, which read GFM's rule, and to the inner note in remark.
 - **A single tilde.** `~a~` is text in markdown-it, and in remark with the presets' `singleTilde: false`; Sätteri's `gfm` feature strikes it through unless its `subscript` feature is on, which reads it as a subscript.
 
 Where both of them do the same thing that markdown-it does not:
 
-- **A footnote's definition directly inside another.** A line indented four columns after it belongs to the outer note in markdown-it, which reads GFM's rule, and to the inner note in remark and Sätteri.
 - **A span inside a bare URL.** In remark and Sätteri, the `==`, `++`, `--` and `||` spans form inside a bare URL's text (`www.a.com/==x==` shows a highlight in the link); in markdown-it the URL is one piece of text.
 
 ## Configuration

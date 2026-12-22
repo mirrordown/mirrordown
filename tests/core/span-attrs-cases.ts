@@ -122,16 +122,11 @@ export const spanAttrsCases = ({
     table(`${cellSpan}{.c}`),
     cell(``, html(` class="c"`))
   ],
-  // With a `|` in the cell this one is Sätteri's own to miss: see `escapedPipeCellCase`.
-  ...(cellSpan === span
-    ? ([
-        [
-          `in a table cell, a block after a space is the cell's`,
-          table(`${span} {.c}`),
-          cell(` class="c"`, html(``))
-        ]
-      ] satisfies SpanAttrsCase[])
-    : []),
+  [
+    `in a table cell, a block after a space is the cell's`,
+    table(`${cellSpan} {.c}`),
+    cell(` class="c"`, html(``))
+  ],
   [
     `in a table cell, a block before more text is the span's`,
     table(`${cellSpan}{.c} y`),
@@ -160,15 +155,3 @@ export const spanAttrsOffCases = ({
     `<p>${html(``)}{.c} tail</p>`
   ]
 ];
-
-/**
- * An engine limit, for spans written with a `|` (a spoiler, a ruby): Sätteri's parser never reads the attribute block of a table cell that holds an escaped pipe, with or without plugins (`| a\|b {.c} |` keeps ` {.c}` as text), so a block that is the cell's stays text there. A block touching the span is still the span's (see the table-cell cases above).
- */
-export const escapedPipeCellCase = ({
-  cellSpan = ``,
-  html
-}: SpanSyntax): { input: string; expected: string; satteri: string } => ({
-  input: table(`${cellSpan} {.c}`),
-  expected: cell(` class="c"`, html(``)),
-  satteri: cell(``, `${html(``)} {.c}`)
-});

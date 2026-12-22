@@ -13,7 +13,6 @@ import { remarkAttrs } from "../../packages/remd-attrs/src";
 import { satteriRuby } from "../../packages/sat-ruby/src";
 import { normalizeHtml } from "../utils/index.js";
 import {
-  escapedPipeCellCase,
   spanAttrsCases,
   spanAttrsOffCases,
   type SpanAttrsCase,
@@ -107,17 +106,6 @@ describe.each(spanAttrsOffCases(syntax))(
     it("sätteri", () => expect(sat(input, false)).toBe(expected));
   }
 );
-
-// Engine limit (Sätteri): the cell's own block is never read when the cell holds an escaped pipe, which a ruby in a table always does.
-describe("ruby + attrs, engine limit: in a table cell, a block after a space is the cell's", () => {
-  const { input, expected, satteri } = escapedPipeCellCase(syntax);
-
-  it("markdown-it", () =>
-    expect(normalizeHtml(md.render(input))).toBe(expected));
-  it("remark", () => expect(remd(input)).toBe(expected));
-  it("sätteri leaves the block as text", () =>
-    expect(sat(input)).toBe(satteri));
-});
 
 // sat-ruby re-parses the text around a ruby on its own. Text that stops at an attribute block, because an inline element follows it, would end the re-parsed paragraph, and the parser would read the block off as that paragraph's: a block the document kept as text, or gave to the ruby, was lost.
 describe("ruby + attrs: a block that ends the text before an inline element", () => {

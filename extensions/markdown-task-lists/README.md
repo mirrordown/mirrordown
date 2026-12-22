@@ -56,9 +56,9 @@ These stay text:
 - A box on a later line of the item, in a later paragraph, or in a heading.
 - A box written with an escape (`- \[?] text`) or a character reference (`- &#91;?] text`).
 - A second box: in `- [x] [?] text`, the task is done and `[?]` is its text.
-- A box directly followed by a CRLF line ending, with the text on the next line. Sätteri reads `[x]` there as text, so every engine reads every marker that way; with a space before the line ending, it is a task.
+- A box directly followed by a CRLF line ending, with the text on the next line. With a space before the line ending, it is a task.
 
-remark-gfm and Sätteri's GFM read `[ ]` and `[x]` themselves, before the plugin runs, and the plugin leaves the items they read alone. In a few corners they read `[x]` differently from each other, and from this plugin: remark-gfm reads a box on the line after an empty list marker (`-` alone on its line) and a box directly followed by CRLF, and Sätteri reads a box that opens a setext heading. The other markers, and `[x]` with GFM off, follow Sätteri.
+remark-gfm and Sätteri's GFM read `[ ]` and `[x]` themselves, before the plugin runs, and the plugin leaves the items they read alone. In a few corners they read `[x]` differently from each other, and from this plugin: remark-gfm reads a box on the line after an empty list marker (`-` alone on its line), both read a box directly followed by CRLF, and Sätteri reads a box that opens a setext heading. The other markers, and `[x]` with GFM off, follow Sätteri.
 
 ### Attributes
 

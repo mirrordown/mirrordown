@@ -19,6 +19,12 @@ const gfmCases = parseFixture(
   read("expected/sub-gfm.html")
 );
 
+// With GFM off, `~~` is not strikethrough in any engine: markdown-it with its strikethrough rule disabled, remark without remark-gfm.
+const noGfmCases = parseFixture(
+  read("fixtures/sub-no-gfm.md"),
+  read("expected/sub-no-gfm.html")
+);
+
 const crossNodeCases = parseFixture(
   read("fixtures/sub-cross-node.md"),
   read("expected/sub-cross-node.html")
@@ -44,6 +50,10 @@ const render = (input: string, gfm: boolean): string =>
 
 describe("sub/sat", () => {
   it.each(cmCases)("sub (sätteri): $name", ({ input, expected }) => {
+    expect(render(input, false)).toBe(expected);
+  });
+
+  it.each(noGfmCases)("sub (sätteri) no GFM: $name", ({ input, expected }) => {
     expect(render(input, false)).toBe(expected);
   });
 
@@ -74,17 +84,6 @@ describe("sub/sat", () => {
       expect(render(input, false)).toBe(
         `<p>a<sub>${input.slice(2, -2)}</sub>a</p>`
       );
-    }
-  );
-
-  // An engine limit: with GFM off, markdown-it and remark read a `~~` run as plain text and render `<p>~~H<sub>2</sub>O~~</p>`, but Sätteri keeps a matched `~~…~~` pair closed to subscripts. Pinned so that a change in Sätteri is noticed.
-  it.each([
-    ["~~H~2~O~~", "<p>~~H~2~O~~</p>"],
-    ["~~a ~b~ c~~", "<p>~~a ~b~ c~~</p>"]
-  ])(
-    "finds no subscript inside a `~~…~~` pair with GFM off: %s",
-    (input, expected) => {
-      expect(render(input, false)).toBe(expected);
     }
   );
 

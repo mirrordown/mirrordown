@@ -164,11 +164,10 @@ For markdown you don't trust, set `allowed` to the names you need, such as `allo
 
 Sätteri reads attribute blocks itself, and the markdown-it and remark plugins follow its grammar. These are the places it can't follow them:
 
-- A class or a value can't hold `<`, `[`, `]` or a backtick. `{.w-[10px]}` and `{title="a<b"}` are read by the plugins and stay text on Sätteri. A value that holds a whole tag, as in `{title="a<b>c"}`, is read by markdown-it only: remark has parsed the tag as HTML before the plugin runs.
+- A value can't hold `<`: `{title="a<b"}` is read by the plugins and stays text on Sätteri. A value that holds a whole tag, as in `{title="a<b>c"}`, is read by markdown-it only: remark has parsed the tag as HTML before the plugin runs.
 - The CSS-module shorthand `{..name}` sets `css-module="name"` with the plugins. Sätteri has no such form and reads it as the class `.name`.
 - A block ending a heading isn't read when the heading has a closing sequence, as in `# Title {.a} #`, or when the block holds a backslash, as in `# Title {data-path="C:\dir"}`. A block ending a heading that holds a character reference is read, where the plugins leave it as text, and the reference is not decoded: `# Title {data-x="a&amp;b"}` gives `data-x="a&amp;amp;b"`.
-- A backslash escape earlier in the same text keeps a block from being read, as in `\* text {.a}`. An escaped brace ending a heading is read anyway, and `# Title \{#x}` gets the id.
-- A table cell that holds an escaped pipe never gets a block of its own: in `| a\|b {.c} |` the block stays text. A block touching an element inside the cell still goes on that element.
+- A block ending a heading is read even when its opening brace is escaped: `# Title \{#x}` gets the id, and the backslash stays in the heading.
 - When a block touches a span a Mirrordown plugin builds, such as `--a--{#s}`, and a block on the next line sets an id too, the paragraph's id is lost: Sätteri keeps one id per paragraph while it parses, before the plugin gives the first to the span. The paragraph's other attributes stay.
 - Sätteri's own subscript and superscript take no block: `x~2~{.s} t` keeps the braces as text, and `x~2~{.s}` at the end of a paragraph, heading or list item sets the class on that element.
 - Of two blocks on lines of their own, one under the other, only the last is read: after `text`, `{.a}` then `{.b}` gives `class="b a"` with the plugins, and `class="b"` with `{.a}` left as text on Sätteri.
@@ -176,7 +175,7 @@ Sätteri reads attribute blocks itself, and the markdown-it and remark plugins f
 - A block in a paragraph of its own after an alert and a blank line goes on the alert with the plugins. Sätteri reads it as that empty paragraph's own.
 - There are no options, so no custom delimiters, no `allowed` list and no way to turn single rules off.
 
-markdown-it writes an attribute's name as you typed it, where remark and Sätteri spell a name HTML defines the way HTML does: `{Title=x}` gives `Title="x"` on markdown-it and `title="x"` on the other two. A browser reads both as `title`. remark-rehype's serializer also writes an empty value as the bare name (`{hidden}` is `hidden` there and `hidden=""` on the other two) and a backtick in a value as `&#x60;`. Those are the same to a browser too.
+markdown-it writes an attribute's name as you typed it, where remark and Sätteri spell a name HTML defines the way HTML does: `{Title=x}` gives `Title="x"` on markdown-it and `title="x"` on the other two. A browser reads both as `title`. remark-rehype's serializer also writes an empty value as the bare name (`{hidden}` is `hidden` there and `hidden=""` on the other two), and remark and Sätteri write a backtick in a value as `&#x60;`. Those are the same to a browser too.
 
 remark leaves out an attribute named `constructor` or `__proto__`, in any case, where markdown-it and Sätteri write it: `text {.a constructor=x}` gives `<p class="a">` there, because remark-rehype's serializer throws on that name and would fail the whole page.
 

@@ -16,14 +16,15 @@ CommonMark decides whether `**` opens or closes from the characters on either si
 
 The closing `**` follows punctuation (`。`) and comes before a letter (`テ`), which in English is the start of a word, not the end of one. The `cjk-friendly` plugin applies the [CommonMark CJK-friendly Amendments](https://github.com/tats-u/markdown-cjk-friendly/blob/main/specification.md), the specification written for [CommonMark issue #650](https://github.com/commonmark/commonmark-spec/issues/650) that Comrak, pulldown-cmark, goldmark, Markdig and GitLab follow too:
 
+````markdown
+**テスト。**テスト
+````
+
 ```html
 <p><strong>テスト。</strong>テスト</p>
 ```
 
 It has no syntax and no options: it changes when a delimiter run opens and closes, and only where a CJK character is beside it.
-
-[!NOTE]
-The examples show their Markdown and the HTML that markdown-it and remark render. Mirrordown's documentation site renders with Sätteri, which does not have the rule yet (see [Engines](#engines)), so a live demo there would show CommonMark's output.
 
 ## The rule
 
@@ -31,7 +32,7 @@ A run of delimiters (`*`, `_`, `~~`, and Mirrordown's own) opens when it is left
 
 A CJK character is one that East Asian Width calls wide, fullwidth or halfwidth and that is not an emoji, or any Hangul: ideographs, kana, Hangul, CJK punctuation such as `。`, `「` and `（`, and fullwidth forms. Whitespace comes first, so the ideographic space U+3000 is whitespace beside a run, as in CommonMark.
 
-```markdown
+````markdown
 **テスト。**テスト
 
 これは**「重要」**です
@@ -39,14 +40,7 @@ A CJK character is one that East Asian Width calls wide, fullwidth or halfwidth 
 **이름(Name)**은 필수입니다
 
 他说**“你好”**然后走了
-```
-
-```html
-<p><strong>テスト。</strong>テスト</p>
-<p>これは<strong>「重要」</strong>です</p>
-<p><strong>이름(Name)</strong>은 필수입니다</p>
-<p>他说<strong>“你好”</strong>然后走了</p>
-```
+````
 
 In the last two, the punctuation beside the run is not CJK (`)` and `“`), but the character on its other side is.
 
@@ -62,7 +56,7 @@ The specification reads variation selectors throughout: `。︀` is still CJK pu
 
 Every delimiter that flanks like emphasis takes the same rule: GFM strikethrough (`~~`), and Mirrordown's [`mark`](/guide/plugins/mark) (`==`), [`ins`](/guide/plugins/ins) (`++`), [`del`](/guide/plugins/del) (`--`), [`spoiler`](/guide/plugins/spoiler) (`||`), [`sub`](/guide/plugins/sub) (`~`) and [`sup`](/guide/plugins/sup) (`^`).
 
-```markdown
+````markdown
 ~~削除。~~テスト
 
 ==強調。==テスト
@@ -70,29 +64,25 @@ Every delimiter that flanks like emphasis takes the same rule: GFM strikethrough
 これは==「重要」==です
 
 これは~「下付き」~と^「上付き」^です
-```
+````
 
-```html
-<p><del>削除。</del>テスト</p>
-<p><mark>強調。</mark>テスト</p>
-<p>これは<mark>「重要」</mark>です</p>
-<p>これは<sub>「下付き」</sub>と<sup>「上付き」</sup>です</p>
-```
-
-markdown-it writes strikethrough as `<s>`, as it always does. Without this plugin, Mirrordown's delimiters flank as CommonMark says, in every engine.
+markdown-it writes strikethrough as `<s>`, as it always does. Without the rule, Mirrordown's delimiters flank as CommonMark says, in every engine.
 
 ## Engines
 
-The rule is one function in `@mirrordown/core`, which both plugins call:
+In markdown-it and remark the rule is one function in `@mirrordown/core`, which both plugins call. Sätteri has it in its parser:
 
 - **markdown-it.** The plugin overrides `scanDelims` on the instance it is used on, the method emphasis, strikethrough and every Mirrordown delimiter plugin ask, and changes its answer only where the amendment changes CommonMark's. It keeps what other overrides decide, such as `mdit-sub`'s rule that `*` flanks a `~`, whichever is added first.
 - **remark.** The plugin replaces micromark's emphasis tokenizer and, when `remark-gfm` is in the processor, runs GFM's strikethrough tokenizer and classifies its runs by the rule. It also tells the Mirrordown plugins of the same processor to use the rule. None of this depends on order: list it before or after `remark-gfm` and the Mirrordown plugins.
-- **Sätteri.** Not yet. Sätteri parses emphasis in its Rust parser, where a plugin cannot reach, and the rule is planned there as an optional feature, as pulldown-cmark has it. Until then Sätteri renders `**テスト。**テスト` as written, and the Mirrordown Sätteri plugins (`==`, `++`, `--`, `||`) keep CommonMark's rule, so they agree with Sätteri's own emphasis. The presets for markdown-it and remark have the rule on; the Sätteri preset has no `cjkFriendly` option.
+- **Sätteri.** The rule is Sätteri's own `cjkFriendlyEmphasis` feature, from Sätteri 0.12, for `*`, `_`, `~~`, `~` and `^`. The Mirrordown Sätteri plugins (`==`, `++`, `--`, `||`) read the same feature, so they follow it with Sätteri's own emphasis; without it they keep CommonMark's rule.
 
-Each engine keeps its own idea of whitespace and punctuation, and the amendment only adds its CJK clauses to it, but for the one thing above: remark reads a character outside the Basic Multilingual Plane beside a run whole, as markdown-it does. So the other differences the engines have without the plugin stay:
+Each engine keeps its own idea of whitespace and punctuation, and the amendment only adds its CJK clauses to it, but for the one thing above: remark reads a character outside the Basic Multilingual Plane beside a run whole, as markdown-it and Sätteri do. So the other differences the engines have without the plugin stay:
 
-- remark builds `==`, `++`, `--` and `||` after micromark has paired emphasis and `~`, so a span of ours that crosses one of those resolves differently from markdown-it, which pairs them all together.
-- A variation selector right after a NUL (`a\0︀**"b"**`) belongs to U+FFFD in markdown-it, which has replaced the NUL in its text, and to nothing in remark, where micromark keeps the NUL apart; the two reference packages differ the same way.
+- micromark lets a `*` run flank a `_` and a `_` run flank a `*` (`a*_b_*` is nested emphasis in remark), and keeps doing so. `remark-cjk-friendly` drops that rule.
+- remark and Sätteri build `==`, `++`, `--` and `||` after their parser has paired emphasis and `~`, so a span of ours that crosses one of those resolves differently from markdown-it, which pairs them all together.
+- A variation selector right after a NUL (`a\0︀**"b"**`) belongs to U+FFFD in markdown-it and Sätteri, which have replaced the NUL in their text, and to nothing in remark, where micromark keeps the NUL apart; the two reference packages differ the same way.
+- Sätteri's subscript closes after any character but whitespace (`a~a.~a` is a subscript there), and with subscript on, so does its `~~`. Where the rule lets a `~` open beside CJK text, Sätteri can then pair it with a `~` the other engines would not close: `字~.“~󠄀𠮷~` (an ideographic variation selector before `𠮷`) gives `字<sub>.“</sub>󠄀𠮷~` there and `字~.“<sub>󠄀𠮷</sub>` in the other two.
+- Sätteri's GFM strikes a single tilde (`~text~`) and has no switch for it, where markdown-it has no such strikethrough and the remark preset turns `remark-gfm`'s off. With subscript on, as in the presets, `~text~` is a subscript in all three.
 
 ## About
 
