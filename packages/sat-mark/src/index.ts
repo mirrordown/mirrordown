@@ -20,6 +20,9 @@ type TextVisitor = NonNullable<MdastPluginInstance["text"]>;
 type ImageVisitor = NonNullable<MdastPluginInstance["image"]>;
 type ImageReferenceVisitor = NonNullable<MdastPluginInstance["imageReference"]>;
 
+// A `==` in the source, or an escaped character of one or a character reference to it: those are literal, but a text node an earlier plugin wrote again no longer says so.
+const MAYBE_MARK = /[=]=|\\=|&(?:#0*61|#x0*3d|equals);/i;
+
 /**
  * The plugin's definition: only the keys it defines, with a synchronous visitor, so `markdownToHtml` returns its result directly.
  */
@@ -36,10 +39,12 @@ export interface MarkPlugin {
  */
 export const satteriMark = (
   options: MarkOptions = {}
-): ((ctx: PluginFactoryContext) => MarkPlugin) => {
+): ((ctx: PluginFactoryContext) => MarkPlugin | null) => {
   // Once per plugin, not per document, so a bad option throws where the plugin is created.
   const markers = createHighlightMarkers(options);
   return ({ source, features }) => {
+    // A document without a marker has no node visited.
+    if (!MAYBE_MARK.test(source)) return null;
     // Sätteri reads attribute blocks before plugins run, when the document's features turn them on: a block written right after a span is then the span's to take.
     const read =
       features.attributes === true
