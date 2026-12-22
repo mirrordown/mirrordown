@@ -17,9 +17,9 @@ Every time on this page is for rendering all the guide pages once, and comes fro
 
 | Engine | Alone ⬇️ | With the whole suite ⬇️ | Installed ⬇️ |
 | --- | --- | --- | --- |
-| markdown-it | 26.9 ms | 79.3 ms | 2.8 MB |
-| remark | 294 ms | 539 ms | 3.0 MB |
-| Sätteri | 1.93 ms | 189 ms | 4.1 MB |
+| markdown-it | 27.9 ms | 82.5 ms | 2.8 MB |
+| remark | 299 ms | 404 ms | 3.0 MB |
+| Sätteri | 1.93 ms | 183 ms | 4.1 MB |
 
 <!-- benchmarks:summary:end -->
 
@@ -46,9 +46,9 @@ Each engine takes a Markdown string and returns an HTML string:
 
 | Engine | CommonMark ⬇️ | GFM ⬇️ | Preset, features off ⬇️ | Whole preset ⬇️ |
 | --- | --- | --- | --- | --- |
-| markdown-it | 22.2 ms | 26.9 ms | 30.2 ms | 79.3 ms |
-| remark | 177 ms | 294 ms | 275 ms | 539 ms |
-| Sätteri | 1.85 ms | 1.93 ms | 1.89 ms | 189 ms |
+| markdown-it | 23.0 ms | 27.9 ms | 30.9 ms | 82.5 ms |
+| remark | 180 ms | 299 ms | 284 ms | 404 ms |
+| Sätteri | 1.99 ms | 1.93 ms | 1.91 ms | 183 ms |
 
 <!-- benchmarks:engines:end -->
 
@@ -64,40 +64,40 @@ The time one feature adds when it is the only one on. One scale covers the three
 
 | Feature ↕️ | markdown-it | remark | Sätteri |
 | --- | --- | --- | --- |
-| [abbr](/guide/plugins/abbr) | 0 ms | 0 ms | 7.65 ms |
-| [attrs](/guide/plugins/attrs) | 11.1 ms | 0 ms | 1.80 ms |
-| [autolinkHeadings](/guide/plugins/autolink-headings) ¹ | 0 ms | 15.9 ms | 2.63 ms |
-| [blockIds](/guide/plugins/block-ids) | 0.62 ms | 0 ms | 4.01 ms |
-| [caption](/guide/plugins/caption) | 1.09 ms | 4.28 ms | 5.81 ms |
-| [cjkBreaks](/guide/plugins/cjk-breaks) | 0 ms | 4.70 ms | 6.80 ms |
+| [abbr](/guide/plugins/abbr) | 0 ms | 0 ms | 3.73 ms |
+| [attrs](/guide/plugins/attrs) | 11.0 ms | 5.16 ms | 1.75 ms |
+| [autolinkHeadings](/guide/plugins/autolink-headings) ¹ | 0 ms | 0 ms | 2.52 ms |
+| [blockIds](/guide/plugins/block-ids) | 0 ms | 0 ms | 4.05 ms |
+| [caption](/guide/plugins/caption) | 1.37 ms | 0 ms | 3.65 ms |
+| [cjkBreaks](/guide/plugins/cjk-breaks) | 0 ms | 0 ms | 4.50 ms |
 | [cjkFriendly](/guide/plugins/cjk-friendly) | 0 ms | 0 ms | 0 ms |
-| [copyCode](/guide/plugins/copy-code) | 3.09 ms | 16.6 ms | 11.4 ms |
-| [dataTables](/guide/plugins/data-tables) | 1.93 ms | 14.0 ms | 6.16 ms |
+| [copyCode](/guide/plugins/copy-code) | 3.32 ms | 11.4 ms | 11.9 ms |
+| [dataTables](/guide/plugins/data-tables) | 1.63 ms | 0 ms | 6.47 ms |
 | [definitionList](/guide/plugins/definition-list) | 0 ms | 0 ms | 0 ms |
-| [del](/guide/plugins/del) | 0 ms | 0 ms | 3.90 ms |
-| [fileTree](/guide/plugins/file-tree) | 0 ms | 15.3 ms | 5.93 ms |
-| [gfm](/guide/plugins/gfm) | 3.20 ms | — | — |
-| [githubAlerts](/guide/plugins/github-alerts) | 0 ms | 10.2 ms | 6.22 ms |
-| [imageSize](/guide/plugins/image-size) | 0 ms | 0 ms | 1.21 ms |
-| [ins](/guide/plugins/ins) | 0 ms | 0 ms | 3.97 ms |
-| [kbd](/guide/plugins/kbd) | 0 ms | 13.4 ms | 4.67 ms |
-| [lightbox](/guide/plugins/lightbox) | 0 ms | 6.51 ms | 4.26 ms |
-| [mark](/guide/plugins/mark) | 0.88 ms | 0 ms | 4.48 ms |
-| [mermaidPele](/guide/plugins/mermaid-pele) | 1.81 ms | 14.4 ms | 8.36 ms |
-| [prompt](/guide/plugins/prompt) | 0 ms | 8.31 ms | 4.83 ms |
-| [ruby](/guide/plugins/ruby) | 0 ms | 0 ms | 7.29 ms |
-| [sectionize](/guide/plugins/sectionize) | 0 ms | 0 ms | 10.5 ms |
-| [slug](/guide/plugins/slug) | 0 ms | 0 ms | 3.73 ms |
-| [spoiler](/guide/plugins/spoiler) | 0 ms | 0 ms | 4.22 ms |
-| [squeezeParagraphs](/guide/plugins/squeeze-paragraphs) | 0 ms | 10.8 ms | 3.78 ms |
-| [steps](/guide/plugins/steps) | 0 ms | 6.45 ms | 4.61 ms |
+| [del](/guide/plugins/del) | 0 ms | 0 ms | 3.35 ms |
+| [fileTree](/guide/plugins/file-tree) | 0 ms | 0 ms | 6.31 ms |
+| [gfm](/guide/plugins/gfm) | 3.02 ms | — | — |
+| [githubAlerts](/guide/plugins/github-alerts) | 1.28 ms | 0 ms | 4.63 ms |
+| [imageSize](/guide/plugins/image-size) | 0 ms | 0 ms | 1.20 ms |
+| [ins](/guide/plugins/ins) | 0.81 ms | 0 ms | 0.97 ms |
+| [kbd](/guide/plugins/kbd) | 0 ms | 0 ms | 2.10 ms |
+| [lightbox](/guide/plugins/lightbox) | 0 ms | 0 ms | 2.30 ms |
+| [mark](/guide/plugins/mark) | 0 ms | 0 ms | 3.17 ms |
+| [mermaidPele](/guide/plugins/mermaid-pele) | 1.72 ms | 0 ms | 8.47 ms |
+| [prompt](/guide/plugins/prompt) | 0 ms | 0 ms | 5.21 ms |
+| [ruby](/guide/plugins/ruby) | 0 ms | 0 ms | 2.24 ms |
+| [sectionize](/guide/plugins/sectionize) | 0 ms | 0 ms | 11.3 ms |
+| [slug](/guide/plugins/slug) | 0 ms | 0 ms | 3.86 ms |
+| [spoiler](/guide/plugins/spoiler) | 0 ms | 6.67 ms | 2.03 ms |
+| [squeezeParagraphs](/guide/plugins/squeeze-paragraphs) | 0.78 ms | 0 ms | 3.83 ms |
+| [steps](/guide/plugins/steps) | 0 ms | 0 ms | 2.76 ms |
 | [sub](/guide/plugins/sub) | 0 ms | 0 ms | 0 ms |
 | [sup](/guide/plugins/sup) | 0 ms | 0 ms | 0 ms |
-| [tabIcons](/guide/plugins/tab-icons) ¹ | 0 ms | 14.5 ms | 3.07 ms |
-| [tabs](/guide/plugins/tabs) | 6.82 ms | 23.4 ms | 40.9 ms |
-| [tags](/guide/plugins/tags) | 1.06 ms | 0 ms | 4.26 ms |
-| [taskLists](/guide/plugins/task-lists) | 0 ms | 12.2 ms | 3.36 ms |
-| [unwrapImages](/guide/plugins/unwrap-images) | 0 ms | 12.6 ms | 3.80 ms |
+| [tabIcons](/guide/plugins/tab-icons) ¹ | 0 ms | 11.7 ms | 3.12 ms |
+| [tabs](/guide/plugins/tabs) | 7.20 ms | 16.7 ms | 41.9 ms |
+| [tags](/guide/plugins/tags) | 1.83 ms | 0 ms | 4.72 ms |
+| [taskLists](/guide/plugins/task-lists) | 0 ms | 0 ms | 3.38 ms |
+| [unwrapImages](/guide/plugins/unwrap-images) | 0 ms | 0 ms | 3.93 ms |
 
 <!-- benchmarks:features:end -->
 
@@ -115,10 +115,10 @@ One shape repeated 2,500 times and then 10,000 times, in one document, with the 
 
 | Shape ⬇️ | markdown-it | remark | Sätteri |
 | --- | --- | --- | --- |
-| Paragraphs | 1.1× | 1.1× | 1.7× |
-| Items of one list | 1.2× | 1.5× | 1.0× |
-| Table rows | 1.3× | 2.9× | 1.0× |
-| Emphasis runs in one paragraph | 1.2× | 3.9× | 1.0× |
+| Paragraphs | 1.1× | 1.1× | 1.8× |
+| Items of one list | 1.2× | 1.4× | 1.0× |
+| Table rows | 1.2× | 3.3× | 1.0× |
+| Emphasis runs in one paragraph | 1.1× | 3.7× | 0.9× |
 | Bare URLs | 1.1× | 1.1× | 1.1× |
 
 <!-- benchmarks:scaling:end -->
@@ -146,7 +146,7 @@ The packages each engine needs to turn Markdown into HTML, with everything they 
 - Measured on 2026-12-22 with `node scripts/benchmark.mjs`.
 - AMD Ryzen Threadripper 3970X 32-Core Processor, 64 logical cores, 128 GB; Windows 10 Pro 10.0.19045; Node v26.12.1.
 - Input: 35 guide pages, 333 kB in all. Scaling shapes are generated by the script.
-- 3 rounds; each time is the median of 3 to 90 timed passes, and each feature's cost the median of 30 to 90 pairs of passes, with and without it. Between rounds, the medians of the engine-alone and whole-preset rows moved by up to 11%.
+- 3 rounds; each time is the median of 3 to 90 timed passes, and each feature's cost the median of 30 to 90 pairs of passes, with and without it. Between rounds, the medians of the engine-alone and whole-preset rows moved by up to 18%.
 - markdown-it: markdown-it 15.0.3; preset `@mirrordown/preset-markdown-it` 0.6.0.
 - remark: unified 11.0.5, remark-parse 11.0.0, remark-gfm 4.0.1, remark-rehype 11.1.2, rehype-stringify 10.0.1; preset `@mirrordown/preset-remark` 0.6.0.
 - Sätteri: satteri 0.12.0; preset `@mirrordown/preset-satteri` 0.7.0.

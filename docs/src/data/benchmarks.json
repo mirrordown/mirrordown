@@ -11,7 +11,7 @@
     "min": 30,
     "max": 90
   },
-  "minutes": 18.21,
+  "minutes": 18.2,
   "machine": {
     "cpu": "AMD Ryzen Threadripper 3970X 32-Core Processor",
     "cores": 64,
@@ -171,863 +171,863 @@
   "alone": {
     "commonmark": {
       "markdown-it": {
-        "median": 22.21,
-        "best": 20.66,
+        "median": 23.04,
+        "best": 21.04,
         "passes": 90,
-        "spread": 0.05222
+        "spread": 0.06304
       },
       "remark": {
-        "median": 176.8,
-        "best": 165.4,
+        "median": 180,
+        "best": 170.6,
         "passes": 18,
-        "spread": 0.1058
+        "spread": 0.02759
       },
       "satteri": {
-        "median": 1.853,
-        "best": 1.643,
+        "median": 1.991,
+        "best": 1.661,
         "passes": 90,
-        "spread": 0.04889
+        "spread": 0.1815
       }
     },
     "gfm": {
       "markdown-it": {
-        "median": 26.95,
-        "best": 25.72,
+        "median": 27.85,
+        "best": 25.68,
         "passes": 90,
-        "spread": 0.01343
+        "spread": 0.03559
       },
       "remark": {
-        "median": 293.8,
-        "best": 276.2,
+        "median": 298.6,
+        "best": 276.8,
         "passes": 15,
-        "spread": 0.01293
+        "spread": 0.07118
       },
       "satteri": {
-        "median": 1.932,
-        "best": 1.8,
+        "median": 1.934,
+        "best": 1.796,
         "passes": 90,
-        "spread": 0.07224
+        "spread": 0.05691
       }
     }
   },
   "suite": {
     "none": {
       "markdown-it": {
-        "median": 30.17,
-        "best": 27.8,
+        "median": 30.89,
+        "best": 28.15,
         "passes": 90,
-        "spread": 0.05115
+        "spread": 0.02049
       },
       "remark": {
-        "median": 274.8,
-        "best": 262,
+        "median": 283.6,
+        "best": 257.4,
         "passes": 15,
-        "spread": 0.0683
+        "spread": 0.1001
       },
       "satteri": {
-        "median": 1.887,
-        "best": 1.774,
+        "median": 1.909,
+        "best": 1.816,
         "passes": 90,
-        "spread": 0.08159
+        "spread": 0.01692
       }
     },
     "all": {
       "markdown-it": {
-        "median": 79.34,
-        "best": 72.88,
+        "median": 82.47,
+        "best": 75.51,
         "passes": 37,
-        "spread": 0.07964
+        "spread": 0.04854
       },
       "remark": {
-        "median": 539.1,
-        "best": 493.9,
+        "median": 403.5,
+        "best": 386.4,
         "passes": 15,
-        "spread": 0.0813
+        "spread": 0.06275
       },
       "satteri": {
-        "median": 188.5,
-        "best": 179.7,
+        "median": 182.7,
+        "best": 160,
         "passes": 18,
-        "spread": 0.01067
+        "spread": 0.05633
       }
     }
   },
   "features": {
     "gfm": {
       "markdown-it": {
-        "added": 3.197,
-        "low": 2.781,
-        "high": 3.671,
-        "pairs": 78
+        "added": 3.025,
+        "low": 2.147,
+        "high": 3.528,
+        "pairs": 76
       },
       "remark": {
-        "added": 113.2,
-        "low": 109,
-        "high": 119,
+        "added": 108.9,
+        "low": 105.5,
+        "high": 122,
         "pairs": 30
       },
       "satteri": {
-        "added": 0.1742,
-        "low": 0.162,
-        "high": 0.1843,
+        "added": 0.1628,
+        "low": 0.1525,
+        "high": 0.1771,
         "pairs": 90
       }
     },
     "abbr": {
       "markdown-it": {
-        "added": 0.1164,
-        "low": -0.9805,
-        "high": 1.316,
-        "pairs": 76,
+        "added": 0.5052,
+        "low": -0.305,
+        "high": 1.664,
+        "pairs": 74,
         "actsAlone": true
       },
       "remark": {
-        "added": 3.198,
-        "low": -4.912,
-        "high": 10.12,
+        "added": -5.664,
+        "low": -12.32,
+        "high": 2.098,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 7.654,
-        "low": 7.516,
-        "high": 7.817,
+        "added": 3.731,
+        "low": 3.641,
+        "high": 3.862,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "attrs": {
       "markdown-it": {
-        "added": 11.08,
-        "low": 10.22,
-        "high": 11.75,
-        "pairs": 66,
+        "added": 11.01,
+        "low": 10.38,
+        "high": 12.24,
+        "pairs": 64,
         "actsAlone": true
       },
       "remark": {
-        "added": 2.292,
-        "low": -1.587,
-        "high": 8.508,
+        "added": 5.164,
+        "low": 1.514,
+        "high": 11.68,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 1.796,
-        "low": 1.724,
-        "high": 1.87,
+        "added": 1.749,
+        "low": 1.714,
+        "high": 1.784,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "autolinkHeadings": {
       "markdown-it": {
-        "added": -0.1174,
-        "low": -1.078,
-        "high": 1.27,
-        "pairs": 76,
+        "added": -0.151,
+        "low": -1.218,
+        "high": 0.6878,
+        "pairs": 75,
         "actsAlone": false
       },
       "remark": {
-        "added": 15.94,
-        "low": 5.864,
-        "high": 18.88,
+        "added": 1.291,
+        "low": -4.297,
+        "high": 8.961,
         "pairs": 30,
         "actsAlone": false
       },
       "satteri": {
-        "added": 2.629,
-        "low": 2.564,
-        "high": 2.725,
+        "added": 2.525,
+        "low": 2.487,
+        "high": 2.585,
         "pairs": 90,
         "actsAlone": false
       }
     },
     "blockIds": {
       "markdown-it": {
-        "added": 0.6195,
-        "low": 0.0273,
-        "high": 1.223,
+        "added": 0.561,
+        "low": -0.3356,
+        "high": 1.689,
         "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": -3.109,
-        "low": -7.376,
-        "high": 5.782,
+        "added": 0.9469,
+        "low": -3.088,
+        "high": 10.49,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.008,
-        "low": 3.935,
-        "high": 4.156,
+        "added": 4.053,
+        "low": 3.964,
+        "high": 4.133,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "caption": {
       "markdown-it": {
-        "added": 1.087,
-        "low": 0.2759,
-        "high": 1.575,
+        "added": 1.367,
+        "low": 0.7216,
+        "high": 1.966,
         "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": 4.283,
-        "low": 1.204,
-        "high": 18.08,
+        "added": -0.389,
+        "low": -6.256,
+        "high": 3.357,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 5.806,
-        "low": 5.65,
-        "high": 6.027,
+        "added": 3.647,
+        "low": 3.532,
+        "high": 3.725,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "cjkBreaks": {
       "markdown-it": {
-        "added": 0.1341,
-        "low": -0.4781,
-        "high": 1.291,
+        "added": 0.4332,
+        "low": -0.4341,
+        "high": 1.339,
         "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": 4.703,
-        "low": 0.3724,
-        "high": 12.37,
+        "added": 4.141,
+        "low": -3.037,
+        "high": 12.14,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 6.799,
-        "low": 6.621,
-        "high": 7.03,
+        "added": 4.495,
+        "low": 4.39,
+        "high": 4.618,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "cjkFriendly": {
       "markdown-it": {
-        "added": 0.0738,
-        "low": -0.5477,
-        "high": 0.9913,
-        "pairs": 75,
+        "added": 0.4183,
+        "low": -0.6337,
+        "high": 0.9457,
+        "pairs": 74,
         "actsAlone": true
       },
       "remark": {
-        "added": 5.367,
-        "low": -1.464,
-        "high": 11.32,
+        "added": -0.3571,
+        "low": -6.761,
+        "high": 7.94,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 0.022,
-        "low": -0.0165,
-        "high": 0.061,
+        "added": 0.0084,
+        "low": -0.0094,
+        "high": 0.022,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "copyCode": {
       "markdown-it": {
-        "added": 3.091,
-        "low": 2.388,
-        "high": 3.663,
-        "pairs": 72,
+        "added": 3.318,
+        "low": 2.34,
+        "high": 3.915,
+        "pairs": 69,
         "actsAlone": true
       },
       "remark": {
-        "added": 16.64,
-        "low": 12.87,
-        "high": 23.05,
+        "added": 11.36,
+        "low": 0.994,
+        "high": 14.3,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 11.36,
-        "low": 11.17,
-        "high": 11.7,
+        "added": 11.88,
+        "low": 11.69,
+        "high": 12.15,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "dataTables": {
       "markdown-it": {
-        "added": 1.926,
-        "low": 1.084,
-        "high": 2.405,
-        "pairs": 75,
+        "added": 1.629,
+        "low": 1.048,
+        "high": 2.488,
+        "pairs": 72,
         "actsAlone": true
       },
       "remark": {
-        "added": 14.03,
-        "low": 9.14,
-        "high": 21.6,
+        "added": 5.017,
+        "low": -3.787,
+        "high": 11.55,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 6.164,
-        "low": 6.052,
-        "high": 6.552,
+        "added": 6.475,
+        "low": 6.342,
+        "high": 6.743,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "definitionList": {
       "markdown-it": {
-        "added": -0.3808,
-        "low": -0.9952,
-        "high": 0.6198,
-        "pairs": 77,
+        "added": 0.2713,
+        "low": -0.267,
+        "high": 1.142,
+        "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": -2.179,
-        "low": -9.835,
-        "high": 4.755,
+        "added": 3.734,
+        "low": -3.213,
+        "high": 11.33,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 0.00985,
-        "low": -0.017,
-        "high": 0.0244,
+        "added": -0.00575,
+        "low": -0.0205,
+        "high": 0.0178,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "del": {
       "markdown-it": {
-        "added": 1.051,
-        "low": -0.2994,
-        "high": 1.728,
-        "pairs": 77,
+        "added": 0.7105,
+        "low": -0.4309,
+        "high": 1.56,
+        "pairs": 73,
         "actsAlone": true
       },
       "remark": {
-        "added": 0.9966,
-        "low": -3.648,
-        "high": 4.801,
+        "added": 6.11,
+        "low": -1.413,
+        "high": 13.27,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 3.896,
-        "low": 3.788,
-        "high": 4.015,
+        "added": 3.349,
+        "low": 3.207,
+        "high": 3.43,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "fileTree": {
       "markdown-it": {
-        "added": 0.7383,
-        "low": -0.3406,
-        "high": 1.341,
-        "pairs": 76,
+        "added": 0.3634,
+        "low": -0.5348,
+        "high": 1.466,
+        "pairs": 73,
         "actsAlone": true
       },
       "remark": {
-        "added": 15.32,
-        "low": 12.72,
-        "high": 21.54,
+        "added": 3.936,
+        "low": -3.725,
+        "high": 9.702,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 5.928,
-        "low": 5.777,
-        "high": 6.048,
+        "added": 6.312,
+        "low": 6.186,
+        "high": 6.419,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "githubAlerts": {
       "markdown-it": {
-        "added": 0.6265,
-        "low": -0.3316,
-        "high": 1.826,
-        "pairs": 74,
+        "added": 1.284,
+        "low": 0.4607,
+        "high": 2.057,
+        "pairs": 73,
         "actsAlone": true
       },
       "remark": {
-        "added": 10.19,
-        "low": 3.531,
-        "high": 19.48,
+        "added": 3.182,
+        "low": -4.026,
+        "high": 11.49,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 6.225,
-        "low": 6.064,
-        "high": 6.568,
+        "added": 4.632,
+        "low": 4.522,
+        "high": 4.78,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "imageSize": {
       "markdown-it": {
-        "added": -0.6044,
-        "low": -1.152,
-        "high": 0.8247,
-        "pairs": 74,
+        "added": -0.0444,
+        "low": -0.9708,
+        "high": 1.204,
+        "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": 2.285,
-        "low": -5.679,
-        "high": 7.753,
+        "added": 4.133,
+        "low": -6.842,
+        "high": 16.08,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 1.21,
-        "low": 1.186,
-        "high": 1.245,
+        "added": 1.204,
+        "low": 1.162,
+        "high": 1.255,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "ins": {
       "markdown-it": {
-        "added": 0.4729,
-        "low": -0.0043,
-        "high": 1.519,
-        "pairs": 75,
+        "added": 0.8064,
+        "low": 0.0257,
+        "high": 1.641,
+        "pairs": 74,
         "actsAlone": true
       },
       "remark": {
-        "added": 1.859,
-        "low": -1.123,
-        "high": 6.189,
+        "added": -2.103,
+        "low": -9.16,
+        "high": 3.179,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 3.968,
-        "low": 3.869,
-        "high": 4.038,
+        "added": 0.9749,
+        "low": 0.941,
+        "high": 1.015,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "kbd": {
       "markdown-it": {
-        "added": 0.4891,
-        "low": -0.4617,
-        "high": 1.427,
-        "pairs": 75,
+        "added": 0.5629,
+        "low": -0.5275,
+        "high": 1.017,
+        "pairs": 73,
         "actsAlone": true
       },
       "remark": {
-        "added": 13.38,
-        "low": 3.307,
-        "high": 20.8,
+        "added": 6.054,
+        "low": -0.4712,
+        "high": 13.1,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.668,
-        "low": 4.475,
-        "high": 4.818,
+        "added": 2.104,
+        "low": 2.019,
+        "high": 2.309,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "lightbox": {
       "markdown-it": {
-        "added": 0.4911,
-        "low": -0.2575,
-        "high": 1.272,
-        "pairs": 76,
+        "added": 0.5194,
+        "low": -0.2986,
+        "high": 1.452,
+        "pairs": 74,
         "actsAlone": true
       },
       "remark": {
-        "added": 6.51,
-        "low": 2.371,
-        "high": 14.67,
+        "added": 4.559,
+        "low": -7.523,
+        "high": 10.45,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.261,
-        "low": 4.214,
-        "high": 4.341,
+        "added": 2.299,
+        "low": 2.244,
+        "high": 2.402,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "mark": {
       "markdown-it": {
-        "added": 0.8791,
-        "low": 0.0576,
-        "high": 1.875,
-        "pairs": 76,
+        "added": 0.6701,
+        "low": -0.1352,
+        "high": 1.385,
+        "pairs": 72,
         "actsAlone": true
       },
       "remark": {
-        "added": -3.323,
-        "low": -11.45,
-        "high": 9.223,
+        "added": 7.231,
+        "low": -1.436,
+        "high": 16.78,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.481,
-        "low": 4.365,
-        "high": 4.632,
+        "added": 3.165,
+        "low": 3.099,
+        "high": 3.272,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "mermaidPele": {
       "markdown-it": {
-        "added": 1.813,
-        "low": 1.039,
-        "high": 2.447,
-        "pairs": 75,
+        "added": 1.723,
+        "low": 0.5866,
+        "high": 2.639,
+        "pairs": 74,
         "actsAlone": true
       },
       "remark": {
-        "added": 14.37,
-        "low": 8.173,
-        "high": 17.87,
+        "added": 4.284,
+        "low": -0.5479,
+        "high": 10.95,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 8.358,
-        "low": 8.119,
-        "high": 8.579,
+        "added": 8.467,
+        "low": 8.201,
+        "high": 8.752,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "prompt": {
       "markdown-it": {
-        "added": 0.8182,
-        "low": -0.0296,
-        "high": 1.923,
-        "pairs": 77,
+        "added": 0.73,
+        "low": -0.2424,
+        "high": 1.318,
+        "pairs": 73,
         "actsAlone": true
       },
       "remark": {
-        "added": 8.306,
-        "low": 2.962,
-        "high": 17.69,
+        "added": -0.977,
+        "low": -6.551,
+        "high": 8.214,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.828,
-        "low": 4.617,
-        "high": 5.012,
+        "added": 5.213,
+        "low": 5.123,
+        "high": 5.405,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "ruby": {
       "markdown-it": {
-        "added": 0.3885,
-        "low": -0.431,
-        "high": 1.332,
-        "pairs": 77,
+        "added": 0.8168,
+        "low": -0.2755,
+        "high": 2.171,
+        "pairs": 68,
         "actsAlone": true
       },
       "remark": {
-        "added": 4.316,
-        "low": -2.321,
-        "high": 11,
+        "added": -3.336,
+        "low": -9.652,
+        "high": 6.132,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 7.288,
-        "low": 7.122,
-        "high": 7.448,
+        "added": 2.236,
+        "low": 2.125,
+        "high": 2.317,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "sectionize": {
       "markdown-it": {
-        "added": 0.7497,
-        "low": -0.6675,
-        "high": 1.355,
-        "pairs": 77,
+        "added": 0.3254,
+        "low": -0.3618,
+        "high": 1.126,
+        "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": -2.818,
-        "low": -12.79,
-        "high": 1.69,
+        "added": 1.368,
+        "low": -7.1,
+        "high": 11.81,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 10.46,
-        "low": 10.3,
-        "high": 10.58,
+        "added": 11.25,
+        "low": 11.05,
+        "high": 11.48,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "slug": {
       "markdown-it": {
-        "added": 0.569,
-        "low": -0.714,
-        "high": 1.498,
+        "added": 0.6908,
+        "low": -0.1866,
+        "high": 1.83,
         "pairs": 77,
         "actsAlone": true
       },
       "remark": {
-        "added": -0.8196,
-        "low": -5.652,
-        "high": 6.657,
+        "added": 2.046,
+        "low": -6.688,
+        "high": 9.539,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 3.733,
-        "low": 3.668,
-        "high": 3.778,
+        "added": 3.859,
+        "low": 3.779,
+        "high": 3.922,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "spoiler": {
       "markdown-it": {
-        "added": -0.9162,
-        "low": -1.766,
-        "high": -0.037,
-        "pairs": 79,
+        "added": -0.6354,
+        "low": -1.605,
+        "high": 0.0726,
+        "pairs": 76,
         "actsAlone": true
       },
       "remark": {
-        "added": 1.423,
-        "low": -6.158,
-        "high": 9.676,
+        "added": 6.669,
+        "low": 1.443,
+        "high": 12.13,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.22,
-        "low": 4.115,
-        "high": 4.356,
+        "added": 2.03,
+        "low": 1.883,
+        "high": 2.106,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "squeezeParagraphs": {
       "markdown-it": {
-        "added": -0.4155,
-        "low": -1.293,
-        "high": 1.065,
-        "pairs": 76,
+        "added": 0.7826,
+        "low": 0.0338,
+        "high": 1.341,
+        "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": 10.79,
-        "low": 5.031,
-        "high": 17.87,
+        "added": 1.332,
+        "low": -4.843,
+        "high": 8.791,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 3.779,
-        "low": 3.734,
-        "high": 3.822,
+        "added": 3.827,
+        "low": 3.757,
+        "high": 3.889,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "steps": {
       "markdown-it": {
-        "added": 0.8947,
-        "low": -0.4787,
-        "high": 1.596,
-        "pairs": 76,
+        "added": 0.8205,
+        "low": -0.5273,
+        "high": 1.753,
+        "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": 6.447,
-        "low": 0.404,
-        "high": 12.35,
+        "added": -0.0015,
+        "low": -7.714,
+        "high": 6.057,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.609,
-        "low": 4.509,
-        "high": 4.726,
+        "added": 2.761,
+        "low": 2.706,
+        "high": 2.845,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "sub": {
       "markdown-it": {
-        "added": -0.379,
-        "low": -0.9196,
-        "high": 1.101,
-        "pairs": 76,
+        "added": 0.7244,
+        "low": -0.2597,
+        "high": 1.803,
+        "pairs": 72,
         "actsAlone": true
       },
       "remark": {
-        "added": 2.757,
-        "low": -5.019,
-        "high": 5.367,
+        "added": 4.276,
+        "low": -3.476,
+        "high": 15.92,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 0.0029,
-        "low": -0.0112,
-        "high": 0.019,
+        "added": -0.0035,
+        "low": -0.0174,
+        "high": 0.0182,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "sup": {
       "markdown-it": {
-        "added": -0.0383,
-        "low": -1.276,
-        "high": 0.8122,
+        "added": -0.5829,
+        "low": -1.062,
+        "high": 1.026,
         "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": 0.0919,
-        "low": -8.962,
-        "high": 7.813,
+        "added": 8.517,
+        "low": -2.298,
+        "high": 16.2,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": -0.00035,
-        "low": -0.0134,
-        "high": 0.0099,
+        "added": 0.00195,
+        "low": -0.0159,
+        "high": 0.0244,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "tabs": {
       "markdown-it": {
-        "added": 6.817,
-        "low": 6.146,
-        "high": 7.363,
-        "pairs": 69,
+        "added": 7.204,
+        "low": 6.634,
+        "high": 7.89,
+        "pairs": 67,
         "actsAlone": true
       },
       "remark": {
-        "added": 23.35,
-        "low": 17.24,
-        "high": 42.19,
+        "added": 16.73,
+        "low": 7.823,
+        "high": 26.36,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 40.89,
-        "low": 40.31,
-        "high": 41.43,
+        "added": 41.87,
+        "low": 40.55,
+        "high": 42.58,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "tags": {
       "markdown-it": {
-        "added": 1.056,
-        "low": 0.4331,
-        "high": 1.966,
-        "pairs": 75,
+        "added": 1.827,
+        "low": 0.4412,
+        "high": 2.244,
+        "pairs": 73,
         "actsAlone": true
       },
       "remark": {
-        "added": 2.842,
-        "low": -1.643,
-        "high": 8.761,
+        "added": 1.524,
+        "low": -3.675,
+        "high": 10.08,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 4.263,
-        "low": 4.192,
-        "high": 4.34,
+        "added": 4.722,
+        "low": 4.654,
+        "high": 4.997,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "tabIcons": {
       "markdown-it": {
-        "added": 0.635,
-        "low": -0.3098,
-        "high": 1.424,
+        "added": 0.9264,
+        "low": -0.1378,
+        "high": 1.432,
         "pairs": 75,
         "actsAlone": false
       },
       "remark": {
-        "added": 14.52,
-        "low": 12.26,
-        "high": 17.09,
+        "added": 11.67,
+        "low": 2.347,
+        "high": 24.95,
         "pairs": 30,
         "actsAlone": false
       },
       "satteri": {
-        "added": 3.071,
-        "low": 3,
-        "high": 3.148,
+        "added": 3.116,
+        "low": 3.065,
+        "high": 3.152,
         "pairs": 90,
         "actsAlone": false
       }
     },
     "taskLists": {
       "markdown-it": {
-        "added": 0.3112,
-        "low": -0.7103,
-        "high": 1.098,
-        "pairs": 76,
+        "added": 0.399,
+        "low": -0.4957,
+        "high": 1.281,
+        "pairs": 75,
         "actsAlone": true
       },
       "remark": {
-        "added": 12.21,
-        "low": 2.17,
-        "high": 20.24,
+        "added": -2.57,
+        "low": -6.708,
+        "high": 5.192,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 3.362,
-        "low": 3.295,
-        "high": 3.473,
+        "added": 3.378,
+        "low": 3.318,
+        "high": 3.524,
         "pairs": 90,
         "actsAlone": true
       }
     },
     "unwrapImages": {
       "markdown-it": {
-        "added": -0.09605,
-        "low": -1.12,
-        "high": 0.5704,
-        "pairs": 78,
+        "added": -0.09645,
+        "low": -0.9425,
+        "high": 0.841,
+        "pairs": 76,
         "actsAlone": true
       },
       "remark": {
-        "added": 12.6,
-        "low": 8.069,
-        "high": 18.49,
+        "added": -0.6338,
+        "low": -10.92,
+        "high": 5.319,
         "pairs": 30,
         "actsAlone": true
       },
       "satteri": {
-        "added": 3.803,
-        "low": 3.738,
-        "high": 3.866,
+        "added": 3.931,
+        "low": 3.822,
+        "high": 4.011,
         "pairs": 90,
         "actsAlone": true
       }
@@ -1037,210 +1037,210 @@
     "Paragraphs": {
       "2500": {
         "markdown-it": {
-          "median": 32.24,
-          "best": 29.98,
-          "passes": 90,
-          "spread": 0.02395
+          "median": 33.56,
+          "best": 30.45,
+          "passes": 89,
+          "spread": 0.04591
         },
         "remark": {
-          "median": 378.7,
-          "best": 356.5,
+          "median": 398.9,
+          "best": 354.1,
           "passes": 15,
-          "spread": 0.05337
+          "spread": 0.09331
         },
         "satteri": {
-          "median": 1.185,
-          "best": 1.154,
+          "median": 1.199,
+          "best": 1.16,
           "passes": 90,
-          "spread": 0.001729
+          "spread": 0.05431
         }
       },
       "10000": {
         "markdown-it": {
-          "median": 144.9,
-          "best": 136.8,
+          "median": 150.1,
+          "best": 140.2,
           "passes": 21,
-          "spread": 0.02813
+          "spread": 0.06873
         },
         "remark": {
-          "median": 1668,
-          "best": 1524,
+          "median": 1731,
+          "best": 1587,
           "passes": 15,
-          "spread": 0.01202
+          "spread": 0.06492
         },
         "satteri": {
-          "median": 8.102,
-          "best": 7.505,
+          "median": 8.435,
+          "best": 7.494,
           "passes": 90,
-          "spread": 0.04176
+          "spread": 0.1164
         }
       }
     },
     "Items of one list": {
       "2500": {
         "markdown-it": {
-          "median": 10.59,
-          "best": 10.24,
+          "median": 10.82,
+          "best": 10.45,
           "passes": 90,
-          "spread": 0.02635
+          "spread": 0.02657
         },
         "remark": {
-          "median": 149,
-          "best": 137.5,
-          "passes": 21,
-          "spread": 0.02611
+          "median": 169.5,
+          "best": 144.7,
+          "passes": 19,
+          "spread": 0.1224
         },
         "satteri": {
-          "median": 0.5173,
-          "best": 0.4964,
+          "median": 0.5102,
+          "best": 0.4982,
           "passes": 90,
-          "spread": 0.02445
+          "spread": 0.0246
         }
       },
       "10000": {
         "markdown-it": {
-          "median": 50.65,
-          "best": 43.48,
-          "passes": 60,
-          "spread": 0.02006
+          "median": 53.17,
+          "best": 49.64,
+          "passes": 57,
+          "spread": 0.04465
         },
         "remark": {
-          "median": 892.7,
-          "best": 840.4,
+          "median": 928.2,
+          "best": 809.5,
           "passes": 15,
-          "spread": 0.06296
+          "spread": 0.09899
         },
         "satteri": {
-          "median": 2.071,
-          "best": 2.016,
+          "median": 2.085,
+          "best": 2.023,
           "passes": 90,
-          "spread": 0.04768
+          "spread": 0.01046
         }
       }
     },
     "Table rows": {
       "2500": {
         "markdown-it": {
-          "median": 15.42,
-          "best": 14.85,
+          "median": 16.77,
+          "best": 14.77,
           "passes": 90,
-          "spread": 0.02869
+          "spread": 0.08375
         },
         "remark": {
-          "median": 595.3,
-          "best": 545.5,
+          "median": 602.2,
+          "best": 568.9,
           "passes": 15,
-          "spread": 0.03205
+          "spread": 0.1112
         },
         "satteri": {
-          "median": 0.5028,
-          "best": 0.4826,
+          "median": 0.5103,
+          "best": 0.4834,
           "passes": 90,
-          "spread": 0.05389
+          "spread": 0.02332
         }
       },
       "10000": {
         "markdown-it": {
-          "median": 78.95,
-          "best": 68.98,
+          "median": 79.73,
+          "best": 67.39,
           "passes": 39,
-          "spread": 0.031
+          "spread": 0.03546
         },
         "remark": {
-          "median": 6991,
-          "best": 6676,
+          "median": 8012,
+          "best": 7020,
           "passes": 3,
-          "spread": 0.6742
+          "spread": 0.135
         },
         "satteri": {
-          "median": 2.018,
-          "best": 1.942,
+          "median": 2.094,
+          "best": 1.925,
           "passes": 90,
-          "spread": 0.04239
+          "spread": 0.2241
         }
       }
     },
     "Emphasis runs in one paragraph": {
       "2500": {
         "markdown-it": {
-          "median": 16.54,
-          "best": 15.83,
+          "median": 17.84,
+          "best": 15.74,
           "passes": 90,
-          "spread": 0.01509
+          "spread": 0.1369
         },
         "remark": {
-          "median": 186.5,
-          "best": 161.7,
+          "median": 178.4,
+          "best": 151.9,
           "passes": 15,
-          "spread": 0.1323
+          "spread": 0.05292
         },
         "satteri": {
-          "median": 0.4725,
-          "best": 0.4448,
+          "median": 0.589,
+          "best": 0.4447,
           "passes": 90,
-          "spread": 0.03101
+          "spread": 0.1621
         }
       },
       "10000": {
         "markdown-it": {
-          "median": 78.02,
-          "best": 73.58,
-          "passes": 40,
-          "spread": 0.04311
+          "median": 77.29,
+          "best": 74.26,
+          "passes": 39,
+          "spread": 0.01418
         },
         "remark": {
-          "median": 2917,
-          "best": 2492,
+          "median": 2669,
+          "best": 2355,
           "passes": 15,
-          "spread": 0.1954
+          "spread": 0.04184
         },
         "satteri": {
-          "median": 1.915,
-          "best": 1.824,
+          "median": 2.174,
+          "best": 1.847,
           "passes": 90,
-          "spread": 0.0564
+          "spread": 0.2414
         }
       }
     },
     "Bare URLs": {
       "2500": {
         "markdown-it": {
-          "median": 36.45,
-          "best": 34.11,
-          "passes": 83,
-          "spread": 0.0132
+          "median": 38.15,
+          "best": 34.57,
+          "passes": 77,
+          "spread": 0.09896
         },
         "remark": {
-          "median": 240.2,
-          "best": 224.9,
+          "median": 248.2,
+          "best": 234.3,
           "passes": 15,
-          "spread": 0.03731
+          "spread": 0.04238
         },
         "satteri": {
-          "median": 1.208,
-          "best": 1.138,
+          "median": 1.318,
+          "best": 1.144,
           "passes": 90,
-          "spread": 0.02102
+          "spread": 0.1658
         }
       },
       "10000": {
         "markdown-it": {
-          "median": 159.7,
-          "best": 149.6,
-          "passes": 21,
-          "spread": 0.0317
+          "median": 160.8,
+          "best": 152.9,
+          "passes": 20,
+          "spread": 0.08078
         },
         "remark": {
-          "median": 1075,
-          "best": 1050,
+          "median": 1090,
+          "best": 1014,
           "passes": 15,
-          "spread": 0.03139
+          "spread": 0.02768
         },
         "satteri": {
-          "median": 5.282,
-          "best": 5.037,
+          "median": 5.676,
+          "best": 5.088,
           "passes": 90,
-          "spread": 0.03211
+          "spread": 0.1477
         }
       }
     }
