@@ -1,12 +1,10 @@
-// Packages whose name could not be claimed on JSR: on 2026-12-22 the scope reached JSR's limit of 100 packages, and an increase is requested. Until one of them has a version there, a release leaves it off JSR, and with it every package that depends on it, since JSR rejects a publish whose `jsr:` dependency has no version to resolve to. npm is not affected.
+// Packages whose name cannot be claimed on JSR yet. JSR limits how many packages a scope holds, and a name past the limit waits for an increase. Until a package listed here has a version there, a release leaves it off JSR, and with it every package that depends on it, since JSR rejects a publish whose `jsr:` dependency has no version to resolve to. npm is not affected.
 //
 // Skipping is the lesser harm: when one package's publish fails, bumpy pushes no tag for any package of that release and tries them all again on the next push.
 //
-// To end the hold: claim the names (`npx fledgling jsr <names> --yes`), give each of them a patch bump, and empty this list. The release that follows publishes them first and then the packages that depend on them.
-export const held = [
-  "@mirrordown/remd-data-tables",
-  "@mirrordown/sat-data-tables"
-];
+// The list is empty while every name is claimed. It held `@mirrordown/remd-data-tables` and `@mirrordown/sat-data-tables` from 2026-12-22, when the scope reached 100 packages, until the limit was raised. To end a hold: claim the name (`npx fledgling jsr <names> --yes`), take it off this list, and give a patch bump to it and to each package that was left out with it, since a version that reached npm is not published again. The release that follows publishes it first and then the packages that depend on it.
+/** @type {string[]} */
+export const held = [];
 
 /** @typedef {(url: string) => Promise<{ status: number, json: () => Promise<unknown> }>} Fetcher */
 
@@ -36,17 +34,19 @@ const onJsr = async (name, fetcher) => {
 /**
  * @param {{ name: string, dependencies?: Record<string, string> }} pkg
  * @param {Fetcher} [fetcher]
+ * @param {string[]} [names] The names held, for a test to give its own.
  * @returns {Promise<string | null>}
  */
 export const heldReason = async (
   { name, dependencies = {} },
-  fetcher = fetch
+  fetcher = fetch,
+  names = held
 ) => {
-  if (held.includes(name) && (await onJsr(name, fetcher)) === "missing") {
+  if (names.includes(name) && (await onJsr(name, fetcher)) === "missing") {
     return "its name is not claimed on JSR yet";
   }
   const waiting = Object.keys(dependencies).filter((dependency) =>
-    held.includes(dependency)
+    names.includes(dependency)
   );
   const states = await Promise.all(
     waiting.map((dependency) => onJsr(dependency, fetcher))
