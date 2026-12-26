@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { held, heldReason } from "../../scripts/jsr-held.mjs";
+import { heldReason } from "../../scripts/jsr-held.mjs";
 
 // What JSR answers for each package of the scope: `undefined` is a name that is not there, `null` a claimed name with no version.
 const jsr =
@@ -25,20 +25,27 @@ const preset = {
 };
 const dependency = /depends on @mirrordown\/remd-data-tables/;
 
+// The real list is empty whenever every name is claimed, so these tests hold a list of their own: the two names the scope could not take on 2026-12-22.
+const held = [`@mirrordown/remd-data-tables`, `@mirrordown/sat-data-tables`];
+
 describe(`packages held off JSR`, () => {
   // The release runs each package's JSR publish after its npm publish. One that fails fails the whole release, which then pushes no tags, so a package that cannot be published to JSR has to be left out on purpose.
   it.each(held)(`leaves out %s while its name is not on JSR`, async (name) => {
-    await expect(heldReason({ name }, jsr({}))).resolves.toMatch(/not claimed/);
+    await expect(heldReason({ name }, jsr({}), held)).resolves.toMatch(
+      /not claimed/
+    );
   });
 
   // JSR rejects a publish whose `jsr:` dependency has no version to resolve to, so the presets wait with the packages they include.
   it(`leaves out a package that depends on one with no version on JSR`, async () => {
-    await expect(heldReason(preset, jsr({}))).resolves.toMatch(dependency);
+    await expect(heldReason(preset, jsr({}), held)).resolves.toMatch(
+      dependency
+    );
   });
 
   it(`leaves it out still when the dependency is claimed and not yet published`, async () => {
     await expect(
-      heldReason(preset, jsr({ "remd-data-tables": null }))
+      heldReason(preset, jsr({ "remd-data-tables": null }), held)
     ).resolves.toMatch(dependency);
   });
 
@@ -47,14 +54,15 @@ describe(`packages held off JSR`, () => {
     await expect(
       heldReason(
         { name: `@mirrordown/remd-data-tables` },
-        jsr({ "remd-data-tables": null })
+        jsr({ "remd-data-tables": null }),
+        held
       )
     ).resolves.toBeNull();
   });
 
   it(`publishes a package once what it depends on has a version`, async () => {
     await expect(
-      heldReason(preset, jsr({ "remd-data-tables": `0.1.1` }))
+      heldReason(preset, jsr({ "remd-data-tables": `0.1.1` }), held)
     ).resolves.toBeNull();
   });
 
@@ -65,7 +73,8 @@ describe(`packages held off JSR`, () => {
           name: `@mirrordown/remd-mark`,
           dependencies: { "@mirrordown/core": `^0.4.0` }
         },
-        jsr({})
+        jsr({}),
+        held
       )
     ).resolves.toBeNull();
   });
@@ -74,11 +83,19 @@ describe(`packages held off JSR`, () => {
   it.each(held)(
     `does not leave out %s when JSR cannot be asked`,
     async (name) => {
-      await expect(heldReason({ name }, down)).resolves.toBeNull();
+      await expect(heldReason({ name }, down, held)).resolves.toBeNull();
     }
   );
 
+  // With nothing on the list no package is asked about, so a release makes no extra requests and cannot skip one by mistake.
+  it(`leaves out nothing when the list is empty`, async () => {
+    await expect(heldReason(preset, jsr({}), [])).resolves.toBeNull();
+    await expect(
+      heldReason({ name: `@mirrordown/remd-data-tables` }, jsr({}), [])
+    ).resolves.toBeNull();
+  });
+
   it(`does not leave out a dependent when JSR cannot be asked`, async () => {
-    await expect(heldReason(preset, down)).resolves.toBeNull();
+    await expect(heldReason(preset, down, held)).resolves.toBeNull();
   });
 });
