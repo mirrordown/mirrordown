@@ -1,7 +1,7 @@
 {
   "name": "@mirrordown/remd-squeeze-paragraphs",
   "description": "A remark plugin for removing empty (whitespace-only) paragraphs.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "license": "MIT",
   "author": "Drake Costa <drake@saeris.io> (https://saeris.gg)",
   "repository": {
