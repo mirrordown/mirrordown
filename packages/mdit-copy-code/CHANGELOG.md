@@ -4,6 +4,21 @@
 
 
 
+
+## 0.2.1
+<sub>2026-12-28</sub>
+
+- *(patch)*
+  The package loads in a Vite dev server.
+
+  - **Imports of the package resolve in a Vite dev server, and in Node under `--conditions=development`.**
+
+    ```js
+    import "@mirrordown/remd-copy-code/client";
+    ```
+
+    Was: a script or page that Vite resolves itself, such as the browser script above, failed in `vite dev` with "Failed to resolve import", and worked in a production build. The published `package.json` listed a `development` condition in `exports` that pointed at `src`, which is not in the published package, and Vite turns that condition on outside a production build. Now: the published `package.json` has no such condition, and every entry resolves to `dist`. Nothing in the code changed.
+
 ## 0.2.0
 <sub>2026-12-22</sub>
 
